@@ -1,0 +1,9 @@
+html, body { margin: 0; background: #000; }
+#stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #030406; }
+#stage canvas { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+#ui { position: absolute; inset: 0; pointer-events: none; }
+.abs { position: absolute; white-space: nowrap; }
+.line { overflow: hidden; padding: 0.10em 0.16em 0.24em; margin: -0.10em -0.16em -0.24em; }
+.in { display: block; will-change: transform; }
+.serif { font-family: 'Instrument Serif', 'Noto Serif SC', serif; font-weight: 400; line-height: 1; color: #E8F4F8; }
+.mono { font-family: 'JetBrains Mono', Consolas, monospace; font-weight: 500; font-size: 20px; letter-spacing: 0.18em; text-transform: uppercase; color: #6F8A94; }

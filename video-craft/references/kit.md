@@ -134,7 +134,7 @@ seek(0);
 |---|---|
 | `THREE, GLTFLoader` | 直接重导出离线 `kit/vendor/three/` 模块，支持 `file://` 无映射直接加载 `.glb` |
 | `createStage3D(w, h, {fov, bg, scale, exposure, bloom, bloomThreshold, bloomRadius, dispersion, vignette, grain})` | 创建带线性浮点帧缓冲、5 级 Karis 防闪烁泛光、`ACESFilmic` 色调映射与边缘微色散的三维舞台；`seek(t)` 内调 `stage.render(t)` 后把 `stage.canvas` 画入主画布或直接挂载 |
-| `studioEnv(stage, panels, {domeTop, domeBottom, domeIntensity})` | 在注册前**一次性**用 `PMREMGenerator.fromScene` 烘焙 HDR 摄影棚柔光箱与环灯反射环境（严禁在 `seek(t)` 里每帧调用） |
+| `studioEnv(stage, panels, {domeTop, domeBottom, domeIntensity, feather})` | 在注册前**一次性**用 `PMREMGenerator.fromScene` 烘焙 HDR 摄影棚柔光箱与环灯反射环境（严禁在 `seek(t)` 里每帧调用）。`feather`（全局或单个灯板，0–0.5）让灯板边缘像柔光箱一样渐隐，并自动放大面积保持总光量；只在近镜面表面（水晶、玻璃、清漆、抛光金属，粗糙度 ≲ 0.1）上看得出差别。平整的大面反射一个灯板时会整面同时亮，要一条光带扫过就用窄条灯板 |
 | `addStudioRig(stage, {keyColor, keyIntensity, rimColor, rimIntensity, ...})` | 添加实时方向/轮廓光组，在 `seek(t)` 里调 `rig.sweep(angleRad, lift)` 让高光沿倒角流动 |
 | `pbrMaterial(presetOrOpts, overrides)` | 构建物理材质（预设起点 `'metal'` / `'titanium'` / `'glass'` / `'crystal'` / `'iridescent'` / `'ceramic'` / `'matte'` / `'emissive'`，可覆盖全部颜色与物理参数） |
 | `roundedSlab(w, h, d, {radius, bevel, segments})` | 生成多段平滑圆角与切面法线的三维实体（替代生硬直角 `BoxGeometry`） |

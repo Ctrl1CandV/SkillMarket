@@ -2,6 +2,15 @@
 
 > **跨机迁移与长期研发入口（2026-11-27）**：因原台式机显卡长期占用，后续第 4 层高阶视觉打磨与成片实测迁至 **RTX 4060 Laptop（8G 显存 + 24G 内存）** 进行。新机部署与续接请直接阅读 **[MIGRATION_4060_LAPTOP.md](MIGRATION_4060_LAPTOP.md)**、长期试炼场 **[studio/README.md](studio/README.md)** 及 60fps 标杆拆解 **[studio/benchmarks/2026-11-27-openai-showreel/DECONSTRUCTION.md](studio/benchmarks/2026-11-27-openai-showreel/DECONSTRUCTION.md)**。
 
+## 1.2.2 · studio 第三轮回流：质感先行、能连就连（2026-11-27）
+
+第三轮做了三支练习曲（`studio/etudes/05`–`07`）：钛与水晶产品镜头、LED 墙变粒子海、CC BY 民谣 MV 片段，过程见 [studio/JOURNAL.md](studio/JOURNAL.md)。用户看片的结论：
+
+1. **06 选连续版**：只要过渡自然，连续过渡都比硬切好，和 02 同一类。`motion.md` 从“同一物体换状态才连”改成“能自然连上就连，连不好才切”，`review.md` 加一行。
+2. **05、07 的变量没人看出来，因为主体太假**：05 的产品被认成“很假的手机”，07 的杯子和光被评“简陋”。新增 `look.md`“先过质感关”（质感是第一道门槛；写实要么做到、要么明确风格化；主体要一眼认得出），`spectacle-3d.md` 第一条补品类特征与真实细节，`drawing.md`、`music-video.md` 与 `SKILL.md` 第一档说明写明第一档不拿 2D 形状画写实物件，`SKILL.md` 交付清单加“主体过了质感关”，`review.md` 加一行。07 的“跟拍子还是跟演唱”没有得到答案，`music-video.md` 的默认做法暂不改。
+
+工具层：`stage3d.js` 的 `studioEnv` 新增可选 `feather`（全局或单个灯板，0–0.5），灯板边缘按柔光箱渐隐并放大面积保持总光量；默认 0，行为不变。实测只在近镜面表面上看得出，成片里差别很细。
+
 ## 1.2.1 · 4060 新机 studio 前两轮实拍 A/B 回流（2026-11-27）
 
 在 4060 新机上做了 5 支 1080p60 练习曲（`studio/etudes/00`–`04`），共 5 组单变量 A/B，由用户逐组看片挑选，过程与结论见 [studio/JOURNAL.md](studio/JOURNAL.md)。用户的选择一致指向三条规律，这次写回 skill：

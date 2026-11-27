@@ -1,0 +1,7 @@
+html, body { margin: 0; background: #000; }
+#stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #070a12; }
+#stage canvas { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+#ui { position: absolute; inset: 0; pointer-events: none; }
+.en { position: absolute; left: 0; right: 0; top: 884px; text-align: center; font-family: 'Newsreader', 'Noto Serif SC', serif; font-style: italic; font-size: 46px; color: #E9EDF5; text-shadow: 0 2px 18px rgba(0,0,0,0.65); }
+.zh { position: absolute; left: 0; right: 0; top: 952px; text-align: center; font-family: 'Noto Serif SC', serif; font-size: 30px; letter-spacing: 0.14em; color: #B4BCCB; text-shadow: 0 2px 14px rgba(0,0,0,0.65); }
+.credit { position: absolute; right: 96px; top: 64px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 18px; letter-spacing: 0.08em; color: #7D879A; }

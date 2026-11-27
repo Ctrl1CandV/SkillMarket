@@ -341,8 +341,32 @@ export function createStage3D(width = 1920, height = 1080, {
 
 // Bake a procedural HDR studio lightformer environment ONCE at setup via `PMREMGenerator.fromScene`.
 // Do NOT call inside `seek(t)`: pair with `orbitCamera` or `addStudioRig` moving lights to sweep speculars!
-// `panels`: array of `{ kind?: 'rect'|'ring', pos: [x,y,z], target?: [x,y,z], size?: [w,h] | r, color?: '#ffffff', intensity?: 6 }`.
-export function studioEnv(stage, panels = null, { domeTop = '#101522', domeBottom = '#05060a', domeIntensity = 0.6 } = {}) {
+// `panels`: array of `{ kind?: 'rect'|'ring', pos: [x,y,z], target?: [x,y,z], size?: [w,h] | r, color?: '#ffffff', intensity?: 6, feather?: 0..0.5 }`.
+// `feather` (per panel or global) fades each panel's edges like a diffused softbox: 0 = hard-edged card (crisp graphic
+// reflections), ~0.3-0.45 = soft falloff (no hard white wedges inside glass/crystal, highlights roll off along bevels).
+function featherTexture(kind, feather) {
+  const n = 128, data = new Uint8Array(n * n * 4);
+  const ss = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const u = (i + 0.5) / n, v = (j + 0.5) / n;
+    let a;
+    if (kind === 'ring') {
+      const r = Math.hypot(u - 0.5, v - 0.5) * 2; // 0 centre .. 1 outer edge; ring band is r in [0.78, 1]
+      const w = (r - 0.78) / 0.22;
+      a = ss(0, feather * 2, w) * ss(0, feather * 2, 1 - w);
+    } else {
+      a = ss(0, feather, u) * ss(0, feather, 1 - u) * ss(0, feather, v) * ss(0, feather, 1 - v);
+    }
+    const o = (j * n + i) * 4;
+    data[o] = data[o + 1] = data[o + 2] = 255; data[o + 3] = Math.round(a * 255);
+  }
+  const tex = new THREE.DataTexture(data, n, n, THREE.RGBAFormat);
+  tex.magFilter = tex.minFilter = THREE.LinearFilter;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+export function studioEnv(stage, panels = null, { domeTop = '#101522', domeBottom = '#05060a', domeIntensity = 0.6, feather = 0 } = {}) {
   const defaultPanels = [
     { kind: 'rect', pos: [0, 8, 2], size: [12, 3.2], color: '#ffffff', intensity: 6.5 },
     { kind: 'rect', pos: [-7, 2.5, 4], size: [2.2, 9], color: '#dbeafe', intensity: 5.0 },
@@ -369,14 +393,18 @@ export function studioEnv(stage, panels = null, { domeTop = '#101522', domeBotto
 
   for (const p of list) {
     const col = new THREE.Color(p.color ?? '#ffffff').multiplyScalar(p.intensity ?? 5);
+    const fe = Math.min(0.5, Math.max(0, p.feather ?? feather));
     const mat = new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide, toneMapped: false });
+    if (fe > 0) { mat.map = featherTexture(p.kind === 'ring' ? 'ring' : 'rect', fe); mat.transparent = true; mat.depthWrite = false; }
     let geo;
     if (p.kind === 'ring') {
       const r = typeof p.size === 'number' ? p.size : 3.5;
-      geo = new THREE.RingGeometry(r * 0.78, r, 64);
+      // feathered rings are drawn as a full disc so the texture's radial profile maps onto it; the band stays at r*0.78..r
+      geo = fe > 0 ? new THREE.CircleGeometry(r, 96) : new THREE.RingGeometry(r * 0.78, r, 64);
     } else {
       const [w, h] = Array.isArray(p.size) ? p.size : [p.size ?? 6, (p.size ?? 6) * 0.35];
-      geo = new THREE.PlaneGeometry(w, h);
+      // a feathered panel grows by 1/(1-feather) so it emits about as much light as the hard card it replaces
+      geo = new THREE.PlaneGeometry(w / (1 - fe), h / (1 - fe));
     }
     const mesh = new THREE.Mesh(geo, mat);
     mesh.position.set(...(p.pos || [0, 6, 0]));
