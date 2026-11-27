@@ -3,7 +3,8 @@
 //   node render.mjs <page.html> stills <outdir> <t1> <t2> ... [--scale s]  full-res (or scaled) PNG per time
 //   node render.mjs <page.html> sheet <out.jpg> [--every 1] [--cols 8] [--w 220] [--from a] [--to b] [--times a,b,c] [--still 2]
 //   node render.mjs <page.html> strip <out.jpg> --at t1,t2 [--offsets -10,-4,-1,0,1,4,10] [--w 200]
-//   node render.mjs <page.html> video <out.webm|out.mp4> [--from a] [--to b] [--fps n] [--scale s] [--draft] [--crf n] [--audio track.webm] [--srt subs.srt] [--mux out-av.mp4]
+//   node render.mjs <page.html> video <out.webm|out.mp4> [--from a] [--to b] [--fps n] [--scale s] [--draft] [--crf n] [--shutter 16 [--angle 180]] [--audio track.webm] [--srt subs.srt] [--mux out-av.mp4]
+//     --shutter k adds motion blur from k subframes per frame; read text/readouts at frameTime(t) (kit.js) so they don't ghost
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
@@ -146,23 +147,30 @@ if (mode === 'stills') {
   const n = Math.round((to - from) * fps);
   mkdirSync(dirname(resolve(target)), { recursive: true });
   const outW = Math.round(v.width * scale), outH = Math.round(v.height * scale);
-  const evenPad = (outW % 2 || outH % 2) ? ['-vf', 'pad=ceil(iw/2)*2:ceil(ih/2)*2'] : [];
+  // --shutter k: capture k subframes per output frame, average the first k·angle/360 (forward-looking, so cuts stay clean)
+  const sub = isDraft ? 1 : Math.max(1, Math.round(+opt('shutter', '1')));
+  if (isDraft && opt('shutter')) console.error('--shutter is ignored with --draft');
+  const open = Math.max(1, Math.min(sub, Math.round(sub * +opt('angle', '180') / 360)));
+  const vf = [];
+  if (sub > 1) vf.push(`tmix=frames=${open}`, `select='eq(mod(n\\,${sub})\\,${open - 1})'`, `setpts=N/(${fps}*TB)`);
+  if (outW % 2 || outH % 2) vf.push('pad=ceil(iw/2)*2:ceil(ih/2)*2');
+  const evenPad = vf.length ? ['-vf', vf.join(','), ...(sub > 1 ? ['-r', String(fps)] : [])] : [];
   // .webm → VP9 (works with minimal ffmpeg builds); .mp4 → H.264 (needs libx264)
   const codec = target.endsWith('.mp4')
     ? ['-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', opt('crf', isDraft ? '24' : '18'), '-preset', isDraft ? 'ultrafast' : 'medium', '-movflags', '+faststart']
     : ['-c:v', 'libvpx-vp9', '-pix_fmt', 'yuv420p', '-b:v', '0', '-crf', opt('crf', isDraft ? '35' : '30'), '-row-mt', '1', '-deadline', 'good', '-cpu-used', isDraft ? '6' : '4', '-g', '60'];
-  const ff = spawn(FFMPEG, ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(fps), '-i', 'pipe:0', ...evenPad, ...codec, target], { stdio: ['pipe', 'inherit', 'inherit'] });
+  const ff = spawn(FFMPEG, ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(fps * sub), '-i', 'pipe:0', ...evenPad, ...codec, target], { stdio: ['pipe', 'inherit', 'inherit'] });
   const done = new Promise((r, j) => ff.on('close', (c) => (c === 0 ? r() : j(new Error('ffmpeg ' + c)))));
   const t0 = Date.now();
   const jpegQ = isDraft ? 84 : 94;
-  for (let i = 0; i < n; i++) {
-    const buf = await shot(page, from + i / fps, 'jpeg', jpegQ);
+  for (let i = 0; i < n * sub; i++) {
+    const buf = await shot(page, from + i / (fps * sub), 'jpeg', jpegQ);
     if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once('drain', r));
-    if (i % 150 === 0) process.stderr.write(`frame ${i}/${n} (${outW}x${outH}@${fps}fps) ${((Date.now() - t0) / 1000).toFixed(0)}s\n`);
+    if (i % (150 * sub) === 0) process.stderr.write(`frame ${i / sub}/${n} (${outW}x${outH}@${fps}fps${sub > 1 ? ` ×${sub} sub` : ''}) ${((Date.now() - t0) / 1000).toFixed(0)}s\n`);
   }
   ff.stdin.end();
   await done;
-  console.log('video', n, `frames (${outW}x${outH}@${fps}fps) →`, target, ((Date.now() - t0) / 1000).toFixed(0) + 's');
+  console.log('video', n, `frames (${outW}x${outH}@${fps}fps${sub > 1 ? `, shutter ${open}/${sub}` : ''}) →`, target, ((Date.now() - t0) / 1000).toFixed(0) + 's');
   if (opt('audio')) {
     const muxed = opt('mux', target.replace(/\.(webm|mp4)$/, '-av.$1'));
     mkdirSync(dirname(resolve(muxed)), { recursive: true });

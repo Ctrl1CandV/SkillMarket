@@ -2,6 +2,16 @@
 
 > **跨机迁移与长期研发入口（2026-11-27）**：因原台式机显卡长期占用，后续第 4 层高阶视觉打磨与成片实测迁至 **RTX 4060 Laptop（8G 显存 + 24G 内存）** 进行。新机部署与续接请直接阅读 **[MIGRATION_4060_LAPTOP.md](MIGRATION_4060_LAPTOP.md)**、长期试炼场 **[studio/README.md](studio/README.md)** 及 60fps 标杆拆解 **[studio/benchmarks/2026-11-27-openai-showreel/DECONSTRUCTION.md](studio/benchmarks/2026-11-27-openai-showreel/DECONSTRUCTION.md)**。
 
+## 1.2.1 · 4060 新机 studio 前两轮实拍 A/B 回流（2026-11-27）
+
+在 4060 新机上做了 5 支 1080p60 练习曲（`studio/etudes/00`–`04`），共 5 组单变量 A/B，由用户逐组看片挑选，过程与结论见 [studio/JOURNAL.md](studio/JOURNAL.md)。用户的选择一致指向三条规律，这次写回 skill：
+
+1. **此刻要读的东西完整且最清楚**（01 选 A 否决 B，按规则重做的 C 明显变好；02 被选中层被遮挡的修正）：裁切、遮挡、虚化只能落在装饰、已读内容和下一拍内容上。写入 `look.md`、`review.md` 与 `SKILL.md` 交付清单。
+2. **主角清晰、其余退后作为默认做法**（04、03 两次都选虚化版，用户明确说这类不必再比）：写入 `look.md`、`explain-and-demo.md`，附 studio 实测的模糊量。
+3. **同一物体换状态优先一镜到底变形**（02 选一镜到底）：写入 `motion.md`。
+
+工具层：`render.mjs video --shutter k [--angle 180]` 内建只向后看的子帧运动模糊（与工作区两段式脚本逐帧对齐，PSNR 约 51 dB）；`kit.js` 新增 `frameTime(t)`，读数和逐字文字按整帧取值，开快门不叠重影；`shader.js { sdf: true }` 新增物理薄膜干涉 `thinFilmRGB(nm, cosθ, ior)`（03 换用后与手写版逐像素一致），原 `thinFilm` 保留作风格化调色；`gpu.py` 的 `resolve_cached_model` 改为先认 `MODELSCOPE_CACHE`/`HF_HUB_CACHE`/`HF_HOME`。`check-phase2-kit` 6/6、`check-captions` 通过。
+
 ## 1.2.0 · 产品宣传与 MV 双档视效升级 + 第 4 层 Studio 试炼场建立（已随 `dev` 打包上传，迁 4060 新机实测演进）
 
 第一轮讲题轨（`1.1.3`）提交推送后，用户推进“产品宣传 / MV”场景开发，并进一步明确核心诉求：**不满足于普通平淡的二维画面，希望宣传片与 MV 分为两档——若有特殊需求追求视觉震撼、画面绚丽（对标 Blender 大片效果），直接启用第二档重装视效（不必强绑 Blender，效果达标即可）**；成片渲染验证待本机显卡释放后进行。经两轮 Gemini Flash 独立子代理第二视角审查，完成双档引擎与四层去模板化文档升级：

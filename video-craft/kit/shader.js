@@ -48,6 +48,14 @@ vec3 opRep(vec3 p, vec3 s) { return mod(p + 0.5 * s, s) - 0.5 * s; }
 vec3 thinFilm(float cosTheta, float phase) {
   return 0.5 + 0.5 * cos(6.28318 * (cosTheta + phase) + vec3(0.0, 2.094, 4.188));
 }
+// physical thin-film reflectance (soap film / oil / anodised coating) at three wavelengths:
+// nm = film thickness in nanometres (≈100–900 gives the visible orders), cosTheta = dot(n, v), ior ≈ 1.33–1.5.
+// Thickness near 0 is dark, thicker films wash toward pale pastels, as real films do.
+vec3 thinFilmRGB(float nm, float cosTheta, float ior) {
+  float s = sqrt(max(1.0 - cosTheta * cosTheta, 0.0)) / ior;
+  float opd = 2.0 * ior * nm * sqrt(max(1.0 - s * s, 0.0));
+  return 0.5 - 0.5 * cos(6.28318 * opd / vec3(640.0, 540.0, 455.0));
+}
 vec3 aces(vec3 x) {
   return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
 }

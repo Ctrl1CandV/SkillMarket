@@ -140,6 +140,13 @@ export function songAt(map, t) {
   };
 }
 
+// start time of the output frame that contains t. Use it for content that must change only on
+// whole frames (readouts, counters, typed text) so subframe motion blur (`render.mjs --shutter`)
+// never averages two different strings into a ghost; keep positions and colours on the continuous t.
+export function frameTime(t, fps = (typeof window !== 'undefined' && window.__video?.fps) || 30) {
+  return Math.floor(t * fps + 1e-6) / fps;
+}
+
 // register the seek entry point used by the renderer
 export function register({ duration, fps = 30, width, height, seek, meta = {} }) {
   window.__video = { duration, fps, width, height, meta };

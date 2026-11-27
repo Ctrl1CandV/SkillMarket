@@ -81,6 +81,7 @@ seek(0);
 | `hex, mixHex, rgba` | 颜色工具 |
 | `loadFonts(list)`、`FONT_STACK` | 预加载字体，失败时只警告；CSS 后备字体栈 |
 | `register({...})` | 注册 `window.__video` 和 `window.__seek` |
+| `frameTime(t, fps?)` | t 所在输出帧的起始时间（fps 默认取 `register` 的值）；读数、计数和逐字文字用它取值，开 `--shutter` 运动模糊时不叠重影 |
 | `songAt(map, t)` | 歌曲 t 秒处的拍、小节及相位，所在段落和段内进度，响度、低频、高频，低频重音 `kick`、高频 `snap`（取自 `accents`，约每小节一次），正在唱的那句 `line`。`map` 来自 `songmap.js` |
 | `envAt(curve, fps, t)`、`pulse(hits, t, decay, minStrength)` | 读逐帧曲线；最近一次击打后衰减的脉冲 |
 
@@ -144,7 +145,7 @@ seek(0);
 
 | 名称 | 用途 |
 |---|---|
-| `shader(w, h, frag, {scale, uniforms, sdf})` → `{canvas, draw(t, extra)}` | 全屏片元着色器。默认注入 `t`、`res`、输出 `o` 及 `hash`、`noise`、`fbm`；传 **`sdf: true`** 时额外注入 3D 光线步进与光学函数（`rot2`、`smin`、`sdSphere`、`sdRoundBox`、`sdTorus`、`sdCapsule`、`opRep`、`thinFilm`、`aces`、`toSrgb`）。`extra` 的每个键成为一个 `float` 或 `vecN` uniform（勿与预定义名冲突），缺席帧自动置 0。示例见[着色器层](drawing.md#着色器层)与[重装绚丽视效指南](spectacle-3d.md) |
+| `shader(w, h, frag, {scale, uniforms, sdf})` → `{canvas, draw(t, extra)}` | 全屏片元着色器。默认注入 `t`、`res`、输出 `o` 及 `hash`、`noise`、`fbm`；传 **`sdf: true`** 时额外注入 3D 光线步进与光学函数（`rot2`、`smin`、`sdSphere`、`sdRoundBox`、`sdTorus`、`sdCapsule`、`opRep`、`thinFilm`（风格化的 cos 虹彩调色）、`thinFilmRGB(nm, cosTheta, ior)`（按 640/540/455 nm 三个波长算的物理薄膜干涉反射率，像真实肥皂膜、油膜和阳极氧化）、`aces`、`toSrgb`）。`extra` 的每个键成为一个 `float` 或 `vecN` uniform（勿与预定义名冲突），缺席帧自动置 0。示例见[着色器层](drawing.md#着色器层)与[重装绚丽视效指南](spectacle-3d.md) |
 
 ## sound.js
 
@@ -168,7 +169,7 @@ seek(0);
 |---|---|---|
 | `cut.mjs` | `edit.json final.mp4` | 静帧、已有镜头和可选成品音轨，按剪辑单出 MP4 |
 | `captions.mjs` | `source.srt cues.mjs [--from a --to b] [--no-overlap] [--allow-draft]` | 把已核对的定时字幕转为场景模块；自动拦截未校对的 `*.draft.srt` 与 `(repeated, check by ear)` 占位词，MV 单槽字幕加 `--no-overlap` 拦截叠句，见[字幕示例](timed-text.md) |
-| `render.mjs` | `page stills <dir> t…` / `sheet <jpg> [--every s] [--times a,b] [--cols n] [--w px] [--still s]` / `strip <jpg> --at t… [--offsets f…]` / `video <out.webm\|.mp4> [--draft] [--scale 0.5] [--fps n] [--crf n] [--from a --to b] [--audio track] [--srt subs.srt] [--mux out]` | `--draft` 以 `960×540@15fps` 快渲预览（保持 `1920×1080` 场景坐标不变，严禁用于最终交付）；`--srt` 在合入 MP4 时封装 `mov_text` 可开关软字幕轨 |
+| `render.mjs` | `page stills <dir> t…` / `sheet <jpg> [--every s] [--times a,b] [--cols n] [--w px] [--still s]` / `strip <jpg> --at t… [--offsets f…]` / `video <out.webm\|.mp4> [--draft] [--scale 0.5] [--fps n] [--crf n] [--shutter 16 [--angle 180]] [--from a --to b] [--audio track] [--srt subs.srt] [--mux out]` | `--draft` 以 `960×540@15fps` 快渲预览（保持 `1920×1080` 场景坐标不变，严禁用于最终交付）；`--shutter k` 每帧拍 k 个子帧、取前 k·angle/360 个平均，得到只向后看的运动模糊（见[运动模糊](motion.md#运动模糊60fps-快镜)），采集时间约乘 k；`--srt` 在合入 MP4 时封装 `mov_text` 可开关软字幕轨 |
 | `audio.mjs` | `page score\|- out.webm [--vo dir] [--srt out.srt] [--stems] [--target -16] [--wav out.wav]` | `score` 传 `'-'` 时无需乐谱页，直接按场景 `meta.cues` 干声与 `meta.sfx`（支持 `uiClick`/`click`/`swipe`/`glass`/`epiano`/`tick`/`pop`/`pluck`/`chime`/`thud`/`whoosh`/`glide`）合成 `-16 LUFS` 音轨；`--srt` 导出对齐字幕文件 |
 | `mixcheck.mjs` | `page score out.png [--vo dir] [--from a --to b]` | 各轨瞬时响度曲线 + 事件线 |
 | `audiocheck.mjs` | `media page out.png [--from a --to b] [--scene-offset s]` | 从成片解码，画频谱、包络和事件线 |

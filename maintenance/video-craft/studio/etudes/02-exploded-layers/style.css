@@ -1,0 +1,45 @@
+html, body { margin: 0; background: #000; }
+#stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; perspective: 2600px; perspective-origin: 50% 46%;
+  background: #121418; font-family: 'Inter', sans-serif; }
+#void { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 52%, #20242B 0%, #121418 62%, #0B0C0F 100%); }
+/* editor chrome */
+.chrome { position: absolute; }
+#topbar { left: 0; top: 0; width: 1920px; height: 56px; background: #1B1E23; border-bottom: 1px solid #262A31; }
+#topbar .lights { position: absolute; left: 26px; top: 21px; display: flex; gap: 9px; }
+#topbar .lights i { width: 13px; height: 13px; border-radius: 50%; display: block; }
+#topbar .ttl { position: absolute; left: 0; right: 0; top: 18px; text-align: center; font: 500 17px/1 'JetBrains Mono', monospace; color: #8E949D; letter-spacing: 0.02em; }
+#topbar .share { position: absolute; right: 22px; top: 12px; padding: 8px 18px; border-radius: 8px; background: #2A2F37; color: #E7E9EC; font: 600 15px/1 'Inter'; }
+#tools { left: 0; top: 56px; width: 64px; height: 980px; background: #17191D; border-right: 1px solid #23262C; }
+#tools svg { display: block; margin: 22px auto 0; }
+#panel { left: 1580px; top: 56px; width: 340px; height: 980px; background: #17191D; border-left: 1px solid #23262C; }
+#panel .hd { position: absolute; left: 24px; top: 26px; font: 600 19px/1 'Inter'; color: #E7E9EC; }
+#panel .hd b { font: 500 15px/1 'JetBrains Mono'; color: #6D737C; margin-left: 10px; }
+.row { position: absolute; left: 12px; width: 316px; height: 42px; border-radius: 8px; display: flex; align-items: center; font: 500 17px/1 'Inter'; color: #C9CDD3; }
+.row i { width: 11px; height: 11px; border-radius: 3px; margin: 0 14px 0 16px; }
+.row .eye { margin-left: auto; margin-right: 16px; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid #5D636C; }
+.slider { position: absolute; left: 24px; width: 292px; font: 500 15px/1 'Inter'; color: #8E949D; }
+.slider .track { margin-top: 12px; height: 4px; border-radius: 2px; background: #2A2E35; position: relative; }
+.slider .fill { position: absolute; left: 0; top: 0; height: 4px; border-radius: 2px; background: #4C8DFF; }
+.slider .knob { position: absolute; top: -6px; width: 16px; height: 16px; border-radius: 50%; background: #E7E9EC; margin-left: -8px; }
+#statusbar { left: 0; top: 1036px; width: 1920px; height: 44px; background: #1B1E23; border-top: 1px solid #262A31; font: 500 15px/44px 'JetBrains Mono'; color: #6D737C; padding-left: 86px; box-sizing: border-box; }
+#abLabel { position: absolute; left: 222px; top: 136px; font: 500 15px/1 'JetBrains Mono'; color: #6D737C; letter-spacing: 0.04em; }
+/* artboard + layers */
+#board { position: absolute; left: 0; top: 0; width: 1200px; height: 750px; transform-style: preserve-3d; transform-origin: 50% 50%; }
+.layer { position: absolute; inset: 0; transform-style: preserve-3d; }
+.layer .art { position: absolute; inset: 0; }
+.layer .art svg { position: absolute; inset: 0; overflow: visible; }
+.layer .glass { position: absolute; inset: 0; border: 1.5px solid rgba(255, 255, 255, 0.5); background: rgba(255, 255, 255, 0.03); border-radius: 3px; }
+.layer .edge { position: absolute; inset: 0; border: 1.5px solid rgba(255, 255, 255, 0.18); border-radius: 3px; transform: translateZ(-9px); }
+.mk { position: absolute; width: 2px; height: 2px; }
+.sel { position: absolute; border: 2px solid #4C8DFF; }
+.sel i { position: absolute; width: 10px; height: 10px; background: #fff; border: 2px solid #4C8DFF; box-sizing: border-box; }
+/* overlays */
+#labels { position: absolute; inset: 0; pointer-events: none; }
+.lab { position: absolute; display: flex; align-items: center; gap: 14px; white-space: nowrap; }
+.lab .n { font: 500 16px/1 'JetBrains Mono'; color: #7C838D; letter-spacing: 0.1em; }
+.lab .zh { font: 400 22px/1 'Noto Serif SC', serif; color: #E7E9EC; letter-spacing: 0.08em; }
+.lab .en { font: 500 15px/1 'JetBrains Mono'; color: #8E949D; letter-spacing: 0.12em; text-transform: uppercase; }
+#leaders { position: absolute; inset: 0; pointer-events: none; }
+.cur { position: absolute; left: 0; top: 0; pointer-events: none; }
+.cur .tag { position: absolute; left: 22px; top: 26px; padding: 6px 10px; border-radius: 7px; font: 600 15px/1 'Inter'; color: #fff; white-space: nowrap; }
+#grain { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; opacity: 0.35; }

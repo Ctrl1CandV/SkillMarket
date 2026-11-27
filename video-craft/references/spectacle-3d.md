@@ -112,7 +112,7 @@ seek(0);
 
 ## 四、`kit/shader.js` `{ sdf: true }` 光线步进奇观速查
 
-需要做液态铬水银融合、全屏折射水晶隧道、声波干涉场等逐像素三维奇观时，开启 `{ sdf: true }` 即可直接调用内建的 `rot2`、`smin`、`sdSphere`、`sdRoundBox`、`sdTorus`、`sdCapsule`、`opRep`、`thinFilm`、`aces` 与 `toSrgb`（自己的变量不要与这些函数重名）：
+需要做液态铬水银融合、全屏折射水晶隧道、声波干涉场等逐像素三维奇观时，开启 `{ sdf: true }` 即可直接调用内建的 `rot2`、`smin`、`sdSphere`、`sdRoundBox`、`sdTorus`、`sdCapsule`、`opRep`、`thinFilm`、`thinFilmRGB`、`aces` 与 `toSrgb`（自己的变量不要与这些函数重名）。`thinFilm` 是风格化的 cos 虹彩调色，适合要高饱和撞色的 MV 段落；要像真实肥皂膜、油膜或阳极氧化金属，用 `thinFilmRGB(厚度nm, dot(n, v), 折射率)`，厚度用噪声在 100–900 nm 间起伏，再乘上反射到的柔光，暗处留暗：
 
 ```js
 import { shader } from '<kit>/shader.js';
