@@ -388,7 +388,7 @@ function drawAct2FloatingMath(world, t) {
     });
   }
   const kBot = seg(t, W_T.perpR - 0.25, 0.6);
-  if (kBot > 0.01) drawFormula(world, FM.geoTri, 1320, 918, { anchor: 'center', alpha: kBot, scale: 0.94 });
+  if (kBot > 0.01) drawFormula(world, FM.geoTri, 1320, 856, { anchor: 'center', alpha: kBot, scale: 0.94 });
 }
 
 const ACTS = [
@@ -448,5 +448,5 @@ const sfx = [
   { t: W_T.perpShort, kind: 'chime', note: 'A5', gain: 0.04 },
 ];
 
-register({ duration: TL.duration, fps: FPS, width: W, height: H, seek, meta: { cues: TL.cues, sfx } });
+register({ duration: TL.duration, fps: FPS, width: W, height: H, seek, meta: { cues: TL.cues, sfx }, captions: true });
 seek(0);

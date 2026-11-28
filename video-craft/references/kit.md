@@ -81,7 +81,7 @@ seek(0);
 | `rng(seed)` | 带种子的随机数（mulberry32） |
 | `hex, mixHex, rgba` | 颜色工具 |
 | `loadFonts(list)`、`FONT_STACK` | 预加载字体，失败时只警告；CSS 后备字体栈 |
-| `register({...})` | 注册 `window.__video` 和 `window.__seek` |
+| `register({...})` | 注册 `window.__video` 和 `window.__seek`；加 `captions: true`（或 `{ size, bottom, maxChars, style }`）把 `meta.cues` 烧成底部单行字幕：按逐词时间换行，逗号句号换成空格、保留问号叹号，1080p 默认 48 px、离底 81 px，元素 `#captions`，`textcheck`/`boardcheck` 都会检查。`captionChunks(cues)` 可单独拿来排字幕 |
 | `frameTime(t, fps?)` | t 所在输出帧的起始时间（fps 默认取 `register` 的值）；读数、计数和逐字文字用它取值，开 `--shutter` 运动模糊时不叠重影 |
 | `songAt(map, t)` | 歌曲 t 秒处的拍、小节及相位，所在段落和段内进度，响度、低频、高频，低频重音 `kick`、高频 `snap`（取自 `accents`，约每小节一次），正在唱的那句 `line`。`map` 来自 `songmap.js` |
 | `envAt(curve, fps, t)`、`pulse(hits, t, decay, minStrength)` | 读逐帧曲线；最近一次击打后衰减的脉冲 |
@@ -208,14 +208,14 @@ python <kit>/texgen.py assets/tex stone wood                            # 可选
 |---|---|---|
 | `cut.mjs` | `edit.json final.mp4` | 静帧、已有镜头和可选成品音轨，按剪辑单出 MP4 |
 | `captions.mjs` | `source.srt cues.mjs [--from a --to b] [--no-overlap] [--allow-draft]` | 把已核对的定时字幕转为场景模块；自动拦截未校对的 `*.draft.srt` 与 `(repeated, check by ear)` 占位词，MV 单槽字幕加 `--no-overlap` 拦截叠句，见[字幕示例](timed-text.md) |
-| `render.mjs` | `page stills <dir> t… [--scale 0.5] [--jpg] [--crop x,y,w,h]` / `sheet <jpg> [--every s] [--times a,b] [--cols n] [--w px] [--still s]` / `strip <jpg> --at t… [--offsets f…]` / `video <out.webm\|.mp4> [--draft] [--scale 0.5] [--fps n] [--crf n] [--shutter 16 [--angle 180]] [--from a --to b] [--audio track] [--srt subs.srt] [--mux out]` | `stills` 默认存 1080p PNG；给自己看图时加 `--scale 0.5 --jpg`（960 宽，一张几十 KB），查细节用 `--crop` 截 1:1 局部，不要成批读 1080p PNG（一张 1–2 MB，会撑爆模型的图片上限）；`--draft` 以 `960×540@15fps` 快渲预览（保持 `1920×1080` 场景坐标不变，严禁用于最终交付）；`--shutter k` 每帧拍 k 个子帧、取前 k·angle/360 个平均，得到只向后看的运动模糊（见[运动模糊](motion.md#运动模糊60fps-快镜)），采集时间约乘 k；`--srt` 在合入 MP4 时封装 `mov_text` 可开关软字幕轨 |
+| `render.mjs` | `page stills <dir> t… [--scale 0.5] [--jpg] [--crop x,y,w,h]` / `sheet <jpg> [--every s] [--times a,b] [--cols n] [--w px] [--still s]` / `strip <jpg> --at t… [--offsets f…]` / `video <out.webm\|.mp4> [--draft] [--scale 0.5] [--fps n] [--crf n] [--shutter 16 [--angle 180]] [--from a --to b] [--audio track] [--srt subs.srt] [--mux out]` | `stills` 默认存 1080p PNG；给自己看图时加 `--scale 0.5 --jpg`（960 宽，一张几十 KB），查细节用 `--crop` 截 1:1 局部，不要成批读 1080p PNG（一张 1–2 MB，会撑爆模型的图片上限）；`--draft` 以 `960×540@15fps` 快渲预览（保持 `1920×1080` 场景坐标不变，严禁用于最终交付）；`--shutter k` 每帧拍 k 个子帧、取前 k·angle/360 个平均，得到只向后看的运动模糊（见[运动模糊](motion.md#运动模糊60fps-快镜)），采集时间约乘 k；`--srt` 在合入 MP4 时封装 `mov_text` 可开关软字幕轨，只在用户要可开关字幕时用（抖音、B 站不显示它；讲题与科普的字幕用 `register({ captions: true })` 烧进画面） |
 | `audio.mjs` | `page score\|- out.webm [--vo dir] [--srt out.srt] [--stems] [--target -16] [--wav out.wav]` | `score` 传 `'-'` 时无需乐谱页，直接按场景 `meta.cues` 干声与 `meta.sfx`（支持 `uiClick`/`click`/`swipe`/`glass`/`epiano`/`tick`/`pop`/`pluck`/`chime`/`thud`/`whoosh`/`glide`）合成 `-16 LUFS` 音轨；`--srt` 导出对齐字幕文件 |
 | `mixcheck.mjs` | `page score out.png [--vo dir] [--from a --to b]` | 各轨瞬时响度曲线 + 事件线 |
 | `audiocheck.mjs` | `media page out.png [--from a --to b] [--scene-offset s]` | 从成片解码，画频谱、包络和事件线 |
 | `vo.mjs` | `dir out.js` | 量配音片段长度，写成可 import 的模块 |
 | `songmap.py` | `song.m4a out/song [--lyrics] [--language en] [--bpm n] [--device auto\|cuda\|cpu]` | 歌曲地图：拍点、小节、段落、重击、能量曲线、带时间的歌词；显卡繁忙时自动切 CPU `int8` 转写 |
 | `shotlist.py` | `film.mp4 [--mode general\|lesson\|mv\|promo] [--song songmap.json [--offset T0]] [--json out.json]` | 成片镜头表：`--mode lesson` 采用局部 `8×4` 网格动态感知与 4.5 秒阅读静止阈值；`--song` 识别唱词乐句起音切镜（`vocal_onset`）并预警重复乐段的画面雷同 |
-| `narrate.py` | `cues.json voice-dir [--voice teacher] [--style auto\|lesson\|free] [--takes 2] [--engine voxcpm\|edge] [--device auto\|cuda\|cpu] [--force-gpu]` | 逐句旁白 WAV + `vo.js` + 逐词时间戳 `words.json`/`words.js`；内置讲稿口语流畅度门禁（拦截三四字蹦词腔、分号排比、顿号报数与 AI 报幕套话，退出码 `2`）与显卡负载护栏（占用 ≥75% 或空闲显存 <4GB 时退出码 `3`，可改传 `--device cpu` 或 `--engine edge`），见[人声](voice.md) |
+| `narrate.py` | `cues.json voice-dir [--voice teacher] [--style auto\|lesson\|free] [--takes 2] [--engine voxcpm\|edge] [--device auto\|cuda\|cpu] [--force-gpu] [--readings-checked]` | 逐句旁白 WAV + `vo.js` + 逐词时间戳 `words.json`/`words.js`；内置讲稿口语流畅度门禁（拦截三四字蹦词腔、分号排比、顿号报数与 AI 报幕套话，退出码 `2`）、多音字门禁（列出“第一行”“一模一样”“长出来”这类常被读错的字和该读的音，退出码 `2`，逐处改写或确认后加 `--readings-checked`）与显卡负载护栏（占用 ≥75% 或空闲显存 <4GB 时退出码 `3`，可改传 `--device cpu` 或 `--engine edge`），见[人声](voice.md) |
 | `boardcheck.mjs` | `page [--every 3] [--times a,b] [--margin 48] [--min-px 18] [--max-formulas 3] [--min-active 0.008]` | 版式无偏置的几何与视觉密度体检：检测同屏展示公式堆积（`formula_crowding`）、文字公式重叠、无底衬实线穿字（`line_crosses_label`，自动豁免带底色遮罩的标尺标签）、边距越界、过小字及过空帧，并对多框碎片化（`card_soup`）与稀疏草图（`low_visual_substance`）给出预警 |
 | `gpu.py` | `[--json]` | 多次采样 `nvidia-smi` 探测显卡状态、利用率、空闲显存与 VoxCPM 安全阈值 |
 | `listen_pair.py` | `old.mp4 a0 a1 new.mp4 b0 b1 pair.wav` | 从两个版本分别取完整句子，匹配响度，输出先旧后新的 PCM 听样 |

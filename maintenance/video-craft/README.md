@@ -2,6 +2,15 @@
 
 > **跨机迁移与长期研发入口（2026-11-27）**：因原台式机显卡长期占用，后续第 4 层高阶视觉打磨与成片实测迁至 **RTX 4060 Laptop（8G 显存 + 24G 内存）** 进行。新机部署与续接请直接阅读 **[MIGRATION_4060_LAPTOP.md](MIGRATION_4060_LAPTOP.md)**、长期试炼场 **[studio/README.md](studio/README.md)** 及 60fps 标杆拆解 **[studio/benchmarks/2026-11-27-openai-showreel/DECONSTRUCTION.md](studio/benchmarks/2026-11-27-openai-showreel/DECONSTRUCTION.md)**。
 
+## 1.4.0 · 对照评测回流：讲题烧字幕、多音字门禁、产品宣传先展示真实使用（2026-11-28）
+
+来自五题对照评测（技能 cf26d11）和用户评价。
+
+1. **讲题与科普默认烧字幕**：`kit.js` 的 `register()` 新增 `captions: true | { size, bottom, maxChars, style }`，把 `meta.cues` 按逐词时间切成单行、烧在底部（1080p 48 px，`#captions`，`textcheck`/`boardcheck` 都会检查碰撞）；逗号句号换空格，保留问号叹号，`0.92`、`1,000`、`10:30` 不拆。另导出 `captionChunks(cues)`。原规定“有软字幕就不烧硬字幕”改掉：抖音、B 站不显示 MP4 里的软字幕，冰那题用户把“没有字幕”列为唯一短板。宣传、MV、片头、短片不默认加，按需求定。`stem-lesson` 打开字幕，底部公式上移 62 px 让出字幕带，逐秒 `boardcheck` 零问题。
+2. **多音字门禁**：`narrate.py` 合成前扫稿，列出约二十类常被读错的多音字和该读的音（“第一行” háng、“一模一样” mú、“长出来” zhǎng、“空隙” kòng、“弹力” tán、“单调” diào……），退出码 2，逐处改写或确认后加 `--readings-checked`。无技能组求和把“行”读成 xíng，用户说“这个错误很致命”。用当批旁白试过：无技能组求和标出 13 处，技能组求和 1 处，“进行、行驶、银行、行不通、函数到”不误报。`voice.md` 新增“多音字”一节。
+3. **产品宣传先展示真实使用**：`look.md` 原写“演示真实操作时优先正视平铺，不必强套手机外壳”，把技能组推离了手机样机，Tomo 输在这里。改成先问这一镜要观众看懂什么：手机 App 放进手机（或一眼看得出是手机的载体）里展示真实界面和操作，教具体操作、读细节时才正视平铺。SKILL.md 轨道 B 第一步、`explain-and-demo.md` 第一问同步；“勿照搬倾斜手机”改为“勿照搬倾斜角度”。
+4. **不加“隐喻先让本体站住”**：片头“护城河变声波”有偏题风险，但用户认为是鸡蛋里挑骨头，写成规则可能压制这类创意，故不写。
+
 ## 1.3.2 · 看图别读整张 1080p PNG（2026-11-28）
 
 对照评测试跑里，技能组连读 19 张 1080p PNG（共 49 MB）后被 DeepSeek 接口 550 中断，没能交付；11-26 那轮也是同样原因。`render.mjs stills` 新增 `--jpg` 与 `--crop x,y,w,h`：`--scale 0.5 --jpg` 出 960 宽预览（约 30 KB，原 PNG 约 950 KB），`--crop` 截 1:1 局部看细节；SKILL.md 两处“打开原尺寸静帧核验”与命令速查、`review.md`、`look.md`、`kit.md` 同步改为小图看整体、局部看细节。默认 PNG 输出不变（PSNR 68 dB）。

@@ -13,10 +13,10 @@
 # 1. 生成旁白与逐词时间戳（无显卡或显卡忙时加 --engine edge）
 python ../../kit/narrate.py cues.json vo/ --voice teacher --takes 2
 
-# 2. 导出 -16 LUFS 纯净人声轨与 .srt 软字幕
+# 2. 导出 -16 LUFS 纯净人声轨与字幕文件（画面里的字幕由 scene.js 的 captions: true 烧录，srt 留给平台另传）
 node ../../kit/audio.mjs index.html - out/audio.webm --vo vo/ --srt out/captions.srt
 
 # 3. 版面碰撞自检 + 1080p@30fps 高清成片渲染
 node ../../kit/boardcheck.mjs index.html --every 3
-node ../../kit/render.mjs index.html video out/pic.mp4 --audio out/audio.webm --srt out/captions.srt --mux out/final.mp4
+node ../../kit/render.mjs index.html video out/pic.mp4 --audio out/audio.webm --mux out/final.mp4
 ```

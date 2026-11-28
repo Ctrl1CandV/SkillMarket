@@ -119,6 +119,44 @@ _NUM_ROLLCALL_RE = re.compile(
 _RAW_MATH_DIGIT_RE = re.compile(r"\d+\.\d+|\d+\s*[:/÷×=<>~→-]\s*\d+")
 
 
+# Polyphones that speech engines tend to read with their more common sound. The transcript check cannot catch them:
+# faster-whisper writes the same character back. (pattern, wanted reading, safer wording)
+_POLYPHONE_RISKS = [
+    (r"(?:第\s*[\dnNmk一二三四五六七八九十两百几]+|[\dnNmk一二三四五六七八九十两几多每这那哪某整首末同])\s*行(?![为走动驶程进人星囊不得通])|行(?=[列号数首尾向])",
+     "háng", "改说“排”“横排”，如“五排六列”“第一排”"),
+    (r"长(?=[出到起满成])", "zhǎng", "改说“冒出来”“堆出来”“变成”"),
+    (r"(?<![函系指对整分小倍质奇偶个次层页位参实复向常变基算])数(?=[一出到清遍着])|数数", "shǔ", "改说“清点”“一个个点过去”"),
+    (r"(?<=[还就只才])差", "chà", "改说“还缺”“只少”"),
+    (r"单调", "dān diào", "数学里常被读成 tiáo；可改说“一直增大/一直减小”"),
+    (r"重(?=[来做写算画排拼建演跑试])", "chóng", "改说“再来一次”“重新做”"),
+    (r"还(?=[给回])", "huán", "改说“交回”“退回”"),
+    (r"量(?=[一出下了])", "liáng", "改说“测一测”“测出”"),
+    (r"种(?=[树地花菜下])|[播栽耕]种", "zhòng", "改说“栽”“播”"),
+    (r"弹(?=[力性簧奏琴起])", "tán", "物理里的“弹力”“弹性”也常被读成 dàn，可说“弹簧的拉力”并试听"),
+    (r"(?<=[很太变越])薄|薄(?=[片薄])", "báo", "改说“很细”“变细”或书面“稀薄（bó）”"),
+    (r"模(?=[样具子板])|一模一样", "mú", "改说“样子”“模具”试听"),
+    (r"(?<=[击命打猜射])中", "zhòng", "改说“打到”“猜对”"),
+    (r"率(?=[先领])|(?<=[坦草直轻])率", "shuài", "改说“先”“带领”"),
+    (r"似的", "shì de", "改说“好像……一样”"),
+    (r"空(?=[隙格白缺档闲地])", "kòng", "改说“缝隙”“间隔”"),
+    (r"(?<=[首古旧故])都|都(?=[城市会])", "dū", "改说“古城”“京城”"),
+    (r"(?<=[自列])传|传(?=记)", "zhuàn", "改说“生平”"),
+    (r"校(?=[对准正验])", "jiào", "改说“核对”“检验”"),
+    (r"相(?=[机片位貌])", "xiàng", "“相位”可说“相位角”并试听，或换说法"),
+]
+_POLYPHONE_RE = [(re.compile(p), r, h) for p, r, h in _POLYPHONE_RISKS]
+
+
+def polyphone_hits(cues: dict) -> list[str]:
+    hits = []
+    for key, line in cues.items():
+        for pat, reading, hint in _POLYPHONE_RE:
+            for m in pat.finditer(line):
+                a, b = max(0, m.start() - 6), min(len(line), m.end() + 6)
+                hits.append(f"  - [{key}] …{line[a:b]}…  「{m.group(0)}」应读 {reading} → {hint}")
+    return hits
+
+
 def _han_count(s: str) -> int:
     return len(re.findall(r"[一-鿿]", s))
 
@@ -534,6 +572,8 @@ def main():
     ap.add_argument("--style", choices=["auto", "lesson", "free"], default="auto",
                     help="prose style gate: lesson enforces smooth, natural lecturer sentences (default for teacher voice); free skips prose check")
     ap.add_argument("--allow-terse", action="store_true", help="alias for --style free (allow short commercial/poetic fragments)")
+    ap.add_argument("--readings-checked", action="store_true",
+                    help="skip the polyphone stop after you have rewritten or confirmed every flagged character")
     args = ap.parse_args()
     if args.device == "cpu":
         os.environ["CUDA_VISIBLE_DEVICES"] = ""
@@ -549,6 +589,15 @@ def main():
             "then re-run narrate.py. (For intentional short-copy ads/trailers only, pass --style free.)\n"
         )
         raise SystemExit(2)
+    if (args.language or guess_language(cues.values())) == "zh" and not args.readings_checked:
+        hits = polyphone_hits(cues)
+        if hits:
+            sys.stderr.write(
+                "Polyphone check — these characters are often read with the wrong sound, and the transcript check "
+                "cannot catch it (faster-whisper writes the same character back):\n" + "\n".join(hits)
+                + "\n\n逐处改成不会读错的说法；确认留下的都是常用词、读音不会错后，加 --readings-checked 重跑。\n"
+            )
+            raise SystemExit(2)
 
     engine = args.engine
     if not engine:
