@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>08 B · Cycles</title>
+<script type="module">
+import { cyclesPlates } from '../../../../../video-craft/kit/scene3d.js';
+import * as S from './scene.mjs';
+const dir = new URLSearchParams(location.search).get('dir') || '../../../../../../VideoCraftLab/renders/08-phone-realism/cycles/frames';
+await cyclesPlates(S, dir, import.meta.url);
+</script>

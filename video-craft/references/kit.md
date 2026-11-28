@@ -7,11 +7,12 @@
   - `lesson.js`：课程、讲题与硬核科普 SVG 引擎：支持五套开放起手色板（`ivory`/`paper`/`blueprint`/`chalk`/`slate`）与任意自定义语义主题 `resolveTheme`、离线同步 MathJax v3 公式编译（`\id{key}{expr}` 子项寻址、`role: 'label'` 图内短标豁免）、跨步弧线平滑变形 `morphFormula`、子项信号框 `highlightPart`、词级旁白时间线 `buildTimeline`、无重影分幕序列器 `actAt`、2D/3D 焦点相机、坐标系与函数曲线、工程标尺 `svgRuler`、力矢量剥离闭合 `svgMorphArrow`、极坐标轨迹扇 `svgLocusFan` 及可选具象参考模具（`svgMediaTank`/`svgStepColumns`/`svgCard`/`svgNodeBox`/`svgArray`）。详见[课程与讲题制作指南](course-and-stem.md)。
   - `stage.js`：第一档产品演示、软件界面与空间转场的纯函数调度原语（无绑定配色）：零过冲微弧线指针与定点点击波纹（`cursorAt`、`drawCursor`）、计入圆角安全内接框的无漏边穿屏相机（`throughScreen`、`cssStageTransform`、`applyStageCamera`）、两阶段原地形变与轨迹移位（`morphMoveRect`、`lerpRect`、`arcPoint`）及防跳位跳字格式化（`rollNumber`）。详见[产品宣传与软件演示](explain-and-demo.md)。
   - `stage3d.js`（+ `kit/vendor/three/` 离线 Three.js r160）：**第二档重装绚丽视效引擎**——线性浮点帧缓冲、5 级 Karis 防闪烁 HDR 泛光 + `ACESFilmic` 色调映射 + 边缘微色散后期合成器 `createStage3D`、程序化摄影棚柔光箱 `studioEnv`、动态掠光灯组 `addStudioRig`、物理材质 `pbrMaterial`（金属/钛合金/折射水晶玻璃/薄膜虹彩/清漆陶瓷/自发光灯丝）、多段平滑倒角实体 `roundedSlab`、千枚三维实例场 `instancedField` 与窄焦环绕推拉相机 `orbitCamera`。详见[第二档：重装绚丽视效指南](spectacle-3d.md)。
+  - `scene3d.js`：一份场景模块两种出图。`liveScene` 在 `stage3d` 里实时搭起来，秒级预览构图、机位和节奏；`cyclesPlates` 把同一场景经 Cycles 路径追踪渲出的线性帧接回同一条后期链。要照片级真实的镜头用后者出母带，见[下文](#scene3djs实时预览与-cycles-母带)。
   - `draw.js`：分层、噪声、光晕与 bloom、侧边羽化体积光束 `lightBeam`、预缓存幂律散景 `bokeh`、山脊剪影、视差相机、纯函数手持呼吸 `handheld`/`withHandheld`、逐渐画出的线、暗角和颗粒。
   - `graphic.js`：版面式动态设计的零件：纸面、网格、色条、角标、逐字解出的标签、大字进场、卡片、刻度圆环、波形、平面着色的 3D 形体，以及三种遮罩转场。
   - `shader.js`：把一段 GLSL 片元着色器变成一张可叠加的画布，画星云、极光、烟和液态光；传 `{ sdf: true }` 额外注入 3D 光线步进（Raymarching SDF）与薄膜虹彩/ACES 调色函数库。
   - `sound.js`：自然高频阻尼房间/大厅混响与可选磁带柔饱和混音台、合成乐器（含 FM 电钢 `epiano`、单声道泛音超低音 `subBass`、通透钟琴 `glass`）、触感界面拟音（确定性微点击 `uiClick`、空气滑擦 `swipe`）、独立侧链呼吸 `sidechain` 与人声避让 `duck`，测响度并编 Opus/WebM。
-- **Python 工具**：`gpu.py` 采样显卡利用率、空闲显存并解析本地离线模型缓存；`songmap.py` 给歌曲做地图；`shotlist.py` 给成片列镜头表并标出可疑剪辑（支持 `--mode lesson` 讲题模式与 `--song` 唱词起音/重复乐段比对）；`narrate.py` 生成旁白并导出逐词时间戳 `words.js`；`blender_bridge.py` 为本机已装 Blender 时的第二档无头渲染提供跨版本（3.6/4.2+/5.0）摄影棚、材质、AgX 泛光与 `songmap` 拍点采样桥接。需要 Python 3.9+、NumPy 和 FFmpeg。
+- **Python 工具**：`gpu.py` 采样显卡利用率、空闲显存并解析本地离线模型缓存；`songmap.py` 给歌曲做地图；`shotlist.py` 给成片列镜头表并标出可疑剪辑（支持 `--mode lesson` 讲题模式与 `--song` 唱词起音/重复乐段比对）；`narrate.py` 生成旁白并导出逐词时间戳 `words.js`；`blender_bridge.py` 为本机已装 Blender 时的第二档无头渲染提供跨版本（3.6/4.2+/5.x，5.2 LTS 实测）摄影棚、材质、AgX 泛光与 `songmap` 拍点采样桥接；`cycles_render.py` 在 Blender 里重建 `scene2blend.mjs` 导出的场景并用 Cycles 渲出线性 `.hdr` 帧；`texgen.py` 用频域噪声生成可无缝平铺的石材、拉丝、指纹污迹、木纹、墙灰、书页贴图，实时和 Cycles 两边读同一组 PNG。需要 Python 3.9+、NumPy 和 FFmpeg。
 - **Node 命令行工具**：渲染、版面碰撞检查（`boardcheck.mjs`）、出音轨。它们通过 Playwright 驱动无头 Chromium 打开场景页，逐帧调用 `__seek(t)` 截图，再交给 ffmpeg 编码。
 - 图片、录屏或其他引擎的镜头已有文件时，可单独用 `cut.mjs` 做有声动态分镜或最终组装，只依赖 Node 与带 libx264 的 FFmpeg。格式和可复制的命令见[剪辑单](editing.md)。
 
@@ -133,13 +134,47 @@ seek(0);
 | 名称 | 用途 |
 |---|---|
 | `THREE, GLTFLoader` | 直接重导出离线 `kit/vendor/three/` 模块，支持 `file://` 无映射直接加载 `.glb` |
-| `createStage3D(w, h, {fov, bg, scale, exposure, bloom, bloomThreshold, bloomRadius, dispersion, vignette, grain})` | 创建带线性浮点帧缓冲、5 级 Karis 防闪烁泛光、`ACESFilmic` 色调映射与边缘微色散的三维舞台；`seek(t)` 内调 `stage.render(t)` 后把 `stage.canvas` 画入主画布或直接挂载 |
+| `createStage3D(w, h, {fov, bg, scale, exposure, bloom, bloomThreshold, bloomRadius, dispersion, vignette, grain, dof, ao})` | 创建带线性浮点帧缓冲、5 级 Karis 防闪烁泛光、`ACESFilmic` 色调映射与边缘微色散的三维舞台；`seek(t)` 内调 `stage.render(t)` 后把 `stage.canvas` 画入主画布或直接挂载。可选后期（默认关，开了多一遍深度渲染）：`dof: {focus, fStop, sensor = 24, maxRadius = 24}` 是和 Blender/Cycles 同一模型的镜头景深（`focus` 为沿视轴的米数，每帧可改 `stage.post.dof`），微距产品镜头用 f/8–f/11 才不像微缩模型；`ao: {radius, intensity}` 是屏幕空间环境光遮蔽（`radius` 按场景尺度取，手机约 0.004、房间约 0.03），补按键缝、物体压在桌面的暗线，但从正上方看进深凹腔时遮不住，这类地方要把材质的 `envMapIntensity` 压低当烘焙遮蔽。物体设 `userData.afterPost = true`（对焦处的玻璃）会在景深和 AO 之后再画：透过它看到的背景照常虚化，它自己保持清晰，仍挡得住后面的东西、仍投影 |
 | `studioEnv(stage, panels, {domeTop, domeBottom, domeIntensity, feather})` | 在注册前**一次性**用 `PMREMGenerator.fromScene` 烘焙 HDR 摄影棚柔光箱与环灯反射环境（严禁在 `seek(t)` 里每帧调用）。`feather`（全局或单个灯板，0–0.5）让灯板边缘像柔光箱一样渐隐，并自动放大面积保持总光量；只在近镜面表面（水晶、玻璃、清漆、抛光金属，粗糙度 ≲ 0.1）上看得出差别。平整的大面反射一个灯板时会整面同时亮，要一条光带扫过就用窄条灯板 |
 | `addStudioRig(stage, {keyColor, keyIntensity, rimColor, rimIntensity, ...})` | 添加实时方向/轮廓光组，在 `seek(t)` 里调 `rig.sweep(angleRad, lift)` 让高光沿倒角流动 |
 | `pbrMaterial(presetOrOpts, overrides)` | 构建物理材质（预设起点 `'metal'` / `'titanium'` / `'glass'` / `'crystal'` / `'iridescent'` / `'ceramic'` / `'matte'` / `'emissive'`，可覆盖全部颜色与物理参数） |
 | `roundedSlab(w, h, d, {radius, bevel, segments})` | 生成多段平滑圆角与切面法线的三维实体（替代生硬直角 `BoxGeometry`） |
 | `instancedField(geo, mat, count, (i, obj, col, t, extra) => ...)` | 驱动成百上千枚三维实例随 `t` 与音乐 `kick`/`energy` 矩阵及颜色更新 |
 | `orbitCamera(camera, {target, radius, azimuth, elevation, roll, fov})` | 纯函数球面推拉、荷兰角倾斜与变焦相机控制 |
+
+## scene3d.js（实时预览与 Cycles 母带）
+
+什么时候该用 Cycles 出母带，见[第二档指南](spectacle-3d.md#五要照片级真实就用-cycles-出母带)。这里只讲接口。
+
+一个场景模块 `scene.mjs` 只写数据和纯函数，实时和 Cycles 两边读同一份，所以构图、机位、灯位、节奏在实时预览里定好，Cycles 渲出来就是同一个镜头：
+
+| 导出 | 内容 |
+|---|---|
+| `META` | `{ duration, fps, width, height }` |
+| `ENV` | `{ hdri, intensity, rotation, background, panels: [{ name, pos, target, size: [w, h], color, strength }] }`：HDRI 只管照明和反射，镜头里看到的背景是纯色 `background`；`panels` 是单面发光的矩形灯板 |
+| `POST` | 两边共用的 `createStage3D` 后期（`exposure`、`bloom`、`vignette`、`grain` 等） |
+| `MATERIALS` | `{ 名字: { color, metalness, roughness, ior, transmission, thickness, clearcoat, iridescence, map, roughnessMap, normalMap, uvScale, attenuationColor, ..., three: {…}, blender: {…} } }`，`three`/`blender` 里写只对一边生效的覆盖 |
+| `build(THREE)` | 返回 `{ nodes: [{ name, parent?, geometry?, material?, pos?, rot? }], lights: [{ name, type: 'spot', color, intensity, angle, penumbra, radius, shadowMap?, shadowRadius? }] }`；只支持聚光灯，单位米，强度按 Three.js 单位写，导出时换算成瓦 |
+| `pose(t)` | 返回 `{ camera: { pos, target, fov, focus, fStop, maxBlur }, nodes: { 名字: { pos, rot, scale } }, lights: { 名字: { pos, target, intensity } } }`，每帧调用 |
+| `THREE_EXTRAS` | 可选，只给实时那边：`ao`、`contact`（接触阴影）、`fills`（按时间手调的半球补光，充当反弹光）。拿来让预览不飘，不要拿来追 Cycles 的效果 |
+
+| 名称 | 用途 |
+|---|---|
+| `liveScene(S, sceneUrl)` | 实时页：`import * as S from './scene.mjs'; await liveScene(S, new URL('./scene.mjs', import.meta.url))`，之后照常 `render.mjs` 出静帧、联系表、`--draft` 预览或成片 |
+| `cyclesPlates(S, framesDir, base)` | Cycles 页：把 `framesDir/f_0001.hdr…` 当画面，走和实时同一条泛光、ACES、暗角、颗粒；`render.mjs` 出片时不加 `--shutter`，Cycles 帧自带 180° 运动模糊 |
+| `loadEnv`、`makeMaterials`、`buildScene`、`applyPose`、`contactShadow`、`platePlayer` | 上面两个入口的零件，自己拼页面时用 |
+
+```bash
+node <kit>/scene2blend.mjs scene.mjs out/cycles                       # → scene.json + mesh.bin
+blender -b --factory-startup --python <kit>/cycles_render.py -- --scene out/cycles --out out/cycles/frames \
+  --samples 256 --noise 0.01 --still 60,240,420                         # 先渲几张静帧核对
+blender -b --factory-startup --python <kit>/cycles_render.py -- --scene out/cycles --out out/cycles/frames \
+  --samples 256 --noise 0.01                                            # 再渲整段（或 --frames 1-240）
+node <kit>/render.mjs b.html video out/shot.mp4 --fps 60
+python <kit>/texgen.py assets/tex stone wood                            # 可选：生成可平铺贴图
+```
+
+实时那边的两个坑：VSM 阴影只认单面几何的正面，会被灯从背后照到的墙、隔板要用有厚度的盒子，不然光直接穿过去；实时玻璃写 `three: { transmission: 0, color: '#000000', fresnelAlpha: [0.03, 0.65, 3] }`，正面几乎全透、边缘更密，并自动放到景深之后再画。
 
 ## shader.js
 
@@ -183,6 +218,9 @@ seek(0);
 | `mux_original.py` | `picture.mp4 song.m4a final.mp4` | 从完整母带生成 MV，检查时长；兼容的音频格式直接复制，需 FFmpeg 与 FFprobe |
 | `textcheck.mjs` | `page [--margin 80] [--sel '#caps .cap, #lyric, #captions']` | 自动抽检常见字幕与歌词选择器边距与最小字号（`min(W,H)/30`） |
 | `montage.mjs` | `out.jpg width img…` | 几张图横排缩小 |
+| `scene2blend.mjs` | `scene.mjs out-dir [--fps n] [--duration s]` | 把 `scene3d` 场景模块的几何、材质、灯、环境和逐帧位姿导成 `scene.json` + `mesh.bin`，聚光灯强度和柔边按标定换算成 Blender 的瓦数与 `spot_blend` |
+| `cycles_render.py` | `blender -b --factory-startup --python cycles_render.py -- --scene dir --out frames [--samples 256] [--noise 0.01] [--frames a-b \| --still f1,f2] [--percent 100] [--blend out.blend]` | 在 Blender（5.2 LTS 实测）里重建场景，Cycles GPU 路径追踪 + 降噪，输出线性 `.hdr` 帧；1080p 每帧约 5 MB |
+| `texgen.py` | `out-dir [names…]` | 生成 2048² 可平铺 PBR 贴图（石材、拉丝、指纹污迹、木纹、墙灰、书页） |
 | `doctor.mjs` | — | 环境、显卡占用率与 kit Python/JS 脚本编译检查 |
 
 速度参考（软件渲染）：DOM 场景约每秒 10 帧；带 WebGL 天空的画布场景约每秒 6 帧。

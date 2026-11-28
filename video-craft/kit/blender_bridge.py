@@ -28,9 +28,15 @@ def reset_scene(width=1920, height=1080, fps=30, frame_start=1, frame_end=180):
 def pick_engine(scene, prefer="EEVEE", samples=64, device="AUTO"):
     """Select EEVEE (3.6/4.2+/5.0 safe) or CYCLES with version-agnostic sampling."""
     import bpy
-    valid = {e.identifier for e in scene.render.bl_rna.properties["engine"].enum_items}
-    if prefer.upper() == "CYCLES" and "CYCLES" in valid:
-        scene.render.engine = "CYCLES"
+    # Render engines from add-ons (Cycles) are missing from the static enum in background mode: try, don't look up.
+    def _try_engine(name):
+        try:
+            scene.render.engine = name
+            return True
+        except TypeError:
+            return False
+
+    if prefer.upper() == "CYCLES" and _try_engine("CYCLES"):
         scene.cycles.samples = int(samples)
         if hasattr(scene.cycles, "use_denoising"):
             scene.cycles.use_denoising = True
@@ -40,7 +46,7 @@ def pick_engine(scene, prefer="EEVEE", samples=64, device="AUTO"):
                 for backend in ("OPTIX", "CUDA", "HIP", "METAL", "ONEAPI"):
                     try:
                         prefs.compute_device_type = backend
-                        prefs.get_devices()
+                        prefs.refresh_devices()
                         if any(d.type == backend for d in prefs.devices):
                             for d in prefs.devices:
                                 d.use = True
@@ -53,7 +59,8 @@ def pick_engine(scene, prefer="EEVEE", samples=64, device="AUTO"):
         else:
             scene.cycles.device = "CPU"
     else:
-        scene.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in valid else "BLENDER_EEVEE"
+        if not _try_engine("BLENDER_EEVEE_NEXT"):
+            _try_engine("BLENDER_EEVEE")
         if hasattr(scene.eevee, "taa_render_samples"):
             scene.eevee.taa_render_samples = int(samples)
     return scene.render.engine
@@ -61,13 +68,19 @@ def pick_engine(scene, prefer="EEVEE", samples=64, device="AUTO"):
 
 def setup_color_and_bloom(scene, exposure=0.0, prefer_view="AgX", look="None", bloom=True, threshold=0.88, intensity=0.08):
     """Configure AgX/Filmic color management and EEVEE/Compositor bloom across Blender 3.x–5.x."""
-    views = {e.identifier for e in scene.view_settings.bl_rna.properties["view_transform"].enum_items}
-    scene.view_settings.view_transform = prefer_view if prefer_view in views else ("AgX" if "AgX" in views else "Filmic")
+    # view transforms come from OCIO at runtime (the static enum is empty in background mode): try in order
+    for view in (prefer_view, "AgX", "Filmic", "Standard"):
+        try:
+            scene.view_settings.view_transform = view
+            break
+        except TypeError:
+            continue
     scene.view_settings.exposure = float(exposure)
     if look and look != "None":
-        looks = {e.identifier for e in scene.view_settings.bl_rna.properties["look"].enum_items}
-        if look in looks:
+        try:
             scene.view_settings.look = look
+        except TypeError:
+            pass
 
     if not bloom:
         return
@@ -77,7 +90,23 @@ def setup_color_and_bloom(scene, exposure=0.0, prefer_view="AgX", look="None", b
         scene.eevee.bloom_intensity = float(intensity)
         return
 
-    # Blender 4.2+: EEVEE bloom lives in the Compositor Glare node
+    import bpy
+    if hasattr(scene, "compositing_node_group"):
+        # Blender 5.0+: the compositor is a node group with a Group Output; Glare options are input sockets
+        tree = bpy.data.node_groups.new("VC_Compositor", "CompositorNodeTree")
+        scene.compositing_node_group = tree
+        tree.interface.new_socket(name="Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+        rl = tree.nodes.new("CompositorNodeRLayers")
+        glare = tree.nodes.new("CompositorNodeGlare")
+        glare.inputs["Type"].default_value = "Bloom"
+        glare.inputs["Threshold"].default_value = float(threshold)
+        glare.inputs["Strength"].default_value = float(intensity) * 10.0
+        out = tree.nodes.new("NodeGroupOutput")
+        tree.links.new(rl.outputs["Image"], glare.inputs["Image"])
+        tree.links.new(glare.outputs["Image"], out.inputs[0])
+        return
+
+    # Blender 4.2-4.5: EEVEE bloom lives in the Compositor Glare node
     scene.use_nodes = True
     tree = scene.node_tree
     tree.nodes.clear()
@@ -126,7 +155,8 @@ def make_pbr_material(name, **props):
         for sock_name in candidates:
             if sock_name in bsdf.inputs:
                 sock = bsdf.inputs[sock_name]
-                if len( getattr(sock, "default_value", ()) ) == 4 and isinstance(val, (tuple, list)) and len(val) == 3:
+                dv = getattr(sock, "default_value", None)
+                if hasattr(dv, "__len__") and len(dv) == 4 and isinstance(val, (tuple, list)) and len(val) == 3:
                     val = (val[0], val[1], val[2], 1.0)
                 sock.default_value = val
                 break

@@ -11,8 +11,8 @@
 
 | 路线 | 适用场景 | 核心武器与优势 |
 |---|---|---|
-| **路线 A · 内建零安装 3D PBR + HDR 泛光 + SDF 光线步进（默认主力）** | 绝大多数旗舰产品亮相、流光金属/折射水晶特写、千枚三维阵列声画共振 MV、液态金属/虹彩流体奇观 | 直接使用随包内建的 **`kit/stage3d.js`**（Three.js r160 `MeshPhysicalMaterial` 金属/清漆/玻璃透射/薄膜虹彩 + 程序化摄影棚柔光箱 `studioEnv` + 5 级 Karis 防闪烁 HDR 泛光 + `ACESFilmic` 色调映射 + 边缘微色散）与 **`kit/shader.js` `{ sdf: true }`**。**无需安装外部大型软件**，天然兼容 `seek(t)`、`--draft` 秒级快渲、`songmap` 逐帧重音驱动与 2D 锐利排版合成 |
-| **路线 B · 原生 Blender 无头渲染桥（本机 `blender.available === true` 时可选）** | 用户提供了 `.blend` / 高精度 CAD 资产，或镜头确需离线路径追踪真实玻璃焦散（Cycles）、次表面散射（SSS）、刚体碰撞与流体解算 | 在 Blender 脚本中导入 **`kit/blender_bridge.py`**（自动兼容 Blender 3.6 / 4.2+ / 5.0 的 EEVEE 与 Cycles、AgX 色彩管理、Principled BSDF 节点改名及 `songmap.json` 拍点采样），经 `blender --background --python ...` 渲出纯净无字三维底片，再交由网页或 `cut.mjs` 合成 2D 标题与歌词字幕 |
+| **路线 A · 内建零安装 3D PBR + HDR 泛光 + SDF 光线步进（默认主力）** | 风格化、图形化的三维：千枚三维阵列声画共振 MV、液态金属/虹彩流体奇观、抽象材质与概念揭晓、结构拆解演示、多镜头快节奏宣传；以及所有三维镜头的构图、机位和节奏预览。画面卖点是“像真的”时走路线 B | 直接使用随包内建的 **`kit/stage3d.js`**（Three.js r160 `MeshPhysicalMaterial` 金属/清漆/玻璃透射/薄膜虹彩 + 程序化摄影棚柔光箱 `studioEnv` + 5 级 Karis 防闪烁 HDR 泛光 + `ACESFilmic` 色调映射 + 边缘微色散）与 **`kit/shader.js` `{ sdf: true }`**。**无需安装外部大型软件**，天然兼容 `seek(t)`、`--draft` 秒级快渲、`songmap` 逐帧重音驱动与 2D 锐利排版合成 |
+| **路线 B · Cycles 路径追踪母带（本机 `blender.available === true`）** | 镜头靠照片级真实打动人：产品主视觉特写（金属、玻璃、镜头模组）、透明与液体（水杯、饮料、香水瓶）、光穿过百叶、窗或玻璃落进室内；用户提供了 `.blend` / 高精度 CAD 资产；需要次表面散射、刚体与流体解算 | 用 **`kit/scene3d.js`** 写一份场景模块：路线 A 实时预览定好构图与节奏，**`scene2blend.mjs` + `cycles_render.py`** 渲出线性帧，`cyclesPlates` 接回同一条后期与 2D 排版，见[第五节](#五要照片级真实就用-cycles-出母带)。直接写 `bpy` 脚本的 MV 摄影棚可导入 **`kit/blender_bridge.py`**（自动兼容 Blender 3.6 / 4.2+ / 5.0 的 EEVEE 与 Cycles、AgX 色彩管理、Principled BSDF 节点改名及 `songmap.json` 拍点采样），经 `blender --background --python ...` 渲出纯净无字三维底片，再交由网页或 `cut.mjs` 合成 2D 标题与歌词字幕 |
 
 > **显卡占用避让闸门**：第二档的 `1920×1080` 多重采样 HDR 泛光、玻璃透射与 Blender 渲染高度依赖物理显卡。若 `doctor.mjs` 报告 `gpu.busy === true`：在线对话必须先告知用户当前显卡正忙，请用户选择**等显卡释放后全开硬件加速出母带**，或先设 `VC_SOFTWARE_GL=1` 跑 `--draft` 预览构图（切勿在未告知时用 CPU 软件渲染硬跑几十分钟的 1080p 重度三维场景）。
 
@@ -149,9 +149,30 @@ void main() {
 
 ---
 
-## 五、何时及如何桥接原生 Blender（`kit/blender_bridge.py`）
+## 五、要照片级真实，就用 Cycles 出母带
 
-当 `doctor.mjs` 显示 `blender.available === true`，且用户明确提供了 `.blend` / `.glb` 工业模型或要求离线 Cycles 焦散/刚体模拟时：
+**怎么判断**：问一句“观众会不会拿它和真东西比”。产品主视觉、玻璃和液体、室内光影这类镜头，卖的就是像真的，直接用 Cycles；风格化、图形化、抽象的三维用实时路线，它在那里又快又好。
+
+**为什么不让实时去追**：studio 第四轮用同一份场景、同一条后期，只换渲染器，做了手机产品镜头和床头水杯两组。实时版已经对齐了灯光单位、景深模型、AO、接触阴影，还手调了反弹补光和玻璃，用户看了仍是“B 比 A 好不少，A 非常糊，细节和质感差一大截”。差在光线传输本身：倒角和镜片上锐利的反射高光、镜头模组里的多次反射、玻璃折射与焦散、物体压在地面的那道暗线。这些实时路线补不回来，补也要大量手工，不值得。实时路线的时间花在它擅长的镜头上。
+
+**成本**（RTX 4060 Laptop 8 GB，1080p，256 采样，自适应阈值 0.01，OptiX 降噪）：每帧 10–13 秒，一个 8 秒 60 fps 的镜头 85–105 分钟；同一镜头实时出片约 3.5 分钟。所以：
+
+- 只把需要真实的镜头交给 Cycles，其余镜头实时出，最后一起剪；
+- 30 fps 能用就用 30 fps，时间减半；
+- 开渲前把预计时长告诉用户；渲染期间独占显卡，和配音、生图等显卡任务串行；
+- 线性 `.hdr` 帧 1080p 每帧约 5 MB，一个 8 秒 60 fps 镜头约 2.3 GB，定剪后再删。
+
+**流程**（接口见[工具包](kit.md#scene3djs实时预览与-cycles-母带)）：
+
+1. 写 `scene.mjs`：几何用 `THREE` 搭（车削、挤压、圆角盒，或加载 `.glb`），材质写物理参数，灯只用聚光灯加矩形灯板，`pose(t)` 给每帧机位、物体和灯。贴图可用 `texgen.py` 生成；HDRI 可从 Poly Haven（CC0）下载，下载前先征得用户同意，放在项目外的资源目录。
+2. 实时页 `liveScene` 出联系表和 `--draft` 预览，把构图、机位运动、光扫过的时机定下来。这一步要几秒，不要在 Cycles 上试错。
+3. `scene2blend.mjs` 导出，`cycles_render.py --still` 渲三四张关键帧，经 `cyclesPlates` 页出静帧核对亮度、焦点和材质。
+4. 渲整段，`render.mjs` 出片（不加 `--shutter`，Cycles 自带运动模糊）；字幕、标题和歌词照常在网页里叠 2D。
+5. 抽帧验收：帧数齐、`render.log` 无报错、首尾帧和光扫过的几帧逐一看过。
+
+### 直接写 `bpy` 脚本（`kit/blender_bridge.py`）
+
+用户给了 `.blend` / `.glb` 工业模型要在 Blender 里直接摆，或做拍点驱动的 MV 摄影棚时：
 
 1. 在项目构建脚本中将 `<kit>` 加入 `sys.path`，`import blender_bridge as bb`：
    - `scene = bb.reset_scene(1920, 1080, fps=30, frame_start=1, frame_end=N)`

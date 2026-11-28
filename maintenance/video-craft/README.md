@@ -2,6 +2,17 @@
 
 > **跨机迁移与长期研发入口（2026-11-27）**：因原台式机显卡长期占用，后续第 4 层高阶视觉打磨与成片实测迁至 **RTX 4060 Laptop（8G 显存 + 24G 内存）** 进行。新机部署与续接请直接阅读 **[MIGRATION_4060_LAPTOP.md](MIGRATION_4060_LAPTOP.md)**、长期试炼场 **[studio/README.md](studio/README.md)** 及 60fps 标杆拆解 **[studio/benchmarks/2026-11-27-openai-showreel/DECONSTRUCTION.md](studio/benchmarks/2026-11-27-openai-showreel/DECONSTRUCTION.md)**。
 
+## 1.2.3 · studio 第四轮回流：要照片级真实就用 Cycles 出母带（2026-11-28）
+
+第四轮把 07 那种“太假”的主体用三维重做（`studio/etudes/08` 手机产品镜头、`09` 床头水杯），同一份场景、同一条后期，只换渲染器：A 是 Three.js 实时，B 是 Blender Cycles 路径追踪，过程见 [studio/JOURNAL.md](studio/JOURNAL.md)。用户看片：两组都选 B，“A 非常糊，细节和质感也差一大截”；并明确要求，需要尽可能真实的场景直接用 Cycles，不必让 Three.js 去逼近。
+
+1. **路线按“卖不卖照片级真实”分**：`spectacle-3d.md` 路线表改写，第五节改为“要照片级真实，就用 Cycles 出母带”（怎么判断、为什么不让实时去追、4060 上每帧 10–13 秒的成本与排期、五步流程）；`SKILL.md` 第二档说明同步。
+2. **管线进 kit**：studio 里验证过的一份场景两种出图管线升为 `scene3d.js`（`liveScene` 实时预览、`cyclesPlates` 回放 Cycles 帧）、`scenemath.mjs`、`scene2blend.mjs`、`cycles_render.py`、`texgen.py`，`kit.md` 新增接口一节。搬家只改路径与命名，前后输出逐字节一致。
+3. **本轮顺带修的工具层**：`stage3d.js` 的 `dof` 与 `ao`（和 Cycles 同一模型的景深、屏幕空间 AO）、`userData.afterPost`（对焦处的玻璃在景深之后再画）；`blender_bridge.py` 第一次在真 Blender 5.2 上跑，修了 5.x 合成器节点组、后台模式 Cycles 静默退成 EEVEE、AgX 退成 Filmic、浮点材质参数报错四处。
+4. **自检**：`evals/check-phase2-kit.mjs` 新增第 7 组（灯板基、场景导出、聚光灯瓦数与柔边换算、Python 脚本可编译），7 组全过。
+
+已知问题：实时景深在大虚化半径下有颗粒和亮边毛刺，原因和修法记在 JOURNAL，下轮做实时风格化镜头时修。
+
 ## 1.2.2 · studio 第三轮回流：质感先行、能连就连（2026-11-27）
 
 第三轮做了三支练习曲（`studio/etudes/05`–`07`）：钛与水晶产品镜头、LED 墙变粒子海、CC BY 民谣 MV 片段，过程见 [studio/JOURNAL.md](studio/JOURNAL.md)。用户看片的结论：

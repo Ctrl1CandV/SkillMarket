@@ -1,12 +1,12 @@
-// Zero-GPU verification suite for video-craft 1.2.0 (Track B engines, QA tools, and doc links).
+// Zero-GPU verification suite for video-craft 1.2.3 (Track B engines, scene3d → Cycles pipeline, QA tools, and doc links).
 // Runs pure Node math checks, CPU OfflineAudioContext synthesis, Software-GL single-frame determinism,
 // textcheck #lyric auto-detection, shotlist.py vocal-onset & returning-section flags, and Markdown link checks.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { arcPoint, cursorAt, morphMoveRect, rollNumber, throughScreen, cssStageTransform } from '../../../video-craft/kit/stage.js';
 
@@ -68,7 +68,7 @@ const kitRoot = join(skillRoot, 'kit');
   const mm = morphMoveRect({ x: 100, y: 100, w: 200, h: 60 }, { x: 800, y: 400, w: 300, h: 80 }, 1, 0, { midW: 260, midH: 70 });
   assert.equal(mm.w, 260); assert.equal(mm.h, 70);
   assert.equal(rollNumber(0, 1250, 0.5, { prefix: '¥' }), '¥625');
-  console.log('PASS [1/6]: stage.js geometry, zero-overshoot cursor, pinned ripple & rounded bezel clearance');
+  console.log('PASS [1/7]: stage.js geometry, zero-overshoot cursor, pinned ripple & rounded bezel clearance');
 }
 
 // ---- 2. Markdown relative link Integrity across video-craft/ ----
@@ -89,7 +89,7 @@ const kitRoot = join(skillRoot, 'kit');
     }
   }
   assert.deepEqual(broken, [], `Broken Markdown links:\n${broken.join('\n')}`);
-  console.log(`PASS [2/6]: ${mdFiles.length} Markdown files verified with 0 broken relative links`);
+  console.log(`PASS [2/7]: ${mdFiles.length} Markdown files verified with 0 broken relative links`);
 }
 
 // ---- 3. CPU OfflineAudioContext + Software-GL Canvas/DOM checks ----
@@ -174,7 +174,7 @@ try {
   assert.equal(aPromo.status, 0, aPromo.stderr);
   const promoRes = JSON.parse(aPromo.stdout.trim().split(/\r?\n/).pop());
   assert(promoRes.lufs >= -17.0 && promoRes.lufs <= -15.5 && promoRes.peak <= -1.4, `Unexpected promo audio stats: ${JSON.stringify(promoRes)}`);
-  console.log(`PASS [3/6]: sound.js & audio.mjs CPU synthesis verified (new instruments LUFS=${mix1.lufs}/peak=${mix1.peak}, promo LUFS=${promoRes.lufs}/peak=${promoRes.peak})`);
+  console.log(`PASS [3/7]: sound.js & audio.mjs CPU synthesis verified (new instruments LUFS=${mix1.lufs}/peak=${mix1.peak}, promo LUFS=${promoRes.lufs}/peak=${promoRes.peak})`);
 
   // 4. textcheck.mjs vertical 9:16 #lyric auto-detection + Software-GL out-of-order seek determinism
   const tc = spawnSync(process.execPath, [join(kitRoot, 'textcheck.mjs'), sceneHtml], { encoding: 'utf8', env, windowsHide: true });
@@ -198,7 +198,7 @@ try {
   `;
   const sp = spawnSync(process.execPath, ['--input-type=module', '-e', seekProbe], { encoding: 'utf8', env, windowsHide: true });
   assert.equal(sp.status, 0, sp.stderr);
-  console.log('PASS [4/6]: textcheck.mjs 9:16 #lyric auto-check & Software-GL out-of-order seek determinism verified');
+  console.log('PASS [4/7]: textcheck.mjs 9:16 #lyric auto-check & Software-GL out-of-order seek determinism verified');
 
   // 4b. Tier-2 stage3d.js (Three.js PBR + studioEnv + HDR Bloom + ACES + dispersion) & shader.js { sdf: true } under Software-GL
   const tier2Html = join(tmp, 'tier2.html');
@@ -272,7 +272,7 @@ try {
   `;
   const t2 = spawnSync(process.execPath, ['--input-type=module', '-e', tier2Probe], { encoding: 'utf8', env, windowsHide: true });
   assert.equal(t2.status, 0, t2.stderr);
-  console.log('PASS [5/6]: Tier-2 stage3d.js (PBR + studioEnv + HDR Bloom + ACES) & shader.js { sdf: true } verified');
+  console.log('PASS [5/7]: Tier-2 stage3d.js (PBR + studioEnv + HDR Bloom + ACES) & shader.js { sdf: true } verified');
 
   // 5. shotlist.py vocal-onset recognition & returning-section identical-visual warning (CPU ffmpeg synthetic clip)
   const pyExe = process.env.VC_PYTHON || 'C:\\Users\\11487\\.conda\\envs\\skillmarket\\python.exe';
@@ -312,7 +312,41 @@ try {
   const bbProbe = `import sys; sys.path.insert(0, ${JSON.stringify(kitRoot)}); import blender_bridge as bb; r1 = bb.sample_songmap_frames(${JSON.stringify(songJson)}, fps=30, duration=1.0); r2 = bb.sample_songmap_frames(${JSON.stringify(realSongMap)}, fps=30, duration=2.0); assert len(r1) == 30 and len(r2) == 60 and max(x['energy'] for x in r2) > 0`;
   const bb = spawnSync(pyExe, ['-c', bbProbe], { encoding: 'utf8', env, windowsHide: true });
   assert.equal(bb.status, 0, bb.stderr);
-  console.log('PASS [6/6]: shotlist.py vocal-onset/returning-section & blender_bridge.py songmap sampling verified');
+  console.log('PASS [6/7]: shotlist.py vocal-onset/returning-section & blender_bridge.py songmap sampling verified');
+
+  // 7. scene3d pipeline (CPU only): shared light-panel math, scene2blend.mjs export & unit conversion, Python scripts compile
+  const { panelBasis, SPOT_W_PER_UNIT } = await import(pathToFileURL(join(kitRoot, 'scenemath.mjs')).href);
+  const b = panelBasis([0, 2, 1], [0, 0, 0]);
+  const dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+  assert(Math.abs(dot(b.n, b.x)) < 1e-9 && Math.abs(dot(b.n, b.y)) < 1e-9 && Math.abs(dot(b.x, b.y)) < 1e-9, 'panelBasis must be orthogonal');
+  assert(dot(b.n, [0, -2, -1]) > 0, 'panel normal must face its target');
+  const sceneDir = join(tmp, 'scene3d');
+  mkdirSync(sceneDir, { recursive: true });
+  writeFileSync(join(sceneDir, 'scene.mjs'), `
+export const META = { duration: 2 / 60, fps: 60, width: 64, height: 36 };
+export const POST = { exposure: 1 };
+export const ENV = { intensity: 0.5, background: '#000000', panels: [{ name: 'P', pos: [0, 2, 1], target: [0, 0, 0], size: [1, 0.5], strength: 3 }] };
+export const MATERIALS = { m: { color: '#cccccc', roughness: 0.5 } };
+export function build(THREE) {
+  return { nodes: [{ name: 'Box', geometry: new THREE.BoxGeometry(1, 1, 1), material: 'm' }],
+    lights: [{ name: 'Key', type: 'spot', intensity: 4, angle: 0.5, penumbra: 0.3 }] };
+}
+export function pose(t) { return { camera: { pos: [0, 1, 3], target: [0, 0, 0], fov: 30 }, nodes: { Box: { rot: [0, t, 0] } }, lights: { Key: { pos: [2, 2, 2], target: [0, 0, 0] } } }; }
+`, 'utf8');
+  const ex = spawnSync(process.execPath, [join(kitRoot, 'scene2blend.mjs'), join(sceneDir, 'scene.mjs'), join(sceneDir, 'out')], { encoding: 'utf8', env, windowsHide: true });
+  assert.equal(ex.status, 0, ex.stderr);
+  const sj = JSON.parse(readFileSync(join(sceneDir, 'out', 'scene.json'), 'utf8'));
+  assert.equal(sj.frames.length, 2);
+  assert(Math.abs(sj.lights[0].power - 4 * SPOT_W_PER_UNIT) < 1e-9, 'spot power must be intensity x 4pi W');
+  const blend = (Math.cos(0.5 * 0.7) - Math.cos(0.5)) / (1 - Math.cos(0.5));
+  assert(Math.abs(sj.lights[0].blend - blend) < 1e-9, `penumbra 0.3 must map to cos-space spot_blend ${blend}, got ${sj.lights[0].blend}`);
+  const m = sj.nodes.find((n) => n.name === 'Box').mesh;
+  assert.equal(readFileSync(join(sceneDir, 'out', 'mesh.bin')).length, m.idx + m.icount * 4, 'mesh.bin must end right after the last index buffer');
+  for (const py of ['cycles_render.py', 'texgen.py']) {
+    const pc = spawnSync(pyExe, ['-m', 'py_compile', join(kitRoot, py)], { encoding: 'utf8', env, windowsHide: true });
+    assert.equal(pc.status, 0, `${py}: ${pc.stderr}`);
+  }
+  console.log('PASS [7/7]: scene3d pipeline (panel math, scene2blend export, spot W & blend conversion, Cycles/texgen scripts compile) verified');
 } finally {
   rmSync(tmp, { recursive: true, force: true });
 }

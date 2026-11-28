@@ -153,6 +153,139 @@ void main() {
   gl_FragColor = vec4(srgb, 1.0);
 }`;
 
+// Optional thin-lens depth of field: scatter-as-gather disc blur driven by a separate depth pass.
+// CoC radius in px = uK * |d - focus| / d (uK from focal length, f-stop and sensor height), capped at uMaxR.
+const DOF_FRAG = /* glsl */ `
+precision highp float;
+varying vec2 vUv;
+uniform sampler2D tColor;
+uniform sampler2D tDepth;
+uniform vec2 uTexel;
+uniform float uNear;
+uniform float uFar;
+uniform float uFocus;
+uniform float uK;
+uniform float uMaxR;
+
+float viewDist(vec2 uv) {
+  float z = texture2D(tDepth, uv).x * 2.0 - 1.0;
+  return (2.0 * uNear * uFar) / (uFar + uNear - z * (uFar - uNear));
+}
+float cocR(float d) { return min(uMaxR, uK * abs(d - uFocus) / max(d, 1e-4)); }
+float hash12(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+
+void main() {
+  float d0 = viewDist(vUv);
+  float c0 = cocR(d0);
+  // Monte Carlo over the uMaxR disc: each pixel spreads its light over pi*c^2, each tap stands for uMaxR^2/TAPS*pi px
+  const int TAPS = 80;
+  float tapArea = uMaxR * uMaxR / float(TAPS);
+  float wsum = 1.0 / (3.14159265 * max(c0 * c0, 0.25));
+  vec3 acc = texture2D(tColor, vUv).rgb * wsum;
+  float rot = hash12(gl_FragCoord.xy) * 6.2831853;
+  for (int i = 0; i < TAPS; i++) {
+    float fi = float(i) + 0.5;
+    float r = sqrt(fi / float(TAPS)) * uMaxR;
+    float a = fi * 2.39996323 + rot;
+    vec2 uv = vUv + vec2(cos(a), sin(a)) * r * uTexel;
+    float ds = viewDist(uv);
+    float cs = cocR(ds);
+    // a farther sample may only spread as far as this pixel's own blur (keeps sharp foreground edges clean)
+    float reach = ds > d0 ? min(cs, c0) : cs;
+    float w = clamp(reach - r + 1.0, 0.0, 1.0) * tapArea / max(cs * cs, 0.25);
+    acc += texture2D(tColor, uv).rgb * w;
+    wsum += w;
+  }
+  gl_FragColor = vec4(acc / wsum, 1.0);
+}`;
+
+// Optional screen-space ambient occlusion from the same depth pre-pass (rasteriser stand-in for path-traced occlusion:
+// cavities, button seams, contact lines). Normals are rebuilt from depth; result is blurred depth-aware, then multiplied in.
+const AO_FRAG = /* glsl */ `
+precision highp float;
+varying vec2 vUv;
+uniform sampler2D tDepth;
+uniform vec2 uTexel;
+uniform float uNear;
+uniform float uFar;
+uniform vec2 uTanHalf;
+uniform float uRadius;
+uniform float uSeed;
+
+float viewDist(vec2 uv) {
+  float z = texture2D(tDepth, uv).x * 2.0 - 1.0;
+  return (2.0 * uNear * uFar) / (uFar + uNear - z * (uFar - uNear));
+}
+vec3 viewPos(vec2 uv) {
+  float d = viewDist(uv);
+  return vec3((uv * 2.0 - 1.0) * uTanHalf * d, -d);
+}
+float hash12(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+void main() {
+  float raw = texture2D(tDepth, vUv).x;
+  if (raw >= 1.0) { gl_FragColor = vec4(1.0); return; }
+  vec3 p = viewPos(vUv);
+  vec3 px1 = viewPos(vUv + vec2(uTexel.x, 0.0)) - p, px0 = p - viewPos(vUv - vec2(uTexel.x, 0.0));
+  vec3 py1 = viewPos(vUv + vec2(0.0, uTexel.y)) - p, py0 = p - viewPos(vUv - vec2(0.0, uTexel.y));
+  vec3 dx = abs(px1.z) < abs(px0.z) ? px1 : px0;
+  vec3 dy = abs(py1.z) < abs(py0.z) ? py1 : py0;
+  vec3 n = normalize(cross(dx, dy));
+  if (dot(n, -p) < 0.0) n = -n;
+  vec3 t = normalize(cross(n, abs(n.y) < 0.99 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0)));
+  vec3 b = cross(n, t);
+  float rot = hash12(gl_FragCoord.xy + uSeed) * 6.2831853;
+  float occ = 0.0;
+  const int N = 24;
+  for (int i = 0; i < N; i++) {
+    float fi = float(i) + 0.5;
+    float r = uRadius * mix(0.08, 1.0, pow(fi / float(N), 1.6));
+    float a = fi * 2.39996323 + rot;
+    float cz = 1.0 - fi / float(N);                       // cosine-ish spread toward the normal
+    vec3 dir = normalize(t * cos(a) * sqrt(1.0 - cz * cz) + b * sin(a) * sqrt(1.0 - cz * cz) + n * max(cz, 0.15));
+    vec3 s = p + dir * r;
+    vec2 suv = (s.xy / -s.z) / uTanHalf * 0.5 + 0.5;
+    if (suv.x < 0.0 || suv.y < 0.0 || suv.x > 1.0 || suv.y > 1.0) continue;
+    float sceneD = viewDist(suv);
+    float diff = -s.z - sceneD;                            // > 0: geometry in front of the sample point
+    occ += step(0.02 * r, diff) * smoothstep(0.0, 1.0, r / max(diff, 1e-6) * 0.6);
+  }
+  gl_FragColor = vec4(vec3(1.0 - occ / float(N)), 1.0);
+}`;
+
+const AO_BLUR_APPLY_FRAG = /* glsl */ `
+precision highp float;
+varying vec2 vUv;
+uniform sampler2D tColor;
+uniform sampler2D tAO;
+uniform sampler2D tDepth;
+uniform vec2 uTexel;
+uniform float uNear;
+uniform float uFar;
+uniform float uIntensity;
+float viewDist(vec2 uv) {
+  float z = texture2D(tDepth, uv).x * 2.0 - 1.0;
+  return (2.0 * uNear * uFar) / (uFar + uNear - z * (uFar - uNear));
+}
+void main() {
+  float d0 = viewDist(vUv);
+  float s = 0.0, w = 0.0;
+  for (int y = -3; y <= 3; y++) for (int x = -3; x <= 3; x++) {
+    vec2 uv = vUv + vec2(float(x), float(y)) * uTexel * 2.0;
+    float k = exp(-abs(viewDist(uv) - d0) / (0.02 * d0)) * exp(-float(x * x + y * y) / 12.0);
+    s += texture2D(tAO, uv).r * k; w += k;
+  }
+  float ao = mix(1.0, s / max(w, 1e-5), uIntensity);
+  gl_FragColor = vec4(texture2D(tColor, vUv).rgb * ao, 1.0);
+}`;
+
 function makePostPass(frag, uniforms) {
   return new THREE.ShaderMaterial({
     vertexShader: QUAD_VERT,
@@ -182,6 +315,8 @@ export function createStage3D(width = 1920, height = 1080, {
   dispersion = 0.0,
   vignette = 0.2,
   grain = 0.02,
+  dof = null,
+  ao = null,
 } = {}) {
   const dprCap = typeof window !== 'undefined' && window.devicePixelRatio ? Math.min(1, window.devicePixelRatio) : 1;
   const renderScale = Math.max(0.2, Math.min(2, scale ?? dprCap));
@@ -268,19 +403,132 @@ export function createStage3D(width = 1920, height = 1080, {
     uSeed: { value: 0 },
   });
 
-  const post = { exposure, bloom, bloomThreshold, bloomKnee, bloomRadius, bloomClamp, dispersion, vignette, grain };
+  // dof: null (off) or { focus: metres to the focal plane, fStop: 2.8, sensor: 24 (mm, vertical), maxRadius: 24 (px at 1080p), unit: 1 (metres per scene unit) }
+  // ao:  null (off) or { radius: scene units (e.g. 0.004 for a phone, 0.3 for a room), intensity: 0..1 }
+  const post = { exposure, bloom, bloomThreshold, bloomKnee, bloomRadius, bloomClamp, dispersion, vignette, grain, dof, ao };
+  let fx = null;
+  function fxResources() {
+    if (fx) return fx;
+    const depthRT = new THREE.WebGLRenderTarget(rw, rh, { depthBuffer: true });
+    depthRT.depthTexture = new THREE.DepthTexture(rw, rh, THREE.FloatType);
+    const texel = new THREE.Vector2(1 / rw, 1 / rh);
+    fx = {
+      depthRT,
+      depthMat: new THREE.MeshBasicMaterial({ colorWrite: false }),
+      dofRT: new THREE.WebGLRenderTarget(rw, rh, { ...rtOpts, depthBuffer: true, samples: msaaSamples }),
+      aoRT: new THREE.WebGLRenderTarget(rw, rh, { ...rtOpts, type: THREE.UnsignedByteType }),
+      aoColorRT: new THREE.WebGLRenderTarget(rw, rh, { ...rtOpts, depthBuffer: true, samples: msaaSamples }),
+      depthFillMat: new THREE.ShaderMaterial({
+        vertexShader: QUAD_VERT, uniforms: { tDepth: { value: depthRT.depthTexture } },
+        fragmentShader: 'uniform sampler2D tDepth; varying vec2 vUv; void main() { gl_FragDepth = texture2D(tDepth, vUv).x; }',
+        colorWrite: false, depthWrite: true, depthTest: true, depthFunc: THREE.AlwaysDepth,
+      }),
+      dofMat: makePostPass(DOF_FRAG, {
+        tColor: { value: null }, tDepth: { value: depthRT.depthTexture }, uTexel: { value: texel },
+        uNear: { value: 0.1 }, uFar: { value: 100 }, uFocus: { value: 1 }, uK: { value: 0 }, uMaxR: { value: 24 },
+      }),
+      aoMat: makePostPass(AO_FRAG, {
+        tDepth: { value: depthRT.depthTexture }, uTexel: { value: texel }, uNear: { value: 0.1 }, uFar: { value: 100 },
+        uTanHalf: { value: new THREE.Vector2() }, uRadius: { value: 0.1 }, uSeed: { value: 0 },
+      }),
+      aoApplyMat: makePostPass(AO_BLUR_APPLY_FRAG, {
+        tColor: { value: null }, tAO: { value: null }, tDepth: { value: depthRT.depthTexture }, uTexel: { value: texel },
+        uNear: { value: 0.1 }, uFar: { value: 100 }, uIntensity: { value: 1 },
+      }),
+    };
+    return fx;
+  }
+  function renderDepth(R, overlay) {
+    const bg = scene.background, om = scene.overrideMaterial, su = renderer.shadowMap.autoUpdate;
+    scene.background = null; scene.overrideMaterial = R.depthMat; renderer.shadowMap.autoUpdate = false;
+    for (const o of overlay) o.visible = false;
+    renderer.setRenderTarget(R.depthRT);
+    renderer.clear();
+    renderer.render(scene, camera);
+    for (const o of overlay) o.visible = true;
+    scene.background = bg; scene.overrideMaterial = om; renderer.shadowMap.autoUpdate = su;
+  }
+  // Objects with userData.afterPost (in-focus glass) are drawn after AO and DOF, straight onto the processed image:
+  // what is seen through them gets blurred, they stay sharp. Depth is seeded from the scene depth so they still occlude.
+  function drawOverlay(baseTex, overlay) {
+    let out = hdrTarget;
+    if (baseTex !== hdrTarget.texture) {
+      const R = fxResources();
+      out = baseTex === R.dofRT.texture ? R.dofRT : R.aoColorRT;
+      renderer.setRenderTarget(out);
+      quad.material = R.depthFillMat;
+      const ac0 = renderer.autoClear; renderer.autoClear = false;
+      renderer.render(postScene, postCam);
+      renderer.autoClear = ac0;
+    }
+    const ac = renderer.autoClear, su = renderer.shadowMap.autoUpdate, bg = scene.background, mask = camera.layers.mask;
+    renderer.autoClear = false; renderer.shadowMap.autoUpdate = false; scene.background = null;
+    camera.layers.set(30);
+    for (const o of overlay) o.layers.enable(30);
+    renderer.setRenderTarget(out);
+    renderer.render(scene, camera);
+    for (const o of overlay) o.layers.disable(30);
+    camera.layers.mask = mask; renderer.autoClear = ac; renderer.shadowMap.autoUpdate = su; scene.background = bg;
+  }
+  function postFx(src, t, overlay = []) {
+    const d = post.dof, a = post.ao;
+    const useDof = !!(d && d.fStop > 0 && d.focus > 0), useAo = !!(a && a.radius > 0 && (a.intensity ?? 1) > 0);
+    if (!useDof && !useAo) return src;
+    const R = fxResources();
+    renderDepth(R, overlay);
+    let tex = src;
+    if (useAo) {
+      const u = R.aoMat.uniforms;
+      u.uNear.value = camera.near; u.uFar.value = camera.far; u.uRadius.value = a.radius; u.uSeed.value = Math.round(t * 60) % 997;
+      const th = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+      u.uTanHalf.value.set(th * camera.aspect, th);
+      quad.material = R.aoMat;
+      renderer.setRenderTarget(R.aoRT);
+      renderer.render(postScene, postCam);
+      const v = R.aoApplyMat.uniforms;
+      v.tColor.value = tex; v.tAO.value = R.aoRT.texture; v.uNear.value = camera.near; v.uFar.value = camera.far; v.uIntensity.value = a.intensity ?? 1;
+      quad.material = R.aoApplyMat;
+      renderer.setRenderTarget(R.aoColorRT);
+      renderer.render(postScene, postCam);
+      tex = R.aoColorRT.texture;
+    }
+    if (useDof) {
+      const sensor = d.sensor ?? 24, unit = (d.unit ?? 1) * 1000;
+      const f = 0.5 * sensor / Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+      const sd = Math.max(d.focus * unit, 1);
+      const u = R.dofMat.uniforms;
+      u.tColor.value = tex;
+      u.uNear.value = camera.near; u.uFar.value = camera.far;
+      u.uFocus.value = d.focus;
+      // same pinhole-plus-aperture model as Cycles/Blender: CoC = f^2 |d - s| / (N d s), no macro magnification term
+      u.uK.value = (f * f / (d.fStop * sd)) / sensor * rh * 0.5;
+      u.uMaxR.value = (d.maxRadius ?? 24) * rh / 1080;
+      quad.material = R.dofMat;
+      renderer.setRenderTarget(R.dofRT);
+      renderer.render(postScene, postCam);
+      tex = R.dofRT.texture;
+    }
+    return tex;
+  }
   let envRT = null;
 
   function render(t = 0, overrides = null) {
     if (overrides) Object.assign(post, overrides);
+    const overlay = [];
+    scene.traverseVisible((o) => { if (o.userData.afterPost && o.material) overlay.push(o); });
+    const ow = overlay.map((o) => [o.material.colorWrite, o.material.depthWrite]);
+    for (const o of overlay) { o.material.colorWrite = false; o.material.depthWrite = false; } // still casts shadows
     renderer.setRenderTarget(hdrTarget);
     renderer.clear();
     renderer.render(scene, camera);
+    overlay.forEach((o, i) => { [o.material.colorWrite, o.material.depthWrite] = ow[i]; });
+    const baseTex = postFx(hdrTarget.texture, t, overlay);
+    if (overlay.length) drawOverlay(baseTex, overlay);
 
     if (post.bloom > 1e-4) {
       // 0: Karis prefilter into downTargets[0]
       quad.material = prefilterMat;
-      prefilterMat.uniforms.tInput.value = hdrTarget.texture;
+      prefilterMat.uniforms.tInput.value = baseTex;
       prefilterMat.uniforms.uThreshold.value = post.bloomThreshold;
       prefilterMat.uniforms.uKnee.value = post.bloomKnee;
       prefilterMat.uniforms.uClampMax.value = post.bloomClamp;
@@ -314,7 +562,7 @@ export function createStage3D(width = 1920, height = 1080, {
     }
 
     quad.material = compMat;
-    compMat.uniforms.tBase.value = hdrTarget.texture;
+    compMat.uniforms.tBase.value = baseTex;
     compMat.uniforms.uBloom.value = post.bloom;
     compMat.uniforms.uExposure.value = post.exposure;
     compMat.uniforms.uDispersion.value = post.dispersion;
