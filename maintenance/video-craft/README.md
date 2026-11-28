@@ -2,6 +2,10 @@
 
 > **跨机迁移与长期研发入口（2026-11-27）**：因原台式机显卡长期占用，后续第 4 层高阶视觉打磨与成片实测迁至 **RTX 4060 Laptop（8G 显存 + 24G 内存）** 进行。新机部署与续接请直接阅读 **[MIGRATION_4060_LAPTOP.md](MIGRATION_4060_LAPTOP.md)**、长期试炼场 **[studio/README.md](studio/README.md)** 及 60fps 标杆拆解 **[studio/benchmarks/2026-11-27-openai-showreel/DECONSTRUCTION.md](studio/benchmarks/2026-11-27-openai-showreel/DECONSTRUCTION.md)**。
 
+## 1.4.1 · 多音字门禁补“没”（mò）（2026-11-29）
+
+1.4.0 复测时，冰的口播“整块冰没进水里”里的“没”该读 mò，门禁没拦，粗测音高像读成了 méi。`narrate.py` 新增一条：“没入”“没顶”，以及“没进/没过”后接水、河、湖、海、膝、腰、胸、头、脚，提示改说“浸进”“淹过”“沉进”。“还没进门”“没过多久”不误报。`voice.md` 多音字一节同步。
+
 ## 1.4.0 · 对照评测回流：讲题烧字幕、多音字门禁、产品宣传先展示真实使用（2026-11-28）
 
 来自五题对照评测（技能 cf26d11）和用户评价。
