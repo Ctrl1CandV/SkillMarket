@@ -2,6 +2,11 @@
 
 > **跨机迁移与长期研发入口（2026-11-27）**：因原台式机显卡长期占用，后续第 4 层高阶视觉打磨与成片实测迁至 **RTX 4060 Laptop（8G 显存 + 24G 内存）** 进行。新机部署与续接请直接阅读 **[MIGRATION_4060_LAPTOP.md](MIGRATION_4060_LAPTOP.md)**、长期试炼场 **[studio/README.md](studio/README.md)** 及 60fps 标杆拆解 **[studio/benchmarks/2026-11-27-openai-showreel/DECONSTRUCTION.md](studio/benchmarks/2026-11-27-openai-showreel/DECONSTRUCTION.md)**。
 
+## 1.3.1 · 参考层重组：从优秀作品借镜头决定（2026-11-28）
+
+1. **`references/watch-notes.md` → `references/inspiration.md`**：原文件没有任何链接指向它。现按讲题与科普、软件演示与产品宣传、MV、片头与短片四类组织，共 23 条（外部有访谈或拆解可查的作品 + `examples/moves/` 单招样例 + 原有三条），每条写看哪里、它怎么做、怎么迁移到代码、什么时候别用，末尾九条跨作品规律。外部条目由调研代理只读网页收集，关键引文已抽查。
+2. **接进流程**：`SKILL.md` 两条轨道第一步加“先借一个镜头决定”，写 brief 前挑一两条写明借什么、为什么适合本题；“另有”一行加链接。
+
 ## 1.3.0 · 纠偏：回到第 4 层（参考与启发层），标杆招式回流成单招样例（2026-11-28）
 
 第六轮后用户指出：实践在适用面很窄的方向上死磕。这个会话的目的是补齐第 4 层启发与参考层，用优秀样片让模型在大部分视频上都远好于不带 skill 的版本。复盘见 [studio/JOURNAL.md](studio/JOURNAL.md)：第四到六轮钻进照片级三维，标杆拆出的通用招式反而没回流，参考层几乎没长，也没做过带与不带 skill 的对照。

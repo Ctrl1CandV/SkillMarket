@@ -2,7 +2,7 @@
 name: video-craft
 description: 用代码做出能直接发布的视频：硬核课程与考研讲题（专业公式变形、工程物理与力学分析、计算机算法与系统机制）、科普与数据故事、软件演示与产品宣传、歌曲 MV、电影感短片与片头。入口先做环境与显卡承载力预判，再按「课程与讲题轨」和「宣传与视听轨（支持第一档轻快叙事与第二档重装 3D/HDR 绚丽视效分档）」分流。自带工具：离线 MathJax SVG 公式变形引擎、内建 Three.js PBR 摄影棚与多级 HDR 泛光/光线步进视效引擎（本机有 Blender 时，同一场景可用 Cycles 路径追踪出照片级母带）、产品界面调度原语、纸面网格版面动效、自然阻尼混响与触感微音效合成、本地神经旁白与逐词同步、歌曲拍点地图、快渲预览与版面/镜头检查。用户说“做个视频/讲题视频/动画/MV/宣传片/讲解视频/短视频”，或要求“视觉震撼、画面绚丽、大片感、Blender 级效果”时使用。不用于给 Sora、可灵等视频生成模型写提示词，也不用于实拍素材的精剪调色或纯音频制作。
 metadata:
-  version: "1.3.0"
+  version: "1.3.1"
 ---
 
 # Video craft
@@ -35,7 +35,7 @@ metadata:
 | **轨道 B2 · 歌曲 MV** | 第一档：克制生活叙事 MV；**第二档：流光溢彩、三维/光线步进声画共振奇观 MV** | 先跑 `songmap.py`，再读 **[MV](references/music-video.md)**、[用代码画出完成的画面](references/drawing.md)、[审查](references/review.md)；**第二档必读 [重装绚丽视效指南](references/spectacle-3d.md)** | [最后一盏灯](examples/last-light/brief.md)（借 `songmap` 拍点切镜，勿照搬夜湖星空）、[纸鸟](examples/sung-mv/brief.md)（暖色纸面剪影与逐字音高）、[回潮](examples/music-film/brief.md)（竖屏几何母题随乐句变奏） |
 | **轨道 B3 · 电影感短片与片头** | 氛围叙事、**三维物理材质与着色器视觉奇观**、播客/发布会片头 | **[电影镜头与场面调度](references/cinematography.md)**、[重装绚丽视效指南](references/spectacle-3d.md)、[用代码画出完成的画面](references/drawing.md)、[版面式动态设计](references/graphic.md)、[声音](references/sound.md)、[审查](references/review.md) | [杂志快切](examples/moves/editorial-cuts/brief.md)（节拍硬切与慢速点亮的反差）、[雾夜灯塔](examples/short-film/brief.md)（五镜因果动作链）、[layers](examples/layers/brief.md)（纯 2D 视差山谷）、[虹彩鳞翅](examples/iridescence/brief.md)（微距物理显色片头） |
 
-另有：[人声生成与声音卡](references/voice.md)、[外部素材剪辑单](references/editing.md)、[已有 SRT 字幕导入](references/timed-text.md)、[画面质感参数](references/look.md)、[运动与缓动曲线](references/motion.md)、[核心画面构思](references/pictures.md)、[离线有声参考片](examples/screening.html)。
+另有：[从优秀作品借镜头决定](references/inspiration.md)、[人声生成与声音卡](references/voice.md)、[外部素材剪辑单](references/editing.md)、[已有 SRT 字幕导入](references/timed-text.md)、[画面质感参数](references/look.md)、[运动与缓动曲线](references/motion.md)、[核心画面构思](references/pictures.md)、[离线有声参考片](examples/screening.html)。
 
 ---
 
@@ -45,6 +45,7 @@ metadata:
 
 1. **任务单、单一数据源与原创导演构思（`brief.md` + `data.js` + `scene.js` 头部注释）**：
    - 有用户指定倾向或 `docs/briefs/` 确认单时优先沿用；未指定时，按题目性质选择最自然的叙事弧（直觉反差推演、观察→猜想→验证、具体算例→连续几何演化→通解等，不必硬套单一八股结构），把全部定量与状态关系收进唯一 `data.js`。
+   - **先借一个镜头决定**：在[从优秀作品借镜头决定](references/inspiration.md)的“讲题与科普”里挑一两条，写进 brief：借哪部作品的哪个决定、为什么适合本题。只借决定，不借外观，先核对条目里的“别用”。
    - 写代码前在 `brief.md` 与 `scene.js` 顶部注释写下三条**“因为本题具体事实 → 所以专属视觉隐喻 / 空间编排 / 色调与语义色”**（换道无关题仍能原样成立的套话不算，禁止直接照搬示例色值与坐标）。在线交互且用户未要求直接交付时，先把切口与视觉方案给用户确认一次；无人值守时写进任务单继续完成。
 2. **有呼吸节奏的自然讲稿 + 固定音色干声 + 声画分工**：
    - 主体推演写成 **35–75 字舒展连贯的讲台口语整句**，允许穿插 15–25 字利落设问或收束拉出快慢呼吸；严禁通篇三四字蹦词电报腔、冒号提纲报幕腔或顿号点名报数串，公式代码变量在口播中说中文含义、小数与比值写汉字读法（`narrate.py` 自动核查）。
@@ -63,6 +64,7 @@ metadata:
    - **第二档 · 重装绚丽视效档（必读 [spectacle-3d.md](references/spectacle-3d.md)：内建 `stage3d.js` Three.js PBR + HDR 多级泛光 + `shader.js` `{ sdf: true }` 光线步进，或本机可用时用 `scene3d.js` 写一份场景、经 Cycles 路径追踪出母带）**：当用户提出“视觉震撼、画面绚丽、流光溢彩、大片感、发布会级、Blender 级效果”，或制作旗舰硬件/概念大片、高燃电音/流行/后摇 MV 与奇观片头时直接启用——靠真实圆角倒角金属/折射水晶/薄膜虹彩材质、程序化摄影棚柔光箱掠光、5 级防闪烁 HDR 泛光 + `ACESFilmic` 色调映射、千枚三维实例声画共振与 2D 刀锋排版合成兑现大片质感（严禁拿裸直角方块拼廉价霓虹屏保）。镜头卖的是照片级真实（产品主视觉、玻璃和液体）时，本机有 Blender 就用 Cycles 出那一两镜，没有就换一个实时做得好的样子或明确风格化，不拿实时硬逼真实（见 spectacle-3d 第五节）。
 1. **偏好外置、任务单与原创导演三问（`brief.md` + `scene.js` 头部注释）**：
    - 有用户指定风格或 `docs/briefs/` 确认单时优先沿用；MV 动手前先跑 `songmap.py song.m4a out/song --lyrics`。写清具体观众与处境、看完要记住的一句话、温度与克制边界；引用他人歌曲或素材时，照来源原文逐人抄下角色与许可。
+   - **先借一个镜头决定**：在[从优秀作品借镜头决定](references/inspiration.md)的同类条目（产品宣传、MV、片头）里挑一两条，写进 brief：借哪部作品的哪个决定、为什么适合本题。只借决定，不借外观，先核对条目里的“别用”。
    - 写代码前在 `brief.md` 与 `scene.js` 顶部注释写下三条**“因为本产品/本曲具体处境与事实 → 所以专属视觉世界 / 核心调度动作 / 声音织体与色调”**（换一个无关产品或换一首歌仍能原样套用的空话不算；**严禁照搬示例的倾斜手机、印章红、夜湖银河或 120 BPM 四和弦循环**）。在线交互且用户未要求直接做完时，先把内容设计与视觉方向给用户看一眼；无人值守时写进任务单接着完成。
 2. **时辰主光前置锁定 + 核心动态主体 + 纯函数 `seek(t)`**：
    - **先锁时辰与主光再动笔**：先按台词、歌词或产品使用场景里的具体时间与天气定下主光方向、环境色温与底色（说“下午三点”或“赶早班”就绝不能套夜景模板画月亮繁星；日光、暖纸、正视桌面、暗场聚光随题材自由生长）。

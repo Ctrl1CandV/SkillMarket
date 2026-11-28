@@ -157,3 +157,4 @@
 - **已做**：
   - `spectacle-3d.md` 第五节从约 30 行压到两段，流程和成本挪进 `kit.md`，`SKILL.md` 第二档的 Cycles 长句缩成一句。
   - 01–04 的获胜版搬进 `video-craft/examples/moves/`（editorial-cuts、exploded-layers、popout-card、depth-timeline），默认显示用户选中的那版，页面变量可切到对照版，和原练习曲逐帧比对 PSNR ≥ 55 dB（多数完全一致）。每个配一份说明：解决什么问题、怎么做、A/B 结论、借用时改什么、什么时候不要用。
+- **参考层重组**（`references/inspiration.md`，原 `watch-notes.md`）：原文件在 skill 里没有任何地方链接，模型找不到。两个调研代理只读网页、不下载视频，按“讲题与科普 / 软件演示与产品宣传 / MV / 片头与短片”各找 4–5 部有创作者访谈或拆解可查的作品。我抽查了引文：Psycho 的八个运动词、Stranger Things 的“locking in”、Spider-Verse 的走马灯、Config 的四个动词、Order from Chaos 的雨点吸进鼓点网格、3B1B 的质心曲线都在原文里找到；The Fallen 的“每个图标代表 1000 人”没能核实，条目里不写数字。落选的作品（Apple、Linear、Stripe 找不到一手拆解；House of Cards 无可核对时刻；HUMBLE. 以真人表演为主）不收。合并后 23 条：每条写看哪里、它怎么做、怎么迁移到代码、什么时候别用，外加九条跨作品规律。`SKILL.md` 两条轨道的第一步都加了“先借一个镜头决定”：写 brief 前在同类条目里挑一两条，写明借什么、为什么适合本题。
