@@ -66,9 +66,9 @@ def save(path: Path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def export_snapshot(dest: Path) -> str:
-    rev = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=REPO_ROOT, text=True).strip()
-    raw = subprocess.check_output(["git", "archive", "--format=tar", "HEAD", "video-craft"], cwd=REPO_ROOT)
+def export_snapshot(dest: Path, ref: str = "HEAD") -> str:
+    rev = subprocess.check_output(["git", "rev-parse", "--short", ref], cwd=REPO_ROOT, text=True).strip()
+    raw = subprocess.check_output(["git", "archive", "--format=tar", rev, "video-craft"], cwd=REPO_ROOT)
     dest.parent.mkdir(parents=True, exist_ok=True)
     with tarfile.open(fileobj=io.BytesIO(raw), mode="r:") as tar:
         tar.extractall(path=dest.parent, filter="data")
@@ -112,6 +112,25 @@ def run_pi(command, task, logs, env, tag, minutes):
             return None, True
 
 
+def kill_leftovers(run_dir: Path):
+    """Agents sometimes leave background servers (python -m http.server, node watchers) running; stop every process
+    tree whose command line mentions this run's folder so files and ports are free for the next run."""
+    needle = str(run_dir).replace("\\", "/").lower()
+    ps = ("Get-CimInstance Win32_Process | ForEach-Object { $m = [int]($_.CommandLine -and $_.CommandLine.Replace('\\','/').ToLower()"
+          f".Contains('{needle}')); \"$($_.ProcessId) $($_.ParentProcessId) $m\" }}")
+    rows = [r.split() for r in subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, text=True).stdout.splitlines()]
+    parent = {int(r[0]): int(r[1]) for r in rows if len(r) == 3}
+    # never kill ourselves or whatever launched us (a shell whose command line happens to contain the path)
+    keep, p = set(), os.getpid()
+    while p and p not in keep:
+        keep.add(p)
+        p = parent.get(p, 0)
+    hits = [int(r[0]) for r in rows if len(r) == 3 and r[2] == "1" and int(r[0]) not in keep]
+    for pid in hits:
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(pid)], capture_output=True)
+    return hits
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("task", choices=sorted(TASKS))
@@ -119,6 +138,7 @@ def main():
     ap.add_argument("out", type=Path)
     ap.add_argument("--model", default="deepseek/deepseek-flash")
     ap.add_argument("--minutes", type=int, default=90)
+    ap.add_argument("--rev", default="HEAD", help="commit to snapshot video-craft from (pin it across a batch)")
     args = ap.parse_args()
 
     out = args.out.resolve()
@@ -132,7 +152,7 @@ def main():
     skill_flags = []
     if args.arm == "skill":
         snapshot = out / "video-craft"
-        meta["skill_rev"] = export_snapshot(snapshot)
+        meta["skill_rev"] = export_snapshot(snapshot, args.rev)
         skill_flags = ["--skill", str(snapshot)]
         save(logs / "snapshot.json", {p.relative_to(snapshot).as_posix(): digest(p) for p in sorted(snapshot.rglob("*")) if p.is_file()})
 
@@ -169,6 +189,7 @@ def main():
         code, t2 = run_pi(resume, task, logs, env, "-resume", 30)
         meta.update(resumed=True, resume_timed_out=t2)
 
+    meta["killed_leftovers"] = kill_leftovers(out)
     meta.update(status="finished", exit_code=code, timed_out=timed_out, end=datetime.now(timezone.utc).isoformat(),
                 final_bytes=final.stat().st_size if final.is_file() else 0)
     save(logs / "run.json", meta)
