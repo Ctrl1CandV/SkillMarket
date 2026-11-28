@@ -155,10 +155,9 @@ void main() {
 
 // Optional thin-lens depth of field: scatter-as-gather disc blur driven by a separate depth pass.
 // CoC radius in px = uK * |d - focus| / d (uK from focal length, f-stop and sensor height), capped at uMaxR.
-const DOF_FRAG = /* glsl */ `
+const DOF_COMMON = /* glsl */ `
 precision highp float;
 varying vec2 vUv;
-uniform sampler2D tColor;
 uniform sampler2D tDepth;
 uniform vec2 uTexel;
 uniform float uNear;
@@ -166,12 +165,45 @@ uniform float uFar;
 uniform float uFocus;
 uniform float uK;
 uniform float uMaxR;
-
 float viewDist(vec2 uv) {
   float z = texture2D(tDepth, uv).x * 2.0 - 1.0;
   return (2.0 * uNear * uFar) / (uFar + uNear - z * (uFar - uNear));
 }
 float cocR(float d) { return min(uMaxR, uK * abs(d - uFocus) / max(d, 1e-4)); }
+`;
+// Pass 1: largest CoC inside each 16x16 px tile. Pass 2: spread it to the tiles a blur that size can reach.
+const DOF_TILE = 16;
+const DOF_TILE_FRAG = DOF_COMMON + /* glsl */ `
+uniform vec2 uTiles;
+void main() {
+  vec2 origin = floor(vUv * uTiles) * 16.0;
+  float m = 0.0;
+  for (int j = 0; j < 16; j++) for (int i = 0; i < 16; i++) m = max(m, cocR(viewDist((origin + vec2(float(i), float(j)) + 0.5) * uTexel)));
+  gl_FragColor = vec4(m / max(uMaxR, 1e-3), 0.0, 0.0, 1.0); // normalised: 8-bit targets on software GL
+}`;
+const DOF_DILATE_FRAG = /* glsl */ `
+precision highp float;
+varying vec2 vUv;
+uniform sampler2D tTile;
+uniform vec2 uTileTexel;
+uniform float uReach;
+void main() {
+  float m = 0.0;
+  for (int j = -4; j <= 4; j++) for (int i = -4; i <= 4; i++) {
+    if (abs(float(i)) > uReach || abs(float(j)) > uReach) continue;
+    m = max(m, texture2D(tTile, vUv + vec2(float(i), float(j)) * uTileTexel).r);
+  }
+  gl_FragColor = vec4(m, 0.0, 0.0, 1.0);
+}`;
+// Pass 3: gather. Taps cover only the radius that can reach this pixel (its own CoC or the largest in the tile
+// neighbourhood), about one tap per uPxPerTap px of disc, capped at uMaxTaps. The pattern rotates per pixel and per
+// subframe (uSeed), so --shutter averaging also averages the sampling noise.
+const DOF_FRAG = DOF_COMMON + /* glsl */ `
+uniform sampler2D tColor;
+uniform sampler2D tTile;
+uniform float uSeed;
+uniform float uPxPerTap;
+uniform float uMaxTaps;
 float hash12(vec2 p) {
   vec3 p3 = fract(vec3(p.xyx) * 0.1031);
   p3 += dot(p3, p3.yzx + 33.33);
@@ -181,15 +213,19 @@ float hash12(vec2 p) {
 void main() {
   float d0 = viewDist(vUv);
   float c0 = cocR(d0);
-  // Monte Carlo over the uMaxR disc: each pixel spreads its light over pi*c^2, each tap stands for uMaxR^2/TAPS*pi px
-  const int TAPS = 80;
-  float tapArea = uMaxR * uMaxR / float(TAPS);
+  float R = min(uMaxR, max(c0, texture2D(tTile, vUv).r * uMaxR));
+  vec3 c = texture2D(tColor, vUv).rgb;
+  if (R < 0.5) { gl_FragColor = vec4(c, 1.0); return; }
+  // Monte Carlo over the R disc: each pixel spreads its light over pi*c^2, each tap stands for pi*R^2/n px
+  float n = clamp(ceil(3.14159265 * R * R / uPxPerTap), 16.0, uMaxTaps);
+  float tapArea = R * R / n;
   float wsum = 1.0 / (3.14159265 * max(c0 * c0, 0.25));
-  vec3 acc = texture2D(tColor, vUv).rgb * wsum;
-  float rot = hash12(gl_FragCoord.xy) * 6.2831853;
-  for (int i = 0; i < TAPS; i++) {
+  vec3 acc = c * wsum;
+  float rot = hash12(gl_FragCoord.xy + vec2(uSeed * 13.17, uSeed * 7.31)) * 6.2831853;
+  for (int i = 0; i < 1024; i++) {
     float fi = float(i) + 0.5;
-    float r = sqrt(fi / float(TAPS)) * uMaxR;
+    if (fi > n) break;
+    float r = sqrt(fi / n) * R;
     float a = fi * 2.39996323 + rot;
     vec2 uv = vUv + vec2(cos(a), sin(a)) * r * uTexel;
     float ds = viewDist(uv);
@@ -403,7 +439,8 @@ export function createStage3D(width = 1920, height = 1080, {
     uSeed: { value: 0 },
   });
 
-  // dof: null (off) or { focus: metres to the focal plane, fStop: 2.8, sensor: 24 (mm, vertical), maxRadius: 24 (px at 1080p), unit: 1 (metres per scene unit) }
+  // dof: null (off) or { focus: metres to the focal plane, fStop: 2.8, sensor: 24 (mm, vertical), maxRadius: 24 (px at 1080p), unit: 1 (metres per scene unit),
+  //       maxSamples: cap on taps per pixel (512 on a GPU, 64 under software GL) }
   // ao:  null (off) or { radius: scene units (e.g. 0.004 for a phone, 0.3 for a room), intensity: 0..1 }
   const post = { exposure, bloom, bloomThreshold, bloomKnee, bloomRadius, bloomClamp, dispersion, vignette, grain, dof, ao };
   let fx = null;
@@ -412,6 +449,9 @@ export function createStage3D(width = 1920, height = 1080, {
     const depthRT = new THREE.WebGLRenderTarget(rw, rh, { depthBuffer: true });
     depthRT.depthTexture = new THREE.DepthTexture(rw, rh, THREE.FloatType);
     const texel = new THREE.Vector2(1 / rw, 1 / rh);
+    const tw = Math.ceil(rw / DOF_TILE), th = Math.ceil(rh / DOF_TILE);
+    const tileOpts = { type: rtType, format: THREE.RGBAFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false };
+    const tileRT = new THREE.WebGLRenderTarget(tw, th, tileOpts), tileRT2 = new THREE.WebGLRenderTarget(tw, th, tileOpts);
     fx = {
       depthRT,
       depthMat: new THREE.MeshBasicMaterial({ colorWrite: false }),
@@ -426,7 +466,14 @@ export function createStage3D(width = 1920, height = 1080, {
       dofMat: makePostPass(DOF_FRAG, {
         tColor: { value: null }, tDepth: { value: depthRT.depthTexture }, uTexel: { value: texel },
         uNear: { value: 0.1 }, uFar: { value: 100 }, uFocus: { value: 1 }, uK: { value: 0 }, uMaxR: { value: 24 },
+        tTile: { value: tileRT2.texture }, uSeed: { value: 0 }, uPxPerTap: { value: 2 }, uMaxTaps: { value: 512 },
       }),
+      tileRT, tileRT2,
+      tileMat: makePostPass(DOF_TILE_FRAG, {
+        tDepth: { value: depthRT.depthTexture }, uTexel: { value: texel }, uTiles: { value: new THREE.Vector2(tw, th) },
+        uNear: { value: 0.1 }, uFar: { value: 100 }, uFocus: { value: 1 }, uK: { value: 0 }, uMaxR: { value: 24 },
+      }),
+      dilateMat: makePostPass(DOF_DILATE_FRAG, { tTile: { value: tileRT.texture }, uTileTexel: { value: new THREE.Vector2(1 / tw, 1 / th) }, uReach: { value: 2 } }),
       aoMat: makePostPass(AO_FRAG, {
         tDepth: { value: depthRT.depthTexture }, uTexel: { value: texel }, uNear: { value: 0.1 }, uFar: { value: 100 },
         uTanHalf: { value: new THREE.Vector2() }, uRadius: { value: 0.1 }, uSeed: { value: 0 },
@@ -496,13 +543,24 @@ export function createStage3D(width = 1920, height = 1080, {
       const sensor = d.sensor ?? 24, unit = (d.unit ?? 1) * 1000;
       const f = 0.5 * sensor / Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
       const sd = Math.max(d.focus * unit, 1);
+      // same pinhole-plus-aperture model as Cycles/Blender: CoC = f^2 |d - s| / (N d s), no macro magnification term
+      const K = (f * f / (d.fStop * sd)) / sensor * rh * 0.5, maxR = (d.maxRadius ?? 24) * rh / 1080;
+      for (const m of [R.tileMat, R.dofMat]) {
+        const v = m.uniforms;
+        v.uNear.value = camera.near; v.uFar.value = camera.far; v.uFocus.value = d.focus; v.uK.value = K; v.uMaxR.value = maxR;
+      }
+      quad.material = R.tileMat;
+      renderer.setRenderTarget(R.tileRT);
+      renderer.render(postScene, postCam);
+      R.dilateMat.uniforms.uReach.value = Math.min(4, Math.ceil((maxR + 1) / DOF_TILE));
+      quad.material = R.dilateMat;
+      renderer.setRenderTarget(R.tileRT2);
+      renderer.render(postScene, postCam);
       const u = R.dofMat.uniforms;
       u.tColor.value = tex;
-      u.uNear.value = camera.near; u.uFar.value = camera.far;
-      u.uFocus.value = d.focus;
-      // same pinhole-plus-aperture model as Cycles/Blender: CoC = f^2 |d - s| / (N d s), no macro magnification term
-      u.uK.value = (f * f / (d.fStop * sd)) / sensor * rh * 0.5;
-      u.uMaxR.value = (d.maxRadius ?? 24) * rh / 1080;
+      u.uSeed.value = (Math.round(t * 3840) + (d.seed ?? 0)) % 9973;
+      u.uMaxTaps.value = d.maxSamples ?? (isSoftwareGL ? 64 : 512);
+      u.uPxPerTap.value = d.pxPerSample ?? (isSoftwareGL ? 6 : 2);
       quad.material = R.dofMat;
       renderer.setRenderTarget(R.dofRT);
       renderer.render(postScene, postCam);

@@ -2,6 +2,14 @@
 
 > **跨机迁移与长期研发入口（2026-11-27）**：因原台式机显卡长期占用，后续第 4 层高阶视觉打磨与成片实测迁至 **RTX 4060 Laptop（8G 显存 + 24G 内存）** 进行。新机部署与续接请直接阅读 **[MIGRATION_4060_LAPTOP.md](MIGRATION_4060_LAPTOP.md)**、长期试炼场 **[studio/README.md](studio/README.md)** 及 60fps 标杆拆解 **[studio/benchmarks/2026-11-27-openai-showreel/DECONSTRUCTION.md](studio/benchmarks/2026-11-27-openai-showreel/DECONSTRUCTION.md)**。
 
+## 1.2.4 · studio 第五轮回流：实时档换一个实时做得好的样子，修实时景深噪点（2026-11-28）
+
+第四轮后用户说明了 skill 的分层：机器和需求都够时上高标准工具；硬件不匹配、或需求本来不要照片级时，在现有资源里把现有工具用到最好。第五轮（`studio/etudes/10-realtime-tier`）补“没有 Cycles 时怎么拍产品镜头”：同一台手机、同样三镜，实时版硬追真实对实时版同色系哑光彩色摄影棚，用户选后者。过程见 [studio/JOURNAL.md](studio/JOURNAL.md)。
+
+1. **降档有了实证**：`spectacle-3d.md` 第五节的降档段改为“不往真实上硬逼，换一个实时做得好的样子”：先看渲染器能交付什么再挑样子，给出同色系哑光摄影棚的起步配方（背景暗半档、后侧上方主光、半金属彩色件、不透明亮面配柔光条反光、同色灯板回填）；`SKILL.md` 第二档说明同步。
+2. **实时景深噪点修好**（`stage3d.js`）：分块求最大虚化半径并扩散，每个像素只在能照到它的半径内采样，采样数按圆盘面积给（上限 512，软件渲染 64），采样图案按子帧换种子。对 8×1024 采样参考图，误差 RMS 降到原来的 1/8–1/13，最差 0.1% 像素从 102 降到 7；整片耗时 200 → 256 秒。`kit.md` 同步。
+3. **自检**：`check-phase2-kit.mjs` 7 组全过，SwiftShader 软件渲染下新景深可编译出图。
+
 ## 1.2.3 · studio 第四轮回流：要照片级真实就用 Cycles 出母带（2026-11-28）
 
 第四轮把 07 那种“太假”的主体用三维重做（`studio/etudes/08` 手机产品镜头、`09` 床头水杯），同一份场景、同一条后期，只换渲染器：A 是 Three.js 实时，B 是 Blender Cycles 路径追踪，过程见 [studio/JOURNAL.md](studio/JOURNAL.md)。用户看片：两组都选 B，“A 非常糊，细节和质感也差一大截”；并明确要求，需要尽可能真实的场景直接用 Cycles，不必让 Three.js 去逼近。

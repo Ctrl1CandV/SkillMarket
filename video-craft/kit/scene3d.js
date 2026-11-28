@@ -416,12 +416,12 @@ export async function liveScene(S, sceneUrl) {
   const fills = (x.fills || []).map((f) => { const l = new THREE.HemisphereLight(f.sky ?? '#ffffff', f.ground ?? f.sky ?? '#ffffff', 0); stage.scene.add(l); return [l, f]; });
   const updFills = (t) => { for (const [l, f] of fills) l.intensity = f.at ? f.at(t) : (f.base ?? 0) + Object.entries(f.follow || {}).reduce((a, [n, k]) => a + k * (h.lights[n]?.intensity ?? 0), 0); };
   const cs = x.contact ? contactShadow(stage, { ...x.contact, ignore: (x.contact.ignore || []).map((n) => h.nodes[n]) }) : null;
-  // debug knobs: ?ao=radius,intensity  ?nodof=1  ?hide=Name1,Name2
+  // debug knobs: ?ao=radius,intensity  ?nodof=1  ?dofs=maxSamples,pxPerSample,seed  ?hide=Name1,Name2
   const q = new URLSearchParams(window.__DBG || location.search);
   if (q.get('ao')) { const [r, i] = q.get('ao').split(',').map(Number); stage.post.ao = { radius: r, intensity: i ?? 1 }; }
   if (q.get('nofill')) fills.length = 0;
   for (const n of (q.get('hide') || '').split(',').filter(Boolean)) if (h.nodes[n]) h.nodes[n].visible = false;
-  const seek = (t) => { applyPose(stage, h, S.pose(t)); if (q.get('nodof')) stage.post.dof = {}; updFills(t); if (cs) cs(); stage.render(t); };
+  const seek = (t) => { applyPose(stage, h, S.pose(t)); if (q.get('nodof')) stage.post.dof = {}; else if (q.get('dofs')) { const [m, p, sd] = q.get('dofs').split(',').map(Number); Object.assign(stage.post.dof, { maxSamples: m, pxPerSample: p, seed: sd || 0 }); } updFills(t); if (cs) cs(); stage.render(t); };
   seek(0);
   register({ duration, fps, width: W, height: H, seek });
   return { stage, handles: h };
