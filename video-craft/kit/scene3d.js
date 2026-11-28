@@ -18,8 +18,11 @@
 //   pose(t)   -> { camera: { pos, target, fov, focus, fStop, maxBlur }, nodes: { name: { pos, rot, scale } },
 //                  lights: { name: { pos, target, intensity, color } } }
 //   THREE_EXTRAS (optional, live route only) { ao: { radius, intensity }, contact: { center, size, height, ... },
-//                  fills: [{ sky, ground, at(t) }] }: stand-ins for what path tracing gives for free (occlusion,
-//                  contact shadow, bounce light). Use them for previews; don't chase the Cycles look with them.
+//                  fills: [{ sky, ground, at(t) }], shadowType: 'vsm' | 'pcf' }: stand-ins for what path tracing
+//                  gives for free (occlusion, contact shadow, bounce light). Use them for previews; don't chase the
+//                  Cycles look with them. Shadows default to VSM (soft, blur radius per light); use 'pcf' when one
+//                  caster sits in another's shadow pattern (an object in light through blinds or leaves): VSM leaks
+//                  light through the second caster's shadow there.
 // Units are metres. Light intensity is in Three.js units (white Lambert at 1 m reads intensity / pi);
 // scene2blend.mjs converts to Blender watts.
 import { register } from './kit.js';
@@ -405,7 +408,7 @@ function mount(stage, W, H) {
 export async function liveScene(S, sceneUrl) {
   const { width: W, height: H, duration, fps } = S.META;
   const stage = createStage3D(W, H, { fov: 30, near: 0.005, far: 30, ...S.POST, dof: {}, ao: (S.THREE_EXTRAS || {}).ao || null });
-  stage.renderer.shadowMap.type = THREE.VSMShadowMap;
+  stage.renderer.shadowMap.type = (S.THREE_EXTRAS || {}).shadowType === 'pcf' ? THREE.PCFShadowMap : THREE.VSMShadowMap;
   mount(stage, W, H);
   const env = { ...S.ENV, ...(S.ENV.three || {}) };
   await loadEnv(stage, env, sceneUrl);

@@ -156,7 +156,7 @@ seek(0);
 | `MATERIALS` | `{ 名字: { color, metalness, roughness, ior, transmission, thickness, clearcoat, iridescence, map, roughnessMap, normalMap, uvScale, attenuationColor, ..., three: {…}, blender: {…} } }`，`three`/`blender` 里写只对一边生效的覆盖 |
 | `build(THREE)` | 返回 `{ nodes: [{ name, parent?, geometry?, material?, pos?, rot? }], lights: [{ name, type: 'spot', color, intensity, angle, penumbra, radius, shadowMap?, shadowRadius? }] }`；只支持聚光灯，单位米，强度按 Three.js 单位写，导出时换算成瓦 |
 | `pose(t)` | 返回 `{ camera: { pos, target, fov, focus, fStop, maxBlur }, nodes: { 名字: { pos, rot, scale } }, lights: { 名字: { pos, target, intensity } } }`，每帧调用 |
-| `THREE_EXTRAS` | 可选，只给实时那边：`ao`、`contact`（接触阴影）、`fills`（按时间手调的半球补光，充当反弹光）。拿来让预览不飘，不要拿来追 Cycles 的效果 |
+| `THREE_EXTRAS` | 可选，只给实时那边：`ao`、`contact`（接触阴影）、`fills`（按时间手调的半球补光，充当反弹光）、`shadowType`（`'vsm'` 默认，柔边按每盏灯的 `shadowRadius` 模糊；`'pcf'` 见下）。拿来让预览不飘，不要拿来追 Cycles 的效果 |
 
 | 名称 | 用途 |
 |---|---|
@@ -174,7 +174,7 @@ node <kit>/render.mjs b.html video out/shot.mp4 --fps 60
 python <kit>/texgen.py assets/tex stone wood                            # 可选：生成可平铺贴图
 ```
 
-实时那边的两个坑：VSM 阴影只认单面几何的正面，会被灯从背后照到的墙、隔板要用有厚度的盒子，不然光直接穿过去；实时玻璃写 `three: { transmission: 0, color: '#000000', fresnelAlpha: [0.03, 0.65, 3] }`，正面几乎全透、边缘更密，并自动放到景深之后再画。
+实时那边的三个坑：VSM 阴影只认单面几何的正面，会被灯从背后照到的墙、隔板要用有厚度的盒子，不然光直接穿过去；一个物体站在另一个物体投下的光影图案里（百叶窗、树叶条纹里的杯子），VSM 会让它自己的影子漏光消失，这时写 `shadowType: 'pcf'`，`shadowRadius` 取 2–4 保持条纹清晰；实时玻璃写 `three: { transmission: 0, color: '#000000', fresnelAlpha: [0.03, 0.65, 3] }`，正面几乎全透、边缘更密，并自动放到景深之后再画。
 
 ## shader.js
 

@@ -2,6 +2,14 @@
 
 > **跨机迁移与长期研发入口（2026-11-27）**：因原台式机显卡长期占用，后续第 4 层高阶视觉打磨与成片实测迁至 **RTX 4060 Laptop（8G 显存 + 24G 内存）** 进行。新机部署与续接请直接阅读 **[MIGRATION_4060_LAPTOP.md](MIGRATION_4060_LAPTOP.md)**、长期试炼场 **[studio/README.md](studio/README.md)** 及 60fps 标杆拆解 **[studio/benchmarks/2026-11-27-openai-showreel/DECONSTRUCTION.md](studio/benchmarks/2026-11-27-openai-showreel/DECONSTRUCTION.md)**。
 
+## 1.2.5 · studio 第六轮回流：实时档的玻璃和水，光影里的物体改用 PCF 阴影（2026-11-28）
+
+第六轮（`studio/etudes/11-realtime-glass`）拿第五轮的原则攻实时最难的题材：09 的床头水杯，实时版硬追夜景对实时版清晨明场打光（亮条纹落在杯子身后），用户选后者，同时指出拿真玻璃杯比，B 的杯子仍然假，A 在夜里隐身主要因为玻璃本身假。过程见 [studio/JOURNAL.md](studio/JOURNAL.md)。
+
+1. **实时玻璃写实话**：`spectacle-3d.md` 第五节加一条：实时档避不开玻璃时把亮处放在杯子身后，别指望环境灯板在杯壁上映出窗户；同时写明这样只是读得出来，杯壁折射、水的透镜效果、厚杯底、焦散都没有，玻璃是卖点时用 Cycles。
+2. **VSM 漏影**（`scene3d.js`）：物体站在百叶窗之类的光影图案里时，VSM 让它自己的影子漏光消失；新增 `THREE_EXTRAS.shadowType: 'pcf'`，默认仍是 VSM。`kit.md` 同步。
+3. **已知缺口**：实时玻璃缺屏幕空间双面折射（杯壁与水的透镜效果、厚杯底），待做。
+
 ## 1.2.4 · studio 第五轮回流：实时档换一个实时做得好的样子，修实时景深噪点（2026-11-28）
 
 第四轮后用户说明了 skill 的分层：机器和需求都够时上高标准工具；硬件不匹配、或需求本来不要照片级时，在现有资源里把现有工具用到最好。第五轮（`studio/etudes/10-realtime-tier`）补“没有 Cycles 时怎么拍产品镜头”：同一台手机、同样三镜，实时版硬追真实对实时版同色系哑光彩色摄影棚，用户选后者。过程见 [studio/JOURNAL.md](studio/JOURNAL.md)。
