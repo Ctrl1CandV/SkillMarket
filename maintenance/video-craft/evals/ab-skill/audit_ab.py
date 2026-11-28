@@ -17,6 +17,9 @@ import subprocess
 import sys
 
 
+SKILL_PATH = re.compile(r"(?:video-craft/|(?<![\w/.-]))(SKILL\.md|(?:references|examples|kit)/[\w./-]+\.(?:md|js|mjs|html|json|css|py))")
+
+
 def parse_events(paths):
     s = {"tool_calls": 0, "images_read": 0, "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0, "skill_files_read": []}
     for path in paths:
@@ -40,6 +43,10 @@ def parse_events(paths):
                     m = re.search(r"/video-craft/(.+)$", p)
                     if m:
                         s["skill_files_read"].append(m.group(1))
+                # models often read the skill with sed/cat/grep from inside the snapshot folder
+                cmd = str(args.get("command") or "").replace("\\", "/")
+                if ev.get("toolName") == "bash" and "video-craft" in cmd:
+                    s["skill_files_read"] += SKILL_PATH.findall(cmd)
             elif t == "message_end":
                 u = (ev.get("message") or {}).get("usage") or {}
                 s["input_tokens"] += int(u.get("input", 0) or 0)

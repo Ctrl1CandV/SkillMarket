@@ -159,9 +159,9 @@ def main():
     (task / "ENV.md").write_text(ENV, encoding="utf-8")
     (task / "REQUEST.md").write_text(TASKS[args.task] + "\n", encoding="utf-8")
     if args.task == "mv":
-        # 30 s chorus: 1:00-1:30 (sections 4-5 of the song map), short fades
+        # 30 s chorus: 1:00-1:30 (sections 4-5 of the song map), short fades; -1.5 dB so the mp3 re-encode does not clip
         subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", "60", "-t", "30", "-i", str(SONG),
-                        "-af", "afade=t=in:d=0.3,afade=t=out:st=29.5:d=0.5", "-c:a", "libmp3lame", "-q:a", "2",
+                        "-af", "volume=-1.5dB,afade=t=in:d=0.3,afade=t=out:st=29.5:d=0.5", "-c:a", "libmp3lame", "-q:a", "2",
                         str(task / "song.mp3")], check=True)
         shutil.copy(SONG.parent / "ATTRIBUTION.txt", task / "ATTRIBUTION.txt")
 
