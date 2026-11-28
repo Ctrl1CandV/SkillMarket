@@ -2,6 +2,10 @@
 
 > **跨机迁移与长期研发入口（2026-11-27）**：因原台式机显卡长期占用，后续第 4 层高阶视觉打磨与成片实测迁至 **RTX 4060 Laptop（8G 显存 + 24G 内存）** 进行。新机部署与续接请直接阅读 **[MIGRATION_4060_LAPTOP.md](MIGRATION_4060_LAPTOP.md)**、长期试炼场 **[studio/README.md](studio/README.md)** 及 60fps 标杆拆解 **[studio/benchmarks/2026-11-27-openai-showreel/DECONSTRUCTION.md](studio/benchmarks/2026-11-27-openai-showreel/DECONSTRUCTION.md)**。
 
+## 1.3.2 · 看图别读整张 1080p PNG（2026-11-28）
+
+对照评测试跑里，技能组连读 19 张 1080p PNG（共 49 MB）后被 DeepSeek 接口 550 中断，没能交付；11-26 那轮也是同样原因。`render.mjs stills` 新增 `--jpg` 与 `--crop x,y,w,h`：`--scale 0.5 --jpg` 出 960 宽预览（约 30 KB，原 PNG 约 950 KB），`--crop` 截 1:1 局部看细节；SKILL.md 两处“打开原尺寸静帧核验”与命令速查、`review.md`、`look.md`、`kit.md` 同步改为小图看整体、局部看细节。默认 PNG 输出不变（PSNR 68 dB）。
+
 ## 1.3.1 · 参考层重组：从优秀作品借镜头决定（2026-11-28）
 
 1. **`references/watch-notes.md` → `references/inspiration.md`**：原文件没有任何链接指向它。现按讲题与科普、软件演示与产品宣传、MV、片头与短片四类组织，共 23 条（外部有访谈或拆解可查的作品 + `examples/moves/` 单招样例 + 原有三条），每条写看哪里、它怎么做、怎么迁移到代码、什么时候别用，末尾九条跨作品规律。外部条目由调研代理只读网页收集，关键引文已抽查。

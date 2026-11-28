@@ -158,3 +158,8 @@
   - `spectacle-3d.md` 第五节从约 30 行压到两段，流程和成本挪进 `kit.md`，`SKILL.md` 第二档的 Cycles 长句缩成一句。
   - 01–04 的获胜版搬进 `video-craft/examples/moves/`（editorial-cuts、exploded-layers、popout-card、depth-timeline），默认显示用户选中的那版，页面变量可切到对照版，和原练习曲逐帧比对 PSNR ≥ 55 dB（多数完全一致）。每个配一份说明：解决什么问题、怎么做、A/B 结论、借用时改什么、什么时候不要用。
 - **参考层重组**（`references/inspiration.md`，原 `watch-notes.md`）：原文件在 skill 里没有任何地方链接，模型找不到。两个调研代理只读网页、不下载视频，按“讲题与科普 / 软件演示与产品宣传 / MV / 片头与短片”各找 4–5 部有创作者访谈或拆解可查的作品。我抽查了引文：Psycho 的八个运动词、Stranger Things 的“locking in”、Spider-Verse 的走马灯、Config 的四个动词、Order from Chaos 的雨点吸进鼓点网格、3B1B 的质心曲线都在原文里找到；The Fallen 的“每个图标代表 1000 人”没能核实，条目里不写数字。落选的作品（Apple、Linear、Stripe 找不到一手拆解；House of Cards 无可核对时刻；HUMBLE. 以真人表演为主）不收。合并后 23 条：每条写看哪里、它怎么做、怎么迁移到代码、什么时候别用，外加九条跨作品规律。`SKILL.md` 两条轨道的第一步都加了“先借一个镜头决定”：写 brief 前在同类条目里挑一两条，写明借什么、为什么适合本题。
+- **对照评测试跑**（`evals/ab-skill/`，pi + deepseek-flash，`podcast` 片头题）：
+  - **无技能组**：33 分钟交付，10 秒 1080p 有声，是一套常见的暗金国风模板，中段文案有一半被淡出吞掉。
+  - **技能组**（快照 49e73f5）：读了参考层和五个样例，做出一座黏土质感的老城沙盘，镜头掠过钟楼，想法更有辨识度，但结尾泛光过曝。23 分钟时接口报“550”中断，续跑也失败，没有交付。
+  - **中断原因**：它读了 25 张图，其中 19 张是 2.3 MB 的 1080p PNG，共 49 MB。11-26 那轮的 550 也是连读 1080p PNG。病根是 SKILL.md 两处写着“打开 1920×1080 原尺寸静帧核验”。
+  - **修法**（1.3.2）：`render.mjs stills` 加 `--jpg`（配 `--scale 0.5` 出 960 宽，一张约 30 KB，原来 PNG 约 950 KB）和 `--crop x,y,w,h`（1:1 局部）；SKILL.md、`review.md`、`look.md`、`kit.md` 改成“小图看整体，局部看细节，不要成批读 1080p PNG”。这一条和题材无关，每支片子都受益。

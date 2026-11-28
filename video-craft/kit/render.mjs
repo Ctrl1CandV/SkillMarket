@@ -1,6 +1,8 @@
 // render.mjs — drive a seekable page in headless Chromium.
 // usage:
-//   node render.mjs <page.html> stills <outdir> <t1> <t2> ... [--scale s]  full-res (or scaled) PNG per time
+//   node render.mjs <page.html> stills <outdir> <t1> <t2> ... [--scale s] [--jpg] [--crop x,y,w,h]
+//     one image per time: PNG at full size by default; --scale 0.5 --jpg gives ~150 KB 960 px previews to read;
+//     --crop x,y,w,h (page px) keeps a 1:1 region for checking fine detail without reading the whole frame
 //   node render.mjs <page.html> sheet <out.jpg> [--every 1] [--cols 8] [--w 220] [--from a] [--to b] [--times a,b,c] [--still 2]
 //   node render.mjs <page.html> strip <out.jpg> --at t1,t2 [--offsets -10,-4,-1,0,1,4,10] [--w 200]
 //   node render.mjs <page.html> video <out.webm|out.mp4> [--from a] [--to b] [--fps n] [--scale s] [--draft] [--crf n] [--shutter 16 [--angle 180]] [--audio track.webm] [--srt subs.srt] [--mux out-av.mp4]
@@ -16,7 +18,7 @@ const argv = process.argv.slice(2);
 const [pagePath, mode, target, ...rest] = argv;
 const hasFlag = (k) => rest.includes('--' + k);
 const opt = (k, d) => { const i = rest.indexOf('--' + k); return i >= 0 ? rest[i + 1] : d; };
-const FLAG_ONLY = new Set(['draft']);
+const FLAG_ONLY = new Set(['draft', 'jpg']);
 const positional = rest.filter((x, i) => !x.startsWith('--') && !(i > 0 && rest[i - 1].startsWith('--') && !FLAG_ONLY.has(rest[i - 1].slice(2))));
 const isDraft = hasFlag('draft');
 const scale = parseFloat(opt('scale', isDraft ? '0.5' : '1'));
@@ -108,10 +110,15 @@ const aspect = v.height / v.width;
 
 if (mode === 'stills') {
   mkdirSync(target, { recursive: true });
+  const jpg = hasFlag('jpg');
+  const crop = opt('crop') ? opt('crop').split(',').map(Number) : null;
+  if (crop && (crop.length !== 4 || crop.some((n) => !Number.isFinite(n)))) throw new Error('--crop wants x,y,w,h in page pixels');
+  const clip = crop ? { x: crop[0], y: crop[1], width: crop[2], height: crop[3] } : undefined;
   for (const s of positional) {
     const t = parseFloat(s);
     await page.evaluate((t) => window.__seek(t), t);
-    await page.screenshot({ path: `${target}/t${fmt(t).padStart(6, '0')}.png`, type: 'png' });
+    const name = `${target}/t${fmt(t).padStart(6, '0')}${crop ? '-crop' : ''}.${jpg ? 'jpg' : 'png'}`;
+    await page.screenshot({ path: name, type: jpg ? 'jpeg' : 'png', quality: jpg ? 85 : undefined, clip, animations: 'disabled' });
   }
   console.log('stills', positional.length, '→', target);
 } else if (mode === 'sheet') {

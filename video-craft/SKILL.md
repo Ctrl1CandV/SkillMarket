@@ -2,7 +2,7 @@
 name: video-craft
 description: 用代码做出能直接发布的视频：硬核课程与考研讲题（专业公式变形、工程物理与力学分析、计算机算法与系统机制）、科普与数据故事、软件演示与产品宣传、歌曲 MV、电影感短片与片头。入口先做环境与显卡承载力预判，再按「课程与讲题轨」和「宣传与视听轨（支持第一档轻快叙事与第二档重装 3D/HDR 绚丽视效分档）」分流。自带工具：离线 MathJax SVG 公式变形引擎、内建 Three.js PBR 摄影棚与多级 HDR 泛光/光线步进视效引擎（本机有 Blender 时，同一场景可用 Cycles 路径追踪出照片级母带）、产品界面调度原语、纸面网格版面动效、自然阻尼混响与触感微音效合成、本地神经旁白与逐词同步、歌曲拍点地图、快渲预览与版面/镜头检查。用户说“做个视频/讲题视频/动画/MV/宣传片/讲解视频/短视频”，或要求“视觉震撼、画面绚丽、大片感、Blender 级效果”时使用。不用于给 Sora、可灵等视频生成模型写提示词，也不用于实拍素材的精剪调色或纯音频制作。
 metadata:
-  version: "1.3.1"
+  version: "1.3.2"
 ---
 
 # Video craft
@@ -55,7 +55,7 @@ metadata:
    - **同屏聚焦与有序清场（不限左右分栏）**：空间构图随题材自由生长（居中全幅、分栏对照、上下时序、宏微转场皆可）；同一时刻严控展示级公式数量，推完的中间式原地 `morphFormula` 变形或随 `actAt` 清场退净，绝不堆满一屏。
    - **视觉完成度与开放美学（反裸线草图、禁绑死模板）**：拒绝两根细线配淡透明框的草图感，主体须兼具材质/场域层次、动态演化载体与清晰标尺读数。没有光学辉光或暗场撞色需求时，长时间听题推演可优先考虑明快通透的亮色画面（如清透讲义白、暖纸、工程蓝图等），亦可按题材采用黑板或暗场聚光；`kit/lesson.js` 的 `THEMES` 与具象模具均为**可选起点**，鼓励传入自定义语义配色并手绘本题专属 SVG/Canvas 图形。
 4. **快渲调优 → 版面与密度体检 → 1080p 母带交付**：
-   - 改稿阶段用 `--draft` 快渲；跑 `node <kit>/boardcheck.mjs index.html` 清零公式堆积、文字碰撞、无底衬穿字与过空草图，打开 `1920×1080` 原尺寸静帧核验完成度；最后渲染 `1920×1080 @ 30fps` 母带并经 `shotlist.py --mode lesson` 与解码抽帧核验交付。
+   - 改稿阶段用 `--draft` 快渲；跑 `node <kit>/boardcheck.mjs index.html` 清零公式堆积、文字碰撞、无底衬穿字与过空草图，用 `stills … --scale 0.5 --jpg`（960 宽，一张几十 KB）看整体完成度，细线、小字、公式用 `--crop x,y,w,h` 截 1:1 局部看，不要成批读 1080p PNG（一张 1–2 MB，读多了会撑爆模型的图片上限，会话直接中断）；最后渲染 `1920×1080 @ 30fps` 母带并经 `shotlist.py --mode lesson` 与解码抽帧核验交付。
 
 ### 走「轨道 B · 宣传、MV 与视听短片轨」时（先定视效档位，再进四步闭环）
 
@@ -68,7 +68,7 @@ metadata:
    - 写代码前在 `brief.md` 与 `scene.js` 顶部注释写下三条**“因为本产品/本曲具体处境与事实 → 所以专属视觉世界 / 核心调度动作 / 声音织体与色调”**（换一个无关产品或换一首歌仍能原样套用的空话不算；**严禁照搬示例的倾斜手机、印章红、夜湖银河或 120 BPM 四和弦循环**）。在线交互且用户未要求直接做完时，先把内容设计与视觉方向给用户看一眼；无人值守时写进任务单接着完成。
 2. **时辰主光前置锁定 + 核心动态主体 + 纯函数 `seek(t)`**：
    - **先锁时辰与主光再动笔**：先按台词、歌词或产品使用场景里的具体时间与天气定下主光方向、环境色温与底色（说“下午三点”或“赶早班”就绝不能套夜景模板画月亮繁星；日光、暖纸、正视桌面、暗场聚光随题材自由生长）。
-   - **守住表达边界与主体递进**：定下贯穿全片且每次回归都有状态/尺度变化的核心视觉主体（版面式设计仍须有占主舞台主导空间、盖住大字仍在讲清此事的核心动态图形；涉及人物时用干净剪影、建筑框景、光影或日常器物演出处境，绝不硬画僵硬火柴人或多关节简笔手）。DOM/SVG/Canvas 运动一律写成 `t` 的纯函数，**严禁用 CSS `transition` 或 `@keyframes`**。先出 2–4 张 `1080p` 原尺寸静帧核验满意后再铺开。
+   - **守住表达边界与主体递进**：定下贯穿全片且每次回归都有状态/尺度变化的核心视觉主体（版面式设计仍须有占主舞台主导空间、盖住大字仍在讲清此事的核心动态图形；涉及人物时用干净剪影、建筑框景、光影或日常器物演出处境，绝不硬画僵硬火柴人或多关节简笔手）。DOM/SVG/Canvas 运动一律写成 `t` 的纯函数，**严禁用 CSS `transition` 或 `@keyframes`**。先出 2–4 张关键静帧核验满意后再铺开（`--scale 0.5 --jpg` 看整体，`--crop` 看细节，不要成批读 1080p PNG）。
 3. **声画时间表与触感编排**：
    - 旁白按 `narrate.py` 实测时长排镜；软件与产品交互可按需选用 `kit/stage.js`（零过冲弧线指针 `cursorAt` + 定点点击波纹、计入圆角安全内接框的穿屏变换 `throughScreen`、平滑跳字 `rollNumber` 等，亦可直接正视裁切或分屏对照）；配乐与音效在 `kit/sound.js` 中按题材自由选用触感拟音留白（`uiClick`/`swipe`/`glass`，不必每片硬铺鼓组循环）、温暖电钢律动（`epiano` + `subBass`）、侧链脉冲（`sidechain`）或阻尼房间/大厅混响。
    - MV 切点严格取 `songmap` 的 `downbeats`/`beats` 或唱词乐句起音；字幕必须将 `lyrics.draft.srt` 复制为 `lyrics.srt` 人工核对校改后，经 `node <kit>/captions.mjs out/song/lyrics.srt lyrics.mjs --no-overlap` 导出（严禁把未校对草稿或 `(repeated, check by ear)` 搬上屏幕）。先做最难的 8–12 秒有声试片，成立后铺满全片。
@@ -86,7 +86,7 @@ metadata:
 | 配乐合成与响度检查 | `node <kit>/audio.mjs index.html score.html out/audio.webm --vo vo/`、`node <kit>/mixcheck.mjs index.html score.html out/mix.png` |
 | 草稿快渲预览（540p@15fps） | `node <kit>/render.mjs index.html video out/pic.mp4 --draft --audio out/audio.webm --mux out/preview.mp4`（显卡忙时设 `VC_SOFTWARE_GL=1`） |
 | 1080p 正式母带（可封软字幕） | `node <kit>/render.mjs index.html video out/pic.mp4 --audio out/audio.webm [--srt output/captions.srt] --mux output/final.mp4` |
-| 原尺寸静帧 / 联系表 / 切点条 | `node <kit>/render.mjs index.html stills out/ 5 18 42` · `sheet out/sheet.jpg --every 2` · `strip out/strip.jpg --at 9.8,18.2` |
+| 预览静帧 / 1:1 局部 / 联系表 / 切点条 | `node <kit>/render.mjs index.html stills out/ 5 18 42 --scale 0.5 --jpg` · `stills out/ 18 --crop 600,300,640,360 --jpg` · `sheet out/sheet.jpg --every 2` · `strip out/strip.jpg --at 9.8,18.2` |
 | 版面碰撞与越界体检 | `node <kit>/boardcheck.mjs index.html [--every 3]` |
 | 成片镜头表检查 | `python <kit>/shotlist.py output/final.mp4 [--mode lesson]` · MV 加 `--song out/song/songmap.json` |
 | 歌曲地图 / 歌词导出 / 原声合片 | `python <kit>/songmap.py song.m4a out/song --lyrics` · `node <kit>/captions.mjs out/song/lyrics.srt lyrics.mjs --no-overlap` · `python <kit>/mux_original.py out/pic.mp4 song.m4a output/final.mp4` |
