@@ -1,0 +1,18 @@
+html, body { margin: 0; background: #000; }
+#stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #23211e; }
+.plate { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; display: none;
+  box-shadow: 0 40px 90px rgba(0, 0, 0, 0.45), 0 6px 18px rgba(0, 0, 0, 0.25); }
+.paper { background: linear-gradient(180deg, #E3E0D7 0%, #ECE9E1 38%, #EFECE5 100%); color: #16171A; }
+.abs { position: absolute; white-space: nowrap; }
+.ctr { transform: translate(-50%, -50%); }
+.line { overflow: hidden; padding: 0.10em 0.16em 0.24em; margin: -0.10em -0.16em -0.24em; }
+.in { position: relative; display: block; will-change: transform; }
+.w { position: relative; z-index: 1; display: inline-block; }
+.hl { position: absolute; z-index: 0; transform-origin: 0 50%; mix-blend-mode: multiply; border-radius: 2px; }
+.rule { position: absolute; height: 1.5px; background: #C3BEB1; transform-origin: 0 50%; }
+.mono { font-family: 'JetBrains Mono', Consolas, monospace; font-weight: 500; font-size: 21px; letter-spacing: 0.16em; text-transform: uppercase; color: #8C887E; }
+.serif { font-family: 'Instrument Serif', 'Noto Serif SC', serif; font-weight: 400; line-height: 1; }
+.sans { font-family: 'Inter Tight', 'Noto Sans SC', sans-serif; line-height: 1; letter-spacing: -0.035em; }
+.zh { font-family: 'Noto Serif SC', 'Songti SC', serif; line-height: 1.2; }
+#grain { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; opacity: 0.55; }
+#vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 55%, rgba(30,24,16,0.16) 100%); }

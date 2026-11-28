@@ -1,0 +1,19 @@
+html, body { margin: 0; background: #000; }
+#stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; perspective: 1500px; perspective-origin: 42% 46%;
+  background: radial-gradient(ellipse at 40% 38%, #F1EFEA 0%, #E7E4DD 48%, #D6D2C9 100%); }
+#world { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-style: preserve-3d; }
+.axis { position: absolute; height: 2px; background: #A9A496; top: -1px; }
+.tick { position: absolute; width: 1px; height: 9px; top: -4px; background: #B9B4A7; }
+.node { position: absolute; transform-style: preserve-3d; }
+.card { position: absolute; left: -280px; width: 560px; height: 286px; box-sizing: border-box; padding: 36px 40px; border-radius: 6px;
+  transform-origin: 50% 100%; }
+.card::before { content: ''; position: absolute; inset: 0; border-radius: 6px; background: var(--edge); transform: translate(7px, 8px); z-index: -1; }
+.card .t { font: 400 80px/1 'Instrument Serif', serif; letter-spacing: -0.01em; }
+.card .s { font: 500 25px/1.3 'Inter', sans-serif; margin-top: 10px; }
+.card .m { font: 500 19px/1 'JetBrains Mono', monospace; letter-spacing: 0.12em; text-transform: uppercase; position: absolute; left: 40px; bottom: 34px; }
+.card .z { font: 400 26px/1 'Noto Serif SC', serif; position: absolute; right: 40px; bottom: 31px; letter-spacing: 0.2em; }
+.stem { position: absolute; left: -1px; width: 2px; background: #A9A496; }
+.dot { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; box-sizing: border-box; border: 2px solid #A9A496; background: #EEECE6; }
+.date { position: absolute; top: 26px; left: 0; transform: translateX(-50%); font: 500 19px/1 'JetBrains Mono', monospace; letter-spacing: 0.14em; color: #6F6B61; white-space: nowrap; }
+.year { position: absolute; top: 60px; left: 0; transform: translateX(-50%); font: 800 150px/1 'Inter Tight', sans-serif; letter-spacing: -0.04em; white-space: nowrap; }
+#grain { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; opacity: 0.5; }

@@ -2,6 +2,14 @@
 
 > **跨机迁移与长期研发入口（2026-11-27）**：因原台式机显卡长期占用，后续第 4 层高阶视觉打磨与成片实测迁至 **RTX 4060 Laptop（8G 显存 + 24G 内存）** 进行。新机部署与续接请直接阅读 **[MIGRATION_4060_LAPTOP.md](MIGRATION_4060_LAPTOP.md)**、长期试炼场 **[studio/README.md](studio/README.md)** 及 60fps 标杆拆解 **[studio/benchmarks/2026-11-27-openai-showreel/DECONSTRUCTION.md](studio/benchmarks/2026-11-27-openai-showreel/DECONSTRUCTION.md)**。
 
+## 1.3.0 · 纠偏：回到第 4 层（参考与启发层），标杆招式回流成单招样例（2026-11-28）
+
+第六轮后用户指出：实践在适用面很窄的方向上死磕。这个会话的目的是补齐第 4 层启发与参考层，用优秀样片让模型在大部分视频上都远好于不带 skill 的版本。复盘见 [studio/JOURNAL.md](studio/JOURNAL.md)：第四到六轮钻进照片级三维，标杆拆出的通用招式反而没回流，参考层几乎没长，也没做过带与不带 skill 的对照。
+
+1. **单招样例**：练习曲 01–04 的获胜版收进 `video-craft/examples/moves/`（杂志快切、界面炸开成图层栈、浮出放大卡、景深时间轴），默认显示用户选中的那版，页面变量可切到对照版；和原练习曲逐帧比对 PSNR ≥ 55 dB。每个配说明：解决什么问题、怎么做、A/B 结论、借用时改什么、什么时候不要用。`SKILL.md` 轨道表与示例索引接入。
+2. **第二档减重**：`spectacle-3d.md` 第五节压成两段，Cycles 的流程与成本挪进 `kit.md`，`SKILL.md` 第二档的 Cycles 长句缩成一句。
+3. **下一步**：外部优秀样片调研（讲题科普、产品宣传、MV、片头四类）扩写参考层；建“带 skill 对不带 skill”的对照评测。
+
 ## 1.2.5 · studio 第六轮回流：实时档的玻璃和水，光影里的物体改用 PCF 阴影（2026-11-28）
 
 第六轮（`studio/etudes/11-realtime-glass`）拿第五轮的原则攻实时最难的题材：09 的床头水杯，实时版硬追夜景对实时版清晨明场打光（亮条纹落在杯子身后），用户选后者，同时指出拿真玻璃杯比，B 的杯子仍然假，A 在夜里隐身主要因为玻璃本身假。过程见 [studio/JOURNAL.md](studio/JOURNAL.md)。

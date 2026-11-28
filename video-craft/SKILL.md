@@ -2,7 +2,7 @@
 name: video-craft
 description: 用代码做出能直接发布的视频：硬核课程与考研讲题（专业公式变形、工程物理与力学分析、计算机算法与系统机制）、科普与数据故事、软件演示与产品宣传、歌曲 MV、电影感短片与片头。入口先做环境与显卡承载力预判，再按「课程与讲题轨」和「宣传与视听轨（支持第一档轻快叙事与第二档重装 3D/HDR 绚丽视效分档）」分流。自带工具：离线 MathJax SVG 公式变形引擎、内建 Three.js PBR 摄影棚与多级 HDR 泛光/光线步进视效引擎（本机有 Blender 时，同一场景可用 Cycles 路径追踪出照片级母带）、产品界面调度原语、纸面网格版面动效、自然阻尼混响与触感微音效合成、本地神经旁白与逐词同步、歌曲拍点地图、快渲预览与版面/镜头检查。用户说“做个视频/讲题视频/动画/MV/宣传片/讲解视频/短视频”，或要求“视觉震撼、画面绚丽、大片感、Blender 级效果”时使用。不用于给 Sora、可灵等视频生成模型写提示词，也不用于实拍素材的精剪调色或纯音频制作。
 metadata:
-  version: "1.2.5"
+  version: "1.3.0"
 ---
 
 # Video craft
@@ -31,9 +31,9 @@ metadata:
 | 轨道 | 适用任务 | 必读指南 | 多方向参考样例（借工程骨架与决策，禁照搬原题配色版式） |
 |---|---|---|---|
 | **轨道 A · 课程、讲题与硬核科普** | 考研/大学课程例题精讲、数学公式推演、工程物理与力学分析、计算机算法/系统机制、定量科普 | **[课程与讲题制作指南](references/course-and-stem.md)**、[工具包](references/kit.md) | [九枚硬币](examples/worked-lesson/brief.md)（石版黑板居中天平 + 提问留白）、[斜拉极值](examples/stem-lesson/brief.md)（深空矢量剥离 + MathJax 子项变形）、[地铁图](examples/transit-map/brief.md)（暖纸印刷网格 + 拓扑变形）、[sky](examples/sky/brief.md)（无旁白跨尺度连续物理场） |
-| **轨道 B1 · 软件演示与产品宣传** | 第一档：真实软件操作教程、产品痛点广告；**第二档：旗舰硬件/概念震撼揭晓大片** | **[讲解与演示](references/explain-and-demo.md)**、[版面式动态设计](references/graphic.md)、[声音](references/sound.md)、[审查](references/review.md)；**第二档必读 [重装绚丽视效指南](references/spectacle-3d.md)** | [开场提前十五分](examples/product-spot/brief.md)（借真实界面证据闭环，勿仿其简笔小人与非标分辨率）、[promo](examples/promo/brief.md)（借数据同源与穿屏衔接，勿照搬倾斜手机与印章红）、[地铁图](examples/transit-map/brief.md)（`graphic.js` 印刷网格与拓扑变形）、[虹彩鳞翅](examples/iridescence/brief.md)（三维微距掠光与薄膜干涉） |
+| **轨道 B1 · 软件演示与产品宣传** | 第一档：真实软件操作教程、产品痛点广告；**第二档：旗舰硬件/概念震撼揭晓大片** | **[讲解与演示](references/explain-and-demo.md)**、[版面式动态设计](references/graphic.md)、[声音](references/sound.md)、[审查](references/review.md)；**第二档必读 [重装绚丽视效指南](references/spectacle-3d.md)** | [单招样例](examples/moves/README.md)（浮出放大控件、界面炸开成图层栈、杂志快切、景深时间轴，均经用户 A/B 选出）、[开场提前十五分](examples/product-spot/brief.md)（借真实界面证据闭环，勿仿其简笔小人与非标分辨率）、[promo](examples/promo/brief.md)（借数据同源与穿屏衔接，勿照搬倾斜手机与印章红）、[地铁图](examples/transit-map/brief.md)（`graphic.js` 印刷网格与拓扑变形）、[虹彩鳞翅](examples/iridescence/brief.md)（三维微距掠光与薄膜干涉） |
 | **轨道 B2 · 歌曲 MV** | 第一档：克制生活叙事 MV；**第二档：流光溢彩、三维/光线步进声画共振奇观 MV** | 先跑 `songmap.py`，再读 **[MV](references/music-video.md)**、[用代码画出完成的画面](references/drawing.md)、[审查](references/review.md)；**第二档必读 [重装绚丽视效指南](references/spectacle-3d.md)** | [最后一盏灯](examples/last-light/brief.md)（借 `songmap` 拍点切镜，勿照搬夜湖星空）、[纸鸟](examples/sung-mv/brief.md)（暖色纸面剪影与逐字音高）、[回潮](examples/music-film/brief.md)（竖屏几何母题随乐句变奏） |
-| **轨道 B3 · 电影感短片与片头** | 氛围叙事、**三维物理材质与着色器视觉奇观**、播客/发布会片头 | **[电影镜头与场面调度](references/cinematography.md)**、[重装绚丽视效指南](references/spectacle-3d.md)、[用代码画出完成的画面](references/drawing.md)、[版面式动态设计](references/graphic.md)、[声音](references/sound.md)、[审查](references/review.md) | [雾夜灯塔](examples/short-film/brief.md)（五镜因果动作链）、[layers](examples/layers/brief.md)（纯 2D 视差山谷）、[虹彩鳞翅](examples/iridescence/brief.md)（微距物理显色片头） |
+| **轨道 B3 · 电影感短片与片头** | 氛围叙事、**三维物理材质与着色器视觉奇观**、播客/发布会片头 | **[电影镜头与场面调度](references/cinematography.md)**、[重装绚丽视效指南](references/spectacle-3d.md)、[用代码画出完成的画面](references/drawing.md)、[版面式动态设计](references/graphic.md)、[声音](references/sound.md)、[审查](references/review.md) | [杂志快切](examples/moves/editorial-cuts/brief.md)（节拍硬切与慢速点亮的反差）、[雾夜灯塔](examples/short-film/brief.md)（五镜因果动作链）、[layers](examples/layers/brief.md)（纯 2D 视差山谷）、[虹彩鳞翅](examples/iridescence/brief.md)（微距物理显色片头） |
 
 另有：[人声生成与声音卡](references/voice.md)、[外部素材剪辑单](references/editing.md)、[已有 SRT 字幕导入](references/timed-text.md)、[画面质感参数](references/look.md)、[运动与缓动曲线](references/motion.md)、[核心画面构思](references/pictures.md)、[离线有声参考片](examples/screening.html)。
 
@@ -60,7 +60,7 @@ metadata:
 
 0. **按任务诉求明确选定「第一档」或「第二档」**：
    - **第一档 · 清晰叙事与实操档（`stage.js` + `graphic.js` + `draw.js`）**：适合软件实操教程、重在真实界面细节与逻辑证明的功能演示、克制温情的日常叙事 MV，或需在无独显/显卡繁忙时轻快出片的任务。第一档的画法是平面的：要么明确风格化（剪纸、版画、平涂插画），要么只画版面和图形；需要玻璃杯、房间、金属产品看着像真的，就升第二档或用生成底版，不要拿 2D 形状硬画（见[先过质感关](references/look.md#先过质感关)）。
-   - **第二档 · 重装绚丽视效档（必读 [spectacle-3d.md](references/spectacle-3d.md)：内建 `stage3d.js` Three.js PBR + HDR 多级泛光 + `shader.js` `{ sdf: true }` 光线步进，或本机可用时用 `scene3d.js` 写一份场景、经 Cycles 路径追踪出母带）**：当用户提出“视觉震撼、画面绚丽、流光溢彩、大片感、发布会级、Blender 级效果”，或制作旗舰硬件/概念大片、高燃电音/流行/后摇 MV 与奇观片头时直接启用——靠真实圆角倒角金属/折射水晶/薄膜虹彩材质、程序化摄影棚柔光箱掠光、5 级防闪烁 HDR 泛光 + `ACESFilmic` 色调映射、千枚三维实例声画共振与 2D 刀锋排版合成兑现大片质感（严禁拿裸直角方块拼廉价霓虹屏保）。镜头卖的是照片级真实（产品主视觉、玻璃和液体、室内光影）时，实时预览定好构图和节奏后用 Cycles 出母带，不要花时间让实时渲染去逼近它；一个 8 秒 60 fps 镜头在 4060 笔记本上要渲一个半小时左右，开渲前告诉用户。硬件或时间撑不住、或需求本来不是照片级时，按 spectacle-3d 第五节降档，在现有工具里做到最好：不拿实时硬逼真实，换一个实时做得好的样子（产品镜头可从同色系哑光摄影棚起步），照片式做不到就明确风格化。
+   - **第二档 · 重装绚丽视效档（必读 [spectacle-3d.md](references/spectacle-3d.md)：内建 `stage3d.js` Three.js PBR + HDR 多级泛光 + `shader.js` `{ sdf: true }` 光线步进，或本机可用时用 `scene3d.js` 写一份场景、经 Cycles 路径追踪出母带）**：当用户提出“视觉震撼、画面绚丽、流光溢彩、大片感、发布会级、Blender 级效果”，或制作旗舰硬件/概念大片、高燃电音/流行/后摇 MV 与奇观片头时直接启用——靠真实圆角倒角金属/折射水晶/薄膜虹彩材质、程序化摄影棚柔光箱掠光、5 级防闪烁 HDR 泛光 + `ACESFilmic` 色调映射、千枚三维实例声画共振与 2D 刀锋排版合成兑现大片质感（严禁拿裸直角方块拼廉价霓虹屏保）。镜头卖的是照片级真实（产品主视觉、玻璃和液体）时，本机有 Blender 就用 Cycles 出那一两镜，没有就换一个实时做得好的样子或明确风格化，不拿实时硬逼真实（见 spectacle-3d 第五节）。
 1. **偏好外置、任务单与原创导演三问（`brief.md` + `scene.js` 头部注释）**：
    - 有用户指定风格或 `docs/briefs/` 确认单时优先沿用；MV 动手前先跑 `songmap.py song.m4a out/song --lyrics`。写清具体观众与处境、看完要记住的一句话、温度与克制边界；引用他人歌曲或素材时，照来源原文逐人抄下角色与许可。
    - 写代码前在 `brief.md` 与 `scene.js` 顶部注释写下三条**“因为本产品/本曲具体处境与事实 → 所以专属视觉世界 / 核心调度动作 / 声音织体与色调”**（换一个无关产品或换一首歌仍能原样套用的空话不算；**严禁照搬示例的倾斜手机、印章红、夜湖银河或 120 BPM 四和弦循环**）。在线交互且用户未要求直接做完时，先把内容设计与视觉方向给用户看一眼；无人值守时写进任务单接着完成。

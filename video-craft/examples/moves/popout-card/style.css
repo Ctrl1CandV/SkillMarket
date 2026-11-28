@@ -1,0 +1,35 @@
+html, body { margin: 0; background: #000; }
+#stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #F3F3F1; font-family: 'Inter', sans-serif; }
+#app { position: absolute; inset: 0; transform-origin: 0 0; }
+.ui { position: absolute; }
+#side { left: 0; top: 0; width: 250px; height: 1080px; background: #ECECE9; border-right: 1px solid #E1E1DD; }
+#side .brand { position: absolute; left: 34px; top: 38px; font: 600 24px/1 'Inter'; color: #1B1B1A; letter-spacing: -0.01em; }
+#side .nav { position: absolute; left: 34px; top: 112px; font: 500 19px/2.4 'Inter'; color: #6E6E6A; }
+#side .nav b { color: #1B1B1A; font-weight: 600; }
+#side .me { position: absolute; left: 34px; bottom: 36px; display: flex; align-items: center; gap: 12px; font: 500 17px/1 'Inter'; color: #6E6E6A; }
+#side .me i { width: 34px; height: 34px; border-radius: 50%; background: #D7C9B8; display: block; }
+#imgWrap { left: 300px; top: 96px; width: 880px; height: 500px; border-radius: 18px; overflow: hidden; background: #0b0b0f; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+#imgWrap canvas { display: block; width: 880px; height: 500px; }
+#cap { left: 302px; top: 616px; font: 500 18px/1 'Inter'; color: #8A8A86; }
+#composer { left: 300px; top: 812px; width: 1320px; height: 140px; border-radius: 30px; background: #FFFFFF; box-shadow: 0 2px 10px rgba(0,0,0,0.05), 0 0 0 1px #E6E6E2; }
+#composer .ph { position: absolute; left: 40px; top: 34px; font: 500 26px/1 'Inter'; color: #A3A3A0; }
+#composer .ic { position: absolute; bottom: 22px; width: 30px; height: 30px; }
+#chip { position: absolute; left: 936px; top: 72px; width: 250px; height: 44px; border-radius: 22px; background: #EFEFEC; display: flex; align-items: center; justify-content: center; gap: 10px; font: 500 18px/1 'Inter'; color: #4A4A47; }
+#chip .v { font: 500 17px/1 'JetBrains Mono'; color: #B36A2C; }
+#send { position: absolute; right: 22px; bottom: 20px; width: 50px; height: 50px; border-radius: 50%; background: #1B1B1A; }
+/* popout card */
+#card { position: absolute; left: 0; top: 0; background: #FFFFFF; overflow: hidden;
+  box-shadow: 0 50px 110px rgba(30, 28, 22, 0.22), 0 12px 30px rgba(30, 28, 22, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.04); }
+#cardIn { position: absolute; left: 0; top: 0; width: 720px; height: 260px; transform-origin: 0 0; }
+#cardIn .icon { position: absolute; left: 28px; top: 26px; width: 58px; height: 58px; border-radius: 16px; background: #F4F1EC; }
+#cardIn .ttl { position: absolute; left: 0; right: 0; top: 34px; text-align: center; font: 600 36px/1 'Inter'; color: #1B1B1A; letter-spacing: -0.01em; }
+#cardIn .sub { position: absolute; left: 0; right: 0; top: 84px; text-align: center; font: 500 21px/1 'Inter'; color: #6E6E6A; }
+#cardIn .sub span { font-family: 'Noto Sans SC', sans-serif; margin-left: 8px; }
+#cardIn .val { position: absolute; right: 32px; top: 36px; font: 500 28px/1 'JetBrains Mono'; }
+#track { position: absolute; left: 40px; top: 160px; width: 640px; height: 58px; border-radius: 29px; background: #EDEDEA; overflow: hidden; }
+#track canvas { position: absolute; left: 0; top: 0; }
+#knob { position: absolute; top: 155px; width: 68px; height: 68px; margin-left: -34px; border-radius: 50%; background: #FFFFFF;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.22), 0 0 0 1px rgba(0,0,0,0.05); }
+#cursor { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+#ripple { position: absolute; border-radius: 50%; border: 3px solid #1B1B1A; pointer-events: none; }
+#grain { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; opacity: 0.25; }
