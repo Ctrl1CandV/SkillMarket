@@ -1,0 +1,1254 @@
+[
+ {
+  "group": "lesson",
+  "id": "3b1b-linear-transformations",
+  "title": "Linear transformations and matrices | Chapter 3, Essence of linear algebra",
+  "creator": "Grant Sanderson",
+  "year": 2016,
+  "watch_url": "https://www.youtube.com/watch?v=kYB8IZa5AuE",
+  "length_s": 658,
+  "clip_s": 658,
+  "recognition": "官方 YouTube 7,413,764 次播放（2026-11-29 查阅）",
+  "code_reproducible": "high",
+  "why": "用《黑客帝国》的片头引语给看见矩阵造悬念，接着让向量的箭头直接移动，而非先做乘法。保留一层静止底网格，把活动网格拉伸、剪切成新坐标；再收回两支不同色的基向量，说明矩阵的两列就是它们的落点。",
+  "techniques": [
+   "为变形中网格保留静止底图。",
+   "把基向量终点的坐标复制到对应矩阵列。"
+  ],
+  "breakdowns": [
+   "https://www.3blue1brown.com/lessons/linear-transformations/"
+  ]
+ },
+ {
+  "group": "lesson",
+  "id": "kurzgesagt-immune-2021",
+  "title": "How The Immune System ACTUALLY Works – IMMUNE",
+  "creator": "Kurzgesagt – In a Nutshell",
+  "year": 2021,
+  "watch_url": "https://www.youtube.com/watch?v=lXfEK8G8CUI",
+  "length_s": 648,
+  "clip_s": 648,
+  "recognition": "官方 YouTube 26,285,645 次播放（2026-11-29 查阅）",
+  "code_reproducible": "medium",
+  "why": "开篇用系统复杂度反转免疫只是一个东西的直觉，随后把脚踩到尖锐物后的组织当作共同舞台。局部入侵、召集和恢复都由成群细胞图标的数量与位置变化表达；回到康复，把看不见的连续工作接回日常体验。",
+  "techniques": [
+   "从生活尺度连续推进到组织尺度。",
+   "把复原作为同一场景的末状态，而非再画一套总结图。"
+  ],
+  "breakdowns": []
+ },
+ {
+  "group": "lesson",
+  "id": "primer-natural-selection",
+  "title": "Simulating Natural Selection",
+  "creator": "Justin Helps",
+  "year": 2018,
+  "watch_url": "https://www.youtube.com/watch?v=0ZGbIKd0XrM",
+  "length_s": 600,
+  "clip_s": 600,
+  "recognition": "官方 YouTube 15,779,281 次播放（2026-11-29 查阅）",
+  "code_reproducible": "high",
+  "why": "小圆生物先找食物，再按是否吃够决定存活或繁殖；抽象选择压力因而表现成个体每日重复的动作。相同角色跨过多代后，注意力从一只是否吃到切换到整个群体的特征分布。收束在分布如何因规则改变，不是给某一只角色安排胜利。",
+  "techniques": [
+   "先给单日生存循环，再用同一组角色引出多代统计。",
+   "让统计图和场内个体共用属性编码。"
+  ],
+  "breakdowns": [
+   "https://labs.minutelabs.io/evolution-simulator"
+  ]
+ },
+ {
+  "group": "lesson",
+  "id": "halloran-fallen-ww2",
+  "title": "The Fallen of World War II",
+  "creator": "Neil Halloran",
+  "year": 2015,
+  "watch_url": "https://www.youtube.com/watch?v=DwKPFT-RioU",
+  "length_s": 1111,
+  "clip_s": 1111,
+  "recognition": "2015 Information is Beautiful Awards，Motion Infographic 金奖；官方 YouTube 15,112,453 次播放（2026-11-29 查阅）",
+  "code_reproducible": "high",
+  "why": "开篇把伤亡数据摆成观众要读的对象，而非用档案剪辑代替规模。小人按统一单位堆成列，镜头从局部队列拉远到国别比较，音轨为异常高的列留出时间。最后沿用战争死亡的度量回看战后趋势，让主题从二战的代价过渡到长期和平。",
+  "techniques": [
+   "一开始规定每个图标的单位，换国家时不改它。",
+   "在巨大柱列处用镜头移动揭示尺度，而非突然重设纵轴。"
+  ],
+  "breakdowns": [
+   "https://www.neilfilms.com/ww2/"
+  ]
+ },
+ {
+  "group": "lesson",
+  "id": "ri-story-of-zero",
+  "title": "What is Zero? Getting Something from Nothing - with Hannah Fry",
+  "creator": "Ed Prosser／Andrew Khosravani／Hannah Fry",
+  "year": 2016,
+  "watch_url": "https://www.youtube.com/watch?v=9Y7gAzTMdMA",
+  "length_s": 233,
+  "clip_s": 233,
+  "recognition": "Vimeo Staff Pick，制作人项目页刊载；Aeon 视频策展收录",
+  "code_reproducible": "medium",
+  "why": "以零到底是不是数为钩子，让一个熟悉字形连起不同历史记数法。零从占位符变成可运算的数，二进制章号又把符号用进影片自己的版式。后段涉及微积分，让抽象概念以新用途而非定义复读来收束。",
+  "techniques": [
+   "让同一符号在并排的记数法中改变作用。",
+   "把讲解对象写进章号或页码系统。"
+  ],
+  "breakdowns": [
+   "https://edprosser.com/blog/2016/07/01/video-the-story-of-zero"
+  ]
+ },
+ {
+  "group": "lesson",
+  "id": "territory-bbc-dna",
+  "title": "BBC Knowledge Explainer DNA | Experience | Territory Studio",
+  "creator": "William Samuel／Andrew S. Walsh",
+  "year": 2013,
+  "watch_url": "https://www.youtube.com/watch?v=YvQCBdTa-po",
+  "length_s": 205,
+  "clip_s": 205,
+  "recognition": "2013 Information is Beautiful Awards，Motion Infographic 铜奖；2014 D&AD Graphite Pencil，Crafts for Design",
+  "code_reproducible": "medium",
+  "why": "用老科学教材式图形呈现 DNA，双螺旋与圆是贯穿的构图母题，不是另加的一层装饰。螺旋的旋转、重复形态与色彩贯穿从分子形态到自然界关联的转场；三分钟的结构只保留能由核心图形托住的知识点。",
+  "techniques": [
+   "给一个几何母题不同尺度的表现，而不是每一术语另开画风。",
+   "用同曲率的形状做匹配转场。"
+  ],
+  "breakdowns": [
+   "https://territorystudio.com/project/bbc-knowledge/"
+  ]
+ },
+ {
+  "group": "lesson",
+  "id": "vox-world-maps",
+  "title": "Why all world maps are wrong",
+  "creator": "Johnny Harris／Vox",
+  "year": 2016,
+  "watch_url": "https://www.youtube.com/watch?v=kIID5FDi2JQ",
+  "length_s": 360,
+  "clip_s": 360,
+  "recognition": "TED-Ed Best of Web 选编；官方 YouTube 23,799,588 次播放（2026-11-29 查阅）",
+  "code_reproducible": "high",
+  "why": "直接把剪开的实体地球仪当作演示对象，令摊不平的问题有触感。随后固定地理对象，在投影之间比较面积、形状等损失：不是地球变了，而是表现规则变了。结尾的判断回到用途，不试图找一张万用地图。",
+  "techniques": [
+   "用球壳的切口过渡到平面轮廓。",
+   "对比投影时反复高亮相同地区，只换映射函数。"
+  ],
+  "breakdowns": [
+   "https://ed.ted.com/best_of_web/uTE96JbJ"
+  ]
+ },
+ {
+  "group": "lesson",
+  "id": "teded-bridge-riddle",
+  "title": "Can you solve the bridge riddle? - Alex Gendler",
+  "creator": "Alex Gendler",
+  "year": 2015,
+  "watch_url": "https://www.youtube.com/watch?v=7yDmGnA8Hw0",
+  "length_s": 230,
+  "clip_s": 230,
+  "recognition": "官方 YouTube 24,366,899 次播放（2026-11-29 查阅）",
+  "code_reproducible": "high",
+  "why": "开场让一次拉杆失误把观众推入逃亡，桥不是背景而是逃离的唯一通道。四个人、两岸和一盏灯成为固定的状态图，暂停后不靠旁白跳过最难一步，而是逐趟更新人和灯的位置。解答以四人过桥和总时间完成检验。",
+  "techniques": [
+   "固定左右岸和角色标签，仅移动人物和灯。",
+   "在每趟停稳后更新累计时间。"
+  ],
+  "breakdowns": [
+   "https://ed.ted.com/lessons/can-you-solve-the-bridge-riddle-alex-gendler"
+  ]
+ },
+ {
+  "group": "lesson",
+  "id": "eames-powers-of-ten",
+  "title": "Powers of Ten™ (1977)",
+  "creator": "Charles Eames／Ray Eames",
+  "year": 1977,
+  "watch_url": "https://www.youtube.com/watch?v=0fKBhvDjuy0",
+  "length_s": 541,
+  "clip_s": 541,
+  "recognition": "入选美国国家电影登记册（National Film Registry），由 Eames Office 作品页注明；官方 YouTube 9,516,594 次播放（2026-11-29 查阅）",
+  "code_reproducible": "medium",
+  "why": "从芝加哥公园野餐的一小块地方起步，给连续缩放一个不丢失的人体锚点。每十秒改一个十倍尺度，框线与数字把宇宙的拉远转换成可读单位。快速返回后继续穿进手部，最后落在微观结构，向外与向内用的是同一把尺。",
+  "techniques": [
+   "用对数档位和固定时间拍点驱动相机。",
+   "通过原点向另一方向继续，构成对称结构。"
+  ],
+  "breakdowns": [
+   "https://www.eamesoffice.com/the-work/powers-of-ten/"
+  ]
+ },
+ {
+  "group": "lesson",
+  "id": "bbc-trees-talk",
+  "title": "How trees secretly talk to each other - BBC News",
+  "creator": "Jennifer Green／Jules Bartl",
+  "year": 2018,
+  "watch_url": "https://www.youtube.com/watch?v=yWOqeyPIVRo",
+  "length_s": 108,
+  "clip_s": 108,
+  "recognition": "2018 AAAS Kavli Science Journalism Awards，Video: Spot News/Feature Reporting 银奖；官方 YouTube 903,680 次播放（2026-11-29 查阅）",
+  "code_reproducible": "high",
+  "why": "开场先立起貌似各自孤立的树，再显出地表之下的网络。根与真菌的连线保持在同一剖面，资源和信号沿线运动，最后同一网络又能表现竞争，不把共生类比成永远友好的交流。",
+  "techniques": [
+   "用地表剖面做反转，地下网络延后出现。",
+   "同一网络上以不同标记区分不同过程，不把流向与连通性混为一谈。"
+  ],
+  "breakdowns": []
+ },
+ {
+  "group": "lesson",
+  "id": "hexuetong-5g",
+  "title": "【何同学】有多快？5G在日常使用中的真实体验",
+  "creator": "老师好我叫何同学",
+  "year": 2019,
+  "watch_url": "https://www.bilibili.com/video/BV1f4411M7QC/",
+  "length_s": 454,
+  "clip_s": 454,
+  "recognition": "B站稿件页：播放 33,980,283，收藏 885,966（核对时快照）；B站官方「入站必刷」收录",
+  "code_reproducible": "medium",
+  "why": "约 0:04 先展示报道里的 5G 标题，0:38 人已站在校门前指向现场；约 2:25 用一支居中的竖手机展示测试界面。问题从技术承诺变成可看的测试，底部字幕与手机屏幕上的结果分层，手机画幅套手机画幅时仍有一个明确的读数焦点。",
+  "techniques": [
+   "按报道主张、实地位置、实测屏幕三个层级安排证据。",
+   "拍摄竖屏仪器时把它放到横画面的中心并压低背景信息量。"
+  ],
+  "breakdowns": []
+ },
+ {
+  "group": "lesson",
+  "id": "chaizhidao-mojibake",
+  "title": "锟斤拷�⊠是怎样炼成的——中文显示“⼊”门指南【柴知道】",
+  "creator": "柴知道",
+  "year": 2022,
+  "watch_url": "https://www.bilibili.com/video/BV1cB4y177QR/",
+  "length_s": 900,
+  "clip_s": 900,
+  "recognition": "B站稿件页：播放 5,382,136，收藏 182,645（核对时快照）；B站稿件页记录：全站排行榜最高第5名",
+  "code_reproducible": "high",
+  "why": "约 0:04 用倾斜的手机界面把乱码先放到观众熟悉的场景里，约 0:38 换成卡通旧显示器，背后铺比设备更大的文字。浅暖底、深屏幕和底部字幕分开成三层；同一个异常从现代手机移到旧电脑，讲解不必把密集的编码文本一直塞进小屏。",
+  "techniques": [
+   "先重演用户看到的故障，再换设备把问题变成原理。",
+   "抽象术语做大背景字，例子放进独立的设备窗口。"
+  ],
+  "breakdowns": []
+ },
+ {
+  "group": "lesson",
+  "id": "yishu-solving-triangles",
+  "title": "「解三角形」常考题型！基础到进阶！",
+  "creator": "一数",
+  "year": 2025,
+  "watch_url": "https://www.bilibili.com/video/BV1GXZAY7EWe/",
+  "length_s": 5051,
+  "clip_s": 600,
+  "recognition": "B站稿件页：播放 3,773,761，收藏 132,688（核对时快照）；B站稿件页记录：全站排行榜最高第18名",
+  "code_reproducible": "high",
+  "why": "约 0:03 用油画纹理衬一块黑白标题牌，0:27 马上换成浅底的题型目录，装饰不延伸到讲题页。1:25 把已知两边一角的问题和几幅同基线的角图摆上台面；到 2:45 仍是同一组图，选中的条件添色、批注逐步长出来，便于跟着讲解对照。横屏缩小后细公式需放大，但黄底问题条和图的轮廓先保住了定位。",
+  "techniques": [
+   "先交代题型路线，再用同一排小图比较解的个数。",
+   "把手写答案叠在原图上，不用整页翻过图形。"
+  ],
+  "breakdowns": []
+ },
+ {
+  "group": "lesson",
+  "id": "xiaohuai-electric-lab",
+  "title": "【宝藏干货】十分钟解决高中物理!!电学实验!!",
+  "creator": "一只不像老师的小怀怀",
+  "year": 2019,
+  "watch_url": "https://www.bilibili.com/video/BV1t4411t7v6/",
+  "length_s": 636,
+  "clip_s": 636,
+  "recognition": "B站稿件页：播放 2,876,262，收藏 135,908（核对时快照）",
+  "code_reproducible": "high",
+  "why": "约 0:04 先用麦克风前的正面口播交代主题，约 1:15 变成左人物、右白底图解，图解里直接并排比较示意图。约 2:30 公式和短条目仍放右侧，字幕走下横条，不压住电表或电路图，这种横屏分区能让讲者持续在场又不挡题。",
+  "techniques": [
+   "从纯口播切到固定人像/图解双栏，不每出现一条公式就切一次人。",
+   "把需要比较的小图挨着排，而不是分次出现。"
+  ],
+  "breakdowns": []
+ },
+ {
+  "group": "lesson",
+  "id": "jinxuan-atmospheric-pressure",
+  "title": "大气压强",
+  "creator": "瑾轩的物理小零食",
+  "year": 2025,
+  "watch_url": "https://www.bilibili.com/video/BV1uFZBY6EzZ/",
+  "length_s": 79,
+  "clip_s": 79,
+  "recognition": "B站稿件页：播放 3,377,101，收藏 94,809（核对时快照）",
+  "code_reproducible": "high",
+  "why": "约 0:04 用红活塞、蓝色容器和灰色小圆点把气压拆成可指认的部件；约 0:38 换成吸管、杯子和一张表情脸，但小圆点的符号继续出现。蓝色气压与红色案例词充当口头解释的路标，哪怕小屏不再细看圆点的印字，也能分清模型和日常例子。",
+  "techniques": [
+   "原理页与生活例子共用同一种粒子图标。",
+   "每个例子用一个贴在对象附近的短词，不把说明写进容器内部。"
+  ],
+  "breakdowns": []
+ },
+ {
+  "group": "lesson",
+  "id": "liaostructure-bridge-pier",
+  "title": "有意思的桥墩，简单的设计就是最好的设计！",
+  "creator": "燎结构",
+  "year": 2025,
+  "watch_url": "https://www.bilibili.com/video/BV1AoZbY6EmW/",
+  "length_s": 153,
+  "clip_s": 153,
+  "recognition": "B站稿件页：播放 1,115,858，收藏 4,333（核对时快照）",
+  "code_reproducible": "medium",
+  "why": "约 0:04 的竖屏用红色墩体和黄色构件从深青背景中抽离对象，约 0:38 用斜侧视角把红色支承和蓝灰桥面放进同一构图。色彩让观众跟得上讲解指的是哪个构件，字幕落在模型下方，在手机竖持时不需要往两边找图例。",
+  "techniques": [
+   "给主构件和参照构件固定不同色相。",
+   "竖屏让结构沿高度展开，把短字幕放在模型正下方。"
+  ],
+  "breakdowns": []
+ },
+ {
+  "group": "lesson",
+  "id": "xingqiu-china-geography-century",
+  "title": "100年来，中国做了什么？——以地理的视角",
+  "creator": "星球研究所",
+  "year": 2021,
+  "watch_url": "https://www.bilibili.com/video/BV1cg41137ZW/",
+  "length_s": 616,
+  "clip_s": 616,
+  "recognition": "B站稿件页：播放 6,936,715，收藏 281,880（核对时快照）；B站稿件页记录：全站排行榜最高第24名",
+  "code_reproducible": "medium",
+  "why": "约 0:04 以黑幕上一行居中文字限定叙事尺度，约 0:38 则是浅底的全国轮廓和高对比红线网络。地图承担空间解释，口播字幕下移成细带；在手机小画面上即便读不清细节点，也能辨认线网在轮廓内的聚集方向。",
+  "techniques": [
+   "先用单行提问定主题，再让一个地图视图承接回答。",
+   "让颜色先说分布，细地名单独按需标注。"
+  ],
+  "breakdowns": []
+ },
+ {
+  "group": "promo",
+  "id": "notion-agents",
+  "title": "Introducing Notion 3.0: Agents",
+  "creator": "Notion",
+  "year": 2025,
+  "watch_url": "https://www.youtube.com/watch?v=R1cF4T4lgI4",
+  "length_s": 90,
+  "clip_s": 90,
+  "recognition": "Museum of Ads 产品发布片专题收录；Top UX Design Agencies 2026 B2B SaaS 发布片选集收录并分析",
+  "code_reproducible": "high",
+  "why": "用线描角色配留白短句讲任务交给谁，约 24 秒放大正在输入的文字，约 36–59 秒换成蓝边的操作窗口。后段由单条任务推进到表格与成组产出，手绘角色和真实 UI 分担概念与证据。",
+  "techniques": [
+   "把抽象协作者画成反复回归的角色",
+   "每个指令至少配一个肉眼看得出的工作区状态变化。"
+  ],
+  "breakdowns": []
+ },
+ {
+  "group": "promo",
+  "id": "cursor-2",
+  "title": "Introducing Cursor 2.0",
+  "creator": "Cursor",
+  "year": 2025,
+  "watch_url": "https://www.youtube.com/watch?v=An8IM-kPyms",
+  "length_s": 64,
+  "clip_s": 64,
+  "recognition": "nod 发布视频专题精选案例；Top UX Design Agencies 2026 B2B SaaS 发布片选集收录并分析",
+  "code_reproducible": "high",
+  "why": "约 9 秒以一行文字预告，再切到浅底编辑器局部；约 34 秒又回到留白标题，随后用并列面板与绿色变更区把并行工作落到可见状态。抽象的立方体和白底短句负责分段，而不是在实录上叠满说明。",
+  "techniques": [
+   "让开篇图形和编辑器共用同一块白场",
+   "把每段功能的终点固定为有色状态。"
+  ],
+  "breakdowns": []
+ },
+ {
+  "group": "promo",
+  "id": "linear-agent",
+  "title": "Introducing Linear Agent",
+  "creator": "Linear",
+  "year": 2026,
+  "watch_url": "https://www.youtube.com/watch?v=mRql2VJ99gM",
+  "length_s": 55,
+  "clip_s": 55,
+  "recognition": "Museum of Ads 产品发布片专题收录；Top UX Design Agencies 2026 B2B SaaS 发布片选集收录并分析",
+  "code_reproducible": "medium",
+  "why": "约 8–22 秒在深灰空间里逐次照亮一行输入和多行反馈；约 29–43 秒再交代它们所在的更完整工作区。暗色 UI 既是示范也是品牌画面，落幅时才退成单句和字标。",
+  "techniques": [
+   "先给局部状态、后揭示它在完整界面的位置",
+   "在黑场用窄范围亮度变化做注意力引导。"
+  ],
+  "breakdowns": [
+   "https://linear.app/changelog/2026-03-24-introducing-linear-agent"
+  ]
+ },
+ {
+  "group": "promo",
+  "id": "arc-live-calendar",
+  "title": "Introducing Live Calendar | Never be late again",
+  "creator": "The Browser Company",
+  "year": 2024,
+  "watch_url": "https://www.youtube.com/watch?v=stjr27o9lN4",
+  "length_s": 26,
+  "clip_s": 26,
+  "recognition": "Launchscene 生产力软件发布片资料库专题收录并逐镜标注",
+  "code_reproducible": "high",
+  "why": "约 4–7 秒用多色日程网格快速给出会议背景，随后穿插纯蓝短句和提醒小块。约 14 秒放大的勾选与鼠标让结果一眼可见，26 秒内不必展示完整浏览器教学。",
+  "techniques": [
+   "把原尺寸小控件放大做主镜头",
+   "用品牌色标题卡隔开界面输入和反馈。"
+  ],
+  "breakdowns": [
+   "https://launchscene.app/v/arc-introducing-live-calendar-never-be-late-again"
+  ]
+ },
+ {
+  "group": "promo",
+  "id": "framer-pro-site-builder",
+  "title": "That’s Framer: The pro site builder loved by designers",
+  "creator": "Framer",
+  "year": 2025,
+  "watch_url": "https://www.youtube.com/watch?v=8AHPXm9Y6mI",
+  "length_s": 38,
+  "clip_s": 38,
+  "recognition": "Museum of Ads 收录这支 38 秒 Framer 广告；YouTube 官方频道核对时显示 32,979,563 次播放（动态）",
+  "code_reproducible": "medium",
+  "why": "约 5 秒大字与蓝色曲面抢先定义互联网画布，约 15–30 秒同一蓝色造型又出现在实际编辑器布局和网站预览里。母题不只属于片头，还是制作到发布之间可识别的同一素材。",
+  "techniques": [
+   "让同一个造型先是海报、再是编辑对象、最后是成品",
+   "用暗色编辑器托住亮蓝形体。"
+  ],
+  "breakdowns": []
+ },
+ {
+  "group": "promo",
+  "id": "attio-ask",
+  "title": "Introducing Ask Attio",
+  "creator": "Attio",
+  "year": 2026,
+  "watch_url": "https://www.youtube.com/watch?v=HSVVMgExV9U",
+  "length_s": 47,
+  "clip_s": 47,
+  "recognition": "Top UX Design Agencies 2026 B2B SaaS 发布片选集收录并分析；YouTube 官方频道核对时显示 17,500,634 次播放（动态）",
+  "code_reproducible": "high",
+  "why": "约 2–25 秒几乎都在白底上只留界面字段、短词及问答片段，阅读顺序由文字位置而非背景插图驱动。约 31 秒整幅反白做停顿，随后回到白底并以小标记收尾。",
+  "techniques": [
+   "让问题和回答先后占各自单独的留白区",
+   "只留一次高反差翻面强调转折。"
+  ],
+  "breakdowns": []
+ },
+ {
+  "group": "promo",
+  "id": "vercel-v0",
+  "title": "Introducing v0: Generative UI",
+  "creator": "Vercel",
+  "year": 2023,
+  "watch_url": "https://www.youtube.com/watch?v=By9wCB9IZp0",
+  "length_s": 48,
+  "clip_s": 48,
+  "recognition": "nod 发布视频专题精选案例",
+  "code_reproducible": "high",
+  "why": "开头白底只留品牌和细长的深色输入条；约 19–38 秒逐步让聊天与生成出的界面占领画幅。结尾收回黑色三角，把生成结果的高信息量夹在两个极低密度的段落之间。",
+  "techniques": [
+   "用一条横向提示条作为首个构图锚",
+   "让成品逐段扩张到完整窗口。"
+  ],
+  "breakdowns": []
+ },
+ {
+  "group": "promo",
+  "id": "lovable-2",
+  "title": "Lovable 2.0 is here. Multiplayer vibe coding. Smarter & more secure.",
+  "creator": "Lovable",
+  "year": 2025,
+  "watch_url": "https://www.youtube.com/watch?v=xDwR1_vrIg8",
+  "length_s": 80,
+  "clip_s": 80,
+  "recognition": "nod 发布视频专题精选案例；Top UX Design Agencies 2026 B2B SaaS 发布片选集收录并分析",
+  "code_reproducible": "medium",
+  "why": "用彩点和橙粉色大字先给出更新的情绪，约 22–32 秒把彩色预览贴到设备与窗口上。约 42 秒的短句先承诺可在预览中编辑，紧接着回到编辑界面，卖点与证据不必挤在同一镜头。",
+  "techniques": [
+   "让每项卖点守住短句和产品画面的相邻顺序",
+   "品牌渐变只占界面外框，不吞没内容。"
+  ],
+  "breakdowns": []
+ },
+ {
+  "group": "promo",
+  "id": "perplexity-comet",
+  "title": "Introducing Comet: Browse at the Speed of Thought",
+  "creator": "Perplexity",
+  "year": 2025,
+  "watch_url": "https://www.youtube.com/watch?v=YeldJ4UezDQ",
+  "length_s": 72,
+  "clip_s": 72,
+  "recognition": "Museum of Ads 收录并点评其宇宙隐喻和 UI 片段；YouTube 官方频道核对时显示 240,106 次播放（动态）",
+  "code_reproducible": "medium",
+  "why": "约 10 秒青绿色球体像一颗彗星，约 19–29 秒立刻切到浏览器页面和内容卡片；中间留白后约 57 秒再次给出页面证据。最后由暗色宇宙画面收束，把浏览速度的比喻和实际页面区别开来。",
+  "techniques": [
+   "先用一个可反复出现的物体定隐喻",
+   "在隐喻两次出现之间至少插入一次具体任务。"
+  ],
+  "breakdowns": []
+ },
+ {
+  "group": "promo",
+  "id": "google-whisk",
+  "title": "Whisk Launch Video",
+  "creator": "Nick Lerum",
+  "year": 2024,
+  "watch_url": "https://nicklerum.com/google-labs",
+  "length_s": 51,
+  "clip_s": 51,
+  "recognition": "STASH 专题拆解 Hook 的 Whisk 发布片；Hook 同时报获 2025 Collision Awards 三项银奖；Hook 公布 2025 Collision Awards 最佳 2D 动画、Motion Design、Products & Services 三项银奖",
+  "code_reproducible": "medium",
+  "why": "把主题、场景、风格拆成三类参考图去翻选，而不是从解释模型开始。高彩渐变和动字分隔图卡组合，随机灵感和生成输出跟着音乐节奏切换；按 STASH 的主创访谈，例图是先用产品反复试出来的。",
+  "techniques": [
+   "用三组可换牌面演示输入如何组合",
+   "给换卡与得到新结果分配不同的声音重音。",
+   "固定人物身份只替换外观",
+   "把静图到运动拆成有可见中间态的过渡。"
+  ],
+  "breakdowns": [
+   "https://byhook.com/activity/collision-awards-2025",
+   "https://motionographer.com/quickie/f216_backbone_16x9_directorscut/",
+   "https://www.motiondesignawards.com/project/2516/doppl-2"
+  ]
+ },
+ {
+  "group": "promo",
+  "id": "things-all-new",
+  "title": "Meet the All-New Things",
+  "creator": "Cultured Code",
+  "year": 2017,
+  "watch_url": "https://culturedcode.com/things/blog/2017/05/meet-the-all-new-things/",
+  "length_s": 71,
+  "clip_s": 71,
+  "recognition": "iDownloadBlog 报道 Things 3 并随文展示应用发布视频",
+  "code_reproducible": "high",
+  "why": "清单本身提供构图线索：浅背景与竖向任务行便于突出正在改变的那一项，不需要复杂的图标说明。桌面与便携设备的不同尺度用来展示同一种信息结构，任务组织和移动输入不必挤在一套窗口里。",
+  "techniques": [
+   "不同设备用同一条任务作为视觉锚点",
+   "高亮一处交互而让其余清单继续保持低对比。"
+  ],
+  "breakdowns": [
+   "https://culturedcode.com/things/"
+  ]
+ },
+ {
+  "group": "promo",
+  "id": "apple-macbook-air-m2-feather",
+  "title": "Apple ~ MacBook Air ~ Feather",
+  "creator": "ManvsMachine",
+  "year": 2022,
+  "watch_url": "https://player.vimeo.com/video/723717306",
+  "length_s": 47,
+  "clip_s": 47,
+  "recognition": "Stash｜Apple M2 MacBook Air 与单根羽毛的宣传片",
+  "code_reproducible": "medium",
+  "why": "画面只留下笔电和一根羽毛，分别提供刚性的几何面和轻软的运动参照。克制的道具数量把注意力留给机身的薄边和轮廓，轻盈不再只靠参数字幕说明。",
+  "techniques": [
+   "用一个能直观感受到重量或阻力的道具对照产品。",
+   "减少灯光下占画面的物体，让侧边厚度成为剪辑线索。"
+  ],
+  "breakdowns": [
+   "https://www.apple.com/newsroom/2022/06/apple-unveils-all-new-macbook-air-supercharged-by-the-new-m2-chip/",
+   "https://www.stashmedia.tv/manvsmachine-supercharges-the-new-macbook-air-m2-for-apple/"
+  ]
+ },
+ {
+  "group": "promo",
+  "id": "google-circle-to-search",
+  "title": "Google ~ Circle To Search",
+  "creator": "ManvsMachine",
+  "year": 2024,
+  "watch_url": "https://player.vimeo.com/video/903755364",
+  "length_s": 61,
+  "clip_s": 61,
+  "recognition": "Motionographer Quickie｜ManvsMachine 圈选搜索功能片",
+  "code_reproducible": "high",
+  "why": "把圈选、划亮、点按做成可读的前景动作，实拍为餐厅或购物情境提供理由。动字和音乐负责保持快节奏，但重复的手势关系让不同应用中的例子仍像同一个操作。",
+  "techniques": [
+   "反复用手势→目标→响应三拍讲功能。",
+   "以同一描边速度在变化的场景上标出被选对象。"
+  ],
+  "breakdowns": [
+   "https://motionographer.com/quickie/manvsmachine-google-circle-to-search/"
+  ]
+ },
+ {
+  "group": "promo",
+  "id": "nothing-playground",
+  "title": "Nothing - Playground",
+  "creator": "Vincent Lammers & Daniel Rodrigues",
+  "year": 2025,
+  "watch_url": "https://player.vimeo.com/video/1124160590",
+  "length_s": 62,
+  "clip_s": 62,
+  "recognition": "Stash｜BUCK Amsterdam 发布片制作访谈",
+  "code_reproducible": "high",
+  "why": "人和自然的实拍被网格、像素和点阵重新取样，而不是作为另一个画风直接插进来。透明图形层在实拍与精密排版之间穿梭，给 Nothing 的视觉系统加温度而不丢辨识度。",
+  "techniques": [
+   "把实拍当网格蒙版的填充素材。",
+   "用透明层连续变形，在同一套点阵语言内切换写实和抽象。"
+  ],
+  "breakdowns": [
+   "https://www.stashmedia.tv/buck-launches-ai-playground-for-nothing/"
+  ]
+ },
+ {
+  "group": "promo",
+  "id": "teenage-engineering-op-xy",
+  "title": "introducing OP–XY",
+  "creator": "teenage engineering",
+  "year": 2024,
+  "watch_url": "https://www.youtube.com/watch?v=xceQgvssxeU",
+  "length_s": 34,
+  "clip_s": 34,
+  "recognition": "Launchscene 硬件片库｜OP–XY 逐镜条目",
+  "code_reproducible": "medium",
+  "why": "约 0:00–0:06 先用极细边光擦亮按键和金属侧缘，黑机身始终留在黑背景里。约 0:12 的镀铬标志由光带扫出，镜头节奏仍然克制，因此反射而非镜头摇晃提供变化。",
+  "techniques": [
+   "近黑起镜，用单条移动面光扫过金属倒角。",
+   "让标志高光继承前面机身边光的方向。"
+  ],
+  "breakdowns": [
+   "https://launchscene.app/v/teenage-engineering-introducing-opxy"
+  ]
+ },
+ {
+  "group": "promo",
+  "id": "dji-osmo-pocket-3",
+  "title": "Introducing DJI Osmo Pocket 3",
+  "creator": "DJI",
+  "year": 2023,
+  "watch_url": "https://www.youtube.com/watch?v=_Bpwo7JlmII",
+  "length_s": 144,
+  "clip_s": 144,
+  "recognition": "Launchscene 硬件片库｜Osmo Pocket 3 逐镜条目",
+  "code_reproducible": "medium",
+  "why": "约 0:00–0:04 先从黑里提起镜片的青粉反射，再给橙色按钮圈和带纹理的机身。约 0:07 用竖屏里的吉他手过渡到手持设备拍摄乐队，让屏幕内容接管从 CG 到实拍的切口。",
+  "techniques": [
+   "用玻璃杂色反光与单色按钮圈分开标识不同部件。",
+   "把屏内画面设为实拍下一镜的构图锚点。"
+  ],
+  "breakdowns": [
+   "https://launchscene.app/v/dji-introducing-dji-osmo-pocket-3"
+  ]
+ },
+ {
+  "group": "promo",
+  "id": "mixcloud-identity",
+  "title": "Mixcloud Rebrand",
+  "creator": "Studio Output",
+  "year": 2020,
+  "watch_url": "https://www.youtube.com/watch?v=Fe1bso0aI7M",
+  "length_s": 81,
+  "clip_s": 81,
+  "recognition": "It’s Nice That｜身份设计案例与创作访谈",
+  "code_reproducible": "high",
+  "why": "字标的 i 拉长、压缩成接近波形的动作，声音概念嵌进字标而非另附一层频谱。其余字形稳住辨认，变化集中在一个字母，静态和动态版本不会像两个品牌。",
+  "techniques": [
+   "保留固定字母，只给语义相关字形增加一个形变自由度。",
+   "把形变幅值映射到音频包络，而不是逐采样闪动。"
+  ],
+  "breakdowns": [
+   "https://www.itsnicethat.com/news/studio-output-mixcloud-rebrand-graphic-design-180220"
+  ]
+ },
+ {
+  "group": "mv",
+  "id": "white-stripes-fell-in-love-with-a-girl",
+  "title": "Fell in Love with a Girl",
+  "creator": "Michel Gondry",
+  "year": 2002,
+  "watch_url": "https://www.youtube.com/watch?v=fTH71AAxXmM",
+  "length_s": 120,
+  "clip_s": 120,
+  "recognition": "2002 MTV VMA：Breakthrough Video、Best Special Effects in a Video、Best Editing in a Video 获奖；官方 YouTube 视频页计数至少 3200 万次观看（取整；会变化）",
+  "code_reproducible": "high",
+  "why": "两位乐手以乐高像素替身出镜，红白黑的低分辨率色块仍交代甩头、敲鼓和口型。短促的吉他与鼓推动画面在单块积木、人物轮廓和抽象色格之间跳切，辨识度来自轮廓而非细节。",
+  "techniques": [
+   "先把动作缩到几格也能认出的关键姿态。",
+   "让配色随人物身份不随场景改变。"
+  ],
+  "breakdowns": []
+ },
+ {
+  "group": "mv",
+  "id": "radiohead-house-of-cards",
+  "title": "House of Cards",
+  "creator": "James Frost",
+  "year": 2008,
+  "watch_url": "https://www.youtube.com/watch?v=8nTFjVm9sTQ",
+  "length_s": 273,
+  "clip_s": 273,
+  "recognition": "2009 Grammy：Best Short Form Music Video 提名（非获奖）；官方 YouTube 视频页计数至少 5300 万次观看（取整；会变化）",
+  "code_reproducible": "high",
+  "why": "Thom Yorke 只以稀疏扫描点群出现，黑底中的脸跟着拖长的人声从颗粒中浮起，边缘随运动破碎。镜头从人脸切到街区时依然保留同一种稀密变化，让回到人声时好像城市与脸是同一材料。",
+  "techniques": [
+   "用同一套粒子着色规则渲染脸和场景。",
+   "用声部包络调节点的扩散半径，而不是统一抖动一切。"
+  ],
+  "breakdowns": []
+ },
+ {
+  "group": "mv",
+  "id": "chemical-brothers-star-guitar",
+  "title": "Star Guitar",
+  "creator": "Michel Gondry",
+  "year": 2002,
+  "watch_url": "https://www.youtube.com/watch?v=0S43IwBF0uM",
+  "length_s": 239,
+  "clip_s": 239,
+  "recognition": "官方 YouTube 视频页计数至少 1600 万次观看（取整；会变化）",
+  "code_reproducible": "high",
+  "why": "无人表演，列车窗外的桥柱、杆件、房屋承担声部辨认，同一物件穿过同一视野位置时，听觉上对应的节奏也会回来。多声部叠上去，近景和远景以不同视差保持可读性；段落之间靠地景更替，而不切断行进。",
+  "techniques": [
+   "将触拍时间换算成世界坐标，让物体在指定拍点经过标线。",
+   "按声部把元素分到不同深度层，而非重叠在一个平面。"
+  ],
+  "breakdowns": []
+ },
+ {
+  "group": "mv",
+  "id": "max-cooper-repetition",
+  "title": "Repetition",
+  "creator": "Kevin McGloughlin",
+  "year": 2019,
+  "watch_url": "https://www.youtube.com/watch?v=nO9aot9RgQc",
+  "length_s": 357,
+  "clip_s": 357,
+  "recognition": "入选 Aeon Video 策展，作为关于无限城市景观的作品介绍",
+  "code_reproducible": "high",
+  "why": "艺术家不出镜，屋顶、楼群与道路被拷贝成纵深纹样，时而像城市，时而只剩抽象栅格。Cooper 在创作说明中说他有意压低变化幅度；缓慢变化的音色与旋律小偏移，对应画面里的尺度、方向和密度微调，而非每拍跳景。",
+  "techniques": [
+   "把局部建筑照片对齐为可以递归的平铺单元。",
+   "在长循环中轮换一项参数，留下可识别的原图纹理。"
+  ],
+  "breakdowns": [
+   "https://vimeo.com/350195734"
+  ]
+ },
+ {
+  "group": "mv",
+  "id": "weval-someday",
+  "title": "Someday",
+  "creator": "Páraic Mc Gloughlin",
+  "year": 2019,
+  "watch_url": "https://www.youtube.com/watch?v=n-wEvzqdDZg",
+  "length_s": 264,
+  "clip_s": 264,
+  "recognition": "2019 UK Music Video Awards：Best Animation in a Video 获奖",
+  "code_reproducible": "high",
+  "why": "没人对口型，合成器驱动由大量不同来源的图形与摄影重新组装出来的空间。圆形、平行线与建筑轮廓会在同一画面坐标上连续变体；和声铺开时序列也扩展成更大尺度的风景，不同素材仿佛共享一台摄影机。",
+  "techniques": [
+   "先按图形锚点归档素材，再按乐句排切换密度。",
+   "让圆心或消失点跨切点保持不动，使快切仍可阅读。"
+  ],
+  "breakdowns": []
+ },
+ {
+  "group": "mv",
+  "id": "coldplay-feelslikeimfallinginlove",
+  "title": "feelslikeimfallinginlove",
+  "creator": "Raman Djafari",
+  "year": 2024,
+  "watch_url": "https://www.youtube.com/watch?v=ZOADVqFd5XY",
+  "length_s": 262,
+  "clip_s": 262,
+  "recognition": "2024 UK Music Video Awards：Best Animation in a Video 获奖（Raman Djafari 动画版）",
+  "code_reproducible": "medium",
+  "why": "不是乐队表演版：等待中的两个人穿过不同世界，在手绘、定格质地和数码造型里不断改头换面。副歌的归来为跨媒介的换形提供熟悉锚点；乐队官网把整体分成渴望、寻找、相遇三章，便于把局部变形读成同一段关系。",
+  "techniques": [
+   "为多位作者固定角色关系与交接动作，不强制统一笔刷。",
+   "用副歌作识别锚，材质切换留给局部乐句。"
+  ],
+  "breakdowns": [
+   "https://www.coldplay.com/watch-the-feelslikeimfallinginlove-lyric-video/",
+   "https://www.awn.com/news/blinkink-crafts-coldplay-feelslikeimfallinginlove-lyric-video"
+  ]
+ },
+ {
+  "group": "mv",
+  "id": "cee-lo-fuck-you-lyric",
+  "title": "Fuck You",
+  "creator": "CeeLo Green（官方频道）",
+  "year": 2010,
+  "watch_url": "https://www.youtube.com/watch?v=CAV0XrbEwNc",
+  "length_s": 225,
+  "clip_s": 225,
+  "recognition": "People’s Graphic Design Archive 收录此歌词版作为动态字体案例；YouTube原上传页面播放 37,877,952 次（采集时快照）",
+  "code_reproducible": "high",
+  "why": "白色粗窄大写字是固定演员，青、黄、橙、绿背景轮换；唱到短感叹时只留下整屏一个词，长句则叠成字号不一的词块。约 0:24、1:24、2:26 和 3:28 反复回到同一青底问答构图，副歌不需要新素材。",
+  "techniques": [
+   "先定义重词、附属短词、拖长音三种字块，再按唱句堆叠。",
+   "同一副歌复用颜色、字体与落点，让观众认出回归。"
+  ],
+  "breakdowns": []
+ },
+ {
+  "group": "mv",
+  "id": "soft-lipa-home-cookin",
+  "title": "家常音樂",
+  "creator": "王宗欣／蛋堡 Soft Lipa",
+  "year": 2020,
+  "watch_url": "https://www.youtube.com/watch?v=Xx7lJt_Pdek",
+  "length_s": 259,
+  "clip_s": 259,
+  "recognition": "第32届金曲奖最佳音乐录影带奖；YouTube原上传页面播放 1,996,189 次（采集时快照）",
+  "code_reproducible": "high",
+  "why": "蓝天绿丘的旧电脑桌面充当固定画框，约 0:42–1:24 在同一位置连续换设备图片、弹窗与红色扬声器格。歌词信息不靠整屏卡拉 OK：图片窗、图标和后段蓝色网点人像接过说唱的节拍。",
+  "techniques": [
+   "把素材封装成可堆叠的桌面窗口，每次只改层级、内容或数量。",
+   "换段就替换壁纸的大色块，保留交互界面语法。"
+  ],
+  "breakdowns": []
+ },
+ {
+  "group": "mv",
+  "id": "ilem-dalabengba",
+  "title": "达拉崩吧",
+  "creator": "ilem（洛天依、言和）",
+  "year": 2017,
+  "watch_url": "https://www.bilibili.com/video/BV1sx411k7ug/",
+  "length_s": 208,
+  "clip_s": 208,
+  "recognition": "B站全站排行榜最高第1名；B站原上传页面播放 16,416,514 次（采集时快照）",
+  "code_reproducible": "high",
+  "why": "俯拍或斜俯拍一张桌子，纸上手写词句像低成本提词板，纸牌一张或一组扮演角色。约 2:00–2:30 用蓝色容器和贴签进入另一章；唱到长名字时，道具旁的字还可以承担角色标识。",
+  "techniques": [
+   "用扑克牌花色和便签区分角色，换演者不必换机位。",
+   "长歌词留在纸上并分行，给物件表演保留上半屏。"
+  ],
+  "breakdowns": []
+ },
+ {
+  "group": "mv",
+  "id": "inabakumori-lagtrain",
+  "title": "ラグトレイン",
+  "creator": "ぬくぬくにぎりめし／稲葉曇",
+  "year": 2020,
+  "watch_url": "https://www.youtube.com/watch?v=UnIhRpIT7nc",
+  "length_s": 252,
+  "clip_s": 252,
+  "recognition": "YouTube原上传页面播放 109,006,727 次（采集时快照）",
+  "code_reproducible": "high",
+  "why": "细黑轮廓与灰色底的反复落点是黑发女孩的脸、手势和身体摆动；背景只留下细线。用底部白色小歌词和少量整画面黑场分段，嘴和手的短拍反复出现，重复本身就像列车节奏。",
+  "techniques": [
+   "画好数个可无缝循环的剪影姿势，以突停的黑场结束循环。",
+   "让字的基线固定，避免读词与角色情绪一起抖动。"
+  ],
+  "breakdowns": []
+ },
+ {
+  "group": "mv",
+  "id": "pinocchiop-god-ish",
+  "title": "神っぽいな",
+  "creator": "ピノキオピー（曲、詞、映像、插画）",
+  "year": 2021,
+  "watch_url": "https://www.youtube.com/watch?v=EHBFKhLUVig",
+  "length_s": 204,
+  "clip_s": 204,
+  "recognition": "YouTube原上传页面播放 95,202,641 次（采集时快照）",
+  "code_reproducible": "high",
+  "why": "灰底黑白主角反复出现，约 0:24 把短词拆成独立黑牌，像在唱腔的碎拍上接连盖章。约 1:24 抽成黑场白色小剪影，2:26 又把字塞进细竖纸条；同一人物和双色字牌已足够切换段落。",
+  "techniques": [
+   "先给关键词备黑牌、竖条和孤立单字三种组件，再按声部换布局。",
+   "人物素材只做立绘、剪影和局部放大三档。"
+  ],
+  "breakdowns": []
+ },
+ {
+  "group": "mv",
+  "id": "sunset-slow-oriental",
+  "title": "Slow / Oriental",
+  "creator": "Namso、Youkim／落日飛車",
+  "year": 2018,
+  "watch_url": "https://www.youtube.com/watch?v=Dxq0IqhT3XI",
+  "length_s": 291,
+  "clip_s": 291,
+  "recognition": "第30届金曲奖最佳音乐录影带奖；获奖名单以〈Slow〉登记，公开版与〈Oriental〉连作；YouTube原上传页面播放 861,491 次（采集时快照）",
+  "code_reproducible": "medium",
+  "why": "开场淡绿色细长片名压在水纹上，此后手部、地面、杂货店桌面与主角侧脸接续，不用整段歌词覆盖。约 2:26 和 4:02 的蓝色水下画面把同一人物从现实中的短动作移入另一种时间感。",
+  "techniques": [
+   "用同一个重复出现的元素预告下半段的视觉语言。",
+   "按手部细节、半身和全身三种尺度安排稀少素材。"
+  ],
+  "breakdowns": [
+   "https://hypebeast.com/zh/2018/11/sunset-rollercoaster-slow-oriental-music-video"
+  ]
+ },
+ {
+  "group": "opener",
+  "id": "stranger-things",
+  "title": "Stranger Things",
+  "creator": "Michelle Dougherty & Peter Frankfurt",
+  "year": 2016,
+  "watch_url": "https://www.youtube.com/watch?v=n70OKtp_g6Y",
+  "length_s": 53,
+  "clip_s": 53,
+  "recognition": "Art of the Title 2016 年度十佳第 2 名；2017 Emmy 杰出主标题设计奖获奖",
+  "code_reproducible": "high",
+  "why": "开头只见黑底上发红的巨大衬线与字腔，观众先认笔画，后认词。合成器的循环脉冲不断推进，ITC Benguiat 字块最后扣成双行片名，细横线给标志一个明确的收束。",
+  "techniques": [
+   "先以超大字的局部制造空间，最后才缩到可读比例。",
+   "把字距、红晕和复古光学抖动分成独立动画层。"
+  ],
+  "breakdowns": [
+   "https://www.artofthetitle.com/title/stranger-things/",
+   "https://beta.imaginaryforces.com/project/stranger-things"
+  ]
+ },
+ {
+  "group": "opener",
+  "id": "counterpart",
+  "title": "Counterpart",
+  "creator": "Karin Fong",
+  "year": 2018,
+  "watch_url": "https://vimeo.com/252195547",
+  "length_s": 81,
+  "clip_s": 81,
+  "recognition": "Art of the Title 2018 年度十佳第 2 名；2018 Emmy 杰出主标题设计奖获奖",
+  "code_reproducible": "medium",
+  "why": "模拟仪器、通道和带方向感的图形在严整构图中被重组，像同一个空间有两个追踪结果。重复出现的轴线与转场接缝把分身主题藏进运动里；冷硬的节拍和醒目的字卡不需要旁白解释。",
+  "techniques": [
+   "使相邻镜头共享一条轴或一道轮廓。",
+   "让重复场景只改一个变量，观众自然会比较两个版本。"
+  ],
+  "breakdowns": [
+   "https://www.artofthetitle.com/title/counterpart/",
+   "https://www.beta.imaginaryforces.com/project/counterpart"
+  ]
+ },
+ {
+  "group": "opener",
+  "id": "spring-2019-apple-event",
+  "title": "Spring 2019 Apple Event",
+  "creator": "BUCK & TBWA\\Media Arts Lab",
+  "year": 2019,
+  "watch_url": "https://www.youtube.com/watch?v=TZmBoMZFC8g",
+  "length_s": 115,
+  "clip_s": 115,
+  "recognition": "Art of the Title 2019 年度十佳第 2 名；2020 One Show Design / Moving Image – Single 铜铅笔",
+  "code_reproducible": "medium",
+  "why": "片头把历年产品摆进电影演职员表的位置，而不用新品发布的参数字幕：Mac、iPod 和广告剪影一一像主演登场。Unloved 的《Love》维持复古片头节奏，彩虹标志的几种颜色串联不同年代，活动的主角顺势从旧硬件过渡到影视。",
+  "techniques": [
+   "把品牌档案重新编排成片头信用表。",
+   "固定品牌色，允许每个产品镜头换一种标题风格。"
+  ],
+  "breakdowns": [
+   "https://www.artofthetitle.com/title/spring-2019-apple-event/"
+  ]
+ },
+ {
+  "group": "opener",
+  "id": "palm-royale-s1",
+  "title": "Palm Royale",
+  "creator": "Ronnie Koff",
+  "year": 2024,
+  "watch_url": "https://www.youtube.com/watch?v=0ssJxgBNBUA",
+  "length_s": 77,
+  "clip_s": 77,
+  "recognition": "2024 Emmy 杰出主标题设计奖提名",
+  "code_reproducible": "high",
+  "why": "明亮的复古高反差色、社交道具和大字号信用表先做出六十年代度假广告的表面。字会挤入图标或自己占据构图中心，不永远贴在下方；原配乐与小图景的切换共同给光鲜表面下的等级竞争留暗示。",
+  "techniques": [
+   "把署名做成能占镜头主位的角色。",
+   "用图标和字重交替承接节拍，避免两层持续同速。"
+  ],
+  "breakdowns": [
+   "https://imaginaryforces.com/project/palm-royale"
+  ]
+ },
+ {
+  "group": "opener",
+  "id": "playgrounds-festival-2020",
+  "title": "Playgrounds Festival 2020",
+  "creator": "Erwin van den IJssel",
+  "year": 2020,
+  "watch_url": "https://www.youtube.com/watch?v=WHP80HzsIb8",
+  "length_s": 39,
+  "clip_s": 39,
+  "recognition": "Art of the Title 2020 年度十佳第 3 名",
+  "code_reproducible": "high",
+  "why": "Zoom 的格子本来把人隔开，团队却把打印、裁剪的画格在格子里逐帧接力，让居家的限制变成开场语法。画面保留手工对位的小抖动；当各格的动作合拢时，整块屏幕才像一面能亮出会名的共同舞台。",
+  "techniques": [
+   "把每位参与者的反馈框当成一个定格舞台。",
+   "允许局部抖动，只统一网格位置和交接帧。"
+  ],
+  "breakdowns": [
+   "https://www.artofthetitle.com/title/playgrounds-festival-2020/"
+  ]
+ },
+ {
+  "group": "opener",
+  "id": "made-in-the-middle-2018",
+  "title": "Made in the Middle",
+  "creator": "Ben Radatz",
+  "year": 2018,
+  "watch_url": "https://vimeo.com/288644039",
+  "length_s": 79,
+  "clip_s": 79,
+  "recognition": "Art of the Title 2018 年度十佳第 5 名",
+  "code_reproducible": "high",
+  "why": "Earl Nightingale 一开口提出问题，画面把声音变成字的尺寸与重心，而不是为讲者配一条逐字字幕。字面能压扁、拉长再回到稳态；克制段隔开急促段，让会名落点不会和旁白抢同一个重音。",
+  "techniques": [
+   "先标出录音里的停顿和重词，再写字的运动谱。",
+   "用同一字体的比例变化替代一组装饰转场。"
+  ],
+  "breakdowns": [
+   "https://www.artofthetitle.com/title/made-in-the-middle-2018/",
+   "https://www.benradatz.com/made-in-the-middle"
+  ]
+ },
+ {
+  "group": "opener",
+  "id": "babylon-berlin",
+  "title": "Babylon Berlin",
+  "creator": "Saskia Marka",
+  "year": 2017,
+  "watch_url": "https://vimeo.com/353563025",
+  "length_s": 45,
+  "clip_s": 45,
+  "recognition": "Art of the Title 2018 年度十佳第 1 名",
+  "code_reproducible": "high",
+  "why": "黑底上的装饰艺术楔形、锯齿、同心几何突然收紧又放开，像舞厅灯和城市焦虑共用一套剪法。字不持续漂移，而在图形停顿处稳定出现；Johnny Klimek 与 Tom Tykwer 的音乐给斜切和图形回收划出重拍。",
+  "techniques": [
+   "先为每次几何突变标出切点。",
+   "把字体与纹样共用的角度做成排版约束。"
+  ],
+  "breakdowns": [
+   "https://www.eyemagazine.com/feature/article/jump-cuts-saskia-marka",
+   "https://designmuseum.org/exhibitions/beazley-designs-of-the-year/graphics/babylon-berlin-title-design"
+  ]
+ },
+ {
+  "group": "short",
+  "id": "amok",
+  "title": "AMOK",
+  "creator": "Balázs Turai",
+  "year": 2022,
+  "watch_url": "https://vimeo.com/1208860845",
+  "length_s": 840,
+  "clip_s": 840,
+  "recognition": "2022 Annecy 短片 Cristal 大奖",
+  "code_reproducible": "medium",
+  "why": "糖果色和粗轮廓让花园侏儒一开始像无害吉祥物；变形越离谱，鲜艳配色越显得不可信。人物的失控通过身体和场景的弹性变化外化，不必另画一层解释性的幻觉画面。",
+  "techniques": [
+   "反派和无害道具用同一套高饱和配色，先让两者看起来是同一类东西。",
+   "改变轮廓比例而不整体换色，让观众清楚看见同一形象变质。"
+  ],
+  "breakdowns": [
+   "https://www.cartoonbrew.com/cartoon-brew-pick/amok-balazs-turai-short-film-265529.html"
+  ]
+ },
+ {
+  "group": "short",
+  "id": "the-flying-sailor",
+  "title": "The Flying Sailor",
+  "creator": "Amanda Forbis、Wendy Tilby",
+  "year": 2022,
+  "watch_url": "https://www.youtube.com/watch?v=4Rj3FG8vFtk",
+  "length_s": 475,
+  "clip_s": 475,
+  "recognition": "2023 奥斯卡最佳动画短片提名",
+  "code_reproducible": "medium",
+  "why": "港口和巨大爆炸先用空间尺度给出速度，切到蓝天里悬浮的身体以后，主角几乎成了一个旋转标点。飞行的长拍容纳极短的记忆插入，危险没有被连续的快剪抹平。",
+  "techniques": [
+   "暴烈动作之后切到大留白，让对象持续旋转却极少前进。",
+   "把回忆做成短插帧，返回时保持主体旋转方向。"
+  ],
+  "breakdowns": [
+   "https://www.shortverse.com/films/the-flying-sailor"
+  ]
+ },
+ {
+  "group": "short",
+  "id": "negative-space",
+  "title": "Negative Space",
+  "creator": "Ru Kuwahata、Max Porter",
+  "year": 2017,
+  "watch_url": "https://www.youtube.com/watch?v=KI2lsdXJQ40",
+  "length_s": 330,
+  "clip_s": 330,
+  "recognition": "Short of the Week 系作品介绍注明奥斯卡提名并策展收录",
+  "code_reproducible": "medium",
+  "why": "俯视行李箱把叠衣、卷衣和填缝变成清楚的几何排列；物件自己进位时，照料的习惯被转译为运动。结尾把同一套关于空位的尺度突然用于另一种容器，构图上的相似先于情绪被理解。",
+  "techniques": [
+   "用顶视框和固定边界反复排小物件，让手势变成可读图案。",
+   "结尾匹配同一种空隙轮廓，换掉容器语境。"
+  ],
+  "breakdowns": [
+   "https://www.shortverse.com/films/negative-space"
+  ]
+ },
+ {
+  "group": "short",
+  "id": "hair-love",
+  "title": "Hair Love",
+  "creator": "Matthew A. Cherry、Everett Downing Jr.、Bruce W. Smith",
+  "year": 2019,
+  "watch_url": "https://www.youtube.com/watch?v=kNw8V_Fkw28",
+  "length_s": 408,
+  "clip_s": 408,
+  "recognition": "2020 奥斯卡最佳动画短片获奖",
+  "code_reproducible": "medium",
+  "why": "发型的重量用外轮廓和回弹动作来演，而不是把每根发丝画出来。镜前失败段用迅速的动作反拍做喜剧，随后改用更持久的镜头让父女真正跟上教程动作。",
+  "techniques": [
+   "先画能一眼辨认的总发型块，再给边缘分组做不同回弹延迟。",
+   "同样是镜前操作，用剪辑由急变慢表现熟练度。"
+  ],
+  "breakdowns": []
+ },
+ {
+  "group": "design-browse",
+  "id": "musica-viva-1957",
+  "title": "Musica Viva",
+  "creator": "Josef Müller-Brockmann",
+  "year": 1957,
+  "watch_url": "https://www.moma.org/collection/works/4885",
+  "length_s": 0,
+  "clip_s": 0,
+  "recognition": "MoMA 建筑与设计馆藏",
+  "code_reproducible": "high",
+  "why": "几何图形按重复和间隔组织，构成音乐会的主题，而不是再插一张演奏者照片。字体另占一个安静的区域，图形的节拍与文字的阅读顺序彼此独立。",
+  "techniques": [
+   "用一套几何母形做重复及间距变化，不叠具象装饰。",
+   "把时间地点的文字固定在同一基线，主体才随节拍重排。"
+  ],
+  "breakdowns": []
+ },
+ {
+  "group": "design-browse",
+  "id": "the-public-theater",
+  "title": "The Public Theater",
+  "creator": "Paula Scher",
+  "year": 1994,
+  "watch_url": "https://www.pentagram.com/work/the-public-theater",
+  "length_s": 0,
+  "clip_s": 0,
+  "recognition": "Creative Review 报道 Design Manchester 的 Public Theater 专题展",
+  "code_reproducible": "high",
+  "why": "主标题可以像街头标语一样压满画面，字的大小、粗细和方向承担演出的声量。节目海报可切换色盘和照片，但 PUBLIC 的强字块反复出现，保持每季辨识度。",
+  "techniques": [
+   "每版先锁一块高辨识度名称，再按节目性格重新排其他字块。",
+   "动效中按字块重量错时进入，不给每个字相同距离和速度。"
+  ],
+  "breakdowns": [
+   "https://www.pentagram.com/work/the-public-theater/story"
+  ]
+ },
+ {
+  "group": "design-browse",
+  "id": "womens-pockets",
+  "title": "Women’s Pockets are Inferior.",
+  "creator": "Jan Diehm、Amber Thomas",
+  "year": 2018,
+  "watch_url": "https://pudding.cool/2018/08/pockets/",
+  "length_s": 0,
+  "clip_s": 0,
+  "recognition": "2018 Information is Beautiful Awards 铜奖",
+  "code_reproducible": "high",
+  "why": "同尺度口袋轮廓从单个样本累积到男女两组平均尺寸，形状差异可以直接比，不必先读百分比。手机和手等常见物件成为有尺度的测试探针，装不下的口袋淡出，成败不只靠数字解释。",
+  "techniques": [
+   "先用一张固定比例尺叠加轮廓，再标平均边界。",
+   "拿观众熟悉的实物做通过/失败测试，只降低失败样本的透明度。"
+  ],
+  "breakdowns": []
+ },
+ {
+  "group": "design-browse",
+  "id": "vertical-momentum",
+  "title": "Vertical Momentum: High Jump & Pole Vault",
+  "creator": "Krisztina Szucs",
+  "year": 2024,
+  "watch_url": "https://krisztinaszucs.com/blog/20241211_highjump/",
+  "length_s": 0,
+  "clip_s": 0,
+  "recognition": "2024 Information is Beautiful Awards 银奖",
+  "code_reproducible": "high",
+  "why": "每条横线就是一个实际比赛高度，成功的 o 放在线上，失败的 x 放在线下，位置和符号指向相同信息。试跳逐次填入，让观众看见选手在哪个高度退出，而不是最后才看见奖牌。",
+  "techniques": [
+   "用同一基线的上下位置强化成败符号。",
+   "每次只追加本轮试跳，前轮留作低权重参照。"
+  ],
+  "breakdowns": [
+   "https://krisztinaszucs.com/blog/20241211_highjump/"
+  ]
+ },
+ {
+  "group": "design-browse",
+  "id": "the-collapse-of-insects",
+  "title": "The collapse of insects",
+  "creator": "Julia Janicki、Gloria Dickie、Simon Scarr、Jitesh Chowdhury、Catherine Tai",
+  "year": 2022,
+  "watch_url": "https://www.reuters.com/graphics/GLOBAL-ENVIRONMENT/INSECT-APOCALYPSE/egpbykdxjvq/",
+  "length_s": 0,
+  "clip_s": 0,
+  "recognition": "2023 Information is Beautiful Awards 金奖",
+  "code_reproducible": "medium",
+  "why": "生命树先把昆虫放回整个动物谱系，分支数量自己说明比例，再切到研究评估的缺口。图示先扩展到总体再收束到被研究的部分，使“数量多”与“已知少”不需要共用一张难以阅读的总图。",
+  "techniques": [
+   "先通过树的扩展建立总体比例，下一场沿用同一组颜色只圈出可测量部分。",
+   "用昆虫细节近景给密集图表之间留出阅读间隔。"
+  ],
+  "breakdowns": []
+ },
+ {
+  "group": "design-browse",
+  "id": "lando-norris",
+  "title": "Lando Norris",
+  "creator": "OFF+BRAND.",
+  "year": 2025,
+  "watch_url": "https://landonorris.com/",
+  "length_s": 0,
+  "clip_s": 0,
+  "recognition": "2025 Awwwards Site of the Year 年度获奖名单收录；Awwwards Site of the Day，2025-11-17，8.18/10",
+  "code_reproducible": "medium",
+  "why": "荧光黄绿 #D2FF00 对照近黑 #111112，把签名、高亮和头盔主色拴在一起。ON TRACK 和 OFF TRACK 沿用同样的两行大写标题模板，换照片即可区分赛道内外；头盔图集则给照片保留更大的面积。",
+  "techniques": [
+   "锁定一对背景色与高亮色，人物照片随章节替换。",
+   "给并列章节同字号同断行的短标题，再用固定节拍交替出现。"
+  ],
+  "breakdowns": []
+ },
+ {
+  "group": "design-browse",
+  "id": "material-3-motion",
+  "title": "Material Design 3 — Easing and duration",
+  "creator": "Google",
+  "year": 2021,
+  "watch_url": null,
+  "length_s": 0,
+  "clip_s": 0,
+  "recognition": "Marcus Andrey｜四套公开动效规范的曲线对照",
+  "code_reproducible": "high",
+  "why": "过渡时长从 short1 的 50 ms 到 extra-long4 的 1000 ms，共 16 档。强调进入使用 cubic-bezier(0.05,0.7,0.1,1)，强调退出用 (0.3,0,0.8,0.15)；组件向 Expressive 弹簧迁移，不代表普通转场也必须换弹簧。",
+  "techniques": [
+   "把过渡的进出曲线分别命名而非共享 ease-in-out。",
+   "把位置与尺寸的弹簧和透明度等效果的弹簧分开，后者不宜过冲。"
+  ],
+  "breakdowns": [
+   "https://m3.material.io/styles/motion/easing-and-duration/tokens-specs",
+   "https://github.com/material-components/material-web/blob/main/tokens/versions/v0_192/_md-sys-motion.scss",
+   "https://github.com/material-components/material-components-android/blob/master/docs/theming/Motion.md"
+  ]
+ },
+ {
+  "group": "design-browse",
+  "id": "ibm-carbon-motion",
+  "title": "Carbon Design System — Motion",
+  "creator": "IBM",
+  "year": 2019,
+  "watch_url": null,
+  "length_s": 0,
+  "clip_s": 0,
+  "recognition": "Marcus Andrey｜Carbon productive / expressive 及入场实测对照",
+  "code_reproducible": "high",
+  "why": "同一个入场动作也有 productive (0,0,0.38,0.9) 和 expressive (0,0,0.3,1)，前者服务日常反馈，后者留给大事件。时长只有 70、110、150、240、400、700 ms 六档，按钮微动用最短一档，背景变暗可用最长一档。",
+  "techniques": [
+   "按元素全程可见、进入、退出分别选择曲线。",
+   "同一组件的不同重要度共用一套语义而非另造任意时长。"
+  ],
+  "breakdowns": [
+   "https://carbondesignsystem.com/guidelines/motion/overview/"
+  ]
+ }
+]

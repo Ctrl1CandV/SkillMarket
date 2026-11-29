@@ -2,6 +2,10 @@
 
 > **跨机迁移与长期研发入口（2026-11-27）**：因原台式机显卡长期占用，后续第 4 层高阶视觉打磨与成片实测迁至 **RTX 4060 Laptop（8G 显存 + 24G 内存）** 进行。新机部署与续接请直接阅读 **[MIGRATION_4060_LAPTOP.md](MIGRATION_4060_LAPTOP.md)**、长期试炼场 **[studio/README.md](studio/README.md)** 及 60fps 标杆拆解 **[studio/benchmarks/2026-11-27-openai-showreel/DECONSTRUCTION.md](studio/benchmarks/2026-11-27-openai-showreel/DECONSTRUCTION.md)**。
 
+## 学习库：先学再做（2026-11-29 起，技能未改）
+
+1.4.x 的复测和 GPT 验证批都不如此前最好的几版。用户判断问题出在只练不学、起点太低，所以先建学习库。8 个 pi 代理（`gpt-6.2-sol`）采集了 390 个有认可证据的作品，链接和认可证据都核对过，没有发现编造。精读名单 57 支，下载要等用户批准。目录见 [research/README.md](research/README.md)，过程见 `studio/JOURNAL.md` 的 11-29“转向”和 11-30 两条。
+
 ## 1.4.3 · 烧录字幕默认加半透明深色底板（2026-11-29）
 
 GPT 验证批里求和用了字幕默认样式，白字只带一圈柔光，压在纸白底上发虚。`kit.js` 的 `mountCaptions` 默认改为白字压 `rgba(12,16,22,0.62)` 圆角底板，浅底、深底各渲一张 1:1 局部核过都清楚；`style` 仍可整体覆盖。`stem-lesson` 逐 2 秒 `boardcheck` 零问题。`kit.md` 同步。
