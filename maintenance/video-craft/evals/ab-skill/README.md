@@ -53,3 +53,4 @@ python audit_ab.py <评测根目录>
   - MV 源曲 true peak +0.5 dBTP 来自 `run_ab.py` 的裁剪重编码，不是模型的问题；已在裁剪时降 1.5 dB。
   - 用户评价（非盲，综合偏好）：冰、求和、片头选技能组；Tomo 选无技能组（手机样机体现真实使用）；MV 选技能组（对代为渲染的无技能组版本），用户说艺术类难评细项。原话和据此要补的四件事见 `studio/JOURNAL.md` 同日条目。
 - 2026-11-29 1.4.0 复测：冰、求和、Tomo 只重跑技能组，钉在 0808e6d，根目录 `VideoCraftLab/evals/ab-skill-1128-v140/`（第一次因 DeepSeek 余额不足 402 中断，失败目录 `ab-skill-1128-v140-no-balance/`）。交付 3/3。烧字幕、求和改用“排”、Tomo 的手机里放真实界面，三处都生效。新发现“没进水里”的“没”（mò）不在门禁里，已在 1.4.1 补上。详见 `studio/JOURNAL.md` 同日条目。
+- 2026-11-29 GPT 验证批：`openai-codex/gpt-6.1-sol`，1.4.2 跑冰、求和、Tomo，1.3.2（cf26d11）再跑一次冰，根目录 `VideoCraftLab/evals/ab-skill-1129-gpt/`。交付 4/4，每路 6.5–13 分钟。`audit_ab.py` 的盲评密钥改记运行名（如 `ice-skill-old`），同一题两个技能版本也分得开。详见 `studio/JOURNAL.md` 同日条目。

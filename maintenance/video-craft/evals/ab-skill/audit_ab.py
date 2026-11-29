@@ -121,7 +121,7 @@ def main():
         rng.shuffle(items)
         key[task] = {}
         for label, (rec, mp4, fr) in zip("XY", items):
-            key[task][label] = rec["arm"]
+            key[task][label] = rec["id"]  # run name (e.g. ice-skill, ice-skill-old): two skill revs of one task stay apart
             if mp4.is_file():
                 shutil.copy2(mp4, blind / f"{task}-{label}.mp4")
         if len(items) == 2 and all(len(fr) == 4 for _, _, fr in items):

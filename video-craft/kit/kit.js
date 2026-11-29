@@ -217,7 +217,9 @@ function mountCaptions(cues, { width = 1920, height = 1080, fps = 30, size, bott
     position: 'fixed', left: '50%', bottom: `${bottom ?? Math.round(height * 0.075)}px`, transform: 'translateX(-50%)',
     maxWidth: `${Math.round(width * 0.86)}px`, whiteSpace: 'nowrap', zIndex: 2147483000, pointerEvents: 'none',
     font: `500 ${px}px/1.3 ${FONT_STACK.sans}`, color: '#fff', letterSpacing: '0.02em',
-    textShadow: '0 0 2px rgba(0,0,0,.9), 0 0 7px rgba(0,0,0,.55), 0 2px 4px rgba(0,0,0,.55)', ...style,
+    // a translucent dark plate keeps white text readable on paper-white stages too (a glow alone washed out there)
+    padding: '0.12em 0.55em', borderRadius: '0.28em', background: 'rgba(12,16,22,0.62)',
+    textShadow: '0 1px 2px rgba(0,0,0,.5)', ...style,
   });
   document.body.appendChild(el);
   return (t) => {

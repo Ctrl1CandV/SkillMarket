@@ -81,7 +81,7 @@ seek(0);
 | `rng(seed)` | 带种子的随机数（mulberry32） |
 | `hex, mixHex, rgba` | 颜色工具 |
 | `loadFonts(list)`、`FONT_STACK` | 预加载字体，失败时只警告；CSS 后备字体栈 |
-| `register({...})` | 注册 `window.__video` 和 `window.__seek`；加 `captions: true`（或 `{ size, bottom, maxChars, style }`）把 `meta.cues` 烧成底部单行字幕：按逐词时间换行，逗号句号换成空格、保留问号叹号，1080p 默认 48 px、离底 81 px，元素 `#captions`，`textcheck`/`boardcheck` 都会检查。`captionChunks(cues)` 可单独拿来排字幕 |
+| `register({...})` | 注册 `window.__video` 和 `window.__seek`；加 `captions: true`（或 `{ size, bottom, maxChars, style }`）把 `meta.cues` 烧成底部单行字幕：按逐词时间换行，逗号句号换成空格、保留问号叹号，1080p 默认 48 px、离底 81 px，白字压半透明深色底板（浅底深底都读得清，`style` 可改），元素 `#captions`，`textcheck`/`boardcheck` 都会检查。`captionChunks(cues)` 可单独拿来排字幕 |
 | `frameTime(t, fps?)` | t 所在输出帧的起始时间（fps 默认取 `register` 的值）；读数、计数和逐字文字用它取值，开 `--shutter` 运动模糊时不叠重影 |
 | `songAt(map, t)` | 歌曲 t 秒处的拍、小节及相位，所在段落和段内进度，响度、低频、高频，低频重音 `kick`、高频 `snap`（取自 `accents`，约每小节一次），正在唱的那句 `line`。`map` 来自 `songmap.js` |
 | `envAt(curve, fps, t)`、`pulse(hits, t, decay, minStrength)` | 读逐帧曲线；最近一次击打后衰减的脉冲 |
