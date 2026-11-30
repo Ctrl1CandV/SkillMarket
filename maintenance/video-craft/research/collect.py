@@ -2,6 +2,7 @@
 
 Usage:
     python collect.py <out_root> [--model openai-codex/gpt-6.2-sol] [--jobs 4] [--minutes 60] [--only a,b]
+                      [--briefs BRIEFS.md] [--spec SPEC.md]
 
 Each section of BRIEFS.md (## name) becomes one agent. An agent works in <out_root>/<name>/ with SPEC.md and BRIEF.md,
 has web tools (pi-web-access is a package, so extensions stay on), and writes works.jsonl + notes.md there.
@@ -23,16 +24,16 @@ PROMPT = ("请先阅读当前目录的 SPEC.md（采集规范）和 BRIEF.md（�
           "按规范在当前目录写出 works.jsonl 和 notes.md。中途不要停下来问问题，自己判断后做完。")
 
 
-def briefs():
-    text = (HERE / "BRIEFS.md").read_text(encoding="utf-8")
+def briefs(path):
+    text = Path(path).read_text(encoding="utf-8")
     parts = re.split(r"^## +(\S+)\s*$", text, flags=re.M)
     return {parts[i]: parts[i + 1].strip() for i in range(1, len(parts), 2)}
 
 
-def run(name, brief, root: Path, model, minutes):
+def run(name, brief, root: Path, model, minutes, spec):
     work, logs = root / name, root / name / "log"
     logs.mkdir(parents=True, exist_ok=True)
-    (work / "SPEC.md").write_text((HERE / "SPEC.md").read_text(encoding="utf-8"), encoding="utf-8")
+    (work / "SPEC.md").write_text(Path(spec).read_text(encoding="utf-8"), encoding="utf-8")
     (work / "BRIEF.md").write_text(f"# 你的分工：{name}\n\n{brief}\n", encoding="utf-8")
     cmd = ["node", str(PI_LAUNCHER), "--print", "--mode", "json", "--session", str(logs / "session.jsonl"),
            "--no-context-files", "--no-skills", "--model", model, "--", PROMPT]
@@ -69,15 +70,17 @@ def main():
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--minutes", type=int, default=60)
     ap.add_argument("--only", default="")
+    ap.add_argument("--briefs", default=str(HERE / "BRIEFS.md"))
+    ap.add_argument("--spec", default=str(HERE / "SPEC.md"))
     args = ap.parse_args()
-    todo = briefs()
+    todo = briefs(args.briefs)
     if args.only:
         keep = set(args.only.split(","))
         todo = {k: v for k, v in todo.items() if k in keep}
     root = args.out.resolve()
     root.mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-        metas = list(pool.map(lambda kv: run(kv[0], kv[1], root, args.model, args.minutes), todo.items()))
+        metas = list(pool.map(lambda kv: run(kv[0], kv[1], root, args.model, args.minutes, args.spec), todo.items()))
     (root / "collect.json").write_text(json.dumps(metas, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
