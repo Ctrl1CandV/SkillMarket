@@ -550,7 +550,8 @@
   "breakdowns": [
    "https://www.apple.com/newsroom/2022/06/apple-unveils-all-new-macbook-air-supercharged-by-the-new-m2-chip/",
    "https://www.stashmedia.tv/manvsmachine-supercharges-the-new-macbook-air-m2-for-apple/"
-  ]
+  ],
+  "note": "Vimeo 需登录，未下载；YouTube 只有剪辑不同的版本或搬运"
  },
  {
   "group": "promo",
@@ -570,7 +571,8 @@
   ],
   "breakdowns": [
    "https://motionographer.com/quickie/manvsmachine-google-circle-to-search/"
-  ]
+  ],
+  "note": "Vimeo 需登录，未下载；YouTube 只有剪辑不同的版本或搬运"
  },
  {
   "group": "promo",
@@ -590,7 +592,8 @@
   ],
   "breakdowns": [
    "https://www.stashmedia.tv/buck-launches-ai-playground-for-nothing/"
-  ]
+  ],
+  "note": "Vimeo 需登录，未下载；YouTube 只有剪辑不同的版本或搬运"
  },
  {
   "group": "promo",
@@ -902,7 +905,7 @@
   "title": "Counterpart",
   "creator": "Karin Fong",
   "year": 2018,
-  "watch_url": "https://vimeo.com/252195547",
+  "watch_url": "https://www.youtube.com/watch?v=VZze5DHxbF4",
   "length_s": 81,
   "clip_s": 81,
   "recognition": "Art of the Title 2018 年度十佳第 2 名；2018 Emmy 杰出主标题设计奖获奖",
@@ -915,7 +918,9 @@
   "breakdowns": [
    "https://www.artofthetitle.com/title/counterpart/",
    "https://www.beta.imaginaryforces.com/project/counterpart"
-  ]
+  ],
+  "vimeo_url": "https://vimeo.com/252195547",
+  "note": "Vimeo 需登录；改用 Imaginary Forces 官方 YouTube 上传"
  },
  {
   "group": "opener",
@@ -935,7 +940,12 @@
   ],
   "breakdowns": [
    "https://www.artofthetitle.com/title/spring-2019-apple-event/"
-  ]
+  ],
+  "section": [
+   44,
+   165
+  ],
+  "note": "链接是整场发布会直播，片头在 0:44–2:45"
  },
  {
   "group": "opener",
@@ -996,7 +1006,8 @@
   "breakdowns": [
    "https://www.artofthetitle.com/title/made-in-the-middle-2018/",
    "https://www.benradatz.com/made-in-the-middle"
-  ]
+  ],
+  "note": "Vimeo 需登录，未下载；YouTube 只有剪辑不同的版本或搬运"
  },
  {
   "group": "opener",
@@ -1017,7 +1028,8 @@
   "breakdowns": [
    "https://www.eyemagazine.com/feature/article/jump-cuts-saskia-marka",
    "https://designmuseum.org/exhibitions/beazley-designs-of-the-year/graphics/babylon-berlin-title-design"
-  ]
+  ],
+  "note": "Vimeo 需登录，未下载；YouTube 只有剪辑不同的版本或搬运"
  },
  {
   "group": "short",
@@ -1037,7 +1049,8 @@
   ],
   "breakdowns": [
    "https://www.cartoonbrew.com/cartoon-brew-pick/amok-balazs-turai-short-film-265529.html"
-  ]
+  ],
+  "note": "Vimeo 需登录，未下载；YouTube 只有剪辑不同的版本或搬运"
  },
  {
   "group": "short",
