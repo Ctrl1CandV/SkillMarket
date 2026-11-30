@@ -1998,5 +1998,291 @@
   "t1": 110,
   "why": "第一批精读作品（2026-11-29 学习库）",
   "src": "batch1"
+ },
+ {
+  "id": "g-openai-devday-2025-keynote",
+  "title": "OpenAI DevDay 2025: Opening Keynote with Sam Altman",
+  "creator": "OpenAI",
+  "year": 2025,
+  "group": "ui-sizzle",
+  "url": "https://www.youtube.com/watch?v=hS1YqcewH0c",
+  "t0": 0,
+  "t1": 22,
+  "why": "退远看是巨型标题，盯近看却是闪动的小字符，同一个画面有两种读法。它再骤然收进一行像命令行提示的短标题，反差来自字号而不靠加满特效。",
+  "dimension": [
+   "文字排版",
+   "动效",
+   "创意"
+  ],
+  "code_edge": "yes",
+  "src": "2026-11-30-gemini/ui-sizzle2"
+ },
+ {
+  "id": "g-openai-devday-2026-keynote",
+  "title": "OpenAI DevDay 2026 Keynote (FULL)",
+  "creator": "OpenAI",
+  "year": 2026,
+  "group": "ui-sizzle",
+  "url": "https://www.youtube.com/watch?v=Fls_onRviPM",
+  "t0": 0,
+  "t1": 13,
+  "why": "第一眼是几乎压到屏边的双零，两秒后注意力突然被吸到黑色空间里的一张小脸。最后把这场尺度游戏收成一行字和一个结标志，干脆地交给实体大屏。",
+  "dimension": [
+   "动效",
+   "文字排版",
+   "剪辑节奏"
+  ],
+  "code_edge": "yes",
+  "src": "2026-11-30-gemini/ui-sizzle2"
+ },
+ {
+  "id": "g-openai-devday-2024-kickoff",
+  "title": "OpenAI DevDay 2024 | Welcome + kickoff",
+  "creator": "OpenAI",
+  "year": 2024,
+  "group": "ui-sizzle",
+  "url": "https://www.youtube.com/watch?v=auXCQ9-721o",
+  "t0": 0,
+  "t1": 8,
+  "why": "一个像屏幕瑕疵的小蓝点突然长出整张有字号、有层级的设计稿。巨大的像素和极细的小字共存，让人以为自己看到了版面加载的内部过程。",
+  "dimension": [
+   "动效",
+   "文字排版",
+   "创意"
+  ],
+  "code_edge": "yes",
+  "src": "2026-11-30-gemini/ui-sizzle2"
+ },
+ {
+  "id": "g-gemini-3-era",
+  "title": "A new era of intelligence with Gemini 3",
+  "creator": "Google DeepMind",
+  "year": 2025,
+  "group": "ai-lab-promo",
+  "url": "https://www.youtube.com/watch?v=98DcoXwGX6I",
+  "t0": 9,
+  "t1": 24,
+  "why": "从视野里最小的一颗点，到浮着图片和网页的整个空间，信息量突然有了体积。",
+  "dimension": [
+   "动效",
+   "文字排版"
+  ],
+  "code_edge": "yes",
+  "src": "2026-11-30-gemini/gemini"
+ },
+ {
+  "id": "g-gemini-canvas",
+  "title": "Introducing Canvas in Gemini",
+  "creator": "Google",
+  "year": 2025,
+  "group": "ai-lab-promo",
+  "url": "https://www.youtube.com/watch?v=4Leardp_AGc",
+  "t0": 1,
+  "t1": 12,
+  "why": "观众先看见一份普通文档，下一瞬编辑建议像从被选中的文字旁弹到眼前。操作关系比长篇解释更容易读懂。",
+  "dimension": [
+   "动效",
+   "文字排版",
+   "剪辑节奏"
+  ],
+  "code_edge": "yes",
+  "src": "2026-11-30-gemini/gemini"
+ },
+ {
+  "id": "g-gemini-deep-think-waves",
+  "title": "Gemini 2.5 Pro Deep Think Demo | Competitive coding problem",
+  "creator": "Google DeepMind",
+  "year": 2025,
+  "group": "ai-lab-promo",
+  "url": "https://www.youtube.com/watch?v=IwglW_hIL_g",
+  "t0": 17,
+  "t1": 29,
+  "why": "并行思路没有被画成一排文本，而是成了能同时看见的相位和轨迹。几条线交会时，抽象的尝试过程突然有了形状。",
+  "dimension": [
+   "动效",
+   "创意"
+  ],
+  "code_edge": "yes",
+  "src": "2026-11-30-gemini/gemini"
+ },
+ {
+  "id": "g-claude-design",
+  "title": "Introducing Claude Design by Anthropic Labs",
+  "creator": "Claude",
+  "year": 2026,
+  "group": "ai-lab-promo",
+  "url": "https://www.youtube.com/watch?v=t_LBECIQQqs",
+  "t0": 6,
+  "t1": 26,
+  "why": "同一个地球先像在后台被焊接，随后成了眼前可调整的设计对象。",
+  "dimension": [
+   "动效",
+   "文字排版",
+   "画面"
+  ],
+  "code_edge": "yes",
+  "src": "2026-11-30-gemini/ai-motion-peers"
+ },
+ {
+  "id": "g-linear-releases",
+  "title": "Introducing Linear Releases",
+  "creator": "Linear",
+  "year": 2026,
+  "group": "ui-sizzle",
+  "url": "https://www.youtube.com/watch?v=6dIwFoQ0eVg",
+  "t0": 0,
+  "t1": 10,
+  "why": "开始像在一堆汇合的轨道中间，拉远才发现那是能在工作软件里读懂的分支图。图表先把人包进去，再把信息还给人。",
+  "dimension": [
+   "动效",
+   "创意",
+   "文字排版"
+  ],
+  "code_edge": "yes",
+  "src": "2026-11-30-gemini/ui-sizzle2"
+ },
+ {
+  "id": "g-linear-code-intelligence",
+  "title": "Introducing Code Intelligence",
+  "creator": "Linear",
+  "year": 2026,
+  "group": "ui-sizzle",
+  "url": "https://www.youtube.com/watch?v=eKDf7I0TYpg",
+  "t0": 6,
+  "t1": 24,
+  "why": "代码没有被当作看不懂的满屏背景，而像散在暗室里的线索，最后按顺序排出来并回到答案旁。一次聚焦就交代了信息的来源和去向。",
+  "dimension": [
+   "动效",
+   "文字排版",
+   "创意"
+  ],
+  "code_edge": "yes",
+  "src": "2026-11-30-gemini/ui-sizzle2"
+ },
+ {
+  "id": "g-figma-specs",
+  "title": "Shared context with Figma Specs | Figma",
+  "creator": "Figma",
+  "year": 2026,
+  "group": "ui-sizzle",
+  "url": "https://www.youtube.com/watch?v=WEJ2cZBT3PA",
+  "t0": 9,
+  "t1": 18,
+  "why": "同一行标题不用重新找，接连充当选区、讨论对象和正文导航；旁边那些复杂的工具进出都没有抢走焦点。跟着一支大箭头就能读懂文档如何变成团队的工作台。",
+  "dimension": [
+   "动效",
+   "文字排版",
+   "剪辑节奏"
+  ],
+  "code_edge": "yes",
+  "src": "2026-11-30-gemini/ui-sizzle2"
+ },
+ {
+  "id": "g-framer-thats-framer",
+  "title": "That’s Framer: The pro site builder loved by designers",
+  "creator": "Framer",
+  "year": 2025,
+  "group": "ai-lab-promo",
+  "url": "https://www.youtube.com/watch?v=8AHPXm9Y6mI",
+  "t0": 1,
+  "t1": 19,
+  "why": "同一条发亮曲线先是主角，后来才暴露出它其实只是编辑器里可摆放的网页内容。",
+  "dimension": [
+   "动效",
+   "画面",
+   "文字排版"
+  ],
+  "code_edge": "yes",
+  "src": "2026-11-30-gemini/ai-motion-peers"
+ },
+ {
+  "id": "g-framer-automations-connectors",
+  "title": "Your website can do more - Framer Automations & Connectors",
+  "creator": "Framer",
+  "year": 2026,
+  "group": "ui-sizzle",
+  "url": "https://www.youtube.com/watch?v=05Os8Cqr7Ic",
+  "t0": 0,
+  "t1": 9,
+  "why": "满屏像乱码的东西一退，才发现它一直只是网页中的一张配图；接着轮到平时藏在后台的触发器和结果占据画面。两次换尺度把一个抽象的自动化功能变成可看见的结构。",
+  "dimension": [
+   "画面",
+   "动效",
+   "剪辑节奏"
+  ],
+  "code_edge": "yes",
+  "src": "2026-11-30-gemini/ui-sizzle2"
+ },
+ {
+  "id": "g-webflow-campaigns",
+  "title": "Introducing Webflow Campaigns – Launch While It Still Matters",
+  "creator": "Webflow",
+  "year": 2026,
+  "group": "ui-sizzle",
+  "url": "https://www.youtube.com/watch?v=MWbSTVGM-Ws",
+  "t0": 8,
+  "t1": 30,
+  "why": "等人接手这件没形状的事，被拍成了绕圈的行星；每越过一个白节点，抽象轨道就夹进一件可读的工作产物。看完知道走到了哪一步，而不只是看过几个漂亮的球。",
+  "dimension": [
+   "动效",
+   "创意",
+   "文字排版"
+  ],
+  "code_edge": "yes",
+  "src": "2026-11-30-gemini/ui-sizzle2"
+ },
+ {
+  "id": "g-gpt-55",
+  "title": "Introducing GPT-5.5",
+  "creator": "OpenAI",
+  "year": 2026,
+  "group": "ai-lab-promo",
+  "url": "https://www.youtube.com/watch?v=blGtYq9mL18",
+  "t0": 17,
+  "t1": 35,
+  "why": "快速闪过的不是泛泛的加载动画，而是一项项可点数的中间动作。",
+  "dimension": [
+   "动效",
+   "文字排版",
+   "剪辑节奏"
+  ],
+  "code_edge": "yes",
+  "src": "2026-11-30-gemini/ai-motion-peers"
+ },
+ {
+  "id": "g-vercel-v0",
+  "title": "Introducing v0: Generative UI",
+  "creator": "Vercel",
+  "year": 2023,
+  "group": "ai-lab-promo",
+  "url": "https://www.youtube.com/watch?v=By9wCB9IZp0",
+  "t0": 4,
+  "t1": 16,
+  "why": "一句话的宽度几乎没变，内容却从一句要求突然变成一整个页面。",
+  "dimension": [
+   "动效",
+   "文字排版",
+   "创意"
+  ],
+  "code_edge": "yes",
+  "src": "2026-11-30-gemini/ai-motion-peers"
+ },
+ {
+  "id": "g-qwen-plugins",
+  "title": "通义千问，但是插件！",
+  "creator": "阿里云",
+  "year": 2023,
+  "group": "ai-lab-promo",
+  "url": "https://www.bilibili.com/video/BV1nu4y1479f/",
+  "t0": 4,
+  "t1": 22,
+  "why": "外框纹丝不动，内部却很快从一件工具展开成一桌工具。",
+  "dimension": [
+   "动效",
+   "剪辑节奏",
+   "文字排版"
+  ],
+  "code_edge": "yes",
+  "src": "2026-11-30-gemini/ai-motion-peers"
  }
 ]

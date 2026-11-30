@@ -33,3 +33,33 @@ Google 自己的 Gemini 系列宣传片与发布片，2023 年 12 月以后。
 - 方向：OpenAI 历届 DevDay 与发布会开场片；Apple WWDC 与发布会里的软件功能段；Google I/O 开场；Figma Config、GitHub Universe、Vercel Ship、Stripe Sessions、Linear、Notion、Framer、Arc、Raycast、Cursor、Canva、Adobe MAX 的开场片与发布片；国内的飞书、钉钉、WPS AI、剪映、即梦、豆包等产品发布会开场片。
 - 已在库里的不要重复（见本文件开头的列表），Sora 一律不收。
 - 每个品牌最多 4 条。数量：20–30 条。
+
+## ui-sizzle2
+上一位代理按上面 ui-sizzle 一节的说明查了一个多小时，找到不少候选，但一条也没写出来。这次的重点是**核对时间点并写下来**，不要再大范围检索。
+- **写法硬规矩**：每核对完一条，立刻用 bash 把这一行追加到 works.jsonl（`>>`），不要攒到最后一起写。用时超过 35 分钟就停手，直接写 notes.md 收尾。
+- 先补最重要的一类：OpenAI 历届 DevDay（2023、2024、2025、2026）主题演讲开头的开场片。在 OpenAI 官方频道找对应的主题演讲或单独上传的开场片，给出开场片在视频里的起止秒数。
+- 然后逐条核对下面这些上一位代理找到的候选（YouTube ID | 频道 | 时长秒 | 标题），挑出符合 ui-sizzle 说明的、真正出彩的片段，不符合的跳过：
+  - IqrOeK4gyWg | Figma | 35 | 3D Transforms are now in Figma
+  - 6dIwFoQ0eVg | Linear | 30 | Introducing Linear Releases
+  - WEJ2cZBT3PA | Figma | 41 | Shared context with Figma Specs | Figma
+  - QTcUR5BjN2M | Raycast | 53 | A New Start | Raycast for Windows
+  - ThXrNXxpS-o | Figma | 24 | More control over your design systems | Figma
+  - 5vexXIjRbyQ | The Browser Company | 40 | Dia. Now with a sidebar.
+  - 3Up_9gdFOlQ | Framer | 52 | Connect your tools. Put Framer’s Agent to work.
+  - 05Os8Cqr7Ic | Framer | 35 | Your website can do more - Framer Automations & Connectors
+  - cLojEjVHvVc | Notion | 146 | Welcome to the new era of email: Notion Mail
+  - Qz8u00pX738 | Apple | 133 | WWDC 2025: Watch the Highlights
+  - LPBC-lP-LQM | Microsoft Design | 32 | Microsoft Designer launch video
+  - DlS41IjSR4g | Jitter | 10 | Introducing Jitter 1.0
+  - stjr27o9lN4 | The Browser Company | 26 | Introducing Live Calendar | Never be late again
+  - pmOJIq7Ah00 | OpenAI | 51 | Introducing ChatGPT for Sales
+  - c7ZVocz4sag | Raycast | 376 | Introducing Raycast MCP: control Raycast from Claude and ChatGPT
+  - Ybo99Mo1GQk | GitHub | 91 | GitHub Universe 2026 was built different
+  - sIfP9h-H23s | Ordinary Folk | 85 | Introducing Spline
+  - eKDf7I0TYpg | Linear | 34 | Introducing Code Intelligence
+  - LJQsAOon6og | The Browser Company | 37 | Arc on Windows. Download now.
+  - 5oEV1OzOXCo | CapCut | 76 | Introducing CapCut Video Studio, a timeline-free way to create videos (with Dreamina Seedance 2.0)
+  - MWbSTVGM-Ws | Webflow | 91 | Introducing Webflow Campaigns – Launch While It Still Matters
+  - Wgn4JeYI9lY | OpenAI | 127 | Introducing ChatGPT agent
+  - uJ70iGerYzE | Raycast | 161 | It's out
+- 数量：15–20 条；每个品牌最多 4 条；Sora 一律不收；本文件开头列出的已有作品不要重复。
