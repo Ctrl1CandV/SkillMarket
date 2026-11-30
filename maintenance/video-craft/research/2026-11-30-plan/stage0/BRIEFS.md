@@ -2,7 +2,7 @@
 
 ## ai-lab-promo
 AI 公司与大科技公司的产品发布片和宣传片，2022 年以后为主。
-- 方向：Google Gemini / DeepMind / Google I/O 的发布片与开场；OpenAI（GPT、ChatGPT、Sora、DevDay 开场）的发布片；其他 AI 产品（Anthropic、Perplexity、Runway、Midjourney、Notion AI、Figma AI、Adobe Firefly 等）中视觉上最出色的发布片；国内的通义、豆包、Kimi、DeepSeek、智谱等的宣传片。
+- 方向：Google Gemini / DeepMind / Google I/O 的发布片与开场；OpenAI（GPT、ChatGPT、DevDay 开场）的发布片；其他 AI 产品（Anthropic、Perplexity、Runway、Midjourney、Notion AI、Figma AI、Adobe Firefly 等）中视觉上最出色的发布片；国内的通义、豆包、Kimi、DeepSeek、智谱等的宣传片。
 - 重点找：抽象的“智能”怎么被画出来（粒子、流体、文字流、界面生长），界面演示怎么做得高级，片名和口号在哪一拍出现。
 
 ## hardware-promo
@@ -12,7 +12,7 @@ AI 公司与大科技公司的产品发布片和宣传片，2022 年以后为主
 
 ## ai-generated
 抖音、YouTube、B 站、X 上受到大量好评或获奖的 AI 生成视频，2024 年以后。
-- 方向：Sora、Veo、可灵（Kling）、海螺、Runway、Pika、Midjourney Video 等模型的官方精选和社区高赞作品；AI 电影节（Runway AI Film Festival、Project Odyssey 等）的获奖和入围作品；抖音和 B 站上播放和点赞很高的 AI 短片、AI MV、AI 广告。
+- 方向：Veo、可灵（Kling）、海螺、Runway、Pika、Midjourney Video 等模型的官方精选和社区高赞作品；AI 电影节（Runway AI Film Festival、Project Odyssey 等）的获奖和入围作品；抖音和 B 站上播放和点赞很高的 AI 短片、AI MV、AI 广告。
 - 重点找：哪一段让人惊艳，惊艳来自画面本身（质感、镜头）、创意（点子、反转）、剪辑和声音，还是三者结合。`code_note` 要说清代码视频能借的是哪一部分（通常是创意、构图、节奏和声音，而不是写实画面）。
 
 ## film-title-scenes

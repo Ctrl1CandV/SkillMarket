@@ -1,23 +1,5 @@
 [
  {
-  "id": "air-head",
-  "title": "air head",
-  "creator": "shy kids",
-  "year": 2024,
-  "group": "ai-video",
-  "url": "https://www.youtube.com/watch?v=9oryIMNVtto",
-  "t0": 17,
-  "t1": 35,
-  "why": "观众先把背影认作普通人，下一眼才发现他根本没有脸。连童年照都遵守同一个荒唐设定，就让换头梗变成了一整个人生。",
-  "dimension": [
-   "创意",
-   "剪辑节奏",
-   "画面"
-  ],
-  "code_edge": "partial",
-  "src": "2026-11-30"
- },
- {
   "id": "the-hardest-part",
   "title": "The Hardest Part",
   "creator": "Washed Out；导演 Paul Trillo",
@@ -531,42 +513,6 @@
    "画面",
    "剪辑节奏",
    "文字排版"
-  ],
-  "code_edge": "partial",
-  "src": "2026-11-30"
- },
- {
-  "id": "openai-sora-2-skater",
-  "title": "This is Sora 2",
-  "creator": "OpenAI",
-  "year": 2025,
-  "group": "ai-lab-promo",
-  "url": "https://www.youtube.com/watch?v=lEcg6AJ6DVY",
-  "t0": 2,
-  "t1": 14,
-  "why": "最有说服力的反而是挡住选手一瞬的立柱：镜头不像在空中无所不能地飞，而像真有人贴着冰场跟拍。",
-  "dimension": [
-   "画面",
-   "剪辑节奏",
-   "创意"
-  ],
-  "code_edge": "partial",
-  "src": "2026-11-30"
- },
- {
-  "id": "openai-sora-preview-rabbit",
-  "title": "Introducing Sora — OpenAI’s text-to-video model",
-  "creator": "OpenAI",
-  "year": 2024,
-  "group": "ai-lab-promo",
-  "url": "https://www.youtube.com/watch?v=HK6y8DAPN_0",
-  "t0": 9,
-  "t1": 21,
-  "why": "在几秒冷静的白底说明之后，迎面出现的却是戴墨镜跳舞的兔子；它不是一张静态奇观，还得在灯下连贯地把舞跳下去。",
-  "dimension": [
-   "画面",
-   "动效",
-   "创意"
   ],
   "code_edge": "partial",
   "src": "2026-11-30"

@@ -1,11 +1,12 @@
 """Blind taste screening page: the user watches highlight segments and rates them; ratings land in a file.
 
-    python -X utf8 -I taste.py build <items.json> <out_dir>      # writes out_dir/index.html (+ items.json copy)
+    python -X utf8 -I taste.py build <items.json> <out_dir> [--focus ids.json]   # writes out_dir/index.html (+ items.json copy)
     python -X utf8 -I taste.py serve <out_dir> [--port 8765]     # http://localhost:8765 ; POST /save -> ratings.json
 
 items.json: a list of {"id", "title", "creator", "year", "group", "url", "t0", "t1", "why"}. YouTube and Bilibili
 urls play inline from t0 (YouTube also stops at t1); other urls open in a new tab. Order is shuffled with a fixed
 seed, and title, creator and why stay hidden until the item is rated, so fame does not steer the score.
+--focus takes a JSON list of ids: the page then opens on just those, in that order, with a switch to show all.
 """
 import argparse
 import http.server
@@ -36,11 +37,13 @@ input.note{flex:1;min-width:200px;font:inherit;padding:6px 10px;border:1px solid
 .reveal{display:none;padding:0 14px 12px;font-size:14px;color:var(--mute)}.done .reveal{display:block}
 .reveal a{color:inherit}
 </style></head><body>
-<header><b>片段打分</b><span id="prog"></span><span id="saved"></span>
+<header><b>片段打分</b><button id="mode" style="display:none"></button><span id="prog"></span><span id="saved"></span>
 <span style="color:var(--mute);font-size:13px">点黑框播放（从标好的时间开始）。看完点一档；好在哪可多选，可写一句。作品名打完分才显示。</span></header>
 <main id="list"></main>
 <script>
 const ITEMS = __ITEMS__;
+const FOCUS = __FOCUS__;
+let mode = FOCUS.length ? "focus" : "all";
 const TAGS = ["画面","动效","声音","剪辑节奏","创意","文字排版"];
 let R = {};
 async function load(){ try{ R = await (await fetch("ratings.json",{cache:"no-store"})).json(); }catch(e){ R = {}; } render(); }
@@ -63,12 +66,16 @@ function direct(it){  // the original page at t0, for videos whose owner disable
   return it.url;
 }
 function fmt(t){ t=Math.round(t||0); return Math.floor(t/60)+":"+String(t%60).padStart(2,"0"); }
-function prog(){ const n=Object.values(R).filter(x=>x.r).length; document.getElementById("prog").textContent=`${n} / ${ITEMS.length} 已打分`; }
+function shown(){ return mode==="focus" ? FOCUS.map(id=>ITEMS.find(it=>it.id===id)).filter(Boolean) : ITEMS; }
+function prog(){ const n=ITEMS.filter(it=>(R[it.id]||{}).r).length, f=FOCUS.filter(id=>(R[id]||{}).r).length;
+  document.getElementById("prog").textContent = mode==="focus" ? `重点 ${f} / ${FOCUS.length} 已打分（全部 ${n} / ${ITEMS.length}）` : `${n} / ${ITEMS.length} 已打分`;
+  const m=document.getElementById("mode"); if(FOCUS.length){ m.style.display=""; m.textContent = mode==="focus" ? "看全部" : "只看重点";
+    m.onclick=()=>{ mode = mode==="focus" ? "all" : "focus"; render(); window.scrollTo(0,0); }; } }
 function render(){
   const list=document.getElementById("list"); list.innerHTML="";
-  ITEMS.forEach((it,i)=>{
+  shown().forEach((it,i)=>{
     const r=R[it.id]||{}; const c=document.createElement("div"); c.className="card"+(r.r?" done":"");
-    c.innerHTML=`<div class="top"><span>#${i+1}</span><span>${fmt(it.t0)}–${fmt(it.t1)}${it.t1>it.t0?`（约 ${Math.round(it.t1-it.t0)} 秒）`:""} · <a href="${direct(it)}" target="_blank" rel="noopener" style="color:inherit">播不了就点这里在原站看</a></span></div>
+    c.innerHTML=`<div class="top"><span>${mode==="focus"?"重点 ":"#"}${i+1}</span><span>${fmt(it.t0)}–${fmt(it.t1)}${it.t1>it.t0?`（约 ${Math.round(it.t1-it.t0)} 秒）`:""} · <a href="${direct(it)}" target="_blank" rel="noopener" style="color:inherit">播不了就点这里在原站看</a></span></div>
       <div class="frame"><span>▶ 点击播放</span></div>
       <div class="row">${[["3","惊艳"],["2","不错"],["1","一般"]].map(([v,l])=>`<button data-r="${v}" class="${r.r==v?"on":""}">${l}</button>`).join("")}
         <span style="width:8px"></span>${TAGS.map(t=>`<button class="tag ${(r.tags||[]).includes(t)?"on":""}">${t}</button>`).join("")}</div>
@@ -98,8 +105,11 @@ def build(args):
     shutil.copy(args.items, out / "items.json") if Path(args.items).resolve() != (out / "items.json").resolve() else None
     keep = ["id", "title", "creator", "year", "url", "t0", "t1", "why"]
     data = json.dumps([{k: it.get(k) for k in keep} for it in items], ensure_ascii=False)
-    (out / "index.html").write_text(PAGE.replace("__ITEMS__", data.replace("</", "<\\/")), encoding="utf-8")
-    print(f"{len(items)} items -> {out / 'index.html'}")
+    ids = {it["id"] for it in items}
+    focus = [i for i in json.loads(Path(args.focus).read_text(encoding="utf-8")) if i in ids] if args.focus else []
+    page = PAGE.replace("__ITEMS__", data.replace("</", "<\\/")).replace("__FOCUS__", json.dumps(focus))
+    (out / "index.html").write_text(page, encoding="utf-8")
+    print(f"{len(items)} items, {len(focus)} in focus -> {out / 'index.html'}")
 
 
 def serve(args):
@@ -136,6 +146,7 @@ def main():
     b = sub.add_parser("build")
     b.add_argument("items")
     b.add_argument("out")
+    b.add_argument("--focus")
     s = sub.add_parser("serve")
     s.add_argument("out")
     s.add_argument("--port", type=int, default=8765)

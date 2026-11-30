@@ -122,7 +122,6 @@
 | OpenAI Super Bowl 2026 | Codex | You Can Just Build Things | OpenAI | 2026 | Museum of Ads 收录 Codex 2026 超级碗广告；YouTube 官方频道核对时显示 275,447 次播放（动态） | https://www.youtube.com/watch?v=aCN9iCXNJqQ |
 | Pull-Up with ChatGPT | OpenAI | 2025 | Museum of Ads 收录 ChatGPT 日常陪练广告；YouTube 官方频道核对时显示 157,223 次播放（动态） | https://www.youtube.com/watch?v=IqC3YrIzbQw |
 | That’s Framer: The pro site builder loved by designers | Framer | 2025 | Museum of Ads 收录这支 38 秒 Framer 广告；YouTube 官方频道核对时显示 32,979,563 次播放（动态） | https://www.youtube.com/watch?v=8AHPXm9Y6mI |
-| This is Sora 2 | OpenAI | 2025 | Museum of Ads 收录并点评其以生成片段代替讲解；YouTube 官方频道核对时显示 854,235 次播放（动态） | https://www.youtube.com/watch?v=lEcg6AJ6DVY |
 | You Make Monzo, Monzo | Monzo | 2019 | Museum of Ads 收录 Monzo 品牌广告；YouTube 官方频道核对时显示 20,367,558 次播放（动态） | https://www.youtube.com/watch?v=uiUCfJ9pq0E |
 | AI钉钉 1.0 产品发布品牌片 | 林甫 | 2025 | 数英专题案例公开主创制作说明及分镜，制作方也在广告门发布正片 | https://m.adquan.com/creative/detail/356614 |
 | All the launches at Config 2025|Figma | Figma | 2025 | Museum of Ads 收录 Config 2025 的 81 秒产品混剪 | https://www.youtube.com/watch?v=NHodnYFUT_I |
