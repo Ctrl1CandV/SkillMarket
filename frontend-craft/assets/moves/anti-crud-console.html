@@ -1,0 +1,125 @@
+<!doctype html>
+<!--
+  单招 M06：反“学生管理界面”的焦点曲线 + 实时比例堆叠分配台（双皮肤）
+  适用轨道：财务/资源/预算/成员业务系统
+  破局点：不堆“240px 侧栏 + 4 张等宽 KPI 白卡 + 搜索条 + 丑表格”。改用统一焦点曲线卡 + 滑块/开关实时驱动比例堆叠条 + 细线流水与右侧抽屉。
+  双皮肤：默认「晨雾浅色（mist）」实面，可选「哑光炭黑（charcoal）」暗色原型 A（零极光、零发光）。
+-->
+<html lang="zh-CN" data-theme="mist">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>单招 · 反 CRUD 比例分配控制台</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f4f2ec; --surface: #ffffff; --sub: #f8f7f3;
+  --ink: #171715; --ink2: #58574f; --line: rgba(23,23,21,0.1);
+  --a: #244b40; --b: #b36b32; --c: #586a7a;
+  --font-sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei UI", sans-serif;
+  --font-mono: "Sarasa Term SC", ui-monospace, monospace;
+}
+html[data-theme="charcoal"] {
+  --bg: #151513; --surface: #1d1d1a; --sub: #252521;
+  --ink: #efece4; --ink2: #a3a095; --line: rgba(239,236,228,0.1);
+  --a: #7aa896; --b: #cf8a52; --c: #7c93a8;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 0.94rem/1.55 var(--font-sans); }
+h1, h2, p { margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+.wrap { max-width: 68rem; margin: 0 auto; padding: 2rem 1.5rem 4rem; display: grid; gap: 1.5rem; }
+.head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.head h1 { font-size: 1.65rem; font-weight: 600; }
+.toggle {
+  padding: 0.45rem 0.9rem; border-radius: 0.5rem; border: 1px solid var(--line);
+  background: var(--surface); min-height: 2.5rem; font-size: 0.84rem;
+}
+.grid { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 1.25rem; }
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 0.9rem;
+  padding: 1.5rem; display: grid; gap: 1.1rem;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 14px 32px -18px rgba(0,0,0,0.09);
+}
+.sim { background: var(--sub); border: 1px solid var(--line); border-radius: 0.65rem; padding: 0.9rem 1rem; }
+.sim-top { display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.85rem; }
+.sim input { width: 100%; min-height: 2.5rem; accent-color: var(--a); }
+
+.rule {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  padding: 0.75rem 0.9rem; border: 1px solid var(--line); border-radius: 0.65rem;
+  background: transparent; text-align: left; min-height: 2.75rem;
+}
+.rule[aria-pressed="true"] { border-color: var(--a); background: var(--sub); }
+.bar { height: 0.9rem; border-radius: 0.45rem; overflow: hidden; display: flex; gap: 2px; background: var(--sub); }
+.seg { height: 100%; transition: width 0.3s cubic-bezier(.22,1,.36,1); }
+.pools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+.pool { background: var(--sub); border: 1px solid var(--line); border-radius: 0.65rem; padding: 0.85rem; }
+.pool small { display: block; color: var(--ink2); font-size: 0.78rem; }
+.pool strong { display: block; margin-top: 0.25rem; font-size: 1.05rem; }
+
+@media (max-width: 780px) { .grid, .pools { grid-template-columns: 1fr; } }
+@media (forced-colors: active) { .card, .rule, .pool { border: 1px solid CanvasText; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="head">
+    <h1>资源与资金自动分配规则台</h1>
+    <button type="button" class="toggle" id="theme-btn">切换哑光炭黑</button>
+  </header>
+  <section class="grid">
+    <div class="card">
+      <div class="sim">
+        <div class="sim-top"><span>模拟新入账金额</span><strong class="num" id="amt-lbl">¥ 120,000</strong></div>
+        <input type="range" id="slider" min="20000" max="300000" step="10000" value="120000" aria-label="模拟新入账金额">
+      </div>
+      <button type="button" class="rule" id="r-tax" aria-pressed="true"><span>税费专户自动预留 15%</span><strong class="num">开</strong></button>
+      <button type="button" class="rule" id="r-res" aria-pressed="true"><span>运营安全垫自动留存 25%</span><strong class="num">开</strong></button>
+    </div>
+    <div class="card">
+      <div style="font-size:0.88rem;color:var(--ink2)">实时分配比例与预计入池金额</div>
+      <div class="bar">
+        <div class="seg" id="s-main" style="width:60%;background:var(--a)"></div>
+        <div class="seg" id="s-tax" style="width:15%;background:var(--b)"></div>
+        <div class="seg" id="s-res" style="width:25%;background:var(--c)"></div>
+      </div>
+      <div class="pools">
+        <div class="pool"><small>主运营账户</small><strong class="num" id="v-main">¥ 72,000</strong></div>
+        <div class="pool"><small>税费专户</small><strong class="num" id="v-tax">¥ 18,000</strong></div>
+        <div class="pool"><small>安全垫</small><strong class="num" id="v-res">¥ 30,000</strong></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+const st = { tax: true, res: true };
+const slider = document.getElementById('slider');
+const yuan = n => '¥ ' + Math.round(n).toLocaleString('zh-CN');
+function render() {
+  const v = Number(slider.value), pt = st.tax ? 15 : 0, pr = st.res ? 25 : 0, pm = 100 - pt - pr;
+  document.getElementById('amt-lbl').textContent = yuan(v);
+  document.getElementById('s-main').style.width = pm + '%';
+  document.getElementById('s-tax').style.width = pt + '%';
+  document.getElementById('s-res').style.width = pr + '%';
+  document.getElementById('v-main').textContent = yuan(v * pm / 100);
+  document.getElementById('v-tax').textContent = st.tax ? yuan(v * pt / 100) : '已暂停';
+  document.getElementById('v-res').textContent = st.res ? yuan(v * pr / 100) : '已暂停';
+}
+slider.oninput = render;
+[['r-tax','tax'], ['r-res','res']].forEach(([id, k]) => {
+  const el = document.getElementById(id);
+  el.onclick = () => { st[k] = !st[k]; el.setAttribute('aria-pressed', String(st[k])); el.querySelector('strong').textContent = st[k] ? '开' : '关'; render(); };
+});
+document.getElementById('theme-btn').onclick = (e) => {
+  const dark = document.documentElement.dataset.theme !== 'charcoal';
+  document.documentElement.dataset.theme = dark ? 'charcoal' : 'mist';
+  e.target.textContent = dark ? '切换晨雾浅色' : '切换哑光炭黑';
+};
+render();
+</script>
+</body>
+</html>

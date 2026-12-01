@@ -189,7 +189,46 @@ function pageLevel() {
       if (!seen.has(caps)) { seen.add(caps); eyebrows.push(caps.slice(0, 32)); }
     }
   }
-  return { px_font_rules: px.length, px_font_examples: px.slice(0, 8), color_scheme: getComputedStyle(document.documentElement).colorScheme, color_scheme_meta: meta ? meta.content : null, english_eyebrows: eyebrows.slice(0, 12), english_eyebrows_count: eyebrows.length };
+  // Colored neon outer box-shadow glows on dark surfaces (a hallmark of cheap AI-tech templates).
+  // Neutral dark shadows, inset specular highlights, and light-mode shadows stay quiet.
+  const neonGlows = [];
+  const cv2 = document.createElement('canvas'); cv2.width = cv2.height = 1; const cx2 = cv2.getContext('2d', { willReadFrequently: true });
+  const toRgba = (c) => { cx2.clearRect(0, 0, 1, 1); cx2.fillStyle = '#000'; cx2.fillStyle = c; cx2.fillRect(0, 0, 1, 1); const [r, g, b, a] = cx2.getImageData(0, 0, 1, 1).data; return [r, g, b, a / 255]; };
+  const relLum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+  const darkSurface = (el) => {
+    for (let e = el; e && e.nodeType === 1; e = e.parentElement) {
+      const c = toRgba(getComputedStyle(e).backgroundColor);
+      if (c[3] > 0.75) return relLum(c) < 0.16;
+    }
+    const hc = toRgba(getComputedStyle(document.documentElement).backgroundColor);
+    return hc[3] > 0.75 && relLum(hc) < 0.16;
+  };
+  const neonSeen = new Set();
+  for (const el of document.body.querySelectorAll('*')) {
+    const cs = getComputedStyle(el);
+    if (!cs.boxShadow || cs.boxShadow === 'none' || cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity <= 0.05) continue;
+    const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue;
+    if (!darkSurface(el.parentElement || document.body) && !darkSurface(el)) continue;
+    const layers = cs.boxShadow.split(/,(?![^(]*\))/);
+    for (const layer of layers) {
+      if (/\binset\b/i.test(layer)) continue;
+      const cm = layer.match(/(?:rgba?|oklch|oklab|color)\([^)]+\)/i);
+      if (!cm) continue;
+      const nums = layer.replace(cm[0], '').match(/-?\d*\.?\d+px/g)?.map(parseFloat) || [];
+      const blur = nums[2] || 0, spread = nums[3] || 0;
+      if (blur < 10 && spread < 4) continue;
+      const [cr, cg, cb, ca] = toRgba(cm[0]);
+      const mx = Math.max(cr, cg, cb), mn = Math.min(cr, cg, cb), d = mx - mn, l = (mx + mn) / 510;
+      const sat = d === 0 ? 0 : d / 255 / (1 - Math.abs(2 * l - 1));
+      if (ca >= 0.18 && d >= 65 && sat >= 0.45) {
+        const tag = el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/)[0] : '');
+        const key = `${tag}:${cm[0]}`;
+        if (!neonSeen.has(key)) { neonSeen.add(key); neonGlows.push({ el: tag, color: cm[0], blur: Math.round(blur) }); }
+        break;
+      }
+    }
+  }
+  return { px_font_rules: px.length, px_font_examples: px.slice(0, 8), color_scheme: getComputedStyle(document.documentElement).colorScheme, color_scheme_meta: meta ? meta.content : null, english_eyebrows: eyebrows.slice(0, 12), english_eyebrows_count: eyebrows.length, neon_glows: neonGlows.slice(0, 8), neon_glows_count: neonGlows.length };
 }
 const SPACING = '* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; } p { margin-block-end: 2em !important; }';
 
@@ -245,6 +284,7 @@ for (const v of report.views) {
 const pl = report.page_level, pageLines = [];
 if (pl.px_font_rules) pageLines.push(`font sizes set in px: ${pl.px_font_rules} rule(s) — ${pl.px_font_examples.slice(0, 3).join('; ')}: use rem so the reader's own font-size setting applies`);
 if (pl.english_eyebrows_count) pageLines.push(`decorative English labels in a Chinese page: ${pl.english_eyebrows_count} — ${pl.english_eyebrows.slice(0, 4).map((s) => `"${s}"`).join(', ')}: they read as a template and tell the reader nothing; write the label in Chinese, drop it, or say why it stays`);
+if (pl.neon_glows_count) pageLines.push(`colored neon glow on dark surface: ${pl.neon_glows_count} — ${pl.neon_glows.slice(0, 3).map((g) => `${g.el} (${g.color}, blur ${g.blur}px)`).join('; ')}: reads as cheap AI tech template; switch to matte luminance steps or neutral dark shadow (see references/dark-mode-craft.md)`);
 if (pl.color_scheme === 'normal') pageLines.push('no color-scheme declared: form controls and scrollbars will not follow the page; declare color-scheme (light, or light dark with light-dark() colors) on :root and in a <meta>');
 if (pageLines.length) { console.log('== whole page =='); for (const line of pageLines) console.log('  ! ' + line); kinds += pageLines.length; }
 console.log(`Also look at: ${report.extra_screenshots.join(', ')} (forced colors${report.extra_screenshots.length > 1 ? ', dark' : ''}).`);

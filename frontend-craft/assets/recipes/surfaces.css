@@ -1,0 +1,112 @@
+/* frontend-craft Layer 3 · 实测表面材质、光影与中英数混排基础配方 (v1.0.0)
+ * 使用方式：按轨道与需求挑选一套皮肤变量直接拷入页面 :root，再结合真实内容微调品牌强调色。
+ * 红线：绝不在深色皮肤上叠加彩色霓虹发光阴影、紫蓝极光晕染或点阵黑底浮窗。
+ */
+
+:root {
+  /* ====== 1. 中英数混排字族栈（优先本地可变字重思源宋/黑，避免全页平庸微软雅黑） ====== */
+  --fc-font-display: "Instrument Serif", "Newsreader", "Noto Serif SC", "Songti SC", "STSong", serif;
+  --fc-font-sans: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif;
+  --fc-font-mono: "JetBrains Mono", "Sarasa Term SC", "Cascadia Mono", ui-monospace, monospace;
+
+  /* 光学字距与标准缓动 */
+  --fc-track-display: -0.03em;
+  --fc-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* ====== 2. 浅色默认配方 A · 晨雾暖石 (mist-editorial，适用业务系统/看板/通用工具) ====== */
+  --fc-bg: #f4f2ec;
+  --fc-surface: #ffffff;
+  --fc-surface-sub: #f8f7f3;
+  --fc-ink: #171715;
+  --fc-ink-2: #525149;
+  --fc-ink-3: #626058;
+  --fc-line: rgba(23, 23, 21, 0.09);
+  --fc-line-strong: rgba(23, 23, 21, 0.17);
+  --fc-accent: #244b40;
+  --fc-accent-soft: #e9f1ee;
+  --fc-shadow-card: 0 1px 2px rgba(23, 23, 21, 0.04), 0 14px 36px -18px rgba(23, 23, 21, 0.09);
+  --fc-shadow-float: 0 36px 46px -20px rgba(23, 23, 21, 0.05), 0 12px 26px -10px rgba(23, 23, 21, 0.08);
+  --fc-btn-bevel: inset 0 -2px 0 rgba(23, 23, 21, 0.12);
+}
+
+/* 浅色配方 B · 暖纸素雅编辑风 (zed-stone，适用阅读工作台/文档/科研工具) */
+[data-fc-recipe="zed-stone"] {
+  --fc-bg: #f5f4ef;
+  --fc-surface: #fcfbf7;
+  --fc-surface-sub: #edeae1;
+  --fc-ink: #1c1d1a;
+  --fc-ink-2: #4f5149;
+  --fc-ink-3: #5e6057;
+  --fc-line: rgba(28, 29, 26, 0.10);
+  --fc-line-strong: rgba(28, 29, 26, 0.18);
+  --fc-accent: #235390;
+  --fc-accent-soft: #e7eff8;
+}
+
+/* 浅色配方 C · 日光暖象牙 (warm-paper，适用品牌落地页/温暖产品展示) */
+[data-fc-recipe="warm-paper"] {
+  --fc-bg: #f7f4ec;
+  --fc-surface: #fcfaf4;
+  --fc-surface-sub: #f0ebe0;
+  --fc-ink: #17190f;
+  --fc-ink-2: #4a4c3e;
+  --fc-ink-3: #5a5b4e;
+  --fc-line: rgba(23, 25, 15, 0.09);
+  --fc-line-strong: rgba(23, 25, 15, 0.17);
+  --fc-accent: #c97204;
+  --fc-accent-soft: #faeedc;
+}
+
+/* ====== 3. 三种经验证的克制暗色原型（严禁混搭出霓虹发光/紫蓝极光 AI 科技感） ====== */
+
+/* 暗色原型 A · 建筑哑光暖炭 (warm-charcoal，适用严肃金融/数据/工具深色模式) */
+[data-fc-recipe="warm-charcoal"] {
+  color-scheme: dark;
+  --fc-bg: #151513;
+  --fc-surface: #1d1d1a;
+  --fc-surface-sub: #252521;
+  --fc-ink: #efece4;
+  --fc-ink-2: #a8a59a;
+  --fc-ink-3: #8f8c82;
+  --fc-line: rgba(239, 236, 228, 0.09);
+  --fc-line-strong: rgba(239, 236, 228, 0.17);
+  --fc-accent: #8cb5a4;
+  --fc-accent-soft: rgba(140, 181, 164, 0.12);
+  --fc-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 18px 40px -18px rgba(0, 0, 0, 0.55);
+}
+
+/* 暗色原型 B · 出版典藏暗场 (exhibition-dark，适用 3D 展品/书籍/画廊，需配合真实质感素材) */
+[data-fc-recipe="exhibition-dark"] {
+  color-scheme: dark;
+  --fc-bg: #201e24;
+  --fc-surface: #28252e;
+  --fc-surface-sub: #19171d;
+  --fc-ink: #f6f0e2;
+  --fc-ink-2: rgba(246, 240, 226, 0.72);
+  --fc-ink-3: rgba(246, 240, 226, 0.48);
+  --fc-line: rgba(226, 206, 156, 0.36);
+  --fc-line-strong: rgba(226, 206, 156, 0.54);
+  --fc-accent: #dfc992;
+  --fc-accent-soft: rgba(223, 201, 146, 0.14);
+}
+
+/* 暗色原型 C · 硬核工业编辑黑 (industrial-black，适用音频/硬件/硬核设计展示，0-4px 锐利直角网格) */
+[data-fc-recipe="industrial-black"] {
+  color-scheme: dark;
+  --fc-bg: #0b0b0a;
+  --fc-surface: #131311;
+  --fc-surface-sub: #1a1a17;
+  --fc-ink: #f2f1ec;
+  --fc-ink-2: #a3a198;
+  --fc-ink-3: #8a8880;
+  --fc-line: rgba(242, 241, 236, 0.14);
+  --fc-line-strong: rgba(242, 241, 236, 0.26);
+  --fc-accent: #ff551a;
+  --fc-accent-soft: rgba(255, 85, 26, 0.14);
+}
+
+.fc-num {
+  font-family: var(--fc-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}

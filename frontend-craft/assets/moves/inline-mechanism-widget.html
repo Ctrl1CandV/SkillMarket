@@ -1,0 +1,75 @@
+<!doctype html>
+<!--
+  单招 M10：阅读栏内嵌 60fps 可拖拽实时机理模型（对标 Ciechanowski）
+  适用轨道：硬核科普、技术原理解析、工程教学页
+  核心要点：正文保持舒适行宽（约 42rem），滑块与实时 Canvas 机理图直接嵌在对应段落下方，不塞多余侧栏。
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>单招 · 行内实时机理交互模型</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f7f6f2; --card: #ffffff; --ink: #1d1e1c; --ink2: #50534d; --line: rgba(29,30,28,0.12);
+  --blue: #235899; --amber: #c96818;
+  --font-serif: "Noto Serif SC", "Songti SC", serif;
+  --font-sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei UI", sans-serif;
+  --font-mono: "Sarasa Term SC", ui-monospace, monospace;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1.02rem/1.85 var(--font-serif); }
+.article { max-width: 44rem; margin: 0 auto; padding: 3rem 1.5rem 5rem; }
+h1 { font-weight: 400; font-size: clamp(1.9rem, 3.4vw, 2.6rem); line-height: 1.25; margin: 0 0 1rem; }
+p { margin: 0 0 1.2rem; color: var(--ink2); }
+.widget {
+  margin: 1.75rem 0; background: var(--card); border: 1px solid var(--line); border-radius: 0.875rem;
+  padding: 1.25rem 1.4rem; font-family: var(--font-sans);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 16px 36px -20px rgba(0,0,0,0.12);
+}
+.w-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.85rem; font-size: 0.9rem; }
+.w-read { font-family: var(--font-mono); color: var(--blue); font-size: 0.84rem; }
+canvas { width: 100%; height: auto; display: block; border-radius: 0.6rem; background: #f2f1ec; border: 1px solid var(--line); }
+.ctrl { margin-top: 0.9rem; display: grid; gap: 0.35rem; font-size: 0.84rem; color: var(--ink2); }
+.ctrl input { width: 100%; accent-color: var(--blue); }
+</style>
+</head>
+<body>
+<article class="article">
+  <h1>把静态公式变成读者手里可拧的机构</h1>
+  <p>解释物理、光学、算法或机械原理时，一段千字说明往往不如一只随手可拖的交互滑块。下面演示孔径收束如何直接改变聚焦光锥宽度：</p>
+  <section class="widget" aria-label="交互机理演示">
+    <div class="w-head"><strong>实时光学光锥模型</strong><span class="w-read" id="read">f/2.0 · 弥散斑较宽</span></div>
+    <canvas id="cv" width="640" height="240"></canvas>
+    <label class="ctrl">
+      <span>拖动调节孔径大小（大光圈 ↔ 小光圈）</span>
+      <input type="range" id="sl" min="0" max="100" value="20">
+    </label>
+  </section>
+</article>
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), sl = document.getElementById('sl');
+function draw(v) {
+  const t = v / 100, open = 1 - t * 0.78, f = (1.4 * Math.pow(16 / 1.4, t)).toFixed(1);
+  const ap = 14 + open * 72, coc = ap * 0.44;
+  document.getElementById('read').textContent = `f/${f} · 弥散斑宽度 ${(coc * 0.4).toFixed(1)} mm`;
+  ctx.clearRect(0, 0, 640, 240);
+  const lx = 260, sx = 540, my = 120;
+  ctx.fillStyle = 'rgba(201,104,24,0.14)';
+  ctx.beginPath(); ctx.moveTo(60, my); ctx.lineTo(lx, my - ap); ctx.lineTo(sx, my + coc); ctx.lineTo(sx, my - coc); ctx.lineTo(lx, my + ap); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#c96818'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(60, my); ctx.lineTo(lx, my - ap); ctx.lineTo(sx, my + coc); ctx.moveTo(60, my); ctx.lineTo(lx, my + ap); ctx.lineTo(sx, my - coc); ctx.stroke();
+  ctx.fillStyle = 'rgba(35,88,153,0.14)'; ctx.strokeStyle = '#235899'; ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.ellipse(lx, my, 12, 92, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#262825';
+  ctx.fillRect(lx - 22, 18, 8, my - ap - 18); ctx.fillRect(lx - 22, my + ap, 8, 222 - (my + ap));
+  ctx.strokeStyle = '#1d1e1c'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(sx, 24); ctx.lineTo(sx, 216); ctx.stroke();
+  ctx.strokeStyle = '#c96818'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(sx, my - coc); ctx.lineTo(sx, my + coc); ctx.stroke();
+}
+sl.oninput = e => draw(Number(e.target.value));
+draw(20);
+</script>
+</body>
+</html>

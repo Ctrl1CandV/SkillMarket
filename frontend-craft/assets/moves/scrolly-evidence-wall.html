@@ -1,0 +1,84 @@
+<!doctype html>
+<!--
+  单招 M09：零 WebGL 底墙 + Sticky 滚动叙事浮卡（对标 The Pudding）
+  适用轨道：数据新闻、交互式专题长文、图鉴故事
+  核心机制：100vh position: sticky 样本矩阵墙在底层按章节动态点亮对应分组，浮卡随原生滚动从上方滑过，零第三方依赖。
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>单招 · 零 WebGL 底墙滚动叙事</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #fcfaf5; --sand: #e6dcc3; --ink: #1d1c19; --ink2: #555249;
+  --c1: #c53b26; --c2: #216650; --c3: #b86f16;
+  --font-serif: "Noto Serif SC", "Songti SC", serif;
+  --font-sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei UI", sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1rem/1.75 var(--font-sans); }
+h1, h2, p { margin: 0; }
+.scrolly { position: relative; }
+.wall {
+  position: sticky; top: 0; height: 100vh; padding: 1.5rem;
+  display: grid; grid-template-rows: auto 1fr; gap: 1rem; z-index: 1;
+}
+.grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.65rem; }
+.tile {
+  background: #fff; border: 1px solid var(--sand); border-radius: 0.4rem; padding: 0.85rem;
+  opacity: 0.24; transition: opacity 0.35s ease, border-color 0.25s ease;
+}
+.tile.lit { opacity: 1; border-width: 2px; }
+.tile.lit.a { border-color: var(--c1); }
+.tile.lit.b { border-color: var(--c2); }
+.tile.lit.c { border-color: var(--c3); }
+
+.steps { position: relative; z-index: 3; margin-top: -78vh; padding-bottom: 18vh; pointer-events: none; }
+.step { min-height: 75vh; display: grid; place-items: center; padding: 0 1.25rem; }
+.card {
+  pointer-events: auto; width: min(30rem, 92vw);
+  background: rgba(252, 250, 245, 0.96); border: 1.6px solid var(--ink); border-radius: 0.4rem;
+  padding: 1.5rem 1.75rem; box-shadow: 6px 6px 0 rgba(29,28,25,0.12);
+}
+.card h2 { font-family: var(--font-serif); font-size: 1.35rem; margin-bottom: 0.6rem; }
+.card p { font-family: var(--font-serif); color: var(--ink2); }
+@media (max-width: 720px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<section class="scrolly">
+  <div class="wall">
+    <strong id="cap" style="font-family:var(--font-serif)">当前高亮：全部样本</strong>
+    <div class="grid" id="grid"></div>
+  </div>
+  <div class="steps">
+    <div class="step" data-g="all"><article class="card"><h2>01 · 先铺开全部真实样本</h2><p>把原本塞在附表里的数据平铺成可见矩阵，作为整篇叙事的常驻参照底板。</p></article></div>
+    <div class="step" data-g="a"><article class="card"><h2>02 · 滚动高亮第一类规律</h2><p>随着读者向下滚动，底墙自动压暗其余条目、点亮目标分组，把数字占比直接变成视觉面积。</p></article></div>
+    <div class="step" data-g="b"><article class="card"><h2>03 · 切换到第二组对照</h2><p>零 WebGL、零重型动画库，仅用 sticky 与 IntersectionObserver 即可在任何设备保持 60fps。</p></article></div>
+  </div>
+</section>
+<script>
+const DATA = [
+  ['样本 A1','a'],['样本 A2','a'],['样本 A3','a'],['样本 A4','a'],
+  ['样本 B1','b'],['样本 B2','b'],['样本 B3','b'],['样本 B4','b'],
+  ['样本 C1','c'],['样本 C2','c'],['样本 C3','c'],['样本 C4','c']
+];
+const grid = document.getElementById('grid');
+const tiles = DATA.map(([name, g]) => {
+  const el = document.createElement('div'); el.className = `tile lit ${g}`;
+  el.innerHTML = `<strong style="font-family:var(--font-serif)">${name}</strong>`;
+  grid.appendChild(el); return { el, g };
+});
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  const g = e.target.dataset.g;
+  tiles.forEach(t => t.el.classList.toggle('lit', g === 'all' || t.g === g));
+  document.getElementById('cap').textContent = g === 'all' ? '当前高亮：全部样本' : `当前高亮：分组 ${g.toUpperCase()}`;
+}), { threshold: 0.45 });
+document.querySelectorAll('.step').forEach(s => io.observe(s));
+</script>
+</body>
+</html>

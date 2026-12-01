@@ -19,6 +19,25 @@ Tufte CSS、Tabler、PhotoSwipe 与 Wikipedia 的六个原始页面状态已实�
 
 六图采集于 2026-10-26，CSS 视口均经 DOM 核对为 1440×1000；截图工具保存的原始 JPEG 均为 1425×990，未经改图。Tufte CSS、Tabler、PhotoSwipe、Wikipedia 是四个独立发布主体。前三者的完整 MIT 文本随图保留；Wikipedia 文字的 CC BY-SA 4.0、作者历史、标识使用及截图范围见 [Wikipedia 归属说明](../assets/references/wikipedia-attention/ATTRIBUTION.md)。摄影授权单独见 [PhotoSwipe 归属与素材范围](../assets/references/photoswipe/ATTRIBUTION.md)。机器索引含具体来源、状态、方法与观察限制。Tufte 只补充阅读与短旁注关系，证据来源定位由 Wikipedia 的两个状态支持。
 
+## 当代标杆拆解索引（四条轨道实测参数）
+
+以下 12 个当代标杆于 2026-12-01 通过真实浏览器多屏渲染与 DOM 样式实测拆解（`documented` 状态，不随技能再分发第三方商业站点截图）。按轨道选 1 个作为空间骨架与物理质感参照，再配合对应单招（[moves/](../assets/moves/README.md)）与表面配方（[surfaces.css](../assets/recipes/surfaces.css)）落地，严禁照搬原站题材与文案。
+
+| 轨道 | 标杆站点（实测来源） | 实测关键参数（底色 / 标题尺度 / 材质机制） | 核心可借用机制与本地单招 | 什么时候不要用 |
+| --- | --- | --- | --- | --- |
+| **落地页与展示** | [Daylight Computer](https://daylightcomputer.com/) | 底 `#faf5f2`、墨 `#17190f`、琥珀 `#ff9d00`；H1 `60px` 轻字重 `300` 紧字距 `-4.2px`；`blur(16px)` 四角 HUD + 4 段 `sticky` 时辰转场 | 全幅框景首屏 + 四角浮层 HUD + 滚轮时辰光影：[framed-hud-hero.html](../assets/moves/framed-hud-hero.html) | 缺少高质量摄影或生成底图时（切勿用纯色圆斑假装摄影）；高频录入工作台 |
+| **落地页与展示** | [basement.studio](https://basement.studio/) | 底 `#000`、字 `#fff`；H1 `87px` `w=600` 紧字距 `-3.48px` 行高 `0.90`；`4px` 锐利圆角 + `1px` 细线网格 + Canvas 像素显影 | 零 AI 味的硬核工业暗色 + Canvas 2D 像素显影入场：[pixel-reveal-grid.html](../assets/moves/pixel-reveal-grid.html) | 政务、医疗等严肃录入表单；必须尊重 `prefers-reduced-motion` |
+| **落地页与展示** | [Apple MacBook Air 中文](https://www.apple.com.cn/macbook-air/) | 纯白 `#fff` + 深炭 `#1d1d1f`；中文正文 `17px / 1.55`；不对称大圆角 Bento 规格网格与短句中文大字节奏 | 中文短句节奏、大字 Bento 卡片与干净胶囊切控：[landing 起步样例](../assets/starters/landing/index.html) | 缺乏明确核心卖点或超密集监控看板 |
+| **业务系统与看板** | [Mercury](https://mercury.com/) | 柔和多层投影与大呼吸空间；H1 `~49px` `w=480`；首屏单一活体财务焦点界面，告别“左栏+4卡+CRUD表” | 反学生管理系统的居中活体控制台与单焦主曲线：[anti-crud-console.html](../assets/moves/anti-crud-console.html) | 单人高频一秒一条的纯派单队列（该场景走 [queue](../assets/starters/queue/index.html)） |
+| **业务系统与看板** | [Stripe](https://stripe.com/en-us) | H1 `44px` `w=300` `-0.88px`；带色相多层柔影 `rgba(50,50,93,0.22)`；左步进规则与右活体微界面联动 | 规则滑块/步骤控制器实时驱动右侧真实业务视图变化：[anti-crud-console.html](../assets/moves/anti-crud-console.html) | 无实时联动因果的静态报表 |
+| **高频工具与工作台** | [Zed](https://zed.dev/) | 燕麦暖纸中性底 + 深石板墨字；H1 `44.8px` 轻字重 `340` 衬线；衬线标题 / 无衬线 UI / 等宽标签三元分工 + 微凹触感按钮 | 不靠特效的“素而高级”暖纸编辑风与精简双栏工作台：[surfaces.css](../assets/recipes/surfaces.css) (`zed-stone`) | 需要强视觉冲击的活动宣传页 |
+| **高频工具与工作台** | [Craft](https://www.craft.do/) | 暖象牙底 `#fcf9f7` + 墨黑 `#030302`；H1 `66px` `w=400` `-1.98px`；三层大气扩散柔影与 `20–26px` 温润大圆角 | 柔化生硬灰框线的多层扩散投影与消费级精致触感：[surfaces.css](../assets/recipes/surfaces.css) (`mist-editorial`) | 超紧凑工程参数表或高密度日志台 |
+| **高频工具与工作台** | [Raycast](https://www.raycast.com/) | 深墨 `#07080a` + `rgba(255,255,255,0.08)` 发丝边 + `inset 0 1px 1px rgba(255,255,255,0.15)` 顶边高光 + 克制单向局部光场 | 键盘优先命令台与有物理高光的暗色窗口（注意严守 [暗色规范](dark-mode-craft.md)，绝不滑向霓虹发光） | 长时间连续阅读长文或常规业务后台 |
+| **深度阅读与图鉴** | [Stripe Press](https://press.stripe.com/) | 深梅底 `rgb(41,36,50)` + 暖金发丝/点线 `rgba(219,200,149,0.45)`；纯 CSS 6 面体 3D 书封 + 滚轮切幕与氛围色渐变 | 纯 CSS `preserve-3d` 实体展台 + 顶部标题轨 + 典藏暗/石膏浅双皮：[css-3d-showcase.html](../assets/moves/css-3d-showcase.html) | 超过 30 条需要多条件快速过滤排序的表格型目录 |
+| **深度阅读与图鉴** | [The Pudding · WNBA](https://pudding.cool/2026/11/wnba-politics/) | 暖新闻纸 `#fcfaf7` + 墨黑框线 `1.6px solid #222`；H1 `45.4px` `w=500`；零 WebGL 的 `sticky` 低透明度底墙 + 滚动弹出叙事浮卡 | 零 WebGL 做出沉浸式数据叙事与图谱长文：[scrolly-evidence-wall.html](../assets/moves/scrolly-evidence-wall.html) | 纯 API 速查手册或高频 `Ctrl+F` 检索文档 |
+| **深度阅读与图鉴** | [Mechanical Watch](https://ciechanow.ski/mechanical-watch/) | 浅灰纸面 `#f8f8f8` + 炭灰正文 `#444`；`640–720px` 舒适单栏阅读宽度；文内直接嵌入 60fps 滑块联动机理图 | 把枯燥原理长文激活为文内可把玩的实时 Canvas 机理模型：[inline-mechanism-widget.html](../assets/moves/inline-mechanism-widget.html) | 对象没有明确物理或数学因果参数时不要硬造控件 |
+| **深度阅读与图鉴** | [Anthropic Research](https://www.anthropic.com/research) | 暖米纸 `#faf9f5` + 暖墨 `#141413`；极克制衬线/无衬线学术排版 + 清晰研究目录层级，零三栏杂乱 | 学术发布、研究博客与长文目录的冷静纸面节奏：[editorial 起步样例](../assets/starters/editorial/index.html) | 需要强交互动效或复杂工作流操作的工具页 |
+
 ## 优先按关系选
 
 | 条目 | 适合研究的关系 | 使用边界 |
