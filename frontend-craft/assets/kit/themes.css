@@ -1,0 +1,133 @@
+/* frontend-craft Kit · 6 套题材心智锁死配色与字族变量 (v2.0.0)
+ * 使用规则：按题材直接选用对应皮肤变量块拷入页面 :root；严禁给严肃分析平台配淡绿，严禁除音视频暗房外默认开深色。
+ *
+ * 题材映射速查：
+ *  1) 严肃科研 / 财务 / 经营分析 / 工程工具  -> lab-crisp（冷白石板 + 深靛蓝，无衬线主导）
+ *  2) 数据新闻 / 当代建筑与文化展览 / 专题   -> editorial-ink（纯白印报 + 浓黑硬框 + 朱红/钴蓝）
+ *  3) 物理空间预约 / 场馆工位 / 生态与生活   -> mineral-mist（矿物青雾 + 实心白面 + 墨青）
+ *  4) 人文深度阅读 / 温暖硬件品牌发布        -> mist-warm（晨雾暖石 + 象牙纸面 + 衬线展示）
+ *  5) 音视频暗房 / 硬核工业硬件深色切换      -> industrial-black（纯哑黑 + 1px 网格 + 单一信号橙，零霓虹）
+ *  6) 严肃系统深色切换 / 夜间模式            -> warm-charcoal（三阶哑光暖炭，零极光零外发光）
+ */
+
+:root {
+  --fc-font-display: "Instrument Serif", "Newsreader", "Noto Serif SC", "Songti SC", "STSong", serif;
+  --fc-font-sans: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif;
+  --fc-font-mono: "JetBrains Mono", "Sarasa Term SC", "Cascadia Mono", ui-monospace, monospace;
+  --fc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* 默认皮肤：lab-crisp（严肃分析平台 & 工程工具首选，对比度全项 >= 4.5:1） */
+  color-scheme: light;
+  --fc-bg: #f3f5f8;
+  --fc-surface: #ffffff;
+  --fc-surface-sub: #e9eef5;
+  --fc-ink: #0f172a;
+  --fc-ink-2: #475569;
+  --fc-ink-3: #5b687a;
+  --fc-line: rgba(15, 23, 42, 0.10);
+  --fc-line-strong: rgba(15, 23, 42, 0.22);
+  --fc-accent: #1d4ed8;
+  --fc-accent-ink: #ffffff;
+  --fc-accent-soft: #e6eefc;
+  --fc-ok: #0f6b4e;
+  --fc-ok-soft: #e3f5ee;
+  --fc-warn: #a15207;
+  --fc-warn-soft: #fdf2e2;
+  --fc-danger: #b42318;
+  --fc-danger-soft: #fdecea;
+  --fc-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 10px 24px -14px rgba(15, 23, 42, 0.10);
+}
+
+/* 2. editorial-ink：高反差纯白印报（数据新闻 / 当代展览 / 建筑导览） */
+[data-fc-theme="editorial-ink"] {
+  color-scheme: light;
+  --fc-bg: #ffffff;
+  --fc-surface: #f7f7f5;
+  --fc-surface-sub: #ecece8;
+  --fc-ink: #111110;
+  --fc-ink-2: #484844;
+  --fc-ink-3: #5d5d58;
+  --fc-line: rgba(17, 17, 16, 0.18);
+  --fc-line-strong: #111110;
+  --fc-accent: #c43222;
+  --fc-accent-ink: #ffffff;
+  --fc-accent-soft: #fcebe9;
+  --fc-shadow: 6px 6px 0 #111110;
+}
+
+/* 3. mineral-mist：矿物青雾淡彩（空间排布 / 预约态势 / 环境协作） */
+[data-fc-theme="mineral-mist"] {
+  color-scheme: light;
+  --fc-bg: #edf3f1;
+  --fc-surface: #ffffff;
+  --fc-surface-sub: #e0ece8;
+  --fc-ink: #12211e;
+  --fc-ink-2: #415954;
+  --fc-ink-3: #526a64;
+  --fc-line: rgba(18, 33, 30, 0.11);
+  --fc-line-strong: rgba(18, 33, 30, 0.22);
+  --fc-accent: #0f5f58;
+  --fc-accent-ink: #ffffff;
+  --fc-accent-soft: #dcf0ec;
+}
+
+/* 4. mist-warm：晨雾暖石（人文深度阅读 / 有机消费硬件发布） */
+[data-fc-theme="mist-warm"] {
+  color-scheme: light;
+  --fc-bg: #f4f2ec;
+  --fc-surface: #fcfbf7;
+  --fc-surface-sub: #eae7dd;
+  --fc-ink: #171715;
+  --fc-ink-2: #4f4e46;
+  --fc-ink-3: #605f56;
+  --fc-line: rgba(23, 23, 21, 0.10);
+  --fc-line-strong: rgba(23, 23, 21, 0.20);
+  --fc-accent: #244b40;
+  --fc-accent-ink: #ffffff;
+  --fc-accent-soft: #e8f1ee;
+}
+
+/* 5. industrial-black：硬核工业编辑黑（音视频剪辑暗房 / 硬件暗室，零霓虹外发光） */
+[data-fc-theme="industrial-black"] {
+  color-scheme: dark;
+  --fc-bg: #0c0d0f;
+  --fc-surface: #14161a;
+  --fc-surface-sub: #1c1f25;
+  --fc-ink: #f2f1ec;
+  --fc-ink-2: #a3a29a;
+  --fc-ink-3: #8c8b83;
+  --fc-line: rgba(242, 241, 236, 0.13);
+  --fc-line-strong: rgba(242, 241, 236, 0.26);
+  --fc-accent: #c9460e;
+  --fc-accent-ink: #ffffff;
+  --fc-accent-soft: rgba(224, 90, 30, 0.18);
+  --fc-ok: #3ea87e;
+  --fc-warn: #d99326;
+  --fc-danger: #e05a47;
+  --fc-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 14px 32px -16px rgba(0, 0, 0, 0.6);
+}
+
+/* 6. warm-charcoal：建筑哑光暖炭（严肃分析与业务系统的深色切换，零极光零外发光） */
+[data-fc-theme="warm-charcoal"] {
+  color-scheme: dark;
+  --fc-bg: #141517;
+  --fc-surface: #1c1e21;
+  --fc-surface-sub: #25282d;
+  --fc-ink: #eef0f4;
+  --fc-ink-2: #a5adba;
+  --fc-ink-3: #8c95a3;
+  --fc-line: rgba(238, 240, 244, 0.11);
+  --fc-line-strong: rgba(238, 240, 244, 0.22);
+  --fc-accent: #60a5fa;
+  --fc-accent-ink: #0f172a;
+  --fc-accent-soft: rgba(96, 165, 250, 0.15);
+  --fc-ok: #4ec493;
+  --fc-warn: #eab308;
+  --fc-danger: #f87171;
+}
+
+.fc-num {
+  font-family: var(--fc-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}

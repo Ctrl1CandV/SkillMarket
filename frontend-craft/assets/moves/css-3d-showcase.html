@@ -1,0 +1,173 @@
+<!doctype html>
+<!--
+  单招 M03：纯 CSS 6 面体 3D 实体展台 + 顶部标题轨 + 滚轮切幕（双皮肤）
+  适用轨道：出版物书架、唱片/作品集展示、实体藏品图鉴
+  几何铁律：book-pages 定位 left: calc(var(--w) - var(--d)) 且 translateZ(calc(var(--d)/2 - 3px))，避免 3D 书口脱出。
+  素材边界：封面背景可替换为真实装帧/摄影纹理图，背景可叠加低对比古典画作或静谧纯色洗染。
+-->
+<html lang="zh-CN" data-skin="press">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>单招 · 纯 CSS 3D 实体展台与滚轮切幕</title>
+<style>
+:root {
+  color-scheme: dark light;
+  --bg: #201e24; --ink: #f6f0e2; --ink2: rgba(246, 240, 226, 0.72);
+  --line: rgba(226, 206, 156, 0.38); --gold: #dfc992;
+  --font-serif: "Noto Serif SC", "Songti SC", serif;
+  --font-sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei UI", sans-serif;
+  --font-mono: "Sarasa Term SC", ui-monospace, monospace;
+}
+html[data-skin="gallery"] {
+  --bg: #efeae0; --ink: #1e1c18; --ink2: rgba(30, 28, 24, 0.65);
+  --line: rgba(30, 28, 24, 0.22); --gold: #8c5a2b;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow: hidden; }
+body { background: var(--bg); color: var(--ink); font: 400 0.95rem/1.55 var(--font-sans); transition: background 0.45s ease, color 0.35s ease; }
+button { font: inherit; color: inherit; cursor: pointer; }
+
+.frame { height: 100vh; padding: 1rem 1.5rem; display: grid; grid-template-rows: auto auto 1fr auto; }
+.bar {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  padding: 0.4rem 0.75rem 0.75rem; border-bottom: 1px solid var(--line); font-size: 0.82rem;
+}
+.skin-switch { display: inline-flex; border: 1px solid var(--line); border-radius: 99px; padding: 2px; }
+.skin-switch button { border: 0; background: transparent; padding: 0.25rem 0.75rem; border-radius: 99px; font-size: 0.78rem; min-height: 2.25rem; }
+.skin-switch button.on { background: var(--gold); color: #1a1612; font-weight: 600; }
+html[data-skin="gallery"] .skin-switch button.on { color: #faf6ee; }
+
+.ribbon {
+  display: flex; justify-content: center; gap: clamp(1.5rem, 4vw, 3.2rem);
+  padding: 0.8rem 0; border-bottom: 1px dotted var(--line); overflow: hidden;
+}
+.ribbon button {
+  border: 0; background: transparent; font-family: var(--font-serif);
+  font-size: clamp(1.2rem, 2.2vw, 1.85rem); opacity: 0.42; transition: opacity 0.25s ease, transform 0.25s ease;
+  min-height: 2.5rem;
+}
+.ribbon button.active { opacity: 1; transform: scale(1.06); }
+
+.stage {
+  position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center;
+  border-left: 1px solid var(--line); border-right: 1px solid var(--line); padding: 0 1.5rem;
+}
+.nav-btn {
+  width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 1px solid var(--line);
+  background: transparent; display: grid; place-items: center;
+}
+.scene { perspective: 1800px; display: grid; place-items: center; height: 100%; }
+.rig {
+  --w: 18.5rem; --h: 26rem; --d: 3.25rem;
+  width: var(--w); height: var(--h); position: relative; transform-style: preserve-3d;
+  transform: rotateX(4deg) rotateY(24deg) rotateZ(-1deg);
+  transition: transform 0.65s cubic-bezier(.22, 1, .36, 1), opacity 0.35s ease;
+}
+.rig.out { transform: translateX(-14rem) translateZ(-10rem) rotateY(-40deg); opacity: 0; }
+.face { position: absolute; backface-visibility: hidden; }
+.front {
+  left: 0; top: 0; width: var(--w); height: var(--h);
+  transform: translateZ(calc(var(--d) / 2)); border-radius: 2px 8px 8px 2px;
+  padding: 1.75rem 1.5rem 1.5rem 2rem; display: flex; flex-direction: column; justify-content: space-between;
+  box-shadow: inset 5px 0 12px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.22);
+}
+.spine {
+  left: 0; top: 0; width: var(--d); height: var(--h);
+  transform: rotateY(-90deg) translateZ(calc(var(--d) / 2));
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  padding: 1.5rem 0; box-shadow: inset 6px 0 12px rgba(255,255,255,0.14), inset -6px 0 14px rgba(0,0,0,0.42);
+}
+.spine span { writing-mode: vertical-rl; font-family: var(--font-serif); letter-spacing: 0.16em; font-size: 1rem; }
+.pages {
+  left: calc(var(--w) - var(--d)); top: 4px; width: var(--d); height: calc(var(--h) - 8px);
+  transform: rotateY(90deg) translateZ(calc(var(--d) / 2 - 3px));
+  background: repeating-linear-gradient(90deg, #eee6d3 0 1.5px, #d8ccb3 1.5px 3px);
+}
+.top-edge {
+  left: 3px; top: 0; width: calc(var(--w) - 6px); height: var(--d);
+  transform: rotateX(90deg) translateZ(calc(var(--d) / 2 - 2px));
+  background: repeating-linear-gradient(0deg, #f3ecdb 0 1.5px, #ded3bc 1.5px 3px);
+}
+.back { left: 0; top: 0; width: var(--w); height: var(--h); transform: rotateY(180deg) translateZ(calc(var(--d) / 2)); background: #1a1820; }
+
+.foot {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 0.75rem 0.75rem 0.25rem; border-top: 1px solid var(--line); font-size: 0.82rem; color: var(--ink2);
+}
+.cta {
+  padding: 0.45rem 1rem; border-radius: 6px; border: 1px solid var(--gold);
+  background: var(--gold); color: #1c1814; font-weight: 600; min-height: 2.5rem;
+}
+html[data-skin="gallery"] .cta { color: #faf6ee; }
+@media (forced-colors: active) { .front, .spine, .nav-btn, .cta { border: 2px solid ButtonText; } }
+</style>
+</head>
+<body>
+<div class="frame">
+  <header class="bar">
+    <strong style="font-family:var(--font-serif);font-size:1.05rem">典藏立体展台</strong>
+    <div class="skin-switch" role="group" aria-label="双皮肤切换">
+      <button type="button" class="on" data-skin="press">典藏暗场</button>
+      <button type="button" data-skin="gallery">画廊暖纸</button>
+    </div>
+  </header>
+  <nav class="ribbon" id="ribbon" aria-label="作品目录"></nav>
+  <main class="stage">
+    <button type="button" class="nav-btn" id="prev" aria-label="上一件">←</button>
+    <div class="scene">
+      <div class="rig" id="rig">
+        <div class="face front" id="front"></div>
+        <div class="face spine" id="spine"><small id="sp-n">01</small><span id="sp-t"></span><small>藏</small></div>
+        <div class="face pages"></div>
+        <div class="face top-edge"></div>
+        <div class="face back"></div>
+      </div>
+    </div>
+    <button type="button" class="nav-btn" id="next" aria-label="下一件">→</button>
+  </main>
+  <footer class="foot">
+    <span id="meta">滚动鼠标或按左右方向键切换</span>
+    <button type="button" class="cta" id="flip">翻转书口角度</button>
+  </footer>
+</div>
+<script>
+const ITEMS = [
+  { n: '01', t: '潮汐与港湾', sub: '海洋史与港口地理 · 368 页', bg: 'linear-gradient(145deg,#183a48,#0f232c)', spine: '#122834', ink: '#f6eed9' },
+  { n: '02', t: '营造的尺度', sub: '建筑构造与木作 · 412 页', bg: 'linear-gradient(145deg,#dfd3b6,#c7b691)', spine: '#bfa97e', ink: '#221c13' },
+  { n: '03', t: '草木志异', sub: '植物博物与版画 · 296 页', bg: 'linear-gradient(145deg,#25402c,#17291c)', spine: '#1c3021', ink: '#eef1e1' }
+];
+let idx = 0, flipped = false, lock = 0;
+const rig = document.getElementById('rig'), ribbon = document.getElementById('ribbon');
+ITEMS.forEach((it, i) => {
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = it.t;
+  b.onclick = () => go(i); ribbon.appendChild(b);
+});
+function paint() {
+  const it = ITEMS[idx];
+  const fr = document.getElementById('front');
+  fr.style.background = it.bg; fr.style.color = it.ink;
+  fr.innerHTML = `<small style="opacity:.7">NO.${it.n}</small><div style="border:1px solid currentColor;padding:1.25rem;text-align:center"><div style="font-family:var(--font-serif);font-size:1.65rem;letter-spacing:.12em">${it.t}</div></div><small style="opacity:.78">${it.sub}</small>`;
+  const sp = document.getElementById('spine'); sp.style.background = it.spine; sp.style.color = it.ink;
+  document.getElementById('sp-n').textContent = it.n; document.getElementById('sp-t').textContent = it.t;
+  document.getElementById('meta').textContent = `${it.n} / 0${ITEMS.length} · ${it.sub}`;
+  [...ribbon.children].forEach((b, k) => b.classList.toggle('active', k === idx));
+}
+function go(next) {
+  next = (next + ITEMS.length) % ITEMS.length; if (next === idx) return;
+  rig.classList.add('out');
+  setTimeout(() => { idx = next; flipped = false; rig.style.transform = ''; paint(); rig.classList.remove('out'); }, 260);
+}
+document.getElementById('prev').onclick = () => go(idx - 1);
+document.getElementById('next').onclick = () => go(idx + 1);
+document.getElementById('flip').onclick = () => { flipped = !flipped; rig.style.transform = flipped ? 'rotateX(4deg) rotateY(-28deg)' : ''; };
+window.addEventListener('wheel', (e) => { const now = Date.now(); if (now - lock < 550 || Math.abs(e.deltaY) < 12) return; lock = now; go(idx + (e.deltaY > 0 ? 1 : -1)); }, { passive: true });
+document.querySelectorAll('.skin-switch button').forEach(b => b.onclick = () => {
+  document.documentElement.dataset.skin = b.dataset.skin;
+  document.querySelectorAll('.skin-switch button').forEach(x => x.classList.toggle('on', x === b));
+});
+paint();
+</script>
+</body>
+</html>
