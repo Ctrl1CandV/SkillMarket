@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>一碗面的迁徙 · 中国 16 城面食地理与面筋水合交互图谱</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23111110'/%3E%3Cpath d='M5 17h22a11 11 0 0 1-22 0Z' fill='%23ffffff'/%3E%3Cpath d='M9 9h14M11 13h10' stroke='%23c43222' stroke-width='2.6'/%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: light dark;
+  --fc-font-sans: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif;
+  --fc-font-mono: "JetBrains Mono", "Sarasa Term SC", "Cascadia Mono", ui-monospace, monospace;
+  --fc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --fc-bg: #ffffff; --fc-surface: #f7f7f5; --fc-surface-sub: #ecece8;
+  --fc-ink: #111110; --fc-ink-2: #484844; --fc-ink-3: #575752;
+  --fc-line: rgba(17, 17, 16, 0.20); --fc-line-strong: #111110;
+  --fc-shadow: 6px 6px 0 #111110;
+  --c-north: #c43222; --c-jiangnan: #164ec4; --c-southwest: #0f6b4e; --c-lingnan: #9a5a08;
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-skin="ink"]) {
+    --fc-bg: #131518; --fc-surface: #1b1e23; --fc-surface-sub: #23272e;
+    --fc-ink: #f3f4f6; --fc-ink-2: #b4bcc8; --fc-ink-3: #96a0b0;
+    --fc-line: rgba(243, 244, 246, 0.18); --fc-line-strong: #e2e6ec;
+    --fc-shadow: 6px 6px 0 #070809;
+    --c-north: #f47968; --c-jiangnan: #7db2ff; --c-southwest: #52cca0; --c-lingnan: #e8ad4a;
+  }
+}
+html[data-skin="slate"] {
+  --fc-bg: #131518; --fc-surface: #1b1e23; --fc-surface-sub: #23272e;
+  --fc-ink: #f3f4f6; --fc-ink-2: #b4bcc8; --fc-ink-3: #96a0b0;
+  --fc-line: rgba(243, 244, 246, 0.18); --fc-line-strong: #e2e6ec;
+  --fc-shadow: 6px 6px 0 #070809;
+  --c-north: #f47968; --c-jiangnan: #7db2ff; --c-southwest: #52cca0; --c-lingnan: #e8ad4a;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--fc-bg); color: var(--fc-ink); font: 400 1rem/1.7 var(--fc-font-sans); transition: background 0.25s ease, color 0.25s ease; }
+h1, h2, h3, p { margin: 0; }
+button, input { font: inherit; color: inherit; }
+a { color: inherit; }
+
+/* 严格 6 阶字号：0.78rem / 0.875rem / 1rem / 1.25rem / 1.75rem / 2.75rem */
+.t-xs { font-size: 0.78rem; }
+.mono { font-family: var(--fc-font-mono); font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+.wrap { max-width: 76rem; margin: 0 auto; padding-inline: 1.25rem; }
+.read-col { max-width: 44rem; margin: 0 auto; }
+
+.masthead { border-bottom: 2px solid var(--fc-line-strong); background: var(--fc-bg); }
+.masthead-in { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem 1.25rem; flex-wrap: wrap; padding-block: 0.65rem; }
+.brand { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
+.brand-mark { display: inline-flex; align-items: center; padding: 0.2rem 0.55rem; background: var(--fc-ink); color: var(--fc-bg); font-weight: 800; font-size: 0.875rem; letter-spacing: 0.04em; }
+.brand-meta { font-size: 0.875rem; color: var(--fc-ink-2); font-weight: 500; }
+.nav-row { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+
+.nav-link, .ink-btn, .chip {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.38rem;
+  min-height: 2.5rem; min-width: 2.5rem; padding: 0.35rem 0.8rem;
+  font-size: 0.875rem; font-weight: 700; text-decoration: none;
+  background: var(--fc-bg); color: var(--fc-ink); border: 2px solid var(--fc-line-strong);
+  cursor: pointer; transition: background 0.16s ease, color 0.16s ease, transform 0.14s ease;
+}
+.nav-link { border-color: transparent; font-weight: 600; }
+.nav-link:hover, .nav-link:focus-visible { border-color: var(--fc-line-strong); background: var(--fc-surface); outline: none; }
+.ink-btn { box-shadow: 3px 3px 0 var(--fc-line-strong); }
+.ink-btn:hover, .ink-btn:focus-visible, .chip:hover, .chip:focus-visible { background: var(--fc-surface); outline: none; }
+.ink-btn:hover { transform: translate(-1px, -1px); }
+.ink-btn.solid, .chip[aria-pressed="true"] { background: var(--fc-ink); color: var(--fc-bg); }
+.swatch, .chip-dot { display: inline-block; flex-shrink: 0; }
+.swatch { width: 0.8rem; height: 0.8rem; border: 1.5px solid var(--fc-line-strong); }
+.chip-dot { width: 0.55rem; height: 0.55rem; }
+
+.hero { padding-block: 2.6rem 2.2rem; border-bottom: 2px solid var(--fc-line-strong); }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 2rem; align-items: start; }
+.issue-tag { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; font-weight: 700; color: var(--c-north); margin-bottom: 0.7rem; }
+.issue-dot { width: 0.65rem; height: 0.65rem; background: var(--c-north); display: inline-block; flex-shrink: 0; }
+.hero h1 { font-size: 2.75rem; font-weight: 900; line-height: 1.14; letter-spacing: -0.03em; margin-bottom: 0.8rem; }
+.hero-sub { font-size: 1.25rem; font-weight: 700; line-height: 1.45; margin-bottom: 0.9rem; }
+.hero-lead { font-size: 1rem; color: var(--fc-ink-2); max-width: 38rem; margin-bottom: 1.25rem; }
+.hero-legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.1rem; padding-top: 0.85rem; border-top: 1px solid var(--fc-line); }
+.legend-item { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.875rem; font-weight: 600; }
+
+.brief-box, .story-card, .chart-frame, .sim-panel {
+  background: var(--fc-surface); border: 2px solid var(--fc-line-strong); box-shadow: var(--fc-shadow);
+}
+.brief-box { padding: 1.2rem 1.3rem; }
+.brief-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; padding-bottom: 0.6rem; margin-bottom: 0.85rem; border-bottom: 2px solid var(--fc-line-strong); font-weight: 800; font-size: 1rem; }
+.brief-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+.stat-cell { background: var(--fc-bg); border: 1.5px solid var(--fc-line); padding: 0.65rem 0.75rem; }
+.stat-val { display: block; font-size: 1.25rem; font-weight: 800; line-height: 1.25; margin-bottom: 0.15rem; }
+.stat-lbl { display: block; font-size: 0.78rem; color: var(--fc-ink-2); }
+.brief-foot { margin-top: 0.85rem; padding-top: 0.7rem; border-top: 1px solid var(--fc-line); font-size: 0.875rem; color: var(--fc-ink-2); }
+
+.prologue { padding-block: 2.1rem; }
+.prologue p { font-size: 1rem; color: var(--fc-ink-2); margin-bottom: 0.9rem; }
+.prologue p:last-child { margin-bottom: 0; }
+.prologue strong { color: var(--fc-ink); }
+
+/* M09 零 WebGL Sticky 16城证据底墙 */
+.scrolly { position: relative; border-top: 2px solid var(--fc-line-strong); border-bottom: 2px solid var(--fc-line-strong); }
+.wall { position: sticky; top: 0; min-height: 100vh; padding: 0.85rem 1.25rem 1rem; display: grid; grid-template-rows: auto auto 1fr; gap: 0.65rem; z-index: 1; background: var(--fc-bg); }
+.wall-bar { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem 1rem; flex-wrap: wrap; padding-bottom: 0.6rem; border-bottom: 2px solid var(--fc-line-strong); }
+.wall-title { font-size: 1rem; font-weight: 800; }
+.wall-live { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; font-size: 0.875rem; color: var(--fc-ink-2); }
+.wall-live strong { color: var(--fc-ink); }
+.filter-row { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.wall-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.55rem; align-content: stretch; }
+
+.g-north { --cat-color: var(--c-north); }
+.g-jiangnan { --cat-color: var(--c-jiangnan); }
+.g-southwest { --cat-color: var(--c-southwest); }
+.g-lingnan { --cat-color: var(--c-lingnan); }
+
+.tile {
+  text-align: left; background: var(--fc-surface); border: 2px solid var(--fc-line);
+  padding: 0.65rem 0.75rem; min-height: 5rem; min-width: 2.5rem;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 0.4rem;
+  cursor: pointer; opacity: 0.22;
+  transition: opacity 0.28s var(--fc-ease), border-color 0.2s ease, transform 0.16s ease, box-shadow 0.16s ease;
+}
+.tile.lit { opacity: 1; background: var(--fc-bg); border-color: var(--cat-color); }
+.tile.lit:hover, .tile.lit:focus-visible { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--cat-color); outline: none; }
+.tile-top, .tile-meta { display: flex; justify-content: space-between; align-items: center; gap: 0.3rem; font-size: 0.78rem; }
+.tile-top { font-weight: 700; }
+.tile-code, .tile-cat, .tile-meta { color: var(--fc-ink-2); }
+.tile.lit .tile-cat { color: var(--cat-color); }
+.tile-name { font-size: 1rem; font-weight: 800; line-height: 1.25; }
+.tile-dish { display: block; font-size: 0.875rem; color: var(--fc-ink-2); }
+.tile-foot { display: grid; gap: 0.25rem; }
+.tile-bars { display: grid; grid-template-columns: 1fr 1fr; gap: 0.28rem; }
+.mini-track { height: 0.3rem; background: var(--fc-surface-sub); border: 1px solid var(--fc-line); }
+.mini-fill { display: block; height: 100%; background: var(--cat-color); }
+
+.steps { position: relative; z-index: 4; margin-top: -78vh; padding-bottom: 16vh; pointer-events: none; }
+.step { min-height: 76vh; display: grid; place-items: center; padding: 1rem; }
+.story-card { pointer-events: auto; width: min(31rem, 92vw); background: var(--fc-bg); padding: 1.35rem 1.5rem; }
+.story-tag { display: inline-block; padding: 0.2rem 0.6rem; background: var(--fc-ink); color: var(--fc-bg); border-left: 6px solid var(--cat-color, var(--fc-ink-2)); font-size: 0.78rem; font-weight: 700; margin-bottom: 0.65rem; }
+.story-card h2 { font-size: 1.25rem; font-weight: 800; line-height: 1.35; margin-bottom: 0.5rem; }
+.story-card p { font-size: 1rem; color: var(--fc-ink-2); margin-bottom: 0.75rem; }
+.story-nums { display: flex; flex-wrap: wrap; gap: 0.45rem 1rem; padding-top: 0.6rem; border-top: 1px solid var(--fc-line); font-size: 0.875rem; font-weight: 700; color: var(--cat-color, var(--fc-ink)); }
+
+/* 散点分布图与 M10 机理模拟器 */
+.section-band { padding-block: 3rem; border-bottom: 2px solid var(--fc-line-strong); }
+.sec-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.35rem; }
+.sec-kicker { font-size: 0.875rem; font-weight: 800; color: var(--c-jiangnan); margin-bottom: 0.28rem; }
+.sec-head h2 { font-size: 1.75rem; font-weight: 900; line-height: 1.22; letter-spacing: -0.02em; }
+.sec-desc { margin-top: 0.4rem; max-width: 40rem; color: var(--fc-ink-2); font-size: 1rem; }
+.seg-group, .preset-list { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+
+.chart-frame { padding: 1.1rem 1.2rem; }
+.chart-bar { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; padding-bottom: 0.65rem; margin-bottom: 0.75rem; border-bottom: 1px solid var(--fc-line); font-size: 0.875rem; }
+.chart-readout { color: var(--fc-ink-2); }
+.chart-readout strong { color: var(--fc-ink); }
+.svg-host { width: 100%; }
+
+.sim-kicker { color: var(--c-southwest); }
+.sim-panel { padding: 1.25rem; display: grid; gap: 1.15rem; }
+.sim-presets { display: flex; align-items: center; justify-content: space-between; gap: 0.65rem; flex-wrap: wrap; padding-bottom: 0.85rem; border-bottom: 2px solid var(--fc-line-strong); }
+.sim-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+.canvas-box { background: var(--fc-bg); border: 2px solid var(--fc-line-strong); padding: 0.75rem; display: grid; gap: 0.6rem; }
+.canvas-head, .quad-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; font-size: 0.875rem; }
+.canvas-wrap { width: 100%; background: var(--fc-surface); border: 1.5px solid var(--fc-line); }
+#gluten-cv { display: block; width: 100%; touch-action: none; cursor: grab; }
+#gluten-cv:active { cursor: grabbing; }
+.canvas-legend { display: flex; flex-wrap: wrap; gap: 0.45rem 1rem; font-size: 0.78rem; color: var(--fc-ink-2); }
+.canvas-legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
+
+.ctrl-col { display: grid; gap: 0.8rem; }
+.slider-card { background: var(--fc-bg); border: 1.5px solid var(--fc-line-strong); padding: 0.75rem 0.95rem; display: grid; gap: 0.25rem; }
+.slider-top { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; font-size: 0.875rem; font-weight: 700; }
+.slider-card input[type="range"] { width: 100%; min-height: 2.5rem; accent-color: var(--fc-ink); cursor: pointer; }
+.slider-hint, .rheo-lbl { font-size: 0.78rem; color: var(--fc-ink-2); }
+.rheo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem; }
+.rheo-box, .quad-card { background: var(--fc-bg); border: 2px solid var(--fc-line-strong); padding: 0.65rem 0.8rem; }
+.rheo-val { display: block; font-size: 1.25rem; font-weight: 800; line-height: 1.3; }
+.quad-card { display: grid; gap: 0.45rem; }
+.verdict-banner { background: var(--fc-ink); color: var(--fc-bg); padding: 0.7rem 0.9rem; font-size: 0.875rem; line-height: 1.55; }
+
+.takeaway-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.9rem; }
+.takeaway-card { background: var(--fc-surface); border: 2px solid var(--fc-line-strong); border-top: 6px solid var(--cat-color); padding: 0.95rem 1.05rem; display: grid; gap: 0.4rem; align-content: start; }
+.takeaway-card h3 { font-size: 1rem; font-weight: 800; }
+.takeaway-card p { font-size: 0.875rem; color: var(--fc-ink-2); }
+.colophon { padding-block: 1.6rem 2.5rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; font-size: 0.875rem; color: var(--fc-ink-2); }
+
+/* 原生 <dialog> 城市档案弹窗 */
+dialog#city-dialog { width: min(36rem, 94vw); max-height: 88vh; padding: 0; border: 2px solid var(--fc-line-strong); background: var(--fc-bg); color: var(--fc-ink); box-shadow: 8px 8px 0 var(--fc-line-strong); }
+dialog#city-dialog::backdrop { background: rgba(17, 17, 16, 0.56); }
+.dlg-in { padding: 1.3rem 1.4rem; display: grid; gap: 0.95rem; }
+.dlg-head { display: flex; justify-content: space-between; align-items: start; gap: 0.75rem; padding-bottom: 0.75rem; border-bottom: 2px solid var(--fc-line-strong); }
+.dlg-cat { display: inline-block; font-size: 0.78rem; font-weight: 800; padding: 0.14rem 0.5rem; border: 2px solid var(--cat-color); color: var(--cat-color); margin-bottom: 0.35rem; }
+.dlg-title { font-size: 1.75rem; font-weight: 900; line-height: 1.2; }
+.dlg-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
+.dlg-m { background: var(--fc-surface); border: 1.5px solid var(--fc-line); padding: 0.55rem 0.65rem; }
+.dlg-m span { display: block; font-size: 0.78rem; color: var(--fc-ink-2); }
+.dlg-m strong { display: block; font-size: 1rem; font-weight: 800; margin-top: 0.12rem; }
+.dlg-block { background: var(--fc-surface); border-left: 4px solid var(--cat-color); padding: 0.7rem 0.9rem; display: grid; gap: 0.3rem; font-size: 0.875rem; }
+.dlg-block p { color: var(--fc-ink-2); }
+.dlg-actions { display: flex; justify-content: flex-end; gap: 0.55rem; flex-wrap: wrap; }
+
+@media (max-width: 960px) {
+  .hero-grid, .sim-grid { grid-template-columns: 1fr; }
+  .takeaway-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .hero h1 { font-size: 2rem; }
+  .wall { padding: 0.65rem 0.75rem 0.85rem; gap: 0.5rem; }
+  .wall-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem; }
+  .tile { padding: 0.5rem 0.58rem; min-height: 4.4rem; gap: 0.28rem; }
+  .dlg-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rheo-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .takeaway-grid, .brief-stats { grid-template-columns: 1fr; }
+}
+@media (forced-colors: active) {
+  .brief-box, .story-card, .tile.lit, .chart-frame, .sim-panel, .ink-btn, .chip, dialog#city-dialog { border: 2px solid CanvasText; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
+}
+</style>
+</head>
+<body>
+<header class="masthead" id="top">
+  <div class="wrap masthead-in">
+    <div class="brand">
+      <span class="brand-mark">食理图谱 · 04</span>
+      <span class="brand-meta">麦作地理与面筋流变交互专题</span>
+    </div>
+    <nav class="nav-row" aria-label="章节跳转">
+      <a class="nav-link" href="#wall-stage">16城底墙</a>
+      <a class="nav-link" href="#scatter-stage">参数图谱</a>
+      <a class="nav-link" href="#simulator">水合模拟</a>
+      <button type="button" class="ink-btn" id="skin-btn" aria-pressed="false">切换石板暗场</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="issue-tag"><span class="issue-dot" aria-hidden="true"></span>中国面食工艺田野样本 · 16 城对照</div>
+        <h1>一碗面的迁徙</h1>
+        <p class="hero-sub">中国 16 城面食地理与面筋水合交互图谱</p>
+        <p class="hero-lead">从黄河谷地高蛋白冬小麦的手拉筋道，到珠江三角洲零加水鸭蛋竹升面的爽脆弹牙，一碗面的性格并非玄学，而是面粉蛋白、加水量与碱度三项物理化学参数的精密博弈。</p>
+        <div class="hero-legend" aria-label="四类制法形态图例">
+          <span class="legend-item"><i class="swatch" style="background:var(--c-north)"></i>北麦手拉筋道（4城）</span>
+          <span class="legend-item"><i class="swatch" style="background:var(--c-jiangnan)"></i>江南碱水细面（4城）</span>
+          <span class="legend-item"><i class="swatch" style="background:var(--c-southwest)"></i>西南酸辣碱/米交叉（4城）</span>
+          <span class="legend-item"><i class="swatch" style="background:var(--c-lingnan)"></i>岭南竹升蛋面（4城）</span>
+        </div>
+      </div>
+      <aside class="brief-box" aria-label="样本核心指标总览">
+        <div class="brief-head"><span>田野实测参数跨度</span><span class="mono t-xs">16 城样本</span></div>
+        <div class="brief-stats">
+          <div class="stat-cell"><strong class="stat-val mono">10.5%–12.8%</strong><span class="stat-lbl">面粉蛋白含量梯度</span></div>
+          <div class="stat-cell"><strong class="stat-val mono">34%–48%</strong><span class="stat-lbl">和面加水量区间</span></div>
+          <div class="stat-cell"><strong class="stat-val mono">pH 6.8–9.1</strong><span class="stat-lbl">从中性到高枧水</span></div>
+          <div class="stat-cell"><strong class="stat-val mono">20–150 秒</strong><span class="stat-lbl">推荐沸水煮制窗口</span></div>
+        </div>
+        <p class="brief-foot">向下滚动将逐组点亮 16 城样本底墙；点击任意城市瓦片可展开完整工艺档案，并将配方直接注入文末面筋模拟器。</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="prologue">
+    <div class="wrap read-col">
+      <p>小麦自西北旱作带一路南下进入稻作水网，面粉里的<strong>麦谷蛋白</strong>与<strong>麦醇溶蛋白</strong>比例随之走低。北方厨师依靠高加水、长醒面与手工拉扯把面筋拉成致密网络；到了湿热多雨的江南、巴蜀与岭南，面粉筋度先天偏弱，厨师便引入食用碱、鸭蛋清与竹杠重压，在更低水分与更高酸碱度里重构咀嚼阻力。</p>
+      <p>下方固定底墙将 16 座城市的代表样本平铺在同一视野中。随着阅读推进，四股制法路线将在地图与物性空间里清晰分离。</p>
+    </div>
+  </section>
+
+  <section class="scrolly" id="wall-stage" aria-label="16城面食样本滚动叙事底墙">
+    <div class="wall">
+      <div class="wall-bar">
+        <div class="wall-title" id="wall-cap">全景矩阵：16 城样本全量激活（点击任意城市查看风味档案）</div>
+        <div class="wall-live mono" id="wall-live" aria-live="polite">均蛋白 <strong>11.5%</strong> · 均加水 <strong>38.6%</strong> · 均碱度 <strong>pH 8.1</strong> · 均煮制 <strong>55秒</strong></div>
+      </div>
+      <div class="filter-row" role="group" aria-label="按麦作形态筛选底墙">
+        <button type="button" class="chip" data-filter="all" aria-pressed="true">全部 16 城</button>
+        <button type="button" class="chip" data-filter="north" aria-pressed="false"><i class="chip-dot" style="background:var(--c-north)"></i>北麦手拉</button>
+        <button type="button" class="chip" data-filter="jiangnan" aria-pressed="false"><i class="chip-dot" style="background:var(--c-jiangnan)"></i>江南细面</button>
+        <button type="button" class="chip" data-filter="southwest" aria-pressed="false"><i class="chip-dot" style="background:var(--c-southwest)"></i>西南酸辣</button>
+        <button type="button" class="chip" data-filter="lingnan" aria-pressed="false"><i class="chip-dot" style="background:var(--c-lingnan)"></i>岭南竹升</button>
+      </div>
+      <div class="wall-grid" id="wall-grid"></div>
+    </div>
+
+    <div class="steps">
+      <div class="step" data-g="all">
+        <article class="story-card">
+          <span class="story-tag mono">00 · 全景底板</span>
+          <h2>十六座城，四套面筋力学解</h2>
+          <p>每一格瓦片底部的双色刻度条，左段代表加水量、右段代表碱度。不需要翻查附表，仅凭一眼扫过，就能发现左上角的高水低碱区与右下角的低水高碱区恰好互为镜像。</p>
+          <div class="story-nums mono"><span>样本数 16</span><span>四大地理群组</span><span>点击瓦片查档案</span></div>
+        </article>
+      </div>
+      <div class="step g-north" data-g="north">
+        <article class="story-card">
+          <span class="story-tag mono">01 · 北麦手拉筋道</span>
+          <h2>高蛋白冬小麦：把面团拉进弹性极限</h2>
+          <p>兰州、太原、西安与郑州坐落在优质强筋麦带，面粉蛋白普遍超过 12.2%。除刀削面以 37% 低水维持棱形硬挺外，拉面、扯面与烩面均用 46%–48% 高加水充分水合，配合揉揣与长醒发，让面筋在不依赖重碱的前提下延展数米不断。</p>
+          <div class="story-nums mono"><span>均蛋白 12.5%</span><span>均加水 44.5%</span><span>均煮制 99秒</span></div>
+        </article>
+      </div>
+      <div class="step g-jiangnan" data-g="jiangnan">
+        <article class="story-card">
+          <span class="story-tag mono">02 · 江南碱水细面</span>
+          <h2>低水细丝与宽汤急汆：留住十秒内的脆心</h2>
+          <p>太湖流域与沿江平原的面粉蛋白回落至 10.5%–11.2%。苏州、杭州、镇江与扬州的师傅把加水量严控在 35%–38%，点入微量纯碱（pH 7.8–8.1）增强切条稳定性，切出极细圆条或扁丝，沸水下锅 30–65 秒即捞起，以宽汤硬面避开发坨。</p>
+          <div class="story-nums mono"><span>均蛋白 10.8%</span><span>均加水 36.5%</span><span>均煮制 46秒</span></div>
+        </article>
+      </div>
+      <div class="step g-southwest" data-g="southwest">
+        <article class="story-card">
+          <span class="story-tag mono">03 · 西南酸辣碱/米交叉</span>
+          <h2>重碱锁香：托住红油花椒与干拌挂汁</h2>
+          <p>进入盆地与云贵高原，重庆、成都、宜宾与贵阳处在稻麦交错的湿热气候中。这里的面条普遍抬高碱度至 pH 8.3–8.8：一方面抑制湿热环境下鲜面氧化发酸，另一方面让微孔表皮在 38–50 秒沸煮后精准吸附菜籽油辣子、芽菜与花椒香气。</p>
+          <div class="story-nums mono"><span>均蛋白 11.2%</span><span>均碱度 pH 8.6</span><span>均煮制 43秒</span></div>
+        </article>
+      </div>
+      <div class="step g-lingnan" data-g="lingnan">
+        <article class="story-card">
+          <span class="story-tag mono">04 · 岭南竹升蛋面</span>
+          <h2>零加水全鸭蛋与高枧水：22 秒成就爽脆响声</h2>
+          <p>广州、佛山、顺德与潮汕把面条的脆弹推到另一极。传统竹升面几乎不加清水，而以鸭蛋液提供约 34%–35% 的受限水分，叠加高达 pH 8.9–9.1 的枧水并用大茅竹杠坐压起筋。沸水急烫 20–25 秒即过冷河，咬断时清脆无软芯。</p>
+          <div class="story-nums mono"><span>均加水 35.3%</span><span>均碱度 pH 8.9</span><span>均煮制 26秒</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-band" id="scatter-stage">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">实证分布 · 16 城物性坐标</div>
+          <h2>水、碱与时间的隐形边界</h2>
+          <p class="sec-desc">把 16 座城市投射到二维平面，可以清晰看到高加水低碱度的北方拉伸群落与低加水高碱度的岭南快煮群落占据对角两端。悬停或点击圆点即可调出该城档案。</p>
+        </div>
+        <div class="seg-group" role="group" aria-label="切换散点图坐标轴">
+          <button type="button" class="chip" id="mode-hp" aria-pressed="true">加水量 × 碱度 pH</button>
+          <button type="button" class="chip" id="mode-pt" aria-pressed="false">蛋白含量 × 煮制秒数</button>
+        </div>
+      </div>
+      <div class="chart-frame">
+        <div class="chart-bar">
+          <strong id="chart-title">视图 A：和面加水量（%）与碱度（pH）对角分布</strong>
+          <span class="chart-readout mono" id="chart-readout">点击或悬停任意城市圆点查看具体读数</span>
+        </div>
+        <div class="svg-host" id="scatter-host"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-band" id="simulator">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker sim-kicker">微观机理 · 60fps 实时流变画布</div>
+          <h2>面团水合与麦谷蛋白网状结构模拟器</h2>
+          <p class="sec-desc">揉面并非把面粉压实，而是在水分子润滑下让麦谷蛋白长链通过二硫键交联成网。拖动下方三组参数，或直接在画布中按住拖拽面团网络，观察弹性回弹与延展松弛的实时变化。</p>
+        </div>
+      </div>
+
+      <div class="sim-panel">
+        <div class="sim-presets">
+          <div class="preset-list" role="group" aria-label="载入代表城市配方">
+            <button type="button" class="chip" data-preset="0" aria-pressed="true">兰州拉面</button>
+            <button type="button" class="chip" data-preset="4" aria-pressed="false">苏州细面</button>
+            <button type="button" class="chip" data-preset="8" aria-pressed="false">重庆小面</button>
+            <button type="button" class="chip" data-preset="12" aria-pressed="false">广州竹升面</button>
+          </div>
+          <button type="button" class="ink-btn" id="motion-btn" aria-pressed="false">暂停力学动画</button>
+        </div>
+
+        <div class="sim-grid">
+          <div class="canvas-box">
+            <div class="canvas-head">
+              <strong>面筋交联微观截面（可按住画布拉伸测试）</strong>
+              <span class="mono t-xs" id="sim-badge">当前配方：兰州 · 牛肉拉面</span>
+            </div>
+            <div class="canvas-wrap" id="cv-wrap">
+              <canvas id="gluten-cv" width="640" height="340" aria-label="面团水合与麦谷蛋白网状结构实时物理模拟画布"></canvas>
+            </div>
+            <div class="canvas-legend">
+              <span><i class="chip-dot" style="background:var(--c-north)"></i>麦谷蛋白弹性主链</span>
+              <span><i class="chip-dot" style="background:var(--c-jiangnan)"></i>游离水合淀粉粒</span>
+              <span><i class="chip-dot" style="background:var(--c-lingnan)"></i>碱催二硫键交联点</span>
+            </div>
+          </div>
+
+          <div class="ctrl-col">
+            <label class="slider-card">
+              <span class="slider-top"><span>和面加水量</span><span class="mono" id="val-water">46%</span></span>
+              <input type="range" id="sl-water" min="34" max="52" step="1" value="46">
+              <span class="slider-hint">34% 硬脆紧实 ↔ 52% 软滑高延展</span>
+            </label>
+            <label class="slider-card">
+              <span class="slider-top"><span>醒面松弛时间</span><span class="mono" id="val-rest">45 分钟</span></span>
+              <input type="range" id="sl-rest" min="0" max="90" step="5" value="45">
+              <span class="slider-hint">0 分强回缩应力 ↔ 90 分二硫键重排易拉长</span>
+            </label>
+            <label class="slider-card">
+              <span class="slider-top"><span>碱水比例（面团酸碱度）</span><span class="mono" id="val-alkali">pH 8.4</span></span>
+              <input type="range" id="sl-alkali" min="68" max="92" step="1" value="84">
+              <span class="slider-hint">pH 6.8 麦香柔和 ↔ pH 9.2 枧水金黄脆弹</span>
+            </label>
+            <div class="rheo-grid">
+              <div class="rheo-box"><span class="rheo-lbl">弹性模量</span><strong class="rheo-val mono" id="out-elastic">76</strong></div>
+              <div class="rheo-box"><span class="rheo-lbl">延展系数</span><strong class="rheo-val mono" id="out-extend">75</strong></div>
+              <div class="rheo-box"><span class="rheo-lbl">推荐煮制</span><strong class="rheo-val mono" id="out-boil">47秒</strong></div>
+            </div>
+            <div class="quad-card">
+              <div class="quad-head"><strong>弹性 × 延展性实时落点</strong><span class="mono t-xs" id="quad-pos">坐标 (75, 76)</span></div>
+              <div class="svg-host" id="quad-host"></div>
+            </div>
+            <div class="verdict-banner" id="sim-verdict" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-band">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker" style="color:var(--c-lingnan)">地理结论 · 四套工艺铁律</div>
+          <h2>从一碗面读懂中国麦作与味觉分工</h2>
+        </div>
+      </div>
+      <div class="takeaway-grid">
+        <article class="takeaway-card g-north"><h3>北麦手拉：以水养筋</h3><p>依托 12% 以上高蛋白冬小麦，用高加水与充分醒发换取手工拉伸极限，靠清汤原鲜或泼油激发麦香。</p></article>
+        <article class="takeaway-card g-jiangnan"><h3>江南细面：以细求鲜</h3><p>在中筋小麦约束下降低水分并微加食用碱，压切出细面快煮，让红白汤底在半分钟内均匀裹附。</p></article>
+        <article class="takeaway-card g-southwest"><h3>西南酸辣：以碱抗湿</h3><p>中重碱度稳住盆地湿热鲜面的骨架，同时撑起微孔表皮吸纳麻辣红油与芽菜碎，做到拌而不糊。</p></article>
+        <article class="takeaway-card g-lingnan"><h3>岭南竹升：以蛋代水</h3><p>用纯鸭蛋液与高枧水叠加竹杠重压，把面条推向零软芯的脆弹极端，20 秒急烫配大地鱼清汤。</p></article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap colophon">
+  <span>数据整理自 16 城面点工艺实测基准（蛋白含量按干基估算，加水量含蛋液折算水分）。</span>
+  <a class="ink-btn" href="#top">返回顶部</a>
+</footer>
+
+<dialog id="city-dialog" aria-labelledby="dlg-title"><div class="dlg-in" id="dlg-body"></div></dialog>
+
+<script>
+const GROUPS = {
+  north: { name: '北麦手拉筋道', short: '北麦', colorVar: '--c-north', cls: 'g-north' },
+  jiangnan: { name: '江南碱水细面', short: '江南', colorVar: '--c-jiangnan', cls: 'g-jiangnan' },
+  southwest: { name: '西南酸辣碱/米交叉', short: '西南', colorVar: '--c-southwest', cls: 'g-southwest' },
+  lingnan: { name: '岭南竹升蛋面', short: '岭南', colorVar: '--c-lingnan', cls: 'g-lingnan' }
+};
+
+const CITIES = [
+  { id: '01', city: '兰州', dish: '牛肉拉面', group: 'north', protein: 12.8, water: 46, ph: 8.4, rest: 45, boil: 45, alkaliSrc: '蓬灰水', soup: '牛骨白萝卜清汤，一清二白三红四绿', craft: '高筋粉三次捣揣溜条，蓬灰助拉出毛细至大宽九种粗细，筋道不断。' },
+  { id: '02', city: '太原', dish: '山西刀削面', group: 'north', protein: 12.4, water: 37, ph: 6.8, rest: 35, boil: 150, alkaliSrc: '无碱纯水', soup: '老陈醋番茄鸡蛋卤或炖肉臊子', craft: '硬面团顺弧形瓦刀削出中厚边薄的柳叶棱面，外滑内筋极耐嚼。' },
+  { id: '03', city: '西安', dish: '关中油泼扯面', group: 'north', protein: 12.6, water: 48, ph: 7.0, rest: 55, boil: 90, alkaliSrc: '淡盐水', soup: '秦椒面、蒜末与热菜籽油激香干拌', craft: '抹油醒发使面筋高度松弛，双手摔扯成宽带裤带面，表面柔韧挂辣。' },
+  { id: '04', city: '郑州', dish: '羊肉烩面', group: 'north', protein: 12.2, water: 47, ph: 7.1, rest: 50, boil: 110, alkaliSrc: '微盐水', soup: '羊骨熬制奶白浓汤，配海带千张粉条', craft: '刷油长醒后拉扯成薄宽坯片，直接下浓汤同烩，久泡仍带弹韧回口。' },
+  { id: '05', city: '苏州', dish: '苏式红汤细面', group: 'jiangnan', protein: 10.6, water: 36, ph: 7.9, rest: 20, boil: 35, alkaliSrc: '微量纯碱', soup: '鳝骨焖肉酱油红汤，宽汤紧面', craft: '低水硬压切出银丝细条，捞面抖落呈鲫鱼背隆起，三十余秒出锅不糊汤。' },
+  { id: '06', city: '杭州', dish: '片儿川', group: 'jiangnan', protein: 10.8, water: 38, ph: 8.1, rest: 20, boil: 55, alkaliSrc: '轻碱水', soup: '倒笃菜、冬笋片与猪瘦肉滚锅鲜汤', craft: '扁圆潮面带轻度碱香，沸锅紧煮后连鲜汤浇头同起，滑爽带脆心。' },
+  { id: '07', city: '镇江', dish: '锅盖面', group: 'jiangnan', protein: 11.2, water: 37, ph: 8.0, rest: 25, boil: 65, alkaliSrc: '跳面微碱', soup: '镇江酱油、八角与猪油底汤', craft: '木杠压制后切扁条，大锅内飘浮杉木小锅盖压住翻浪，面条受热极匀。' },
+  { id: '08', city: '扬州', dish: '阳春面', group: 'jiangnan', protein: 10.5, water: 35, ph: 7.8, rest: 15, boil: 30, alkaliSrc: '微碱水', soup: '虾籽酱油猪油清汤，青蒜末点鲜', craft: '极低加水量轧出细圆面，滚水急汆半分钟即捞，口感细滑轻盈。' },
+  { id: '09', city: '重庆', dish: '重庆小面', group: 'southwest', protein: 11.4, water: 39, ph: 8.8, rest: 25, boil: 40, alkaliSrc: '重碱鲜水面', soup: '海椒油辣子、汉源花椒与榨菜麻辣红汤', craft: '鲜碱水面下宽水猛火烫熟，表层微孔牢牢锁住红油麻香，久泡不烂。' },
+  { id: '10', city: '成都', dish: '担担面', group: 'southwest', protein: 11.1, water: 38, ph: 8.3, rest: 25, boil: 45, alkaliSrc: '中碱水', soup: '红油、芽菜猪肉臊子与芝麻酱半汤', craft: '细圆碱面强调拌匀后的油润附着力，柔韧带弹，每一根裹满碎臊。' },
+  { id: '11', city: '宜宾', dish: '宜宾燃面', group: 'southwest', protein: 11.3, water: 36, ph: 8.6, rest: 20, boil: 38, alkaliSrc: '中重碱水', soup: '无汤干拌，熟菜籽油配碎花生宜宾芽菜', craft: '控水极干的碱面甩净余水后立即拌油，松散不坨、油润蓬松号称点火可燃。' },
+  { id: '12', city: '贵阳', dish: '肠旺面', group: 'southwest', protein: 11.0, water: 35, ph: 8.5, rest: 20, boil: 50, alkaliSrc: '鸡蛋碱水', soup: '红油鸡汤配卤肥肠、血旺与猪油脆哨', craft: '鸡蛋与碱水令面条呈明快鹅黄色，细韧耐泡，与脆哨口感形成双重脆感。' },
+  { id: '13', city: '广州', dish: '云吞竹升面', group: 'lingnan', protein: 11.6, water: 34, ph: 9.1, rest: 30, boil: 22, alkaliSrc: '枧水全鸭蛋', soup: '大地鱼、虾壳与猪骨熬制金黄清汤', craft: '零清水纯鸭蛋和面，大茅竹杠坐压两小时成银丝，滚水急烫过冷河极脆弹。' },
+  { id: '14', city: '佛山', dish: '全蛋银丝面', group: 'lingnan', protein: 11.8, water: 34, ph: 9.0, rest: 30, boil: 20, alkaliSrc: '枧水鸭蛋', soup: '大地鱼清汤或蚝油猪油干捞', craft: '面条细如发丝却具钢丝般回弹，高枧水令面筋交联紧锁，二十秒即达爽口顶峰。' },
+  { id: '15', city: '顺德', dish: '鱼茸竹升面', group: 'lingnan', protein: 11.5, water: 35, ph: 8.9, rest: 25, boil: 25, alkaliSrc: '淡枧蛋液', soup: '鲮鱼骨奶白鲜汤配鲜鱼片', craft: '在鸭蛋碱面基底融入鲜打鱼茸，竹杠碾压成致密薄片再切细，鲜滑脆嫩。' },
+  { id: '16', city: '潮汕', dish: '沙茶碱水捞面', group: 'lingnan', protein: 11.2, water: 38, ph: 8.4, rest: 25, boil: 35, alkaliSrc: '潮式碱水', soup: '沙茶花生酱干捞，另配牛肉丸紫菜清汤', craft: '碱水波浪面比广式略柔和，更擅长兜住浓稠沙茶酱，干湿双碗节奏明快。' }
+];
+
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+const cssVar = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+// 1. 双皮切换（纯白印报 / 石板夜读暗场）
+const skinBtn = $('#skin-btn');
+const isSlate = () => document.documentElement.dataset.skin ? document.documentElement.dataset.skin === 'slate' : matchMedia('(prefers-color-scheme: dark)').matches;
+function syncSkin() {
+  const dark = isSlate();
+  skinBtn.textContent = dark ? '切换纯白印报' : '切换石板暗场';
+  skinBtn.setAttribute('aria-pressed', String(dark));
+}
+skinBtn.onclick = () => { document.documentElement.dataset.skin = isSlate() ? 'ink' : 'slate'; syncSkin(); renderScatter(); renderQuad(); };
+syncSkin();
+
+// 2. M09 16城底墙 + IntersectionObserver 滚动高亮
+const wallGrid = $('#wall-grid');
+const tiles = CITIES.map((c, idx) => {
+  const g = GROUPS[c.group], btn = document.createElement('button');
+  btn.type = 'button'; btn.className = `tile lit ${g.cls}`;
+  const wPct = Math.round(((c.water - 32) / 18) * 100), pPct = Math.round(((c.ph - 6.6) / 2.7) * 100);
+  btn.innerHTML = `<div class="tile-top"><span class="tile-code mono">${c.id}</span><span class="tile-cat">${g.short}</span></div>
+    <div><span class="tile-name">${c.city}</span><span class="tile-dish">${c.dish}</span></div>
+    <div class="tile-foot"><div class="tile-bars" aria-hidden="true"><span class="mini-track"><i class="mini-fill" style="width:${wPct}%"></i></span><span class="mini-track"><i class="mini-fill" style="width:${pPct}%"></i></span></div>
+    <div class="tile-meta mono"><span>水${c.water}%</span><span>pH ${c.ph.toFixed(1)}</span></div></div>`;
+  btn.onclick = () => openCityDialog(idx);
+  wallGrid.appendChild(btn);
+  return { el: btn, city: c };
+});
+
+let manualFilter = null;
+function applyWallGroup(g) {
+  const list = g === 'all' ? CITIES : CITIES.filter((c) => c.group === g);
+  tiles.forEach((t) => t.el.classList.toggle('lit', g === 'all' || t.city.group === g));
+  const avg = (fn) => list.reduce((s, x) => s + fn(x), 0) / list.length;
+  $('#wall-cap').textContent = g === 'all' ? '全景矩阵：16 城样本全量激活（点击任意城市查看风味档案）' : `当前聚焦：${GROUPS[g].name}（点亮 ${list.length} 城样本）`;
+  $('#wall-live').innerHTML = `均蛋白 <strong>${avg((x) => x.protein).toFixed(1)}%</strong> · 均加水 <strong>${avg((x) => x.water).toFixed(1)}%</strong> · 均碱度 <strong>pH ${avg((x) => x.ph).toFixed(1)}</strong> · 均煮制 <strong>${Math.round(avg((x) => x.boil))}秒</strong>`;
+  $$('.filter-row .chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === g)));
+}
+$$('.filter-row .chip').forEach((b) => { b.onclick = () => { manualFilter = b.dataset.filter === 'all' ? null : b.dataset.filter; applyWallGroup(b.dataset.filter); }; });
+const io = new IntersectionObserver((es) => { if (!manualFilter) es.forEach((e) => { if (e.isIntersecting) applyWallGroup(e.target.dataset.g); }); }, { threshold: 0.45 });
+$$('.step').forEach((s) => io.observe(s));
+
+// 3. 原生 <dialog> 城市档案弹窗 + 一键载入模拟器
+const dlg = $('#city-dialog'), dlgBody = $('#dlg-body');
+function openCityDialog(idx) {
+  const c = CITIES[idx], g = GROUPS[c.group];
+  dlg.className = g.cls;
+  dlgBody.innerHTML = `<div class="dlg-head"><div><span class="dlg-cat">${c.id} · ${g.name}</span><h2 class="dlg-title" id="dlg-title">${c.city} · ${c.dish}</h2></div>
+    <button type="button" class="ink-btn" id="dlg-close" aria-label="关闭档案">关闭</button></div>
+    <div class="dlg-metrics mono"><div class="dlg-m"><span>面粉蛋白</span><strong>${c.protein.toFixed(1)}%</strong></div>
+    <div class="dlg-m"><span>和面加水</span><strong>${c.water}%</strong></div>
+    <div class="dlg-m"><span>酸碱度</span><strong>pH ${c.ph.toFixed(1)}</strong></div>
+    <div class="dlg-m"><span>推荐煮制</span><strong>${c.boil}秒</strong></div></div>
+    <div class="dlg-block"><strong>碱源与和面工艺（${c.alkaliSrc} · 醒面约 ${c.rest} 分钟）</strong><p>${c.craft}</p></div>
+    <div class="dlg-block"><strong>汤底与风味搭档</strong><p>${c.soup}</p></div>
+    <div class="dlg-actions"><button type="button" class="ink-btn solid" id="dlg-load">载入水合模拟器</button><button type="button" class="ink-btn" id="dlg-ok">返回图谱</button></div>`;
+  $('#dlg-close').onclick = $('#dlg-ok').onclick = () => dlg.close();
+  $('#dlg-load').onclick = () => { dlg.close(); loadCityPreset(idx); $('#simulator').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  dlg.showModal();
+}
+dlg.onclick = (e) => { if (e.target === dlg) dlg.close(); };
+
+// 4. 真实像素重绘 SVG 散点图（零 viewBox 缩放 + 42px 触控热区 + 智能防重叠标签）
+let scatterMode = 'hp';
+const scatterHost = $('#scatter-host');
+function renderScatter() {
+  const W = Math.max(260, Math.round(scatterHost.clientWidth || 640));
+  const compact = W < 540, H = compact ? 300 : 350;
+  const pad = { top: 26, right: compact ? 20 : 34, bottom: 44, left: compact ? 48 : 58 };
+  const iw = W - pad.left - pad.right, ih = H - pad.top - pad.bottom;
+  const isHP = scatterMode === 'hp';
+  const xMin = isHP ? 33 : 10.2, xMax = isHP ? 50 : 13.1, yMin = isHP ? 6.5 : 10, yMax = isHP ? 9.45 : 168;
+  const xAt = (v) => pad.left + ((v - xMin) / (xMax - xMin)) * iw;
+  const yAt = (v) => pad.top + ih - ((v - yMin) / (yMax - yMin)) * ih;
+
+  let grid = '';
+  (isHP ? [6.8, 7.5, 8.2, 8.9] : [20, 60, 100, 150]).forEach((v) => {
+    const y = yAt(v);
+    grid += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="var(--fc-line)" stroke-width="1"/>
+      <text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-size="12" fill="var(--fc-ink-2)">${isHP ? v.toFixed(1) : v + 's'}</text>`;
+  });
+  (isHP ? (compact ? [34, 40, 46, 50] : [34, 38, 42, 46, 50]) : (compact ? [10.5, 11.5, 12.5] : [10.5, 11.0, 11.5, 12.0, 12.5, 13.0])).forEach((v) => {
+    const x = xAt(v);
+    grid += `<line x1="${x}" y1="${pad.top}" x2="${x}" y2="${H - pad.bottom}" stroke="var(--fc-line)" stroke-width="1"/>
+      <text x="${x}" y="${H - 22}" text-anchor="middle" font-size="12" fill="var(--fc-ink-2)">${v}%</text>`;
+  });
+  const mx = xAt(isHP ? 40 : 11.5), my = yAt(isHP ? 8.1 : 60);
+  grid += `<line x1="${mx}" y1="${pad.top}" x2="${mx}" y2="${H - pad.bottom}" stroke="var(--fc-ink-3)" stroke-width="1.2" stroke-dasharray="4 4"/>
+    <line x1="${pad.left}" y1="${my}" x2="${W - pad.right}" y2="${my}" stroke="var(--fc-ink-3)" stroke-width="1.2" stroke-dasharray="4 4"/>
+    <text x="${W - pad.right}" y="${H - 5}" text-anchor="end" font-size="12" fill="var(--fc-ink-2)">${isHP ? '和面加水量（%）→' : '面粉蛋白含量（%）→'}</text>
+    <text x="${pad.left + 4}" y="${pad.top - 9}" font-size="12" fill="var(--fc-ink-2)">${isHP ? '↑ 碱度 pH' : '↑ 推荐煮制秒数'}</text>`;
+
+  // 多候选方位防重叠标签排布
+  const pts = CITIES.map((c, i) => ({
+    i, c, cx: xAt(isHP ? c.water : c.protein), cy: yAt(isHP ? c.ph : c.boil),
+    col: cssVar(GROUPS[c.group].colorVar),
+    show: !compact || [0, 1, 2, 4, 8, 12].includes(i)
+  }));
+  const boxes = [];
+  const labelSvg = pts.map((p) => {
+    let txt = '';
+    if (p.show) {
+      const cands = [
+        { dx: 10, dy: 4, a: 'start' }, { dx: -10, dy: 4, a: 'end' },
+        { dx: 10, dy: -9, a: 'start' }, { dx: 10, dy: 16, a: 'start' },
+        { dx: -10, dy: -9, a: 'end' }, { dx: -10, dy: 16, a: 'end' },
+        { dx: 0, dy: -12, a: 'middle' }, { dx: 0, dy: 19, a: 'middle' }
+      ];
+      let best = cands[0];
+      for (const cd of cands) {
+        const x = p.cx + cd.dx, y = p.cy + cd.dy, bw = 28, bh = 14;
+        const left = cd.a === 'start' ? x : cd.a === 'end' ? x - bw : x - bw / 2;
+        const top = y - 11;
+        if (left < pad.left + 2 || left + bw > W - pad.right - 2 || top < pad.top + 2 || top + bh > H - pad.bottom - 2) continue;
+        const hit = boxes.some((b) => !(left + bw + 3 < b.l || left > b.r + 3 || top + bh + 2 < b.t || top > b.b + 2));
+        if (!hit) { best = cd; boxes.push({ l: left, r: left + bw, t: top, b: top + bh }); break; }
+      }
+      txt = `<text x="${(p.cx + best.dx).toFixed(1)}" y="${(p.cy + best.dy).toFixed(1)}" text-anchor="${best.a}" font-size="12" font-weight="600" fill="var(--fc-ink)">${p.c.city}</text>`;
+    }
+    return `<g class="sc-pt" data-i="${p.i}" style="cursor:pointer" tabindex="0" role="button" aria-label="${p.c.city}${p.c.dish}">
+      <circle cx="${p.cx.toFixed(1)}" cy="${p.cy.toFixed(1)}" r="21" fill="transparent"/>
+      <circle cx="${p.cx.toFixed(1)}" cy="${p.cy.toFixed(1)}" r="${compact ? 6.5 : 7.5}" fill="${p.col}" stroke="var(--fc-bg)" stroke-width="2"/>
+      ${txt}</g>`;
+  }).join('');
+
+  scatterHost.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="16城面食物性散点图" style="display:block;max-width:100%;font-family:var(--fc-font-mono)">
+    <rect x="${pad.left}" y="${pad.top}" width="${iw}" height="${ih}" fill="var(--fc-bg)" stroke="var(--fc-line-strong)" stroke-width="1.5"/>${grid}${labelSvg}</svg>`;
+  scatterHost.querySelectorAll('.sc-pt').forEach((g) => {
+    const i = Number(g.dataset.i), c = CITIES[i];
+    const show = () => { $('#chart-readout').innerHTML = `<strong>${c.city} · ${c.dish}</strong> | 蛋白 ${c.protein}% · 加水 ${c.water}% · pH ${c.ph.toFixed(1)} · 煮制 ${c.boil}秒`; };
+    g.onpointerenter = g.onfocus = show;
+    g.onclick = () => openCityDialog(i);
+    g.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openCityDialog(i); } };
+  });
+}
+$('#mode-hp').onclick = () => { scatterMode = 'hp'; $('#mode-hp').setAttribute('aria-pressed', 'true'); $('#mode-pt').setAttribute('aria-pressed', 'false'); $('#chart-title').textContent = '视图 A：和面加水量（%）与碱度（pH）对角分布'; renderScatter(); };
+$('#mode-pt').onclick = () => { scatterMode = 'pt'; $('#mode-hp').setAttribute('aria-pressed', 'false'); $('#mode-pt').setAttribute('aria-pressed', 'true'); $('#chart-title').textContent = '视图 B：面粉蛋白含量（%）与沸水煮制时长（秒）对照'; renderScatter(); };
+
+// 5. M10 文内 60fps Canvas 面筋水合与麦谷蛋白网状结构模拟器
+const cv = $('#gluten-cv'), ctx = cv.getContext('2d'), cvWrap = $('#cv-wrap'), quadHost = $('#quad-host');
+const slWater = $('#sl-water'), slRest = $('#sl-rest'), slAlkali = $('#sl-alkali');
+const sim = { water: 46, rest: 45, ph: 8.4, elastic: 76, extend: 75, boil: 47, paused: matchMedia('(prefers-reduced-motion: reduce)').matches, drag: { active: false, x: 0, y: 0 } };
+
+const COLS = 7, ROWS = 4, nodes = [];
+for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) nodes.push({ u: (c + 0.5) / COLS, v: (r + 0.5) / ROWS, ox: 0, oy: 0, vx: 0, vy: 0, phase: (r * COLS + c) * 0.73 });
+const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
+const starches = Array.from({ length: 32 }, (_, i) => ({
+  u: 0.06 + halton(i + 1, 2) * 0.88, v: 0.08 + halton(i + 1, 3) * 0.84,
+  r: 5 + (i % 5) * 2, sp: 0.42 + (i % 4) * 0.16, ph: i * 1.31
+}));
+
+function computeRheology() {
+  const wN = (sim.water - 34) / 18, rN = sim.rest / 90, aN = (sim.ph - 6.8) / 2.4;
+  sim.elastic = Math.round(Math.max(24, Math.min(98, 54 + aN * 34 + (1 - wN) * 16 - rN * 9)));
+  sim.extend = Math.round(Math.max(18, Math.min(97, 25 + wN * 48 + rN * 38 - aN * 14)));
+  sim.boil = Math.round(Math.max(18, Math.min(145, 22 + wN * 44 + (1 - aN) * 42 + (1 - rN) * 10)));
+  $('#val-water').textContent = `${sim.water}%`;
+  $('#val-rest').textContent = `${sim.rest} 分钟`;
+  $('#val-alkali').textContent = `pH ${sim.ph.toFixed(1)}`;
+  $('#out-elastic').textContent = String(sim.elastic);
+  $('#out-extend').textContent = String(sim.extend);
+  $('#out-boil').textContent = `${sim.boil}秒`;
+  $('#quad-pos').textContent = `坐标 (${sim.extend}, ${sim.elastic})`;
+  $('#sim-verdict').textContent = sim.extend >= 65 && sim.elastic >= 60
+    ? '高延展兼备强回弹：落入北麦拉面与扯面区间，麦谷蛋白长链充分水合且应力松弛，适合手工反复拉抻成细丝或宽带。'
+    : sim.elastic >= 78 && sim.extend < 50
+    ? '高刚度紧致脆弹：落入岭南竹升面与高枧快煮象限，二硫键交联极密、游离水受限，须沸水 20–30 秒急汆锁住爽脆。'
+    : sim.ph >= 8.2 && sim.water <= 41
+    ? '高碱挂汁骨架：类似西南小面与燃面体系，碱度抬升增强表皮抗糊化能力，干拌红油或麻辣汤底均能爽利不粘连。'
+    : sim.water <= 38 && sim.ph < 8.2
+    ? '低水细腻耐切：贴近江南碱水细面与山西硬面区间，面团干爽不粘刀，细切快煮留脆心或厚削久煮嚼劲足。'
+    : '温和柔润平衡态：水分偏充沛而碱度克制，面筋松弛易擀压成形，适合宽汤焖煮或家常手擀切面。';
+  renderQuad();
+}
+
+function renderQuad() {
+  const W = Math.max(220, Math.round(quadHost.clientWidth || 320)), H = 148;
+  const pad = { top: 16, right: 16, bottom: 26, left: 38 }, iw = W - pad.left - pad.right, ih = H - pad.top - pad.bottom;
+  const xAt = (v) => pad.left + (v / 100) * iw, yAt = (v) => pad.top + ih - (v / 100) * ih;
+  const px = xAt(sim.extend), py = yAt(sim.elastic);
+  quadHost.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="弹性与延展性二维象限图" style="display:block;max-width:100%;font-family:var(--fc-font-mono)">
+    <rect x="${pad.left}" y="${pad.top}" width="${iw}" height="${ih}" fill="var(--fc-surface)" stroke="var(--fc-line-strong)" stroke-width="1.5"/>
+    <line x1="${xAt(55)}" y1="${pad.top}" x2="${xAt(55)}" y2="${H - pad.bottom}" stroke="var(--fc-line)" stroke-dasharray="3 3"/>
+    <line x1="${pad.left}" y1="${yAt(62)}" x2="${W - pad.right}" y2="${yAt(62)}" stroke="var(--fc-line)" stroke-dasharray="3 3"/>
+    <text x="${pad.left + 6}" y="${pad.top + 15}" font-size="12" fill="var(--c-lingnan)">脆弹紧致</text>
+    <text x="${W - pad.right - 6}" y="${pad.top + 15}" text-anchor="end" font-size="12" fill="var(--c-north)">筋道可拉</text>
+    <text x="${pad.left + 6}" y="${H - pad.bottom - 6}" font-size="12" fill="var(--c-jiangnan)">低水细面</text>
+    <text x="${W - pad.right - 6}" y="${H - pad.bottom - 6}" text-anchor="end" font-size="12" fill="var(--c-southwest)">松软易擀</text>
+    <text x="${pad.left - 6}" y="${pad.top + 10}" text-anchor="end" font-size="12" fill="var(--fc-ink-2)">弹</text>
+    <text x="${W - pad.right}" y="${H - 6}" text-anchor="end" font-size="12" fill="var(--fc-ink-2)">延展性 →</text>
+    <line x1="${px.toFixed(1)}" y1="${pad.top}" x2="${px.toFixed(1)}" y2="${H - pad.bottom}" stroke="var(--fc-ink-3)" stroke-width="1"/>
+    <line x1="${pad.left}" y1="${py.toFixed(1)}" x2="${W - pad.right}" y2="${py.toFixed(1)}" stroke="var(--fc-ink-3)" stroke-width="1"/>
+    <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="6" fill="var(--c-north)" stroke="var(--fc-bg)" stroke-width="2"/></svg>`;
+}
+
+function loadCityPreset(idx) {
+  const c = CITIES[idx];
+  sim.water = Math.max(34, Math.min(52, Math.round(c.water)));
+  sim.rest = Math.max(0, Math.min(90, Math.round(c.rest / 5) * 5));
+  sim.ph = Math.max(6.8, Math.min(9.2, c.ph));
+  slWater.value = String(sim.water); slRest.value = String(sim.rest); slAlkali.value = String(Math.round(sim.ph * 10));
+  $('#sim-badge').textContent = `当前配方：${c.city} · ${c.dish}`;
+  $$('.preset-list .chip').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.preset) === idx)));
+  computeRheology();
+  if (sim.paused) drawFrame(performance.now());
+}
+$$('.preset-list .chip').forEach((b) => { b.onclick = () => loadCityPreset(Number(b.dataset.preset)); });
+function onSlider() {
+  sim.water = Number(slWater.value); sim.rest = Number(slRest.value); sim.ph = Number(slAlkali.value) / 10;
+  $('#sim-badge').textContent = '当前配方：自定义实验参数';
+  $$('.preset-list .chip').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+  computeRheology();
+  if (sim.paused) drawFrame(performance.now());
+}
+slWater.oninput = slRest.oninput = slAlkali.oninput = onSlider;
+
+const motionBtn = $('#motion-btn');
+const syncMotion = () => { motionBtn.textContent = sim.paused ? '恢复力学动画' : '暂停力学动画'; motionBtn.setAttribute('aria-pressed', String(sim.paused)); };
+motionBtn.onclick = () => { sim.paused = !sim.paused; syncMotion(); if (!sim.paused) requestAnimationFrame(tick); };
+syncMotion();
+
+let cvW = 640, cvH = 340;
+function resizeCanvas() {
+  const w = Math.max(240, Math.round(cvWrap.clientWidth || 640)), h = w < 460 ? 250 : 340, dpr = Math.min(2, devicePixelRatio || 1);
+  cvW = w; cvH = h; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.height = `${h}px`;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  drawFrame(performance.now());
+}
+const pPos = (ev) => { const r = cv.getBoundingClientRect(); return { x: ev.clientX - r.left, y: ev.clientY - r.top }; };
+cv.onpointerdown = (ev) => { cv.setPointerCapture(ev.pointerId); const p = pPos(ev); sim.drag = { active: true, x: p.x, y: p.y }; if (sim.paused) drawFrame(performance.now()); };
+cv.onpointermove = (ev) => { if (!sim.drag.active) return; const p = pPos(ev); sim.drag.x = p.x; sim.drag.y = p.y; if (sim.paused) drawFrame(performance.now()); };
+cv.onpointerup = cv.onpointercancel = () => { sim.drag.active = false; };
+
+function drawFrame(now) {
+  const t = now * 0.001, wN = (sim.water - 34) / 18, rN = sim.rest / 90, aN = (sim.ph - 6.8) / 2.4, dark = isSlate();
+  const cNorth = cssVar('--c-north'), cBlue = cssVar('--c-jiangnan'), cGold = cssVar('--c-lingnan'), cLine = cssVar('--fc-line'), cInk = cssVar('--fc-ink');
+  ctx.fillStyle = dark ? (aN > 0.55 ? '#1c1d19' : '#171a1f') : (aN > 0.55 ? '#faf7ec' : '#f7f7f5');
+  ctx.fillRect(0, 0, cvW, cvH);
+  ctx.strokeStyle = cLine; ctx.lineWidth = 1; ctx.beginPath();
+  for (let x = 28; x < cvW; x += 28) { ctx.moveTo(x, 0); ctx.lineTo(x, cvH); }
+  for (let y = 28; y < cvH; y += 28) { ctx.moveTo(0, y); ctx.lineTo(cvW, y); }
+  ctx.stroke();
+
+  const stiff = 0.045 + (sim.elastic / 100) * 0.14, damp = 0.78 + rN * 0.11, amp = 2.5 + wN * 7 + (1 - aN) * 3;
+  const padX = 28, padY = 26, spanX = cvW - padX * 2, spanY = cvH - padY * 2;
+  nodes.forEach((n) => {
+    const bx = padX + n.u * spanX, by = padY + n.v * spanY;
+    let fx = (Math.sin(t * (1.2 + aN * 0.9) + n.phase) * amp - n.ox) * stiff;
+    let fy = (Math.cos(t * (1.0 + wN * 0.6) + n.phase * 1.3) * amp * 0.72 - n.oy) * stiff;
+    if (sim.drag.active) {
+      const dx = sim.drag.x - (bx + n.ox), dy = sim.drag.y - (by + n.oy), dist = Math.hypot(dx, dy), reach = 95 + sim.extend * 0.95;
+      if (dist < reach) { const pull = (1 - dist / reach) * (0.28 + sim.extend * 0.0025); fx += dx * pull; fy += dy * pull; }
+    }
+    n.vx = (n.vx + fx) * damp; n.vy = (n.vy + fy) * damp;
+    n.ox = Math.max(-54, Math.min(54, n.ox + n.vx)); n.oy = Math.max(-46, Math.min(46, n.oy + n.vy));
+    n.x = bx + n.ox; n.y = by + n.oy;
+  });
+
+  ctx.fillStyle = dark ? 'rgba(125,178,255,0.22)' : 'rgba(22,78,196,0.14)'; ctx.strokeStyle = cBlue; ctx.lineWidth = 1.2;
+  starches.forEach((s) => {
+    const sx = padX + s.u * spanX + Math.sin(t * s.sp + s.ph) * (3 + wN * 9), sy = padY + s.v * spanY + Math.cos(t * s.sp * 0.8 + s.ph) * (2.5 + wN * 6);
+    ctx.beginPath(); ctx.arc(sx, sy, s.r * (0.72 + wN * 0.45), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  });
+
+  const slack = (1 - aN * 0.6) * (4 + rN * 12);
+  ctx.strokeStyle = cNorth; ctx.lineWidth = 1.4 + (sim.elastic / 100) * 2.2; ctx.lineCap = 'round';
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const a = nodes[r * COLS + c];
+    if (c < COLS - 1) { const b = nodes[r * COLS + c + 1]; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.quadraticCurveTo((a.x + b.x) * 0.5, (a.y + b.y) * 0.5 + Math.sin(t * 2 + c + r) * slack * 0.45, b.x, b.y); ctx.stroke(); }
+    if (r < ROWS - 1) { const d = nodes[(r + 1) * COLS + c]; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.quadraticCurveTo((a.x + d.x) * 0.5 + Math.cos(t * 1.7 + c) * slack * 0.38, (a.y + d.y) * 0.5, d.x, d.y); ctx.stroke(); }
+    if (c < COLS - 1 && r < ROWS - 1 && ((r + c) % 2 === 0 || aN > 0.42)) {
+      const dg = nodes[(r + 1) * COLS + c + 1];
+      ctx.save(); ctx.strokeStyle = cGold; ctx.lineWidth = 1 + aN * 1.8; ctx.setLineDash(aN > 0.6 ? [] : [4, 4]);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(dg.x, dg.y); ctx.stroke(); ctx.restore();
+    }
+  }
+
+  const nr = 3 + aN * 2.6;
+  nodes.forEach((n) => { ctx.fillStyle = cGold; ctx.strokeStyle = cInk; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(n.x, n.y, nr, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); });
+  if (sim.drag.active) { ctx.strokeStyle = cInk; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.arc(sim.drag.x, sim.drag.y, 26, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
+}
+function tick(now) { if (!sim.paused) { drawFrame(now); requestAnimationFrame(tick); } }
+
+if (typeof ResizeObserver !== 'undefined') {
+  const ro = new ResizeObserver(() => { renderScatter(); renderQuad(); resizeCanvas(); });
+  ro.observe(scatterHost); ro.observe(cvWrap);
+}
+loadCityPreset(0); renderScatter(); resizeCanvas();
+if (!sim.paused) requestAnimationFrame(tick);
+</script>
+</body>
+</html>

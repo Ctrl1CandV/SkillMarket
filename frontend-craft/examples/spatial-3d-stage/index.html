@@ -1,0 +1,436 @@
+<!doctype html>
+<!--
+  母本 B2：3D 空间相机轨与轴向爆炸展台（Spatial 3D Stage）
+  适用题材：精密硬件、机械/建筑构造展示、立体工业品拆解（惊艳代表作档）。
+  关键纪律：默认瑞士冷白展台开屏（附工业哑黑暗室双光场切换），零霓虹外发光；全自包含 60fps 三维透视投影，
+            若目标工程允许引入 Three.js，可按同目录 brief.md 直接升格为真 PBR 金属光场。
+-->
+<html lang="zh-CN" data-skin="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='13' fill='%2311151b' stroke='%23c44a12' stroke-width='3'/><circle cx='16' cy='16' r='4' fill='%23cfa052'/></svg>">
+<title>衡刻 CALIBRE 09 · 三维空间拆解展台</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #eaedf1;
+  --panel: rgba(255, 255, 255, 0.90);
+  --top-scrim: linear-gradient(180deg, rgba(234,237,241,0.95) 0%, rgba(234,237,241,0.5) 70%, transparent 100%);
+  --ink: #11151b;
+  --ink2: #464f5c;
+  --line: rgba(17, 21, 27, 0.14);
+  --line-strong: rgba(17, 21, 27, 0.28);
+  --accent: #b3420e;
+  --accent-ink: #ffffff;
+  --font-sans: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei UI", sans-serif;
+  --font-mono: "JetBrains Mono", "Sarasa Term SC", ui-monospace, monospace;
+}
+html[data-skin="dark"] {
+  --bg: #0b0c0e;
+  --panel: rgba(16, 18, 22, 0.86);
+  --top-scrim: linear-gradient(180deg, rgba(11,12,14,0.92) 0%, rgba(11,12,14,0.45) 70%, transparent 100%);
+  --ink: #f3f1eb;
+  --ink2: #a9a79f;
+  --line: rgba(243, 241, 235, 0.14);
+  --line-strong: rgba(243, 241, 235, 0.28);
+  --accent: #f0763a;
+  --accent-ink: #120b07;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg); color: var(--ink); font: 400 0.9375rem/1.55 var(--font-sans); transition: background 0.35s ease, color 0.3s ease; }
+h1, p { margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+#stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
+#stage:active { cursor: grabbing; }
+.top-scrim { position: fixed; left: 0; right: 0; top: 0; height: 5.5rem; z-index: 6; pointer-events: none; background: var(--top-scrim); }
+
+/* 4-corner Architectural HUD: 70%+ center open for 3D subject */
+.hud {
+  position: fixed; inset: 0; z-index: 10; pointer-events: none;
+  padding: clamp(0.85rem, 2vw, 1.5rem);
+  display: grid;
+  grid-template-columns: minmax(17.5rem, 26rem) 1fr minmax(16rem, 20.5rem);
+  grid-template-rows: auto 1fr auto;
+  gap: 1rem;
+}
+.hud > * { pointer-events: auto; }
+
+.topbar {
+  grid-column: 1 / -1;
+  display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;
+  padding-bottom: 0.65rem; border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: baseline; gap: 0.75rem; flex-wrap: wrap; }
+.brand strong { font-size: 1rem; letter-spacing: 0.06em; font-weight: 700; }
+.brand span { font-size: 0.8125rem; color: var(--ink2); font-family: var(--font-mono); }
+
+.nav-ch { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+.ch-btn {
+  border: 1px solid transparent; background: transparent; color: var(--ink2);
+  padding: 0.55rem 0.85rem; min-height: 2.75rem; min-width: 2.75rem; font-size: 0.8125rem; border-radius: 3px;
+}
+.ch-btn:hover { color: var(--ink); border-color: var(--line); }
+.ch-btn.active { color: var(--ink); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); font-weight: 600; }
+
+.skin-btn {
+  border: 1px solid var(--line-strong); background: var(--panel);
+  padding: 0.55rem 0.95rem; min-height: 2.75rem; font-size: 0.8125rem; border-radius: 3px;
+}
+
+.copy {
+  grid-column: 1 / 2; grid-row: 2 / 3; align-self: end;
+  padding: 1.15rem 1.3rem; background: var(--panel); backdrop-filter: blur(12px);
+  border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 3px;
+}
+.copy .idx { font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 600; color: var(--accent); margin-bottom: 0.35rem; }
+.copy h1 { font-size: clamp(1.5rem, 2.2vw, 1.875rem); line-height: 1.2; letter-spacing: -0.02em; font-weight: 700; margin-bottom: 0.5rem; }
+.copy p { font-size: 0.875rem; color: var(--ink2); line-height: 1.6; }
+
+.bench {
+  grid-column: 3 / 4; grid-row: 2 / 3; align-self: end;
+  padding: 1rem 1.15rem; background: var(--panel); backdrop-filter: blur(12px);
+  border: 1px solid var(--line); border-radius: 3px;
+  display: grid; gap: 0.75rem;
+}
+.specs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; padding-bottom: 0.65rem; border-bottom: 1px solid var(--line); }
+.spec small { display: block; font-size: 0.8125rem; color: var(--ink2); }
+.spec strong { font-size: 0.9375rem; font-weight: 600; }
+.ctrl { display: grid; gap: 0.2rem; }
+.ctrl-row { display: flex; justify-content: space-between; font-size: 0.8125rem; color: var(--ink2); }
+.ctrl-row strong { color: var(--ink); font-weight: 600; }
+.ctrl input { width: 100%; min-height: 2.5rem; accent-color: var(--accent); margin: 0; }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.act-btn {
+  border: 1px solid var(--line-strong); background: transparent; padding: 0.55rem 0.65rem;
+  min-height: 2.75rem; font-size: 0.8125rem; border-radius: 3px;
+}
+.act-btn.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+
+.foot {
+  grid-column: 1 / -1; grid-row: 3 / 4;
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
+  padding-top: 0.55rem; border-top: 1px solid var(--line); font-size: 0.8125rem; color: var(--ink2);
+}
+.dots { display: flex; gap: 0.5rem; align-items: center; }
+.dot { min-width: 2.5rem; min-height: 2.5rem; border: 0; background: transparent; padding: 0; display: grid; place-items: center; }
+.dot i { display: block; width: 1.75rem; height: 3px; background: var(--line-strong); transition: background 0.25s, width 0.25s; }
+.dot.active i { background: var(--accent); width: 2.5rem; }
+
+@media (max-width: 920px) {
+  html, body { overflow: auto; }
+  .hud { position: relative; min-height: 100vh; grid-template-columns: 1fr; grid-template-rows: auto minmax(18rem, 42vh) auto auto; }
+  .copy { grid-column: 1; grid-row: 3; }
+  .bench { grid-column: 1; grid-row: 4; }
+  .foot { display: none; }
+}
+@media (forced-colors: active) { .copy, .bench, .ch-btn, .skin-btn, .act-btn { border: 1px solid CanvasText; } }
+</style>
+</head>
+<body>
+<canvas id="stage" aria-label="机械机芯三维空间交互画布"></canvas>
+<div class="top-scrim"></div>
+
+<div class="hud">
+  <header class="topbar">
+    <div class="brand">
+      <strong>衡刻 CALIBRE 09</strong>
+      <span>双光场三维相机轨 · 轴向爆炸 · 微距检视</span>
+    </div>
+    <nav class="nav-ch" aria-label="相机轨章节">
+      <button type="button" class="ch-btn active" data-ch="0">01 全景总装</button>
+      <button type="button" class="ch-btn" data-ch="1">02 轴向爆炸</button>
+      <button type="button" class="ch-btn" data-ch="2">03 游丝微距</button>
+      <button type="button" class="ch-btn" data-ch="3">04 自由拆解</button>
+    </nav>
+    <button type="button" class="skin-btn" id="skin-btn">切暗室工业黑</button>
+  </header>
+
+  <section class="copy" aria-live="polite">
+    <div class="idx" id="ch-idx">镜头 01 / 04 · 空间总览</div>
+    <h1 id="ch-title">镂空双拱，齿比同轴</h1>
+    <p id="ch-desc">全幅三维透视展台呈现四组真实啮合齿比轮系、镂空夹桥与红宝石套筒。滚动滚轮或点击顶部章节，镜头沿空间轨道平滑切换至爆炸拆解与游丝微距。</p>
+  </section>
+
+  <aside class="bench" aria-label="机芯交互控制">
+    <div class="specs">
+      <div class="spec"><small>摆轮振频</small><strong class="num" id="vph">28,800 vph</strong></div>
+      <div class="spec"><small>传动总比</small><strong class="num">1 : 4.50</strong></div>
+      <div class="spec"><small>轴承规格</small><strong class="num">6 枚红宝石</strong></div>
+      <div class="spec"><small>节拍倍率</small><strong class="num" id="rpm">1.00×</strong></div>
+    </div>
+    <label class="ctrl">
+      <span class="ctrl-row"><span>轴向爆炸拆解</span><strong class="num" id="exp-val">0%</strong></span>
+      <input type="range" id="exp-sl" min="0" max="100" value="0">
+    </label>
+    <label class="ctrl">
+      <span class="ctrl-row"><span>擒纵节拍倍率</span><strong class="num" id="spd-val">1.0×</strong></span>
+      <input type="range" id="spd-sl" min="0" max="200" value="100">
+    </label>
+    <div class="actions">
+      <button type="button" class="act-btn" id="wire-btn">线框透视</button>
+      <button type="button" class="act-btn" id="reset-btn">复位视角</button>
+    </div>
+  </aside>
+
+  <footer class="foot">
+    <span>滚轮切换镜头 · 拖拽 360° 旋转视角 · 方向键 ↑↓ 步进</span>
+    <div class="dots">
+      <button type="button" class="dot active" data-ch="0" aria-label="第1镜"><i></i></button>
+      <button type="button" class="dot" data-ch="1" aria-label="第2镜"><i></i></button>
+      <button type="button" class="dot" data-ch="2" aria-label="第3镜"><i></i></button>
+      <button type="button" class="dot" data-ch="3" aria-label="第4镜"><i></i></button>
+    </div>
+  </footer>
+</div>
+
+<script>
+// 自包含零外链 60fps 三维相机轨透视引擎（支持 Claude Desktop / Pi 离线直出；Three.js PBR 升格代码见 brief.md）
+const cv = document.getElementById('stage'), ctx = cv.getContext('2d');
+const CHAPTERS = [
+  { idx:'镜头 01 / 04 · 空间总览', title:'镂空双拱，齿比同轴', desc:'全幅三维透视展台呈现四组真实啮合齿比轮系、镂空夹桥与红宝石套筒。滚动滚轮或点击顶部章节，镜头沿空间轨道平滑切换至爆炸拆解与游丝微距。', yaw:0.42, pitch:0.78, zoom:1.05, panX:0, panY:0, explode:0 },
+  { idx:'镜头 02 / 04 · 轴向爆炸拆解', title:'五层架构，凌空同轴', desc:'镜头压低至斜侧展陈角，主夹板、啮合传动轮系、擒纵摆轮、镂空双拱夹桥与蓝钢秒针沿垂直钢轴清晰悬浮展开。', yaw:0.86, pitch:0.36, zoom:0.96, panX:0, panY:18, explode:1.0 },
+  { idx:'镜头 03 / 04 · 擒纵与游丝微距', title:'每小时 28,800 次呼吸', desc:'推轨近距俯瞰擒纵核心：玫瑰金摆轮往复摆动，蓝钢阿基米德游丝同步收放，将发条扭矩切分为恒定节拍。', yaw:-0.32, pitch:0.94, zoom:1.68, panX:-58, panY:-42, explode:0.22 },
+  { idx:'镜头 04 / 04 · 自由拆解检测台', title:'任意旋转，实时调速', desc:'在画布空白处拖拽即可 360° 审视多层齿轮咬合与对齐轴线，右侧滑块可独立微调爆炸间距、擒纵倍速与线框透视。', yaw:-0.68, pitch:0.55, zoom:1.08, panX:0, panY:6, explode:0.52 }
+];
+
+let curCh = 0, targetExp = 0, curExp = 0, speedMul = 1.0, wire = false;
+let yaw = CHAPTERS[0].yaw, pitch = CHAPTERS[0].pitch, zoom = CHAPTERS[0].zoom, panX = 0, panY = 0;
+let dragYaw = 0, dragPitch = 0, tDragYaw = 0, tDragPitch = 0, wheelLock = 0;
+
+const expSl = document.getElementById('exp-sl'), spdSl = document.getElementById('spd-sl');
+function setChapter(n) {
+  curCh = (n + CHAPTERS.length) % CHAPTERS.length;
+  const c = CHAPTERS[curCh];
+  targetExp = c.explode; tDragYaw = 0; tDragPitch = 0;
+  expSl.value = Math.round(c.explode * 100);
+  document.getElementById('exp-val').textContent = `${Math.round(c.explode * 100)}%`;
+  document.getElementById('ch-idx').textContent = c.idx;
+  document.getElementById('ch-title').textContent = c.title;
+  document.getElementById('ch-desc').textContent = c.desc;
+  document.querySelectorAll('.ch-btn, .dot').forEach(el => el.classList.toggle('active', Number(el.dataset.ch) === curCh));
+}
+document.querySelectorAll('.ch-btn, .dot').forEach(b => b.onclick = () => setChapter(Number(b.dataset.ch)));
+expSl.oninput = e => { targetExp = Number(e.target.value) / 100; document.getElementById('exp-val').textContent = `${e.target.value}%`; };
+spdSl.oninput = e => {
+  speedMul = Number(e.target.value) / 100;
+  document.getElementById('spd-val').textContent = `${speedMul.toFixed(1)}×`;
+  document.getElementById('rpm').textContent = `${speedMul.toFixed(2)}×`;
+  document.getElementById('vph').textContent = `${Math.round(28800 * speedMul).toLocaleString()} vph`;
+};
+document.getElementById('wire-btn').onclick = e => { wire = !wire; e.target.classList.toggle('on', wire); };
+document.getElementById('reset-btn').onclick = () => { tDragYaw = 0; tDragPitch = 0; setChapter(curCh); };
+document.getElementById('skin-btn').onclick = e => {
+  const next = document.documentElement.dataset.skin === 'light' ? 'dark' : 'light';
+  document.documentElement.dataset.skin = next;
+  e.target.textContent = next === 'light' ? '切暗室工业黑' : '切冷白展台';
+};
+
+let dragging = false, lx = 0, ly = 0;
+cv.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; ly = e.clientY; });
+window.addEventListener('pointerup', () => dragging = false);
+window.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  tDragYaw += (e.clientX - lx) * 0.008;
+  tDragPitch = Math.max(-0.55, Math.min(0.65, tDragPitch + (e.clientY - ly) * 0.006));
+  lx = e.clientX; ly = e.clientY;
+});
+window.addEventListener('wheel', e => {
+  const now = Date.now();
+  if (now - wheelLock < 620 || Math.abs(e.deltaY) < 18) return;
+  wheelLock = now; setChapter(curCh + (e.deltaY > 0 ? 1 : -1));
+}, { passive: true });
+window.addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowRight') setChapter(curCh + 1);
+  if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') setChapter(curCh - 1);
+});
+
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.round(window.innerWidth * dpr);
+  cv.height = Math.round(window.innerHeight * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', resize); resize();
+
+// 3D 透视投影函数（右手坐标系：x 右, y 上, z 前）
+function proj(x, y, z, W, H, sc) {
+  const cy = Math.cos(yaw + dragYaw), sy = Math.sin(yaw + dragYaw);
+  const cp = Math.cos(pitch + dragPitch), sp = Math.sin(pitch + dragPitch);
+  const rx = x * cy - z * sy;
+  const rz1 = x * sy + z * cy;
+  const ry = y * cp - rz1 * sp;
+  const rz = y * sp + rz1 * cp;
+  const dist = 12.5;
+  const persp = dist / Math.max(2.5, dist - rz);
+  return { x: W * 0.5 + panX + rx * sc * persp, y: H * 0.49 + panY - ry * sc * persp, z: rz, s: persp };
+}
+
+function drawExtrudedDisc(cx, cy, cz, r, h, fillTop, fillSide, strokeCol, W, H, sc, segs = 48) {
+  const topPts = [], botPts = [];
+  for (let i = 0; i < segs; i++) {
+    const a = (i / segs) * Math.PI * 2;
+    topPts.push(proj(cx + Math.cos(a) * r, cy + h, cz + Math.sin(a) * r, W, H, sc));
+    botPts.push(proj(cx + Math.cos(a) * r, cy, cz + Math.sin(a) * r, W, H, sc));
+  }
+  ctx.beginPath();
+  botPts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+  ctx.closePath();
+  if (!wire) { ctx.fillStyle = fillSide; ctx.fill(); }
+  ctx.strokeStyle = strokeCol; ctx.lineWidth = 1; ctx.stroke();
+
+  ctx.beginPath();
+  topPts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+  ctx.closePath();
+  if (!wire) { ctx.fillStyle = fillTop; ctx.fill(); }
+  ctx.strokeStyle = strokeCol; ctx.lineWidth = 1.1; ctx.stroke();
+}
+
+function drawGear3D(cx, cy, cz, teeth, r, rot, fillTop, fillSide, strokeCol, W, H, sc) {
+  const mod = (2 * r) / teeth, rOut = r + mod * 0.78, rIn = r - mod * 0.88;
+  const ptsT = [], ptsB = [];
+  const step = (Math.PI * 2) / teeth;
+  for (let i = 0; i < teeth; i++) {
+    const a0 = rot + i * step, a1 = a0 + step * 0.24, a2 = a0 + step * 0.54, a3 = a0 + step * 0.78;
+    [[a0, rIn], [a1, rOut], [a2, rOut], [a3, rIn]].forEach(([a, rad]) => {
+      ptsT.push(proj(cx + Math.cos(a) * rad, cy + 0.16, cz + Math.sin(a) * rad, W, H, sc));
+      ptsB.push(proj(cx + Math.cos(a) * rad, cy, cz + Math.sin(a) * rad, W, H, sc));
+    });
+  }
+  // 侧面厚度影
+  ctx.beginPath();
+  ptsB.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+  ctx.closePath();
+  if (!wire) { ctx.fillStyle = fillSide; ctx.fill(); }
+  // 顶面齿轮
+  ctx.beginPath();
+  ptsT.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+  ctx.closePath();
+  if (!wire) { ctx.fillStyle = fillTop; ctx.fill(); }
+  ctx.strokeStyle = strokeCol; ctx.lineWidth = 1; ctx.stroke();
+
+  // 中心红宝石套筒
+  drawExtrudedDisc(cx, cy + 0.16, cz, r * 0.22, 0.08, '#c89b52', '#8f692a', strokeCol, W, H, sc, 24);
+  drawExtrudedDisc(cx, cy + 0.24, cz, r * 0.13, 0.05, '#a6143b', '#6d0924', strokeCol, W, H, sc, 20);
+}
+
+let tClock = 0, lastT = performance.now();
+function render(now) {
+  requestAnimationFrame(render);
+  const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  tClock += dt * speedMul;
+
+  const ch = CHAPTERS[curCh];
+  curExp += (targetExp - curExp) * 0.09;
+  yaw += (ch.yaw - yaw) * 0.08;
+  pitch += (ch.pitch - pitch) * 0.08;
+  zoom += (ch.zoom - zoom) * 0.08;
+  panX += (ch.panX - panX) * 0.08;
+  panY += (ch.panY - panY) * 0.08;
+  dragYaw += (tDragYaw - dragYaw) * 0.12;
+  dragPitch += (tDragPitch - dragPitch) * 0.12;
+
+  const W = window.innerWidth, H = window.innerHeight;
+  const dark = document.documentElement.dataset.skin === 'dark';
+  const sc = Math.min(W, H) * 0.082 * zoom;
+
+  ctx.clearRect(0, 0, W, H);
+  // 极简同心标尺底盘线
+  ctx.strokeStyle = dark ? 'rgba(243,241,235,0.08)' : 'rgba(17,21,27,0.09)';
+  ctx.lineWidth = 1;
+  [3.9, 5.2].forEach(rad => {
+    ctx.beginPath();
+    for (let i = 0; i <= 72; i++) {
+      const a = (i / 72) * Math.PI * 2;
+      const p = proj(Math.cos(a) * rad, -0.55 - 0.25 * curExp, Math.sin(a) * rad, W, H, sc);
+      i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y);
+    }
+    ctx.stroke();
+  });
+
+  const yBase = -0.35 - 0.35 * curExp;
+  const yTrain = 0.05 + 0.45 * curExp;
+  const yEsc = 0.45 + 1.15 * curExp;
+  const yBridge = 0.78 + 1.85 * curExp;
+  const yHand = 1.05 + 2.38 * curExp;
+
+  const stroke = dark ? 'rgba(255,255,255,0.24)' : 'rgba(17,21,27,0.28)';
+
+  // Layer 0: 钛合金基板与60刻度环
+  drawExtrudedDisc(0, yBase, 0, 3.45, 0.22, dark ? '#1f232a' : '#cfd5de', dark ? '#13161b' : '#9aa4b2', stroke, W, H, sc, 64);
+  for (let i = 0; i < 60; i++) {
+    const a = (i / 60) * Math.PI * 2, maj = i % 5 === 0;
+    const p1 = proj(Math.cos(a) * (maj ? 3.02 : 3.16), yBase + 0.23, Math.sin(a) * (maj ? 3.02 : 3.16), W, H, sc);
+    const p2 = proj(Math.cos(a) * 3.35, yBase + 0.23, Math.sin(a) * 3.35, W, H, sc);
+    ctx.strokeStyle = maj ? '#c89b52' : (dark ? 'rgba(255,255,255,0.35)' : 'rgba(17,21,27,0.35)');
+    ctx.lineWidth = maj ? 2 : 1;
+    ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+  }
+
+  // 爆炸垂直钢轴对齐线
+  const gPos = [[-1.12, 0.35], [0.76, -0.45], [0.35, -1.78], [1.15, 1.25]];
+  if (curExp > 0.06) {
+    ctx.strokeStyle = dark ? 'rgba(208,218,232,0.45)' : 'rgba(30,41,59,0.35)';
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([4, 4]);
+    gPos.forEach(([gx, gz]) => {
+      const b = proj(gx, yBase + 0.22, gz, W, H, sc);
+      const t = proj(gx, yBridge + 0.28, gz, W, H, sc);
+      ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(t.x, t.y); ctx.stroke();
+    });
+    ctx.setLineDash([]);
+  }
+
+  // Layer 1: 精确啮合轮系
+  const w1 = tClock * 0.45;
+  drawGear3D(-1.12, yTrain, 0.35, 28, 1.55, w1, '#d3a85b', '#8f6927', stroke, W, H, sc);
+  drawGear3D(0.76, yTrain, -0.45, 18, 0.98, -w1 * (28 / 18) + 0.12, '#aeb8c6', '#677180', stroke, W, H, sc);
+  drawGear3D(0.35, yTrain, -1.78, 14, 0.78, w1 * (28 / 14), '#ce8b6b', '#854c33', stroke, W, H, sc);
+
+  // Layer 2: 摆轮与蓝钢阿基米德游丝
+  const osc = Math.sin(tClock * 7.2);
+  const bx = 1.15, bz = 1.25;
+  drawExtrudedDisc(bx, yEsc, bz, 0.96, 0.08, 'rgba(206,139,107,0.22)', '#8b4e33', '#ce8b6b', W, H, sc, 48);
+  // 摆轮三辐
+  for (let k = 0; k < 3; k++) {
+    const a = osc * 1.15 + (k * Math.PI * 2) / 3;
+    const p1 = proj(bx, yEsc + 0.05, bz, W, H, sc);
+    const p2 = proj(bx + Math.cos(a) * 0.92, yEsc + 0.05, bz + Math.sin(a) * 0.92, W, H, sc);
+    ctx.strokeStyle = '#ce8b6b'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+  }
+  // 阿基米德游丝
+  ctx.strokeStyle = '#1b55ad'; ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  for (let i = 0; i <= 140; i++) {
+    const u = i / 140, ang = u * 5 * Math.PI * 2, rad = (0.14 + u * 0.52) * (1 + osc * 0.07);
+    const p = proj(bx + Math.cos(ang) * rad, yEsc + 0.14, bz + Math.sin(ang) * rad, W, H, sc);
+    i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y);
+  }
+  ctx.stroke();
+
+  // Layer 3: 镂空双拱日内瓦夹桥
+  const bridgePts = [[-2.65, 0.85], [2.45, -1.05], [2.25, -1.45], [-2.85, 0.45]].map(([x, z]) => proj(x, yBridge, z, W, H, sc));
+  ctx.beginPath();
+  bridgePts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+  ctx.closePath();
+  if (!wire) { ctx.fillStyle = dark ? '#bcc4d0' : '#dde3ec'; ctx.fill(); }
+  ctx.strokeStyle = stroke; ctx.lineWidth = 1.2; ctx.stroke();
+  drawExtrudedDisc(-1.12, yBridge + 0.02, 0.35, 0.19, 0.06, '#a6143b', '#6d0924', '#c89b52', W, H, sc, 20);
+  drawExtrudedDisc(0.76, yBridge + 0.02, -0.45, 0.19, 0.06, '#a6143b', '#6d0924', '#c89b52', W, H, sc, 20);
+
+  // Layer 4: 蓝钢剑形秒针
+  const ha = -w1 * (28 / 18);
+  const h0 = proj(0.76 - Math.cos(ha) * 0.48, yHand, -0.45 - Math.sin(ha) * 0.48, W, H, sc);
+  const h1 = proj(0.76 + Math.cos(ha) * 2.15, yHand, -0.45 + Math.sin(ha) * 2.15, W, H, sc);
+  ctx.strokeStyle = '#1b55ad'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(h0.x, h0.y); ctx.lineTo(h1.x, h1.y); ctx.stroke();
+  ctx.lineCap = 'butt';
+}
+requestAnimationFrame(render);
+</script>
+</body>
+</html>

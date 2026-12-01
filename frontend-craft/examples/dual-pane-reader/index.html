@@ -1,0 +1,249 @@
+<!doctype html>
+<!--
+  母本 C2：暖石双栏精读与溯源批注工作台（Dual-Pane Reader）
+  适用题材：论文精读、长文深度审阅、政策/合同条款对照与研究笔记。
+  核心破局：坚决砍掉三栏杂乱（左目录+中正文+右工具挤成窄条），只留舒适正文版心 × sticky 同步批注双栏。
+  改装说明见同目录 brief.md。
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23235390'/><rect x='8' y='9' width='16' height='3' fill='%23fcfbf7'/><rect x='8' y='15' width='12' height='3' fill='%23fcfbf7'/></svg>">
+<title>研笺 · 建筑声学论文双栏精读与批注台</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f4f2ec; --sheet: #fcfbf7; --sub: #eae6dc;
+  --ink: #1c1d1a; --ink2: #4f5149; --line: rgba(28, 29, 26, 0.11); --line2: rgba(28, 29, 26, 0.22);
+  --blue: #1e4d8c; --blue-soft: #e6effa;
+  --ochre: #8c4f12; --ochre-soft: #faeedc;
+  --font-serif: "Newsreader", "Noto Serif SC", "Songti SC", serif;
+  --font-sans: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei UI", sans-serif;
+  --font-mono: "JetBrains Mono", "Sarasa Term SC", ui-monospace, monospace;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1rem/1.75 var(--font-sans); }
+h1, h2, h3, p { margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  background: rgba(244, 242, 236, 0.94); backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+  padding: 0.7rem clamp(1rem, 2.5vw, 2rem);
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
+}
+.brand { display: flex; align-items: baseline; gap: 0.75rem; flex-wrap: wrap; }
+.brand strong { font-family: var(--font-serif); font-size: 1.125rem; }
+.brand span { font-size: 0.875rem; color: var(--ink2); }
+.top-tools { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.zed-btn {
+  padding: 0.45rem 0.95rem; min-height: 2.5rem; border-radius: 0.4rem;
+  border: 1px solid var(--line2); background: var(--sheet); color: var(--ink); font-size: 0.875rem;
+  box-shadow: inset 0 -2px 0 rgba(28, 29, 26, 0.08);
+}
+.zed-btn.active { background: var(--blue); border-color: var(--blue); color: #ffffff; font-weight: 600; }
+
+.bench {
+  max-width: 76rem; margin: 0 auto;
+  padding: clamp(1.25rem, 2.5vw, 2.25rem) clamp(1rem, 2.5vw, 2rem) 5rem;
+  display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(19rem, 0.78fr); gap: 2rem; align-items: start;
+}
+
+.paper {
+  background: var(--sheet); border: 1px solid var(--line); border-radius: 0.75rem;
+  padding: clamp(1.5rem, 4.2vw, 3.25rem);
+  box-shadow: 0 1px 2px rgba(28,29,26,0.03), 0 14px 36px -22px rgba(28,29,26,0.10);
+}
+.paper-tag { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--blue); margin-bottom: 0.65rem; display: block; }
+.paper h1 { font-family: var(--font-serif); font-weight: 400; font-size: clamp(1.75rem, 2.8vw, 2.25rem); line-height: 1.3; letter-spacing: -0.015em; }
+.meta {
+  margin: 0.85rem 0 1.75rem; padding-bottom: 1.1rem; border-bottom: 1px solid var(--line);
+  font-size: 0.875rem; color: var(--ink2); display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem;
+}
+.prose h2 { font-family: var(--font-serif); font-size: 1.25rem; font-weight: 600; margin: 2rem 0 0.85rem; }
+.prose p { font-family: var(--font-serif); font-size: 1.0625rem; line-height: 1.92; margin-bottom: 1.15rem; color: #242621; }
+.hl {
+  background: var(--blue-soft); border-bottom: 1.5px solid var(--blue);
+  padding: 0.05rem 0.2rem; border-radius: 3px; cursor: pointer; transition: outline-color 0.2s, background 0.2s;
+}
+.hl.warn { background: var(--ochre-soft); border-bottom-color: var(--ochre); }
+.hl.active { outline: 2px solid var(--blue); outline-offset: 1px; }
+.hl.warn.active { outline-color: var(--ochre); }
+.hl.muted { background: transparent; border-bottom-color: transparent; outline: none; }
+
+.formula-box {
+  margin: 1.5rem 0; padding: 1.1rem 1.35rem; background: var(--bg);
+  border: 1px solid var(--line); border-left: 3px solid var(--blue); border-radius: 0.45rem;
+  font-family: var(--font-mono); font-size: 0.875rem; color: var(--ink);
+}
+
+.margin { position: sticky; top: 4.75rem; display: grid; gap: 0.85rem; }
+.margin-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;
+  padding-bottom: 0.5rem; border-bottom: 1px solid var(--line);
+}
+.margin-head strong { font-size: 0.9375rem; }
+.filter-row { display: flex; gap: 0.35rem; }
+.ftab {
+  border: 1px solid var(--line); background: var(--sheet); color: var(--ink2);
+  padding: 0.35rem 0.75rem; min-height: 2.5rem; border-radius: 0.4rem; font-size: 0.8125rem;
+}
+.ftab.on { background: var(--ink); color: var(--sheet); border-color: var(--ink); font-weight: 600; }
+
+.note {
+  background: var(--sheet); border: 1px solid var(--line); border-radius: 0.65rem;
+  padding: 1rem 1.1rem; text-align: left; width: 100%;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.note.active { border-color: var(--blue); box-shadow: 0 10px 24px -14px rgba(30,77,140,0.28); }
+.note.warn.active { border-color: var(--ochre); box-shadow: 0 10px 24px -14px rgba(140,79,18,0.28); }
+.note-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.35rem; }
+.note-id { font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 600; color: var(--blue); }
+.note.warn .note-id { color: var(--ochre); }
+.note-page { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--ink2); }
+.note p { font-size: 0.875rem; line-height: 1.65; color: var(--ink); }
+
+dialog { border: 1px solid var(--line2); border-radius: 0.75rem; padding: 1.5rem; width: min(28rem, 92vw); background: var(--sheet); color: var(--ink); }
+dialog::backdrop { background: rgba(28,29,26,0.52); }
+.field { display: grid; gap: 0.35rem; margin: 0.75rem 0; font-size: 0.875rem; }
+.field textarea, .field select { padding: 0.6rem; border: 1px solid var(--line2); border-radius: 0.4rem; background: var(--bg); color: var(--ink); font: inherit; min-height: 2.5rem; }
+
+@media (max-width: 920px) { .bench { grid-template-columns: 1fr; } .margin { position: static; } }
+@media (forced-colors: active) { .paper, .note.active { border: 2px solid CanvasText; } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <strong>研笺 · 双栏精读工作台</strong>
+    <span>建筑声学文献核对 · 原文与批注双向定位</span>
+  </div>
+  <div class="top-tools">
+    <button type="button" class="zed-btn" id="toggle-hl">隐藏正文高亮</button>
+    <button type="button" class="zed-btn active" id="add-note-btn">新增页边批注</button>
+  </div>
+</header>
+
+<main class="bench">
+  <article class="paper">
+    <span class="paper-tag">文献编号 ACO-2026-04 · 第 14–18 页节选</span>
+    <h1>木格栅微穿孔扩散体在中小体量音乐厅中的低频混响控制</h1>
+    <div class="meta">
+      <span>作者：林疏桐、程敬之</span>
+      <span>期刊：建筑物理学报 · 2026 年第 3 期</span>
+      <span class="num">实测样厅：480 座 · 体积 4,620 m³</span>
+    </div>
+    <div class="prose">
+      <h2>1. 为什么中小厅堂更容易出现低频轰鸣</h2>
+      <p>当厅堂容积小于 5,000 立方米且侧墙呈刚性平行排布时，125Hz 至 250Hz 频段的简正驻波会在观众席后排形成明显的声能堆积。传统做法通常依赖加厚岩棉吸声层，但<span class="hl active" data-n="n1">过度吸声会同步拉低中高频早期反射声能，导致弦乐器听感发干、缺乏空间包裹度 [N1]</span>。</p>
+      <p>因此，近年来声学设计转向“局部微穿孔共振吸收 + 二次剩余序列扩散”的复合墙面构造：在不牺牲 1kHz 以上亮度的前提下，精准削平低频共振峰。</p>
+
+      <div class="formula-box">
+        T60 = 0.161 × V / (S · ᾱ) &nbsp;|&nbsp; 目标低频比 TR(125Hz) / TR(500Hz) ∈ [1.05, 1.18]
+      </div>
+
+      <h2>2. 实测对比与空腔深度的敏感性</h2>
+      <p>在 1:10 缩尺模型与现场脉冲响应复测中，我们将穿孔率固定在 1.8%，仅把背后空气腔从 60mm 调整至 110mm。结果显示，<span class="hl" data-n="n2">125Hz 混响时间由 2.38 秒回落至 1.84 秒，同时 1kHz 清晰度指数 C80 维持在 +1.2 dB 的理想区间 [N2]</span>。</p>
+      <p>需要特别提醒工程落地团队的是，<span class="hl warn" data-n="n3">若现场木工在格栅接缝处未做密封弹性垫条，背腔漏气会使低频吸声峰向高频漂移 40Hz 以上 [N3]</span>，直接削弱 125Hz 目标频段的抑制效果。</p>
+
+      <h2>3. 施工容差与材料含水率边界</h2>
+      <p>实木杉木板在南方梅雨季的含水率波动可达 4%–6%。<span class="hl warn" data-n="n4">论文中 1:10 缩尺实验未计入长期湿度引起的微孔胀缩误差，实建项目需预留 0.15mm 孔径工艺冗余 [N4]</span>，并在竣工后进行空场与满场双工况校准。</p>
+    </div>
+  </article>
+
+  <aside class="margin" aria-label="同步批注栏">
+    <div class="margin-head">
+      <strong id="note-count">同步批注（4 条）</strong>
+      <div class="filter-row" role="group" aria-label="批注类型筛选">
+        <button type="button" class="ftab on" data-f="all">全部</button>
+        <button type="button" class="ftab" data-f="insight">启发</button>
+        <button type="button" class="ftab" data-f="warn">风险</button>
+      </div>
+    </div>
+    <div id="note-list" style="display:grid;gap:0.75rem"></div>
+  </aside>
+</main>
+
+<dialog id="note-dlg" aria-labelledby="nd-h">
+  <h3 id="nd-h" style="font-family:var(--font-serif);font-size:1.25rem;margin-bottom:0.5rem">新增页边批注</h3>
+  <form id="note-form">
+    <label class="field"><span>批注分类</span>
+      <select id="nf-type"><option value="insight">核心启发</option><option value="warn">复现 / 工程风险</option></select>
+    </label>
+    <label class="field"><span>批注内容</span>
+      <textarea id="nf-body" rows="3" required placeholder="写下判断依据、待复核参数或实验疑问…"></textarea>
+    </label>
+    <div style="display:flex;justify-content:flex-end;gap:0.5rem;margin-top:1rem">
+      <button type="button" class="zed-btn" id="nd-close" autofocus>取消</button>
+      <button type="submit" class="zed-btn active">保存批注</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+const NOTES = [
+  { id: 'n1', code: 'N1', type: 'insight', page: 'P.14', text: '精准指出传统吸声墙的副作用：低频降下来了，中高频包裹感也被抽干。可作为开题文献综述的核心切入点。' },
+  { id: 'n2', code: 'N2', type: 'insight', page: 'P.16', text: '110mm 背腔把 125Hz 混响压到 1.84s 且保住 C80=+1.2dB，这组实测基准可以直接放进我们的对照基线表。' },
+  { id: 'n3', code: 'N3', type: 'warn', page: 'P.16', text: '复现风险：背腔接缝漏气会让共振峰偏移 40Hz+，样件装配时必须在龙骨背面补全 EPDM 密封条。' },
+  { id: 'n4', code: 'N4', type: 'warn', page: 'P.18', text: '局限性提醒：缩尺实验在恒湿舱完成，真实场馆季节湿度波动可能导致微孔胀缩，需要补做高湿工况灵敏度分析。' }
+];
+let activeId = 'n1', filter = 'all', showHl = true;
+
+function renderNotes() {
+  const list = document.getElementById('note-list');
+  const shown = NOTES.filter(n => filter === 'all' || n.type === filter);
+  document.getElementById('note-count').textContent = `同步批注（${shown.length} 条）`;
+  list.innerHTML = shown.map(n => `
+    <button type="button" class="note ${n.type === 'warn' ? 'warn' : ''} ${n.id === activeId ? 'active' : ''}" data-n="${n.id}">
+      <div class="note-top">
+        <span class="note-id">${n.code} · ${n.type === 'warn' ? '工程风险' : '核心启发'}</span>
+        <span class="note-page">${n.page}</span>
+      </div>
+      <p>${n.text}</p>
+    </button>`).join('');
+  list.querySelectorAll('.note').forEach(b => b.onclick = () => focusNote(b.dataset.n, true));
+}
+
+function focusNote(id, scrollPaper = false) {
+  activeId = id;
+  document.querySelectorAll('.hl').forEach(el => {
+    const hit = el.dataset.n === id;
+    el.classList.toggle('active', hit);
+    if (hit && scrollPaper) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+  renderNotes();
+}
+
+document.querySelectorAll('.hl').forEach(el => el.onclick = () => focusNote(el.dataset.n, false));
+document.querySelectorAll('.ftab').forEach(b => b.onclick = () => {
+  filter = b.dataset.f;
+  document.querySelectorAll('.ftab').forEach(x => x.classList.toggle('on', x === b));
+  renderNotes();
+});
+document.getElementById('toggle-hl').onclick = e => {
+  showHl = !showHl;
+  document.querySelectorAll('.hl').forEach(el => el.classList.toggle('muted', !showHl));
+  e.target.textContent = showHl ? '隐藏正文高亮' : '显示正文高亮';
+};
+
+const dlg = document.getElementById('note-dlg');
+document.getElementById('add-note-btn').onclick = () => dlg.showModal();
+document.getElementById('nd-close').onclick = () => dlg.close();
+document.getElementById('note-form').onsubmit = e => {
+  e.preventDefault();
+  const body = document.getElementById('nf-body').value.trim();
+  if (!body) return;
+  const idx = NOTES.length + 1;
+  NOTES.push({ id: `n${idx}`, code: `N${idx}`, type: document.getElementById('nf-type').value, page: '新增', text: body });
+  activeId = `n${idx}`;
+  document.getElementById('nf-body').value = '';
+  dlg.close(); renderNotes();
+};
+renderNotes();
+</script>
+</body>
+</html>
