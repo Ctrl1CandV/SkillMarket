@@ -39,3 +39,11 @@
 ## 评测
 
 - [2026-11-18 pi 试用](evals/2026-11-18-pi/)：同一个任务里有文件、WPS 表格、系统设置、VS Code 四件事。
+- [2026-12-01 0.2.0 升级与实测](evals/2026-12-01-v0.2.0/REPORT.md)：双轨浏览器（内置 `cdp.mjs` + `agent-browser`）、Windows 基础设施统一 JSON 脚本层（`preflight.mjs` / `win.mjs`）与跨 AI 软件任务分发（`ai-dispatch.mjs`：CLI 只读派单 + Electron 桌面 AI 客户端 CDP 接管）全链路真机验证。
+
+## 决定（2026-12-01，0.2.0 升级）
+
+- **参考外部优秀技能**（2026-11-28 精读 8 个开源项目：`vercel-labs/agent-browser`、`microsoft/playwright-cli`、`ChromeDevTools/chrome-devtools-mcp`、`pasky/chrome-cdp-skill`、`browser-use`、`vercel-labs/agent-desktop`、`HKUDS/CLI-Anything`、`aloth/powerskills`）：把操控重心从单一 UIA 升级为“协议直连优先 + 常驻守护进程 + 统一 JSON 抽象”。
+- **双轨浏览器接入**：内置零依赖 Node 22+ `scripts/cdp.mjs`（自动读 `DevToolsActivePort` 或 `--port`，Windows Named Pipe 常驻 daemon，支持 `@eN` 快照、`click --snap` 合并往返、`Input.insertText` 富文本写入、`wait --stable` 流式等待、DPR 截屏）+ 衔接本机已装的 `agent-browser` 做隔离会话与高级自动化。
+- **跨 AI 软件任务分发**：新增 `scripts/ai-dispatch.mjs`，覆盖命令行 AI（`claude`/`codex`/`pi`，默认只读模式后台非交互派单）与本机已装的 Electron 桌面 AI 软件（DeepSeek Harness、ZCode、TRAE CN、Qoder CN、Antigravity、VS Code，支持写入 `.ai-dispatch/` 任务单 + `--cdp-port` / `--isolated-profile` 启动后交由 `cdp.mjs` 接管）。
+- **基础设施脚本化与文档瘦身**：新增 `scripts/preflight.mjs` 与 `scripts/win.mjs` 解决 PowerShell 5.1 编码/引号/DPI/WPS COM 窄列 `###` 与对象释放问题；`ad.mjs` 补齐 PowerShell SHA-256 安装命令；`SKILL.md` 瘦身为薄入口并拆出 4 份 `references/` 按需分册（替代旧 `routes.md`）。
