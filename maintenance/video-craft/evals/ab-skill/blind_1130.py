@@ -1,6 +1,7 @@
 """Blind pair page for the 2026-11-30 stage-0 runs.
 
     python -X utf8 -I blind_1130.py <eval_root>            # writes <eval_root>/blind-1130/{index.html, P01-X.mp4, ..., SEALED_KEY.json}
+    python -X utf8 -I blind_1130.py <eval_root> --drop P05,P11   # hide pairs from the existing page (no reshuffle; picks kept)
     python -X utf8 -I ../../research/taste.py serve <eval_root>/blind-1130 --port 8771   # picks -> ratings.json
 
 Each pair shows the request and two films side by side (X left, Y right; sides shuffled with a fixed seed). The page
@@ -69,8 +70,23 @@ load();
 </script></body></html>"""
 
 
+def drop(out: Path, ids):
+    """Hide pairs from an already built page; the key and the picks stay as they are."""
+    html = (out / "index.html").read_text(encoding="utf-8")
+    start = html.index("const PAIRS = ") + len("const PAIRS = ")
+    end = html.index("; const TAGS")
+    page = [p for p in json.loads(html[start:end]) if p["id"] not in ids]
+    (out / "index.html").write_text(html[:start] + json.dumps(page, ensure_ascii=False) + html[end:], encoding="utf-8")
+    for pid in ids:
+        for lab in "XY":
+            (out / f"{pid}-{lab}.mp4").unlink(missing_ok=True)
+    print(f"{len(page)} pairs left; dropped {sorted(ids)}")
+
+
 def main():
     root = Path(sys.argv[1])
+    if "--drop" in sys.argv:
+        return drop(root / "blind-1130", set(sys.argv[sys.argv.index("--drop") + 1].split(",")))
     runs, out = root / "runs", root / "blind-1130"
     out.mkdir(exist_ok=True)
     rnd = random.Random(20261201)
