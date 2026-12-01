@@ -3,7 +3,7 @@ name: tdd
 description: Test-driven development. Use when the user wants to build features or fix bugs test-first, mentions "red-green-refactor", or wants integration tests.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
   upstream: "mattpocock/skills@5863806 skills/engineering/tdd"
 ---
 
@@ -41,4 +41,4 @@ When the shape of that interface is itself in question (how deep the module is, 
 - **One slice at a time.** One seam, one test, one minimal implementation per cycle.
 - **Refactoring is not part of the loop.** It belongs to the review stage (see the `dev-acceptance` skill), not the red → green implementation cycle.
 
-When a `docs/briefs/` brief from `dev-kickoff` exists, its acceptance items and test tier decide which behaviours need tests; agree seams within that scope.
+When a `docs/briefs/` brief from `dev-kickoff` exists, its acceptance items and test tier decide whether TDD applies and which behaviours need tests: use the full seam sign-off and red-green loop for core logic, graded, long-lived, or high-risk work, and skip ceremony for small self-use tools.
