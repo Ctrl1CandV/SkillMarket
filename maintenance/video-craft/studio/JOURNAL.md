@@ -270,3 +270,11 @@
   - B：deepseek-flash，比较当前技能和 `exp/1130-b`，原计划 12 路。跑到第 7 路时 DeepSeek 余额耗尽，用户决定就用这 7 路。之后侧参考模型改为 `qwen-token-plan-individual-cn/qwen3.8-flash`。
   - 过程数据见 `metrics_1130.py` 的输出（`ab-1130/metrics.json`）。盲选页由 `blind_1130.py` 生成，共 12 组，用户已选 7 组，**其余暂停**。
 - **未做**：0c 短板表、0e 耳朵校准，以及 0f 的留出题和评测方案定稿。
+
+## 2026-12-01 · 阶段 0e 耳朵校准（Gemini 多模态视听边界实测）
+
+- **样本与规程**：选取 6 支已结案成片（`examples/product-spot`、`1128/podcast-skill`、`1128/tomo-skill`、`v140/ice-skill`、`1128/sum-noskill`、`1128/mv-skill` 测 `.mp4` 视听一体，另取 `1128/sum-skill` 的 `out/audio.webm` 做纯音频对照；未碰未揭盲的 `ab-1130`）。每支均在未看源码和事件表前先盲听冻结记录，再对照真值算误差，完整报告见 [`research/2026-11-30-plan/stage0/0e-ear-calibration.md`](../research/2026-11-30-plan/stage0/0e-ear-calibration.md)。
+- **结论**：
+  1. **可作定性与纠错耳朵**：多音字与歌词 100% 命中（坐实 `v140/ice-skill` 38.9 s“没进水里”错读 `méi`；逐处分辨 `1128/sum-noskill` 全部 12 处“行”中 7 对 5 错；纠出 `mv-skill` 中 `faster-whisper` 把 `"Wait for it"` 误转成 `"Wait for you"`）；音色、混音与瑕疵辨识强（盲听揪出 VoxCPM 老师声音卡的句首重吸气声，对照原始 `vo/*.wav` 首词前峰值 7/7 零误报零漏报；讲题片 7/7 音色类 `chime`/`glass` 全检出）。
+  2. **不能代替毫秒级仪器**：26 个命中音效事件的中位绝对误差 `100 ms`（均值 `148 ms`，最大 `500 ms`），10 个口播/唱词起点的中位误差 `150 ms`；工具读 `.mp4` 时视频按 1 fps 采样，无法目测单帧声画差；人声下 `effGain ≤ 0.08` 的低频/噪声微音效易漏检；ducking 只能判方向，量不出精确 dB。
+  3. **操作规程**：看带画面视频出现 2–3 次视听预期假阳性（把同步出现的 hi-hat 或常规和弦当成画面 SFX），改听纯音频后假阳性降为 0。后续拆解参考片固定为**“先纯音频盲听定性，再合看视频 + Python DSP 仪器量毫秒级数值”**。
