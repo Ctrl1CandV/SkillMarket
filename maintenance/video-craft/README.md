@@ -1,5 +1,7 @@
 # video-craft 维护记录
 
+> **交接给 Gemini（2026-12-01）**：开发由 Claude 交给 Gemini 接手。先读 **[HANDOFF_GEMINI_2026-12-01.md](HANDOFF_GEMINI_2026-12-01.md)**，接手提示词在 **[HANDOFF_PROMPT_GEMINI.md](HANDOFF_PROMPT_GEMINI.md)**。
+
 > **跨机迁移与长期研发入口（2026-11-27）**：因原台式机显卡长期占用，后续第 4 层高阶视觉打磨与成片实测迁至 **RTX 4060 Laptop（8G 显存 + 24G 内存）** 进行。新机部署与续接请直接阅读 **[MIGRATION_4060_LAPTOP.md](MIGRATION_4060_LAPTOP.md)**、长期试炼场 **[studio/README.md](studio/README.md)** 及 60fps 标杆拆解 **[studio/benchmarks/2026-11-27-openai-showreel/DECONSTRUCTION.md](studio/benchmarks/2026-11-27-openai-showreel/DECONSTRUCTION.md)**。
 
 ## 学习库：先学再做（2026-11-29 起，技能未改）
