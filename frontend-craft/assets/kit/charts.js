@@ -20,7 +20,9 @@ export function renderLineChart(container, opts) {
   function draw() {
     const W = Math.max(280, Math.round(container.clientWidth || 640));
     const compact = W < 520;
-    const pad = { top: 20, right: compact ? 18 : 112, bottom: 34, left: compact ? 42 : 52 };
+    const maxEndChars = series.reduce((m, s) => Math.max(m, (`${s.name} 100.0${unit}`).length), 8);
+    const rightPad = compact ? 18 : Math.min(180, Math.max(128, Math.round(maxEndChars * 9.5)));
+    const pad = { top: 20, right: rightPad, bottom: 34, left: compact ? 42 : 52 };
     const H = height;
     const iw = W - pad.left - pad.right;
     const ih = H - pad.top - pad.bottom;
