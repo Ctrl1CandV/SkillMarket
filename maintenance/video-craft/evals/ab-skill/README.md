@@ -16,7 +16,7 @@
 
 ## 两组
 
-- 模型：pi + `deepseek/deepseek-flash`。用 `gpt-6.1-sol` 前先问用户。
+- 模型：pi + `deepseek/deepseek-flash`（2026-12-01 起侧参考模型改为 `qwen-token-plan-individual-cn/qwen3.8-flash`，DeepSeek 花销太大）。用 `gpt-6.1-sol` 前先问用户。
 - **noskill**：`--no-skills`，不加载任何技能。
 - **skill**：另加 `--skill <快照>`，快照是 `git archive HEAD video-craft`，提交号记在 `run.json`。
 - 两组的 `REQUEST.md`、`ENV.md` 逐字相同，都不点名技能或工具。环境说明只写本机有什么（Node、Python 包、FFmpeg、playwright-core、显卡），不写怎么做。

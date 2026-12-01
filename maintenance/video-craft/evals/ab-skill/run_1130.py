@@ -5,6 +5,8 @@ A (main): openai-codex/gpt-6.1-sol, 4 new tasks x {no skill, current skill 3ea04
    through the film), borrowed decisions pinned to seconds, and a look-and-revise floor.
 B (side): deepseek/deepseek-flash, moon + bsearch x {current skill 3ea0445, exp/1130-b} x 3 reps = 12 runs.
    exp/1130-b only changes how examples are read (brief and storyboard first, grep the one function, never the whole scene.js).
+   Stopped at 7 of 12 runs on 2026-12-01: the DeepSeek balance ran out (402), and the user chose to use the 7 as they are
+   (moon cur r1-2, moon expB r1-2, bsearch cur r1-2, bsearch expB r1). Later side runs use Qwen 3.8 Flash (see run_ab.py).
 
     python -X utf8 -I run_1130.py <eval_root> [--only A|B] [--skip-existing]
 Run names: <task>-<arm>-r<rep>, arm in noskill | cur | expA | expB. Interleaved by rep so time-of-day drift spreads evenly.

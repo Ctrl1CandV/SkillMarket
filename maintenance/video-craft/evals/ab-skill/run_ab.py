@@ -1,7 +1,7 @@
 """With-skill vs no-skill A/B runner for video-craft (layer-4 retrospective, 2026-11-28).
 
 Usage:
-    python run_ab.py <task> <arm: noskill|skill> <out_dir> [--model deepseek/deepseek-flash] [--minutes 90]
+    python run_ab.py <task> <arm: noskill|skill> <out_dir> [--model qwen-token-plan-individual-cn/qwen3.8-flash] [--minutes 90]
 
 Same REQUEST.md and ENV.md in both arms; neither names a skill or a tool. The skill arm gets a git-archive snapshot of
 video-craft at HEAD via --skill. Runs live outside the repo (VideoCraftLab/evals/...). Adapted from
@@ -64,8 +64,9 @@ ENV = (
     "这次没有人在线回答问题：需要确认的地方自己判断，直接做完交付。\n"
 )
 
-COMPACT_AT = {"deepseek/deepseek-flash": 180_000}
-LISTED_WINDOW = {"deepseek/deepseek-flash": 1_000_000}
+# deepseek-flash was the side model until 2026-12-01 (too costly); qwen-token-plan-individual-cn/qwen3.8-flash replaces it
+COMPACT_AT = {"deepseek/deepseek-flash": 180_000, "qwen-token-plan-individual-cn/qwen3.8-flash": 180_000}
+LISTED_WINDOW = {"deepseek/deepseek-flash": 1_000_000, "qwen-token-plan-individual-cn/qwen3.8-flash": 1_000_000}
 
 
 def digest(path: Path) -> str:
@@ -147,7 +148,7 @@ def main():
     ap.add_argument("task", choices=sorted(TASKS))
     ap.add_argument("arm", choices=["noskill", "skill"])
     ap.add_argument("out", type=Path)
-    ap.add_argument("--model", default="deepseek/deepseek-flash")
+    ap.add_argument("--model", default="qwen-token-plan-individual-cn/qwen3.8-flash")
     ap.add_argument("--minutes", type=int, default=90)
     ap.add_argument("--rev", default="HEAD", help="commit to snapshot video-craft from (pin it across a batch)")
     args = ap.parse_args()
