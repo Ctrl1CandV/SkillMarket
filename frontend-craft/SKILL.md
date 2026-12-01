@@ -30,7 +30,7 @@ metadata:
 | 图鉴、目录、检索 | 按样子或名字找东西 | 约 3 倍 | 藏品本身，界面不抢色 | 筛选项全是术语；筛到 0 条才知走错；搜不到俗名 | [catalog](assets/starters/catalog/index.html) |
 | 深度阅读、交互长文、研究发布 | 从头读到尾，偶查注释或验证原理 | 约 2.5–3.5 倍 | 链接、证据高亮与图内数据 | 行宽过长；三栏杂乱；纯文字墙缺少可验证图示 | [editorial](assets/starters/editorial/index.html) · [scrolly-evidence-wall](assets/moves/scrolly-evidence-wall.html) / [inline-mechanism-widget](assets/moves/inline-mechanism-widget.html) |
 | 品牌落地页、产品发布、活动页 | 第一次来，决定要不要深入了解 | 4–7 倍以上 | 1–2 个主色与底色轮换，越少越有辨识度 | 主视觉只是装饰；“居中大字 + 三张圆角卖点卡”套模板；暗底滥用蓝紫极光 | [landing](assets/starters/landing/index.html) · [framed-hud-hero](assets/moves/framed-hud-hero.html) / [pixel-reveal-grid](assets/moves/pixel-reveal-grid.html) |
-| 作品、书目、器物与艺术展示 | 观看、品味、切换比较 | 视作品定 | 作品本身与克制细线 | 一屏堆 12 张等大缩略图；页面控件喧宾夺主 | [gallery-3d](assets/starters/gallery-3d/index.html) · [css-3d-showcase](assets/moves/css-3d-showcase.html) |
+| 作品、书目、器物与艺术展示 | 观看、品味、切换比较 | 视作品定 | 作品本身与克制细线 | 一屏堆 12 张等大缩略图；页面控件喧宾夺主；用荧光线框假装高级 3D | [gallery-3d](assets/starters/gallery-3d/index.html) · [css-3d-showcase](assets/moves/css-3d-showcase.html) / [3D 空间指南](references/3d-web-craft.md) |
 
 **两档工艺分级**：
 - **稳健精良档**（工具、业务系统、表单、高频队列默认）：暖调/晨雾浅色基底 + 清晰字族分工 + 贴合内容的图标/示意图 + 实机零缺陷。
@@ -95,6 +95,7 @@ metadata:
 | 深色模式选型、三种原型与反 AI 科技风七条红线 | [深色模式指南](references/dark-mode-craft.md) |
 | 开箱即用的浅/暗表面材质与字族 CSS 变量配方 | [surfaces.css](assets/recipes/surfaces.css) |
 | 可独立拆借的 6 个实测交互/视觉单招 | [单招库索引](assets/moves/README.md) |
+| 3D 空间交互网页：CSS 3D 与 PBR 相机轨、爆炸微距避坑 | [3D 空间工艺指南](references/3d-web-craft.md) |
 | 图标与示意图语气及成套画法 | [图标与示意图](references/icons-diagrams.md) |
 | 中文字形、混排、断行与回退 | [中文排版](references/cjk-typography.md) |
 | 选用标杆与 12 个当代标杆实测参数 | [参考选用](references/reference-selection.md) · [范例索引](references/exemplars.md) |
