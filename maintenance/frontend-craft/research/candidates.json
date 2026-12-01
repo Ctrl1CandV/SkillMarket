@@ -1,0 +1,386 @@
+[
+  {
+    "id": "t1-linear",
+    "track": "workbench",
+    "track_label": "工具与工作台",
+    "title": "Linear",
+    "url": "https://linear.app/",
+    "why": "暗色光学精度、发丝级边框与克制单色层级标杆"
+  },
+  {
+    "id": "t1-linear-plan",
+    "track": "workbench",
+    "track_label": "工具与工作台",
+    "title": "Linear Plan",
+    "url": "https://linear.app/plan",
+    "why": "高密度路线图与时间轴交互界面的暗色质感"
+  },
+  {
+    "id": "t1-raycast",
+    "track": "workbench",
+    "track_label": "工具与工作台",
+    "title": "Raycast",
+    "url": "https://www.raycast.com/",
+    "why": "触感硬件风暗色工具表面、微妙光晕与键盘优先命令面板"
+  },
+  {
+    "id": "t1-warp",
+    "track": "workbench",
+    "track_label": "工具与工作台",
+    "title": "Warp",
+    "url": "https://www.warp.dev/",
+    "why": "现代智能终端工作台：深色精密布局与真实命令行界面质感"
+  },
+  {
+    "id": "t1-vercel",
+    "track": "workbench",
+    "track_label": "工具与工作台",
+    "title": "Vercel",
+    "url": "https://vercel.com/",
+    "why": "极致瑞士网格与细线分割、高反差黑白配交互式技术图示"
+  },
+  {
+    "id": "t1-zed",
+    "track": "workbench",
+    "track_label": "工具与工作台",
+    "title": "Zed",
+    "url": "https://zed.dev/",
+    "why": "浅色硬核工具编辑感、衬线/等宽混排与克制蓝调"
+  },
+  {
+    "id": "t1-supabase",
+    "track": "workbench",
+    "track_label": "工具与工作台",
+    "title": "Supabase",
+    "url": "https://supabase.com/",
+    "why": "开发者平台暗色 Bento 与真实数据/SQL 控件预览"
+  },
+  {
+    "id": "t1-resend",
+    "track": "workbench",
+    "track_label": "工具与工作台",
+    "title": "Resend",
+    "url": "https://resend.com/",
+    "why": "高纯度暗色极简与代码+质感物件结合的开发者界面"
+  },
+  {
+    "id": "t1-cal",
+    "track": "workbench",
+    "track_label": "工具与工作台",
+    "title": "Cal.com",
+    "url": "https://cal.com/",
+    "why": "浅色日程工具：干净边框与触感层级，完全不显学生后台"
+  },
+  {
+    "id": "t1-craft",
+    "track": "workbench",
+    "track_label": "工具与工作台",
+    "title": "Craft",
+    "url": "https://www.craft.do/",
+    "why": "温润轻拟物文档工作台、柔和投影与轻快视觉温度"
+  },
+  {
+    "id": "t1-figma",
+    "track": "workbench",
+    "track_label": "工具与工作台",
+    "title": "Figma",
+    "url": "https://www.figma.com/",
+    "why": "充满表现力的专业协作设计工具，清晰网格与鲜明几何语言"
+  },
+  {
+    "id": "t1-excalidraw",
+    "track": "workbench",
+    "track_label": "工具与工作台",
+    "title": "Excalidraw",
+    "url": "https://excalidraw.com/",
+    "why": "手绘感白板工作台、轻量化浮层工具条与高亲和度"
+  },
+  {
+    "id": "t2-stripe",
+    "track": "system",
+    "track_label": "系统与数据看板",
+    "title": "Stripe",
+    "url": "https://stripe.com/en-us",
+    "why": "首屏活体微界面演示、斜切彩色光场与顶级浅色金融系统质感"
+  },
+  {
+    "id": "t2-stripe-billing",
+    "track": "system",
+    "track_label": "系统与数据看板",
+    "title": "Stripe Billing",
+    "url": "https://stripe.com/en-us/billing",
+    "why": "复杂账单与计费系统的清晰可视化拆解，反 CRUD 表格典范"
+  },
+  {
+    "id": "t2-mercury",
+    "track": "system",
+    "track_label": "系统与数据看板",
+    "title": "Mercury",
+    "url": "https://mercury.com/",
+    "why": "极度克制高级的浅色金融业务系统，反“学生管理界面”教科书"
+  },
+  {
+    "id": "t2-wise",
+    "track": "system",
+    "track_label": "系统与数据看板",
+    "title": "Wise",
+    "url": "https://wise.com/",
+    "why": "强辨识度大字排版、鲜明品牌色与首屏实时交互换算控件"
+  },
+  {
+    "id": "t2-ramp",
+    "track": "system",
+    "track_label": "系统与数据看板",
+    "title": "Ramp",
+    "url": "https://ramp.com/",
+    "why": "明快浅色企业财务系统、清爽留白与高可读性业务卡组"
+  },
+  {
+    "id": "t2-hex",
+    "track": "system",
+    "track_label": "系统与数据看板",
+    "title": "Hex",
+    "url": "https://hex.tech/",
+    "why": "现代数据分析工作区美学：编辑部网格感配精致图表组件"
+  },
+  {
+    "id": "t2-observable",
+    "track": "system",
+    "track_label": "系统与数据看板",
+    "title": "Observable",
+    "url": "https://observablehq.com/",
+    "why": "出版级数据可视化平台、克制浅色底衬托高信息密度图表"
+  },
+  {
+    "id": "t2-posthog",
+    "track": "system",
+    "track_label": "系统与数据看板",
+    "title": "PostHog",
+    "url": "https://posthog.com/",
+    "why": "暖纸复古桌面感分析平台，彻底打破千篇一律的 SaaS 后台模板"
+  },
+  {
+    "id": "t2-dub",
+    "track": "system",
+    "track_label": "系统与数据看板",
+    "title": "Dub",
+    "url": "https://dub.co/",
+    "why": "精致浅色分析 SaaS、干净的微交互统计卡片与现代边框层次"
+  },
+  {
+    "id": "t2-attio",
+    "track": "system",
+    "track_label": "系统与数据看板",
+    "title": "Attio",
+    "url": "https://attio.com/",
+    "why": "新一代浅色数据关系 CRM、细线网格与可视化对象连接图"
+  },
+  {
+    "id": "t2-plausible",
+    "track": "system",
+    "track_label": "系统与数据看板",
+    "title": "Plausible Live Dashboard",
+    "url": "https://plausible.io/plausible.io",
+    "why": "真实在线数据看板标杆：高密度实时指标却极其清爽克制，彻底区别于学生后台"
+  },
+  {
+    "id": "t2-feishu-base",
+    "track": "system",
+    "track_label": "系统与数据看板",
+    "title": "飞书多维表格",
+    "url": "https://www.feishu.cn/product/base",
+    "why": "中文业务数据系统与多视图看板标杆，检验中文系统排版与清晰层级"
+  },
+  {
+    "id": "t3-apple-cn",
+    "track": "showcase",
+    "track_label": "落地页与品牌展示",
+    "title": "Apple 中国",
+    "url": "https://www.apple.com.cn/",
+    "why": "中文商业展示的尺度控制、留白节奏与产品摄影主导构图"
+  },
+  {
+    "id": "t3-apple-mba",
+    "track": "showcase",
+    "track_label": "落地页与品牌展示",
+    "title": "MacBook Air (CN)",
+    "url": "https://www.apple.com.cn/macbook-air/",
+    "why": "中文旗舰硬件详情页：超大字号张力、Bento 参数展板与分节呼吸"
+  },
+  {
+    "id": "t3-daylight",
+    "track": "showcase",
+    "track_label": "落地页与品牌展示",
+    "title": "Daylight Computer",
+    "url": "https://daylightcomputer.com/",
+    "why": "日光暖纸感硬件落地页，反暗黑科技套路的温润惊艳代表"
+  },
+  {
+    "id": "t3-te",
+    "track": "showcase",
+    "track_label": "落地页与品牌展示",
+    "title": "Teenage Engineering",
+    "url": "https://teenage.engineering/",
+    "why": "博朗式工业设计网格、极致克制又极具辨识度的产品展示"
+  },
+  {
+    "id": "t3-basement",
+    "track": "showcase",
+    "track_label": "落地页与品牌展示",
+    "title": "basement.studio",
+    "url": "https://basement.studio/",
+    "why": "高张力暗色创意设计工作室：强字形对比、酷感网格与微动效质感"
+  },
+  {
+    "id": "t3-framer",
+    "track": "showcase",
+    "track_label": "落地页与品牌展示",
+    "title": "Framer",
+    "url": "https://www.framer.com/",
+    "why": "高表现力设计工具暗色落地页、强烈层级与动感画布构图"
+  },
+  {
+    "id": "t3-amie",
+    "track": "showcase",
+    "track_label": "落地页与品牌展示",
+    "title": "Amie",
+    "url": "https://amie.so/",
+    "why": "轻快活泼的消费级效率产品落地页、干净微卡片与触感趣味"
+  },
+  {
+    "id": "t3-things",
+    "track": "showcase",
+    "track_label": "落地页与品牌展示",
+    "title": "Things 3 (Cultured Code)",
+    "url": "https://culturedcode.com/things/",
+    "why": "公认教科书级浅色软件发布页：极度克制的留白、轻拟物质感与真实界面细节"
+  },
+  {
+    "id": "t3-rivian",
+    "track": "showcase",
+    "track_label": "落地页与品牌展示",
+    "title": "Rivian",
+    "url": "https://rivian.com/",
+    "why": "自然人文气场的现代硬件品牌官网，暖色调摄影与现代无衬线优雅结合"
+  },
+  {
+    "id": "t3-rauno",
+    "track": "showcase",
+    "track_label": "落地页与品牌展示",
+    "title": "Rauno Freiberg",
+    "url": "https://rauno.me/",
+    "why": "前端工艺与微交互大师个人站，极简光学细节标杆"
+  },
+  {
+    "id": "t3-dji-cn",
+    "track": "showcase",
+    "track_label": "落地页与品牌展示",
+    "title": "大疆创新 (CN)",
+    "url": "https://www.dji.com/cn",
+    "why": "中文硬核硬件品牌官网的视觉密度、大片感与导航秩序"
+  },
+  {
+    "id": "t3-antigravity-or-deepmind",
+    "track": "showcase",
+    "track_label": "落地页与品牌展示",
+    "title": "Google DeepMind",
+    "url": "https://deepmind.google/",
+    "why": "科研与前沿产品的现代编辑感视觉，大方块节奏与光影克制"
+  },
+  {
+    "id": "t4-pudding",
+    "track": "editorial",
+    "track_label": "深度阅读与图鉴档案",
+    "title": "The Pudding",
+    "url": "https://pudding.cool/",
+    "why": "世界顶级交互式视觉论文与数据新闻，图鉴与阅读节奏典范"
+  },
+  {
+    "id": "t4-ciechanowski",
+    "track": "editorial",
+    "track_label": "深度阅读与图鉴档案",
+    "title": "Mechanical Watch (Ciechanowski)",
+    "url": "https://ciechanow.ski/mechanical-watch/",
+    "why": "交互式深度科普长文巅峰：行内可拖拽精密机理图与极佳阅读体验"
+  },
+  {
+    "id": "t4-stripe-press",
+    "track": "editorial",
+    "track_label": "深度阅读与图鉴档案",
+    "title": "Stripe Press",
+    "url": "https://press.stripe.com/",
+    "why": "触感立体书封、克制出版物目录网格与高雅色彩节奏"
+  },
+  {
+    "id": "t4-wip",
+    "track": "editorial",
+    "track_label": "深度阅读与图鉴档案",
+    "title": "Works in Progress",
+    "url": "https://worksinprogress.co/",
+    "why": "经典温润杂志长文排版、衬线字韵与插图比例标杆"
+  },
+  {
+    "id": "t4-anthropic-research",
+    "track": "editorial",
+    "track_label": "深度阅读与图鉴档案",
+    "title": "Anthropic Research",
+    "url": "https://www.anthropic.com/research",
+    "why": "暖陶纸底、衬线标题与现代研究档案目录的极简高级感"
+  },
+  {
+    "id": "t4-cosmos",
+    "track": "editorial",
+    "track_label": "深度阅读与图鉴档案",
+    "title": "Cosmos",
+    "url": "https://www.cosmos.so/",
+    "why": "以藏品视觉为主角的极简图鉴与灵感档案空间"
+  },
+  {
+    "id": "t4-arena",
+    "track": "editorial",
+    "track_label": "深度阅读与图鉴档案",
+    "title": "Are.na Explore",
+    "url": "https://www.are.na/explore",
+    "why": "极度克制、去装饰的知识图谱与收藏块网格"
+  },
+  {
+    "id": "t4-letterform",
+    "track": "editorial",
+    "track_label": "深度阅读与图鉴档案",
+    "title": "Letterform Archive",
+    "url": "https://oa.letterformarchive.org/",
+    "why": "专业平面与字体在线博物馆，大尺寸藏品浏览与检索秩序"
+  },
+  {
+    "id": "t4-sspai",
+    "track": "editorial",
+    "track_label": "深度阅读与图鉴档案",
+    "title": "少数派",
+    "url": "https://sspai.com/",
+    "why": "高质量中文数字生活杂志，检验中文阅读信息密度与卡片韵律"
+  },
+  {
+    "id": "t4-antfu",
+    "track": "editorial",
+    "track_label": "深度阅读与图鉴档案",
+    "title": "Anthony Fu",
+    "url": "https://antfu.me/",
+    "why": "双语开发者数字花园，极轻巧的生成式梅花背景与干净阅读排版"
+  },
+  {
+    "id": "t4-stripe-docs",
+    "track": "editorial",
+    "track_label": "深度阅读与图鉴档案",
+    "title": "Stripe Docs",
+    "url": "https://docs.stripe.com/",
+    "why": "技术文档与交互 API 面板标杆：高信息量却优雅不沉闷"
+  },
+  {
+    "id": "t4-paco",
+    "track": "editorial",
+    "track_label": "深度阅读与图鉴档案",
+    "title": "Paco Coursey",
+    "url": "https://paco.me/",
+    "why": "克制静谧的纯文字与列表排版标杆，证明少即是多何时真正成立"
+  }
+]
