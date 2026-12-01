@@ -12,7 +12,7 @@
 
 1. frontmatter 加上 `license` 和 `metadata`（版本号、来源）。
 2. “call the Skill tool with "codebase-design"” 改为 “use the `codebase-design` skill”。原句是 Claude Code 的说法，其他宿主没有 Skill tool。
-3. “see the `code-review` skill” 改为 `dev-acceptance`（没有装 Matt 的 code-review），并在后面补了一句：有确认单时，按其中的验收条目和测试档位决定测什么。
+3. “see the `code-review` skill” 改为 `dev-acceptance`（没有装 Matt 的 code-review），并在后面补了一句：有确认单时，按其中的验收条目和测试档位决定是否适用 TDD 及测什么（核心逻辑/评分/长期/高风险走完整接缝确认与红绿循环，自用小工具免去仪式感；0.1.1 明确该边界）。
 
 ### codebase-design（skills/engineering/codebase-design）
 

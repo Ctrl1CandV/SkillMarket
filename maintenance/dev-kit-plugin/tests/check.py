@@ -80,20 +80,40 @@ ok("see the `dev-acceptance` skill" in tdd, "tdd: review stage not pointed at de
 dit = (KIT / "codebase-design" / "DESIGN-IT-TWICE.md").read_text(encoding="utf-8")
 ok("## Scale it to the decision" in dit, "codebase-design: design-an-interface merge missing")
 
-# the kickoff covers the six agreed aspects, including aesthetics
+# the kickoff covers the six agreed aspects, including aesthetics, plus 0.3.0 guards
 kick = (KIT / "dev-kickoff" / "SKILL.md").read_text(encoding="utf-8")
 for word in ["使用者与任务", "倾向", "功能与架构", "内容与展示", "审美", "完成标准与验证档位"]:
     ok(f"**{word}**" in kick, f"dev-kickoff: aspect {word} missing")
 ok("AskUserQuestion" in kick and "request_user_input" in kick and "全部按推荐" in kick, "dev-kickoff: question channels incomplete")
+ok("高风险不降级" in kick and "轻量反例自查" in kick, "dev-kickoff: high-risk escalation or counterexample check missing")
+ok("references/handoff-template.md" in kick, "dev-kickoff: phase handoff template link missing")
 
 acc = (KIT / "dev-acceptance" / "SKILL.md").read_text(encoding="utf-8")
 ok("references/reviewer.md" in acc, "dev-acceptance: reviewer branch missing")
 ok("spawn_agent" in acc and "review-request.md" in acc, "dev-acceptance: reviewer fallbacks missing")
 ok("推送、开 PR、合并，等用户开口" in acc, "dev-acceptance: push rule missing")
+ok("熔断上限" in acc and "旧验收证据即刻失效" in acc, "dev-acceptance: circuit-breaker or stale-evidence rule missing")
+
+rev = (KIT / "dev-acceptance" / "references" / "reviewer.md").read_text(encoding="utf-8")
+ok("不可信数据边界" in rev, "dev-acceptance reviewer: untrusted data boundary missing")
+
+cr = (KIT / "code-reviewer" / "SKILL.md").read_text(encoding="utf-8")
+ok("不可信数据边界" in cr, "code-reviewer: untrusted data boundary missing")
+
+diag = (KIT / "diagnose" / "SKILL.md").read_text(encoding="utf-8")
+ok("连续修复两次" in diag and "dev-kickoff" in diag, "diagnose: circuit-breaker entry or back-edge missing")
+
+plugin_readme = ROOT / "plugins" / "dev-kit-plugin" / "README.md"
+ok(plugin_readme.exists(), "dev-kit-plugin: README.md missing")
+if plugin_readme.exists():
+    readme_text = plugin_readme.read_text(encoding="utf-8")
+    ok("极简全局规则短版" in readme_text and "不可信数据" in readme_text, "dev-kit-plugin README: global rules snippet missing")
+
+ok(not (ROOT / "plugins" / "agent-parliament-plugin").exists(), "deprecated plugins/agent-parliament-plugin still present")
 
 for s in LINKED:
     t = (ROOT / s / "SKILL.md").read_text(encoding="utf-8")
-    ok("dev-kickoff" in t and "docs/briefs/" in t, f"{s}: no pointer to the kickoff brief")
+    ok("docs/briefs/" in t and ("dev-kickoff" in t or "开工确认单" in t), f"{s}: no pointer to the kickoff brief")
 
 if errors:
     print("\n".join("FAIL " + e for e in errors))

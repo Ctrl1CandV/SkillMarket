@@ -7,8 +7,10 @@
 - [x] pi + deepseek-flash 试用（2026-11-17，开工由优化者代答）：开工、实现、子代理审查都走通了；看到的 4 个问题已在 0.1.1 补上，见 [REPORT](evals/2026-11-17-shortest-path/REPORT.md)。0.1.1 还没重跑。
 - [x] code-reviewer 的三个打分脚本：实验中运行过的那个没有任何真实发现，0.2.0 删除。
 - [x] Codex 的提问工具：VS Code 里的 Codex 在默认模式下用的是 request_user_input_async，可以带选项，用户也能自己写回答（2026-11-17 实测）。
-- [ ] 待核实：Antigravity 和 ZCode 有没有提问工具和子代理，它们的用户技能目录在哪。
+- [x] 2026-12-01 迭代至 0.3.0：定位明确为“人机协作的契约与验真层”；吸收 `agent-parliament-plugin` 的高风险不降级、轻量反例自查、失败熔断（2 次切 `diagnose` / 3 轮暂停交用户）与路线退回、证据层级与过期失效；结合现代上下文工程补齐不可信数据边界、阶段交接短单模板（`handoff-template.md`）、并行防卡死与插件 README 里的极简全局规则短版；将 `agent-parliament-plugin` 归档至 `maintenance/agent-parliament-plugin/archive/plugin-final/`。
+- [ ] 待实测：0.3.0 新增机制（高风险不降级、轻量反例自查、2 次失败熔断切 `diagnose`、阶段交接短单、不可信数据边界）在真实任务或对抗用例中的实际触发效果。
+- [ ] 待核实：ZCode 的提问工具、子代理与用户技能目录位置（Antigravity 已确认原生具备 `ask_question` 和 `invoke_subagent`）。
 - [ ] 留给负责安装的 Agent：
-  - 把技能装进其余宿主（2026-11-17 已按用户要求装进 Codex 的 `~/.codex/skills`）；
+  - 把 0.3.0 同步装进各宿主（Codex、Claude Code、Antigravity、pi、ZCode），并在已安装环境卸载旧 `agent-parliament` 插件；
   - 用新版替换 `~/.agents/skills` 里的三份旧技能，design-an-interface 删除；
-  - 在各宿主的全局说明里加一行提醒：开发新功能前用 dev-kickoff，提交前用 dev-acceptance。
+  - 将 [plugins/dev-kit-plugin/README.md](../../plugins/dev-kit-plugin/README.md) 中的极简全局规则短版按需合入各宿主的全局说明。
