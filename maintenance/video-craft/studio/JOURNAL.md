@@ -331,3 +331,13 @@
   - `19-lesson-parallel-beams`（24.0 s，CPU 指令流水线）：串行 16 拍 75% 空转反例 → 暗室景深汇编状态机 → 4 条交错发光正弦丝带满载 7 拍 + 分支冲刷气泡插曲 → 渐进公式与 `14–19` 级现实尺度收口，`shotlist.py --mode lesson` 零报警。
 - **关键工程踩坑记录**：`kit.js` 的 `seg(t, t0, dur)` 第三参数是**持续时长**而非结束时刻，误传 `[a, b]` 会拉长过渡；本次已用局部区间函数在 16–19 全部校正，阶段 5 需留意给 `kit.js` 补清晰的 `span(t, a, b)` 防止模型踩同坑。
 - **后续文档就绪**：同步起草了阶段 5 载体实验方案 [`stage5/PLAN_STAGE5.md`](../research/2026-11-30-plan/stage5/PLAN_STAGE5.md) 与阶段 2 明亮代码优势区 MV 补采分工 [`stage2/mv-search-brief.md`](../research/2026-11-30-plan/stage2/mv-search-brief.md)，等用户看完 Batch 2 后拍板下一站。
+
+## 2026-12-01 · 第二批实评（16/17 达“基本惊艳”）+ 新增 AI Bot 模型竞赛评测产品样片（`etude-20`）
+
+- **用户对 Batch 2 的实评与新口味规则**：
+  - `16-promo-flagship-sizzle` 与 `17-promo-mobile-app-story`：“达到了非常高的水平，基本算惊艳了”——正式突破了纯 2D Canvas 1080p60 的“惊艳”门槛；
+  - `18-lesson-full-arc-narrated` 与 `19-lesson-parallel-beams`：“过了我的标准”，同时指出关键审美规律：**“暗色系的比较难做好，要谨慎选择”**（已补录为 [`0b-taste.md`](../research/2026-11-30-plan/stage0/0b-taste.md) 第 10 条口味规则：默认优先明亮暖象牙/工程纸主色，深暗底仅作局部高对比反差或尾卡，不作默认全暗 PPT）。
+- **新增题材样片 `20-arena-ai-bot-benchmark`（`BotArena` · 28.0 s @ 60 fps · 120.0 BPM）**：
+  - 应用户要求新增“AI 写 Bot 参加游戏竞赛并以此评测大模型能力”的现代热门产品演示方向；选用 **4-Bot 战术坦克折射竞技场（`IRON GRID`）**，因为其能在画面上直接可视化 AI 模型的**实时预测虚线弹道与精确二次碰壁反弹算路（2-Wall Bank Shot）**。
+  - 全片约 78% 采用明亮暖象牙工程纸主色调（仅在 3.5 s Bot 沙箱代码编译与 3.0 s 结尾尾卡用曜石黑反差）：暖纸划掉饱和静态榜 `MMLU 91.2%` → 4 模型名册 → 暗黑沙箱高速写出 `computeRicochet(enemy, 2)` 并部署 → **10 s 明亮工程纸实时竞技场 + 右侧实时 Elo 榜与 Bot API 日志**，含 `1.82×` 微距慢动作精确物理镜面二次反弹绝杀（`BOUNCE #1` → `BOUNCE #2` → `BANK SHOT KO · +34` 实时登顶反超）→ 万场 Elo 评测看板（带 95% 置信区间须线）→ 4 拍快切冲刺 → `25.0 s` 骤降 **`−26.3 dB`** 抽鼓留白尾卡。
+  - 同套仪器实测：**`34.3 镜/分`（16 镜）、中位 `1.25 s`、`50% <1 s`、`luma_span 234`（关键帧 `239`）、`BPM 119.97`、`cuts_on_beat 0.867`、`beat_phase_r 0.85`、`tail drop −26.3 dB`**；纯 2D Canvas 渲染 129 s，多模态看片听音验过无穿墙、无裁切、声画精确贴合。
