@@ -6,7 +6,7 @@
 
 | 路线 | 适用题材 | 核心机制 | 什么时候不要用 |
 | --- | --- | --- | --- |
-| **轻路线 · 纯 CSS 3D 实体展台**<br>[css-3d-showcase.html](../assets/moves/css-3d-showcase.html) | 独立书目、黑胶/唱片、包装盒、画册与 3–10 件立体藏品 | 零依赖 CSS `perspective` + `preserve-3d` 6 面体 + 顶部标题轨 + 滚轮切幕 | 曲面工业零件、需要任意角度拖拽或爆炸拆解的复杂装配体 |
+| **轻路线 · 纯 CSS 3D 实体展台**<br>[css-3d-showcase.html](../assets/moves/css-3d-showcase.html) | 独立书目、黑胶/唱片、包装盒、画册等 3–10 件**规则六面体**藏品 | 零依赖 CSS `perspective` + `preserve-3d` 6 面体 + 顶部标题轨 + 滚轮切幕 | 复杂建筑体块、工业零件、需要任意角度拖拽或爆炸拆解的装配体（不要用粗糙 CSS 拼方块冒充精细 3D，应改用实机 PBR 或高精 SVG 轴测） |
 | **实机 PBR 路线 · WebGL / Three.js 空间舞台** | 机械结构、精密硬件、建筑体块、工业产品发布、三维机理科普 | 全屏 100vh 光学展台 + `RoomEnvironment` 柔光环境反射 + `ACESFilmicToneMapping` + 章节平滑相机轨 + 爆炸/微距交互 | 常规业务表格、纯文字博客、高频录入表单或缺少明确三维结构的抽象概念 |
 
 ## 2. 做出成品级 3D 网页的四条核心做法
