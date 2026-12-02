@@ -189,7 +189,7 @@ def eval_run(run_dir: Path, eval_dir: Path) -> dict:
 
     if task in ("boltbench", "stride"):
         has_macro = bool(re.search(r"macroFocus|throughScreen|scale\s*\(\s*[^1,\)]|lerp\([^)]*1\.[6-9]|lerp\([^)]*2\.[0-9]|zoom|camScale", code_text))
-        copied = [w for w in COPY_BANS_PROMO if w in code_text]
+        copied = [w for w in COPY_BANS_PROMO if re.search(rf"(?<![A-Za-z0-9_]){re.escape(w)}(?![A-Za-z0-9_])", code_text)]
         checks = {
             "fps_60": info["fps"] >= 55,
             "macro_ui": has_macro,
@@ -200,7 +200,7 @@ def eval_run(run_dir: Path, eval_dir: Path) -> dict:
         rec["copied_hits"] = copied
     elif task == "wavelength":
         first_s = round(shots[0]["len"], 2) if shots else info["duration"]
-        copied = [w for w in COPY_BANS_PROMO if w in code_text]
+        copied = [w for w in COPY_BANS_PROMO if re.search(rf"(?<![A-Za-z0-9_]){re.escape(w)}(?![A-Za-z0-9_])", code_text)]
         checks = {
             "fps_60": info["fps"] >= 55,
             "fast_hook": first_s <= 2.5 or spm >= 18.0,
