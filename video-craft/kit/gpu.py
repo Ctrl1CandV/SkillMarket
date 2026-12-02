@@ -116,11 +116,17 @@ def probe_gpu(samples: int = 3, interval: float = 0.3, busy_util: int = DEFAULT_
 def resolve_cached_model(candidates: list[str], weight_exts=(".safetensors", ".bin", ".pt", ".pth")) -> str | None:
     """Find a complete local HuggingFace or ModelScope snapshot directory without network access."""
     home = os.path.expanduser("~")
-    roots = [
+    ms_root = os.getenv("MODELSCOPE_CACHE") or os.path.join(home, ".cache", "modelscope")
+    hf_hub = os.getenv("HF_HUB_CACHE") or os.path.join(os.getenv("HF_HOME") or os.path.join(home, ".cache", "huggingface"), "hub")
+    roots = list(dict.fromkeys([
+        os.path.join(ms_root, "models"),
+        os.path.join(ms_root, "hub", "models"),
+        hf_hub,
+        # default locations, in case weights were fetched before the env vars were set
         os.path.join(home, ".cache", "modelscope", "models"),
         os.path.join(home, ".cache", "modelscope", "hub", "models"),
         os.path.join(home, ".cache", "huggingface", "hub"),
-    ]
+    ]))
     has_weights = lambda d: os.path.isfile(os.path.join(d, "config.json")) and any(
         f.endswith(weight_exts) for f in os.listdir(d)
     )

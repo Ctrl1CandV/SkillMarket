@@ -119,6 +119,45 @@ _NUM_ROLLCALL_RE = re.compile(
 _RAW_MATH_DIGIT_RE = re.compile(r"\d+\.\d+|\d+\s*[:/÷×=<>~→-]\s*\d+")
 
 
+# Polyphones that speech engines tend to read with their more common sound. The transcript check cannot catch them:
+# faster-whisper writes the same character back. (pattern, wanted reading, safer wording)
+_POLYPHONE_RISKS = [
+    (r"(?:第\s*[\dnNmk一二三四五六七八九十两百几]+|[\dnNmk一二三四五六七八九十两几多每这那哪某整首末同])\s*行(?![为走动驶程进人星囊不得通])|行(?=[列号数首尾向])",
+     "háng", "改说“排”“横排”，如“五排六列”“第一排”"),
+    (r"长(?=[出到起满成])", "zhǎng", "改说“冒出来”“堆出来”“变成”"),
+    (r"(?<![函系指对整分小倍质奇偶个次层页位参实复向常变基算])数(?=[一出到清遍着])|数数", "shǔ", "改说“清点”“一个个点过去”"),
+    (r"(?<=[还就只才])差", "chà", "改说“还缺”“只少”"),
+    (r"单调", "dān diào", "数学里常被读成 tiáo；可改说“一直增大/一直减小”"),
+    (r"重(?=[来做写算画排拼建演跑试])", "chóng", "改说“再来一次”“重新做”"),
+    (r"还(?=[给回])", "huán", "改说“交回”“退回”"),
+    (r"量(?=[一出下了])", "liáng", "改说“测一测”“测出”"),
+    (r"种(?=[树地花菜下])|[播栽耕]种", "zhòng", "改说“栽”“播”"),
+    (r"弹(?=[力性簧奏琴起])", "tán", "物理里的“弹力”“弹性”也常被读成 dàn，可说“弹簧的拉力”并试听"),
+    (r"(?<=[很太变越])薄|薄(?=[片薄])", "báo", "改说“很细”“变细”或书面“稀薄（bó）”"),
+    (r"模(?=[样具子板])|一模一样", "mú", "改说“样子”“模具”试听"),
+    (r"(?<=[击命打猜射])中", "zhòng", "改说“打到”“猜对”"),
+    (r"率(?=[先领])|(?<=[坦草直轻])率", "shuài", "改说“先”“带领”"),
+    (r"似的", "shì de", "改说“好像……一样”"),
+    (r"空(?=[隙格白缺档闲地])", "kòng", "改说“缝隙”“间隔”"),
+    (r"(?<=[首古旧故])都|都(?=[城市会])", "dū", "改说“古城”“京城”"),
+    (r"(?<=[自列])传|传(?=记)", "zhuàn", "改说“生平”"),
+    (r"校(?=[对准正验])", "jiào", "改说“核对”“检验”"),
+    (r"相(?=[机片位貌])", "xiàng", "“相位”可说“相位角”并试听，或换说法"),
+    (r"没(?=[入顶])|没(?=[进过][水河湖海膝腰胸头脚])", "mò", "常被读成 méi，听着像“没有进去”；改说“浸进”“淹过”“沉进”"),
+]
+_POLYPHONE_RE = [(re.compile(p), r, h) for p, r, h in _POLYPHONE_RISKS]
+
+
+def polyphone_hits(cues: dict) -> list[str]:
+    hits = []
+    for key, line in cues.items():
+        for pat, reading, hint in _POLYPHONE_RE:
+            for m in pat.finditer(line):
+                a, b = max(0, m.start() - 6), min(len(line), m.end() + 6)
+                hits.append(f"  - [{key}] …{line[a:b]}…  「{m.group(0)}」应读 {reading} → {hint}")
+    return hits
+
+
 def _han_count(s: str) -> int:
     return len(re.findall(r"[一-鿿]", s))
 
@@ -213,12 +252,14 @@ def pcm16(samples):
 
 
 def trim(raw, rate, below_peak_db=40, floor_db=-60):
-    """Trim the outer edges only, keeping every pause inside the line. Returns (pcm bytes, longest inner gap, start_sec)."""
+    """Trim outer silence and cue-start cloned-voice inhales with adaptive valley backtrack + 20 ms cosine fade."""
+    import math as _math
     s = array("h")
     s.frombytes(raw)
     if sys.byteorder == "big":
         s.byteswap()
-    width = rate // 100
+    width = max(1, rate // 100)  # 10 ms hop
+    win = width * 2              # 20 ms RMS window
     power = [sum(x * x for x in s[i:i + width]) / max(1, len(s[i:i + width])) for i in range(0, len(s), width)]
     if not power or max(power) <= 0:
         raise ValueError("silent take")
@@ -227,8 +268,37 @@ def trim(raw, rate, below_peak_db=40, floor_db=-60):
     if not active:
         raise ValueError("silent take")
     gaps = [(b - a) / rate for a, b in zip(active, active[1:])]
-    start, end = max(0, active[0] - 6 * width), min(len(s), active[-1] + 17 * width)
-    return raw[start * 2:end * 2], max(gaps, default=0), start / rate
+
+    # Adaptive leading-breath trim: locate first sustained real speech (> -22 dBFS over 60 ms),
+    # then backtrack up to 90 ms to the quiet valley between inhale and first consonant.
+    rms_db = [
+        10.0 * _math.log10(max(1e-12, sum(x * x for x in s[i:i + win]) / (max(1, len(s[i:i + win])) * 32768.0 * 32768.0)))
+        for i in range(0, max(1, len(s) - win), width)
+    ]
+    onset_hop = active[0] // width
+    for h in range(max(0, len(rms_db) - 6)):
+        if sum(rms_db[h:h + 6]) / 6.0 > -22.0 and rms_db[h] > -24.0:
+            onset_hop = h
+            break
+    start_hop = onset_hop
+    while start_hop > 0 and (onset_hop - start_hop) < 9 and rms_db[start_hop - 1] > -42.0:
+        if rms_db[start_hop - 1] < -38.0 and rms_db[start_hop] > rms_db[start_hop - 1]:
+            break
+        start_hop -= 1
+
+    start = max(0, start_hop * width - 2 * width)  # 20 ms pre-consonant cushion
+    end = min(len(s), active[-1] + 10 * width)     # 100 ms natural tail
+    seg_s = array("h", s[start:end])
+    fi = min(2 * width, len(seg_s) // 4)
+    fo = min(int(2.5 * width), len(seg_s) // 4)
+    for i in range(fi):
+        seg_s[i] = int(round(seg_s[i] * 0.5 * (1.0 - _math.cos(_math.pi * i / max(1, fi)))))
+    for i in range(fo):
+        idx = len(seg_s) - fo + i
+        seg_s[idx] = int(round(seg_s[idx] * 0.5 * (1.0 + _math.cos(_math.pi * i / max(1, fo)))))
+    if sys.byteorder == "big":
+        seg_s.byteswap()
+    return seg_s.tobytes(), max(gaps, default=0), start / rate
 
 
 def write_wav(path, pcm, rate):
@@ -534,6 +604,8 @@ def main():
     ap.add_argument("--style", choices=["auto", "lesson", "free"], default="auto",
                     help="prose style gate: lesson enforces smooth, natural lecturer sentences (default for teacher voice); free skips prose check")
     ap.add_argument("--allow-terse", action="store_true", help="alias for --style free (allow short commercial/poetic fragments)")
+    ap.add_argument("--readings-checked", action="store_true",
+                    help="skip the polyphone stop after you have rewritten or confirmed every flagged character")
     args = ap.parse_args()
     if args.device == "cpu":
         os.environ["CUDA_VISIBLE_DEVICES"] = ""
@@ -549,6 +621,15 @@ def main():
             "then re-run narrate.py. (For intentional short-copy ads/trailers only, pass --style free.)\n"
         )
         raise SystemExit(2)
+    if (args.language or guess_language(cues.values())) == "zh" and not args.readings_checked:
+        hits = polyphone_hits(cues)
+        if hits:
+            sys.stderr.write(
+                "Polyphone check — these characters are often read with the wrong sound, and the transcript check "
+                "cannot catch it (faster-whisper writes the same character back):\n" + "\n".join(hits)
+                + "\n\n逐处改成不会读错的说法；确认留下的都是常用词、读音不会错后，加 --readings-checked 重跑。\n"
+            )
+            raise SystemExit(2)
 
     engine = args.engine
     if not engine:

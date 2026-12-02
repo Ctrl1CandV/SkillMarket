@@ -1,9 +1,12 @@
 // render.mjs — drive a seekable page in headless Chromium.
 // usage:
-//   node render.mjs <page.html> stills <outdir> <t1> <t2> ... [--scale s]  full-res (or scaled) PNG per time
+//   node render.mjs <page.html> stills <outdir> <t1> <t2> ... [--scale s] [--jpg] [--crop x,y,w,h]
+//     one image per time: PNG at full size by default; --scale 0.5 --jpg gives ~150 KB 960 px previews to read;
+//     --crop x,y,w,h (page px) keeps a 1:1 region for checking fine detail without reading the whole frame
 //   node render.mjs <page.html> sheet <out.jpg> [--every 1] [--cols 8] [--w 220] [--from a] [--to b] [--times a,b,c] [--still 2]
 //   node render.mjs <page.html> strip <out.jpg> --at t1,t2 [--offsets -10,-4,-1,0,1,4,10] [--w 200]
-//   node render.mjs <page.html> video <out.webm|out.mp4> [--from a] [--to b] [--fps n] [--scale s] [--draft] [--crf n] [--audio track.webm] [--srt subs.srt] [--mux out-av.mp4]
+//   node render.mjs <page.html> video <out.webm|out.mp4> [--from a] [--to b] [--fps n] [--scale s] [--draft] [--crf n] [--shutter 16 [--angle 180]] [--audio track.webm] [--srt subs.srt] [--mux out-av.mp4]
+//     --shutter k adds motion blur from k subframes per frame; read text/readouts at frameTime(t) (kit.js) so they don't ghost
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
@@ -15,7 +18,7 @@ const argv = process.argv.slice(2);
 const [pagePath, mode, target, ...rest] = argv;
 const hasFlag = (k) => rest.includes('--' + k);
 const opt = (k, d) => { const i = rest.indexOf('--' + k); return i >= 0 ? rest[i + 1] : d; };
-const FLAG_ONLY = new Set(['draft']);
+const FLAG_ONLY = new Set(['draft', 'jpg']);
 const positional = rest.filter((x, i) => !x.startsWith('--') && !(i > 0 && rest[i - 1].startsWith('--') && !FLAG_ONLY.has(rest[i - 1].slice(2))));
 const isDraft = hasFlag('draft');
 const scale = parseFloat(opt('scale', isDraft ? '0.5' : '1'));
@@ -107,10 +110,15 @@ const aspect = v.height / v.width;
 
 if (mode === 'stills') {
   mkdirSync(target, { recursive: true });
+  const jpg = hasFlag('jpg');
+  const crop = opt('crop') ? opt('crop').split(',').map(Number) : null;
+  if (crop && (crop.length !== 4 || crop.some((n) => !Number.isFinite(n)))) throw new Error('--crop wants x,y,w,h in page pixels');
+  const clip = crop ? { x: crop[0], y: crop[1], width: crop[2], height: crop[3] } : undefined;
   for (const s of positional) {
     const t = parseFloat(s);
     await page.evaluate((t) => window.__seek(t), t);
-    await page.screenshot({ path: `${target}/t${fmt(t).padStart(6, '0')}.png`, type: 'png' });
+    const name = `${target}/t${fmt(t).padStart(6, '0')}${crop ? '-crop' : ''}.${jpg ? 'jpg' : 'png'}`;
+    await page.screenshot({ path: name, type: jpg ? 'jpeg' : 'png', quality: jpg ? 85 : undefined, clip, animations: 'disabled' });
   }
   console.log('stills', positional.length, '→', target);
 } else if (mode === 'sheet') {
@@ -146,23 +154,30 @@ if (mode === 'stills') {
   const n = Math.round((to - from) * fps);
   mkdirSync(dirname(resolve(target)), { recursive: true });
   const outW = Math.round(v.width * scale), outH = Math.round(v.height * scale);
-  const evenPad = (outW % 2 || outH % 2) ? ['-vf', 'pad=ceil(iw/2)*2:ceil(ih/2)*2'] : [];
+  // --shutter k: capture k subframes per output frame, average the first k·angle/360 (forward-looking, so cuts stay clean)
+  const sub = isDraft ? 1 : Math.max(1, Math.round(+opt('shutter', '1')));
+  if (isDraft && opt('shutter')) console.error('--shutter is ignored with --draft');
+  const open = Math.max(1, Math.min(sub, Math.round(sub * +opt('angle', '180') / 360)));
+  const vf = [];
+  if (sub > 1) vf.push(`tmix=frames=${open}`, `select='eq(mod(n\\,${sub})\\,${open - 1})'`, `setpts=N/(${fps}*TB)`);
+  if (outW % 2 || outH % 2) vf.push('pad=ceil(iw/2)*2:ceil(ih/2)*2');
+  const evenPad = vf.length ? ['-vf', vf.join(','), ...(sub > 1 ? ['-r', String(fps)] : [])] : [];
   // .webm → VP9 (works with minimal ffmpeg builds); .mp4 → H.264 (needs libx264)
   const codec = target.endsWith('.mp4')
     ? ['-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', opt('crf', isDraft ? '24' : '18'), '-preset', isDraft ? 'ultrafast' : 'medium', '-movflags', '+faststart']
     : ['-c:v', 'libvpx-vp9', '-pix_fmt', 'yuv420p', '-b:v', '0', '-crf', opt('crf', isDraft ? '35' : '30'), '-row-mt', '1', '-deadline', 'good', '-cpu-used', isDraft ? '6' : '4', '-g', '60'];
-  const ff = spawn(FFMPEG, ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(fps), '-i', 'pipe:0', ...evenPad, ...codec, target], { stdio: ['pipe', 'inherit', 'inherit'] });
+  const ff = spawn(FFMPEG, ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(fps * sub), '-i', 'pipe:0', ...evenPad, ...codec, target], { stdio: ['pipe', 'inherit', 'inherit'] });
   const done = new Promise((r, j) => ff.on('close', (c) => (c === 0 ? r() : j(new Error('ffmpeg ' + c)))));
   const t0 = Date.now();
   const jpegQ = isDraft ? 84 : 94;
-  for (let i = 0; i < n; i++) {
-    const buf = await shot(page, from + i / fps, 'jpeg', jpegQ);
+  for (let i = 0; i < n * sub; i++) {
+    const buf = await shot(page, from + i / (fps * sub), 'jpeg', jpegQ);
     if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once('drain', r));
-    if (i % 150 === 0) process.stderr.write(`frame ${i}/${n} (${outW}x${outH}@${fps}fps) ${((Date.now() - t0) / 1000).toFixed(0)}s\n`);
+    if (i % (150 * sub) === 0) process.stderr.write(`frame ${i / sub}/${n} (${outW}x${outH}@${fps}fps${sub > 1 ? ` ×${sub} sub` : ''}) ${((Date.now() - t0) / 1000).toFixed(0)}s\n`);
   }
   ff.stdin.end();
   await done;
-  console.log('video', n, `frames (${outW}x${outH}@${fps}fps) →`, target, ((Date.now() - t0) / 1000).toFixed(0) + 's');
+  console.log('video', n, `frames (${outW}x${outH}@${fps}fps${sub > 1 ? `, shutter ${open}/${sub}` : ''}) →`, target, ((Date.now() - t0) / 1000).toFixed(0) + 's');
   if (opt('audio')) {
     const muxed = opt('mux', target.replace(/\.(webm|mp4)$/, '-av.$1'));
     mkdirSync(dirname(resolve(muxed)), { recursive: true });
