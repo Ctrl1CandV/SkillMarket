@@ -384,3 +384,9 @@
   - `avalanche`（后端缓存雪崩 + Jitter 有声科普）：`v1.5.0` 让同一批 48 枚缓存键先同秒变红撞垮数据库，再原地沿 `300–360 s` 时间轴真实散开摊平尖峰，句首吸气从 `v1.4.3` 的 `0.76 s` 降至 **`0.07 s`**。
   - `crossmind`（智驾无灯路口四车博弈仿真）：`noskill` 与 `v1.4.3` 均掉进 98% 纯暗黑 1 镜 30fps 面板，而 `v1.5.0` 自主长出亮白工作台嵌高对比沥青路口（先演四车死锁痛点 → `8.4 ms` 预测轨迹交错通行 → 聚焦激进度滑块实时权衡吞吐与安全边界、`60 fps`、`−32.1 dB` 落版）。
 - **状态**：`video-craft v1.5.0` 已在 `dev` 分支就绪并验证通过，待用户审片拍板是否同步至 `main` 或执行推送。
+
+
+## 2026-12-02 · `video-craft v1.5.0` 正式发布至 `main` + `VideoCraftLab` 整理清理
+
+- **工作区整理与瘦身（`D:\Program Project\VideoCraftLab`）**：清理本次阶段 4–6 产生的重复快照、系统字体拷贝、冗余压缩包与中间帧/未合轨视频，共释放 **`2.27 GB`**（`stage5-carrier` `2020→264 MB`、`stage6-wild` `550→68 MB`、`renders/12..23` `111→77 MB`）；保留全部 **`47/47`** 支成品 `final.mp4`、工程源码、`run.json` 与校准评测指标/接触表，未触碰封存的 `evals/ab-1130/` 及历史依赖，并新增工作区总索引 `VideoCraftLab/README.md` 方便后续接续开发。
+- **版本发布与分支同步**：更新根目录 `README.md` 的 `video-craft` 条目至 `1.5.0`；在 `git pull` 核对远程零冲突后，将 `dev` 推送至 `origin/dev`，并将正式运行目录 `video-craft/` 与 `README.md`（严格排除 `maintenance/`）干净同步发布至 `main` 并推送 `origin/main`。
