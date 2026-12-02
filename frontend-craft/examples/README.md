@@ -14,4 +14,4 @@
 | [scrolly-atlas/](scrolly-atlas/brief.md) · [index.html](scrolly-atlas/index.html) | **轨道 4 · 当代数据新闻、地理图谱与交互原理长文** | `editorial-ink`（高反差纯白印报 + 2px 浓黑硬框 + 朱红/钴蓝，附石板夜读） | 零 WebGL 的 `sticky` 16 样本矩阵滚动叙事 + 点击详情档案 + 文内 60fps Canvas 物理机理滑块模拟，彻底打破“暖米纸宋体”同质化 | 纯 API 速查文档或高频检索词典 |
 | [dual-pane-reader/](dual-pane-reader/brief.md) · [index.html](dual-pane-reader/index.html) | **轨道 1/4 · 论文精读、长报告核对与条款批注** | `mist-warm`（晨雾暖石 + 象牙稿纸 + 宋体舒适长文） | 舒适 35 字行宽正文 × `sticky` 同步批注双栏双向定位，坚决砍掉挤成窄条的三栏布局 | 需要强图形冲击的视觉新闻或落地页 |
 
-配套零依赖积木见 [assets/kit/README.md](../assets/kit/README.md)（`themes.css` 题材锁死色卡 + `charts.js` 永不缩字 SVG 图表）；单招碎片见 [assets/moves/README.md](../assets/moves/README.md)。
+配套零依赖积木见 [assets/kit/README.md](../assets/kit/README.md)（`themes.css` 低眩光表面起点与材质参考 + `charts.js` 永不缩字 SVG 图表）；单招碎片见 [assets/moves/README.md](../assets/moves/README.md)。

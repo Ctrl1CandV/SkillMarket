@@ -128,12 +128,12 @@ html[data-skin="twilight"] .hero-frame { background: #192233; }
 }
 
 /* 非对称 Bento 与响应式实测曲线 */
-.bento-wrap { max-width: 72rem; margin: 0 auto; padding: 3.5rem 1.5rem 5.5rem; }
+.bento-wrap { max-width: 72rem; margin: 0 auto; padding: clamp(2rem, 5vw, 3.5rem) clamp(1rem, 3vw, 1.5rem) clamp(3rem, 7vw, 5.5rem); }
 .bento { display: grid; grid-template-columns: 1.25fr 1fr; gap: 1.25rem; }
 .bcard {
-  background: var(--card); border: 1px solid var(--line); border-radius: 1.15rem; padding: 1.75rem;
+  background: var(--card); border: 1px solid var(--line); border-radius: 1.15rem; padding: clamp(1.1rem, 2.8vw, 1.75rem);
   box-shadow: 0 28px 44px -22px rgba(23,25,15,0.06), 0 8px 20px -10px rgba(23,25,15,0.05);
-  display: flex; flex-direction: column; justify-content: space-between; gap: 1.25rem;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 1.25rem; min-width: 0;
 }
 .bcard.wide { grid-column: 1 / -1; display: grid; grid-template-columns: 0.9fr 1.1fr; align-items: center; gap: 1.75rem; }
 .bcard h3 { font-family: var(--font-display); font-weight: 400; font-size: 1.375rem; margin-bottom: 0.45rem; }
@@ -141,7 +141,7 @@ html[data-skin="twilight"] .hero-frame { background: #192233; }
 .metrics { display: flex; flex-wrap: wrap; gap: 1.75rem; border-top: 1px solid var(--line); padding-top: 1rem; }
 .metrics strong { display: block; font-size: 1.375rem; }
 .metrics small { font-size: 0.8125rem; color: var(--ink2); }
-.chart-box { background: var(--paper); border: 1px solid var(--line); border-radius: 0.85rem; padding: 1rem; }
+.chart-box { background: var(--paper); border: 1px solid var(--line); border-radius: 0.85rem; padding: 0.85rem; min-width: 0; overflow: hidden; }
 
 dialog { border: 1px solid var(--line); border-radius: 1rem; padding: 1.75rem; width: min(30rem, 92vw); background: var(--card); color: var(--ink); }
 dialog::backdrop { background: rgba(14,17,9,0.58); backdrop-filter: blur(4px); }
@@ -319,20 +319,19 @@ setPhase(0);
 // 3. 按容器像素宽度重绘的响应延迟对比图（390px 手机端文字依然 >= 12px）
 const chartEl = document.getElementById('resp-chart');
 function drawResp() {
-  const W = Math.max(260, Math.round(chartEl.clientWidth - 32)), H = 200;
+  const W = Math.max(180, Math.round(chartEl.clientWidth - 28)), H = 200;
   const pad = { l: 44, r: 20, t: 24, b: 32 }, iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
   const xs = ['0ms', '20ms', '40ms', '60ms', '80ms'];
   const xizhi = [100, 96, 98, 99, 100], old = [100, 32, 54, 78, 92];
   const xAt = i => pad.l + (i / 4) * iw, yAt = v => pad.t + ih - (v / 100) * ih;
   const p1 = xizhi.map((v, i) => `${xAt(i)},${yAt(v)}`).join(' ');
   const p2 = old.map((v, i) => `${xAt(i)},${yAt(v)}`).join(' ');
-  chartEl.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="刷新稳定度对比" style="display:block;font-family:var(--font-mono)">
+  const narrow = W < 280;
+  chartEl.innerHTML = `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.35rem 0.75rem;margin-bottom:0.45rem;font-size:0.75rem;font-family:var(--font-mono)"><span style="color:var(--ink);font-weight:600"><span style="display:inline-block;width:0.85rem;height:0.15rem;background:var(--cta);vertical-align:middle;margin-right:0.35rem"></span>实测 60Hz 反射屏</span><span style="color:var(--ink2)">-- 传统电纸书基线</span></div><svg width="${W}" height="${H}" role="img" aria-label="刷新稳定度对比" style="display:block;font-family:var(--font-mono)">
     ${[0,50,100].map(v => `<line x1="${pad.l}" y1="${yAt(v)}" x2="${W-pad.r}" y2="${yAt(v)}" stroke="var(--line)"/><text x="${pad.l-8}" y="${yAt(v)+4}" text-anchor="end" font-size="12" fill="var(--ink2)">${v}%</text>`).join('')}
-    ${xs.map((t, i) => `<text x="${xAt(i)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--ink2)">${t}</text>`).join('')}
+    ${xs.map((t, i) => (narrow && i % 2 === 1) ? '' : `<text x="${xAt(i)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--ink2)">${t}</text>`).join('')}
     <polyline fill="none" stroke="var(--ink2)" stroke-width="1.8" stroke-dasharray="5 4" points="${p2}"/>
     <polyline fill="none" stroke="var(--cta)" stroke-width="2.6" points="${p1}"/>
-    <text x="${pad.l+6}" y="15" font-size="12" font-weight="600" fill="var(--cta)">实测 60Hz 反射屏</text>
-    <text x="${W-pad.r}" y="15" text-anchor="end" font-size="12" fill="var(--ink2)">传统电纸书基线</text>
   </svg>`;
 }
 drawResp();
