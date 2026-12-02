@@ -75,7 +75,8 @@ seek(0);
 |---|---|
 | `clamp, lerp, inv` | 基础插值；`inv(a,b,x)` 把 x 映射到 0–1 |
 | `ease.{linear,out,outSoft,in,inOut,inOutSoft,back}`、`bezier()` | 缓动曲线 |
-| `seg(t, t0, dur, ease)` | 从 t0 开始、持续 dur 的进度（0–1） |
+| `seg(t, t0, dur, ease)` / `span(t, t0, t1, ease)` | 持续 `dur` 或绝对区间 `[t0, t1]` 的 0–1 进度 |
+| `uiMotion.{decel,std,snap,spring}` / `macroFocus(ctx, W, H, fx, fy, scale, p)` | 60fps 微交互阻尼曲线（70–350 ms）与平滑局部微距放大相机（推荐 `scale = 1.8–2.4`） |
 | `kf(t, keys, log)` | 关键帧轨道：`[[t, v, ease?], …]`，`log=true` 时在对数空间插值 |
 | `spring(s, {stiffness, damping})` | 弹簧阶跃响应，s 是开始后经过的秒数 |
 | `rng(seed)` | 带种子的随机数（mulberry32） |
@@ -194,7 +195,7 @@ python <kit>/texgen.py assets/tex stone wood                            # 可选
 | `epiano, piano, subBass, bass, glass, pluck, warmPad, pad, tone, chime, glide` | 乐音（含 FM 电钢、笔记本外放清晰的单声道泛音超低音、通透玻璃钟琴） |
 | `kick, clap, snare, hat, crash, impact` | 鼓与冲击 |
 | `uiClick, swipe, pop, tick, whoosh, riser, rewind, thud, wind` | 触感界面拟音（确定性微点击、卡片空气滑擦）与环境音效 |
-| `voice(m, t, id)`、`duck(bus, regions, {depth})`、`sidechain(bus, beatTimes, {depth, attack, release})` | 配音、台词闪避与独立于 `duck` 的节拍侧链呼吸（作用于 `bus.sc`） |
+| `voice(m, t, id)`、`duck(bus, regions, {depth})`、`sidechain(...)`、`tailDrop(bus, tDrop, {targetDb})` | 配音、闪避、节拍侧链与尾卡前自动骤降（默认 `-18 dB`） |
 | `install(score, {reverb, irSec, irPow, irDamp, preDelay, warmth})` | 在乐谱页注册渲染入口；内置早期反射与高频阻尼混响，`warmth` 开启柔和磁带饱和（默认 `0` 透明直通）；`m.music / m.sfx / m.voice` 是三条总线 |
 | `lufs, momentary, peakDb, normalize, encodeWebmOpus, toWav` | 测量与输出（工具内部使用） |
 

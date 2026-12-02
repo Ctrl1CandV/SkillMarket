@@ -8,6 +8,8 @@
 | [exploded-layers](exploded-layers/brief.md) | 平面截图看不出结构，展开图又认不出是刚才那个界面 | 平面 → 等轴测展开 → 定稿一镜到底、被讲的层升到最顶、引线锚近角 |
 | [popout-card](popout-card/brief.md) | 软件整屏截图字太小、不知道看哪 | 控件原地放大成悬浮卡、光标同步放大、背景退后但结果保持清晰、读数按整帧取值 |
 | [depth-timeline](depth-timeline/brief.md) | 时间线、步骤做成横排卡片像网页 | 假厚度底板、按深度模糊且焦平面跟镜头、翻色走陡峭曲线 |
+| [macro-evidence-dual](macro-evidence-dual/brief.md) | 界面字小看不清因果、又怕抄单一皮肤 | `macroFocus` `1.85×` 局部微距 + 高调落版，双皮肤 `?skin=swiss\|industrial` 切断抄皮 |
+| [anchor-critical-dual](anchor-critical-dual/brief.md) | 讲题/机制片易退化成静态卡片或模板壳 | 固定参照层 + 单参数连续越临界点，双皮肤 `?skin=ivory\|blueprint` |
 
 四个都用 DOM/CSS 3D 写，字保持矢量锐利。字体在 `fonts/`（OFL 许可，许可文本随附）。在本目录运行：
 

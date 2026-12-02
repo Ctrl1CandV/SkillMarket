@@ -252,12 +252,14 @@ def pcm16(samples):
 
 
 def trim(raw, rate, below_peak_db=40, floor_db=-60):
-    """Trim the outer edges only, keeping every pause inside the line. Returns (pcm bytes, longest inner gap, start_sec)."""
+    """Trim outer silence and cue-start cloned-voice inhales with adaptive valley backtrack + 20 ms cosine fade."""
+    import math as _math
     s = array("h")
     s.frombytes(raw)
     if sys.byteorder == "big":
         s.byteswap()
-    width = rate // 100
+    width = max(1, rate // 100)  # 10 ms hop
+    win = width * 2              # 20 ms RMS window
     power = [sum(x * x for x in s[i:i + width]) / max(1, len(s[i:i + width])) for i in range(0, len(s), width)]
     if not power or max(power) <= 0:
         raise ValueError("silent take")
@@ -266,8 +268,37 @@ def trim(raw, rate, below_peak_db=40, floor_db=-60):
     if not active:
         raise ValueError("silent take")
     gaps = [(b - a) / rate for a, b in zip(active, active[1:])]
-    start, end = max(0, active[0] - 6 * width), min(len(s), active[-1] + 17 * width)
-    return raw[start * 2:end * 2], max(gaps, default=0), start / rate
+
+    # Adaptive leading-breath trim: locate first sustained real speech (> -22 dBFS over 60 ms),
+    # then backtrack up to 90 ms to the quiet valley between inhale and first consonant.
+    rms_db = [
+        10.0 * _math.log10(max(1e-12, sum(x * x for x in s[i:i + win]) / (max(1, len(s[i:i + win])) * 32768.0 * 32768.0)))
+        for i in range(0, max(1, len(s) - win), width)
+    ]
+    onset_hop = active[0] // width
+    for h in range(max(0, len(rms_db) - 6)):
+        if sum(rms_db[h:h + 6]) / 6.0 > -22.0 and rms_db[h] > -24.0:
+            onset_hop = h
+            break
+    start_hop = onset_hop
+    while start_hop > 0 and (onset_hop - start_hop) < 9 and rms_db[start_hop - 1] > -42.0:
+        if rms_db[start_hop - 1] < -38.0 and rms_db[start_hop] > rms_db[start_hop - 1]:
+            break
+        start_hop -= 1
+
+    start = max(0, start_hop * width - 2 * width)  # 20 ms pre-consonant cushion
+    end = min(len(s), active[-1] + 10 * width)     # 100 ms natural tail
+    seg_s = array("h", s[start:end])
+    fi = min(2 * width, len(seg_s) // 4)
+    fo = min(int(2.5 * width), len(seg_s) // 4)
+    for i in range(fi):
+        seg_s[i] = int(round(seg_s[i] * 0.5 * (1.0 - _math.cos(_math.pi * i / max(1, fi)))))
+    for i in range(fo):
+        idx = len(seg_s) - fo + i
+        seg_s[idx] = int(round(seg_s[idx] * 0.5 * (1.0 + _math.cos(_math.pi * i / max(1, fo)))))
+    if sys.byteorder == "big":
+        seg_s.byteswap()
+    return seg_s.tobytes(), max(gaps, default=0), start / rate
 
 
 def write_wav(path, pcm, rate):

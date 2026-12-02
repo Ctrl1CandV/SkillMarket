@@ -68,6 +68,7 @@ install(score, { reverb: 0.18, irSec: 1.8, irDamp: 0.75, warmth: 0.12 });
 | 大跨度穿屏、升空蓄力、盖章落地 | `whoosh` / `riser` / `impact` / `thud` | 留给全片关键转折，克制使用 |
 | 随节拍呼吸压低铺底 | `sidechain(bus, beatTimes, { depth, attack, release })` | 独立作用于 `bus.sc`，不与 `duck()` 冲突 |
 | 人声期间压低音乐 | `duck(bus, [[t0, t1], ...], { depth: -9 })` | 平滑让出人声清晰度 |
+| 尾卡前骤静留白 | `tailDrop(bus, tDrop, { dur: 0.28, targetDb: -18 })` | 结尾前 2–3 秒抽空主律动降 ≥12 dB，只留清脆余韵托住品牌/片名落版 |
 
 ---
 

@@ -347,6 +347,15 @@ export function voice(m, t, name, { gain = 1, pan = 0 } = {}) {
   const s = m.ctx.createBufferSource(), g = m.ctx.createGain(); s.buffer = buf; g.gain.value = gain;
   s.connect(g); panTo(m, g, pan).connect(m.voice); s.start(t); return t + buf.duration;
 }
+// drop a bus smoothly by targetDb (default -18 dB) at tDrop so the closing title card breathes cleanly
+export function tailDrop(bus, tDrop, { dur = 0.28, targetDb = -18, base = null } = {}) {
+  const param = bus?.gain;
+  if (!param) return;
+  const g0 = base ?? param.value;
+  const low = Math.max(0.0001, g0 * Math.pow(10, targetDb / 20));
+  param.setValueAtTime(g0, Math.max(0, tDrop));
+  param.exponentialRampToValueAtTime(low, Math.max(0.005, tDrop + dur));
+}
 // lower a bus during [a, b] regions (e.g. music under the voice): depth in dB, ramps in seconds
 export function duck(bus, regions, { depth = -9, attack = 0.12, release = 0.35, base = null } = {}) {
   const g0 = base ?? bus.gain.value, low = g0 * Math.pow(10, depth / 20);

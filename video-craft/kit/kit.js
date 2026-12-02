@@ -44,6 +44,22 @@ export const ease = {
 
 // progress of a segment that starts at t0 and lasts dur seconds
 export const seg = (t, t0, dur, e = ease.out) => e(clamp((t - t0) / dur));
+// progress across absolute interval [t0, t1] (avoids confusing duration with end time)
+export const span = (t, t0, t1, e = ease.out) => e(clamp((t - t0) / Math.max(1e-6, t1 - t0)));
+// Material 3 / Carbon UI motion presets for crisp 60fps micro-interactions (70–350 ms)
+export const uiMotion = {
+  decel: bezier(0.05, 0.7, 0.1, 1.0),
+  std:   bezier(0.2, 0.0, 0.0, 1.0),
+  snap:  bezier(0.0, 0.0, 0.2, 1.0),
+  spring:(s) => spring(s, { stiffness: 320, damping: 24 }),
+};
+// Smoothly zoom a 2D canvas onto focal point (fx, fy) at magnification `scale` (e.g. 1.8–2.4)
+export function macroFocus(ctx, W, H, fx, fy, scale, p) {
+  const s = lerp(1, scale, p);
+  ctx.translate(W * 0.5, H * 0.5);
+  ctx.scale(s, s);
+  ctx.translate(-lerp(W * 0.5, fx, p), -lerp(H * 0.5, fy, p));
+}
 
 // keyframe track: keys = [[t, value, easeIntoThisKey?], …]; log = interpolate in log space (zoom, altitude)
 export function kf(t, keys, log = false) {
