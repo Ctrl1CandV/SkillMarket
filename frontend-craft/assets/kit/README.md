@@ -2,7 +2,7 @@
 
 面向无外部依赖单文件 HTML（Claude Desktop Artifacts、Pi 纯文本模型与本地离线页面）提供可直接内联拷贝的配色变量与出版级图表函数，避免弱模型手搓坐标轴、留白和对比度时翻车。
 
-- [themes.css](themes.css)：6 套按行业/题材心智锁死的浅/暗色变量（全项对比度 ≥ 4.5:1），含明确“什么题材选哪套”的硬映射注释。
+- [themes.css](themes.css)：6 套按停留时长与表面材质整理的浅/暗色参考起点（全项对比度 ≥ 4.5:1），用于加速起手或做护眼底色校验；鼓励根据题材物性继续改写主色与强调色，不强制照抄原色号。
 - [charts.js](charts.js)：3 个零依赖、自带 `ResizeObserver` 容器重绘（保证手机端 SVG 文字永不小于 12px）的出版级数据可视化函数：`renderLineChart`、`renderBulletBars`、`renderStackedBar`。
 
 ## 使用原则
