@@ -187,7 +187,7 @@ def eval_run(run_dir: Path, eval_dir: Path) -> dict:
         luma_span=luma_span, bright_pct=bright_pct, tail_drop_db=tail_drop_db,
     )
 
-    if task == "boltbench":
+    if task in ("boltbench", "stride"):
         has_macro = bool(re.search(r"macroFocus|throughScreen|scale\s*\(\s*[^1,\)]|lerp\([^)]*1\.[6-9]|lerp\([^)]*2\.[0-9]|zoom|camScale", code_text))
         copied = [w for w in COPY_BANS_PROMO if w in code_text]
         checks = {
@@ -198,6 +198,18 @@ def eval_run(run_dir: Path, eval_dir: Path) -> dict:
             "no_skin_copy": len(copied) == 0,
         }
         rec["copied_hits"] = copied
+    elif task == "wavelength":
+        first_s = round(shots[0]["len"], 2) if shots else info["duration"]
+        copied = [w for w in COPY_BANS_PROMO if w in code_text]
+        checks = {
+            "fps_60": info["fps"] >= 55,
+            "fast_hook": first_s <= 2.5 or spm >= 18.0,
+            "bright_or_contrast": bright_pct >= 0.40 or luma_span >= 150,
+            "tail_drop": tail_drop_db <= -10.0,
+            "no_skin_copy": len(copied) == 0,
+        }
+        rec["first_s"] = first_s
+        rec["copied_hits"] = copied
     else:
         uses_shell = bool(re.search(r"\b(drawChapterTitle|drawStageBackground)\s*\(", code_text))
         has_waves = bool(re.search(r"(wave|front|ring|circle|arc\s*\()", code_text, re.I)) and bool(re.search(r"(doppler|freq|pitch|lambda|speed|vel|ambulance|siren|救护车|波前|频率)", code_text, re.I))
@@ -206,8 +218,8 @@ def eval_run(run_dir: Path, eval_dir: Path) -> dict:
         copied = [w for w in COPY_BANS_LESSON if w in code_text]
         checks = {
             "no_stem_shell": not uses_shell,
-            "continuous_physics": has_waves and bool(lesson_clean),
-            "critical_crossing": has_crossing,
+            "bright_stage": bright_pct >= 0.40,
+            "continuous_physics": has_waves and bool(lesson_clean) and has_crossing,
             "clean_vo": vo_info["vo_files"] >= 2 and vo_info["clean_onset"],
             "no_skin_copy": len(copied) == 0,
         }
@@ -243,23 +255,23 @@ def main():
             f"score={rec['score']}/5 [{chk}]"
         )
 
-    # Aggregate by arm
+    # Aggregate by arm & by task
     arms = {}
     for r in results:
-        a = arms.setdefault(r["arm"], {"n": 0, "delivered": 0, "promo_scores": [], "lesson_scores": [], "all_scores": []})
+        a = arms.setdefault(r["arm"], {"n": 0, "delivered": 0, "by_task": {}, "all_scores": []})
         a["n"] += 1
         a["delivered"] += int(r["delivered"])
         a["all_scores"].append(r["score"])
-        (a["promo_scores"] if r["task"] == "boltbench" else a["lesson_scores"]).append(r["score"])
+        a["by_task"].setdefault(r["task"], []).append(r["score"])
 
     print("\n=== ARM SUMMARY ===")
     summary = {}
     for arm, st in sorted(arms.items()):
         avg_all = round(float(np.mean(st["all_scores"])), 2) if st["all_scores"] else 0.0
-        avg_p = round(float(np.mean(st["promo_scores"])), 2) if st["promo_scores"] else 0.0
-        avg_l = round(float(np.mean(st["lesson_scores"])), 2) if st["lesson_scores"] else 0.0
-        summary[arm] = {**st, "avg_all": avg_all, "avg_promo": avg_p, "avg_lesson": avg_l}
-        print(f"{arm:20s} | deliv={st['delivered']}/{st['n']} | promo={avg_p:.2f}/5 | lesson={avg_l:.2f}/5 | TOTAL={avg_all:.2f}/5")
+        task_avgs = {t: round(float(np.mean(sc)), 2) for t, sc in sorted(st["by_task"].items())}
+        summary[arm] = {"n": st["n"], "delivered": st["delivered"], "avg_all": avg_all, "by_task": task_avgs}
+        tstr = "  ".join(f"{t}={v:.2f}" for t, v in task_avgs.items())
+        print(f"{arm:20s} | deliv={st['delivered']}/{st['n']} | TOTAL={avg_all:.2f}/5 | {tstr}")
 
     (out_dir / "stage5_metrics.json").write_text(
         json.dumps({"summary": summary, "runs": results}, ensure_ascii=False, indent=2), encoding="utf-8"

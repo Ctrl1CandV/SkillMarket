@@ -475,6 +475,52 @@ def build_arm4_kit(d: Path):
     )
 
 
+# ---------------------------------------------------------------------------
+# ARM COMBO (Stage 5 Step 2 Winning Fusion):
+#   arm1-rules (100% activation creative/aesthetic/structural rules)
+# + arm4-kit   (default breath-trim in narrate.py + span/uiMotion/macroFocus/tailDrop)
+# + arm2-ref   (4-style zero-overlap high-key matrix explicitly routed BY arm1-rules)
+# + opener 4-line hook/scale/tail-drop rule in cinematography.md
+# ---------------------------------------------------------------------------
+def build_arm_combo(d: Path):
+    # Start with arm4-kit (kit.js, sound.js, narrate.py, kit.md) + arm2-ref (inspiration.md 4-style matrix)
+    build_arm4_kit(d)
+    build_arm2_ref(d)
+
+    # Layer refined arm1-rules that EXPLICITLY route to the 4-style matrix & kit helpers!
+    replace_once(
+        d / "SKILL.md",
+        "- 渲染帧速与分档：改稿与对同步阶段统一用 `render.mjs ... --draft`（`960×540 @ 15fps` 快渲预览）；**最终交付无论有无显卡，一律渲染 `1920×1080 @ 30fps` 高清母带**（无 `libx264` 时交付 WebM 并说明），绝不把 `--draft` 预览当作成片交付。",
+        "- 渲染帧速与分档：改稿与对同步阶段统一用 `render.mjs ... --draft`（`960×540 @ 15fps` 快渲预览）；最终交付一律 `1920×1080` 高清母带（软件/产品宣传与高节奏片头优先 `60fps`，讲题与常规片 `30fps`），绝不把 `--draft` 当成片交付。\n"
+        "- **明暗与四风格路由硬约束**：暗色系较难做好，**默认优先明亮高调主底色**（仅在光学辉光或局部高对比反差时谨慎用暗底）；做宣传片或片头前，先查 [inspiration.md](references/inspiration.md) 的**四套零重合明亮高调风格矩阵**（A 暖纸社论 / B 瑞士纯白强网格 / C 日光液态玻璃 / D 工业拉丝铝蓝图）择一定调并写进 `brief.md`，严禁不同题材都套同一套暖纸 + 黑尾卡或暗黑仪表盘。",
+    )
+    replace_once(
+        d / "references/explain-and-demo.md",
+        "3. **100% 纯函数 `seek(t)`（严禁 CSS 过渡与关键帧动画）**：",
+        "3. **明亮四风格择一 + ≥1.8× 局部微距证据 + 结尾骤静收尾**：\n"
+        "   - 动手前按 [inspiration.md](inspiration.md) 四套明亮高调风格矩阵择一（暖纸社论 / 瑞士纯白网格 / 日光液态玻璃 / 工业拉丝铝），结尾落版优先匹配风格的高调非黑尾卡（纯白网格 / 珍珠白磨砂 / 铝铭牌），不千篇一律切暗黑尾卡。\n"
+        "   - 核心演示必须含至少一处 **≥1.8× 局部微距放大证据屏**（可直接调 `kit.js` 的 `macroFocus` + `uiMotion` + `span`，手机 App 放真机里并推近屏内大字交互，其余界面退后），界面微交互交付 **`60 fps`**。\n"
+        "   - 结尾最后 2–3 秒切入品牌尾卡前，抽空底鼓/主律动或调 `sound.js` 的 `tailDrop(m.music, tDrop, { targetDb: -18 })` 使响度骤降 **≥12 dB**，留清脆余韵托住落版。\n"
+        "4. **100% 纯函数 `seek(t)`（严禁 CSS 过渡与关键帧动画）**：",
+    )
+    replace_once(
+        d / "references/course-and-stem.md",
+        "3. **具象层次与尺度质感（拒绝裸线草图）**",
+        "3. **明亮清晰底色 + 固定参照层 + 连续参数穿越临界点**\n"
+        "   - 无强烈光学辉光或夜空物理需要时，**优先明亮清透底色**（象牙白、讲义纸白或工程浅蓝图），避免默认全暗夜空；不使用 `drawChapterTitle`/`drawStageBackground` 幻灯片外壳。\n"
+        "   - 至少保留一层跨镜不动的物理/几何参照系（标尺、轴网、观察者或分界面），核心物理量由 `seek(t)` 驱动**真实连续演化并穿越临界点/反例**（严禁静态卡片换标签）；`narrate.py` 已默认开启句首吸气修剪，口播前仍须逐处消清多音字。\n"
+        "4. **具象层次与尺度质感（拒绝裸线草图）**",
+    )
+    replace_once(
+        d / "references/cinematography.md",
+        "## 二、用镜头交代空间与因果",
+        "### 4. 高节奏片头三条硬规格（仅用于 8–15 秒栏目/发布会片头）\n"
+        "- **前 2 秒瞬时起势 + 极巨→极微尺度反差**：绝不做 1 镜到底慢爬；首镜 ≤1.5 秒直接抛核心符号或巨字，用快慢切镜反差（如 0.25 s 节拍硬切配慢推聚焦）在 `60 fps` 下推进，优先明亮高调主色或克制高反差版面。\n"
+        "- **文字即物件 + 尾拍锁扣骤静**：最后 2–3 秒用 `sound.js` 的 `tailDrop` 抽空底鼓骤降 ≥12 dB，把主视觉母题或几何线条收拢锁扣成干净片名落版。\n\n"
+        "## 二、用镜头交代空间与因果",
+    )
+
+
 def digest_tree(root: Path) -> dict:
     out = {}
     for p in sorted(root.rglob("*")):
@@ -492,6 +538,7 @@ def main():
         ("arm2-ref", build_arm2_ref),
         ("arm3-dual-examples", build_arm3_dual_examples),
         ("arm4-kit", build_arm4_kit),
+        ("arm-combo", build_arm_combo),
     ]
     manifest = {}
     for name, fn in builders:
@@ -500,7 +547,7 @@ def main():
         if fn:
             fn(dest)
         # Quick syntax verify on modified JS/Python
-        if name == "arm4-kit":
+        if name in ("arm4-kit", "arm-combo"):
             subprocess.run(["node", "--check", str(dest / "kit/kit.js")], check=True)
             subprocess.run(["node", "--check", str(dest / "kit/sound.js")], check=True)
             subprocess.run(["python", "-m", "py_compile", str(dest / "kit/narrate.py")], check=True)
