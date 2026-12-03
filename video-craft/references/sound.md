@@ -81,3 +81,14 @@ install(score, { reverb: 0.18, irSec: 1.8, irDamp: 0.75, warmth: 0.12 });
 3. **响度与总线纪律**：
    - `audio.mjs` 默认归一到 **−16 LUFS**，采样峰值限幅在 **−1.5 dBFS**（原声 MV 用 `mux_original.py` 保留母带原样，不二次归一）。
    - 分轨静音由工具内部 `bus.mute` 完成；自动化音量请操作 `m.music.gain`、`duck(m.music, ...)` 或自建子总线，不要手动改动 `bus.mute`。
+
+---
+
+## 六、云端原创配乐接入
+
+宣传片、品牌短片、高节奏片头或情绪叙事若希望突破 Web Audio 合成器的编曲质感上限，且宿主已配置 `google-ai-ultra` 时，可按需借其音乐能力（如 Lyria 纯乐母带，实时单价见 `google-ai-ultra` 的 `pricing.md`）生成原创 BGM，再接回本工具链精确同步：
+
+1. **先体检与说明花费**：按 `google-ai-ultra` 流程先跑其 `doctor.py` 确认凭证就绪，在线对话告知估算费用后再调用；提示词写明 `instrumental only`（纯音乐无人声）、风格、配器与目标 BPM。未配置时直接回退内置 `kit/sound.js`。
+2. **用 `songmap.py` 选段与驱动画面**：生成的完整曲目（常约 2.5 分钟）绝不从 0 秒盲目硬截断——先跑 `python <kit>/songmap.py <bgm.mp3> out/song` 查看段落与能量曲线，挑出最贴合片长的 `20–35 s` 高契合段落裁剪入点，画面切点与动态呼吸直接绑定 `songAt(SONG, t)`。
+3. **保留人声避让与尾声骤静**：合片时叠上 `sound.js` 触感微音效（`uiClick`/`swipe`/`glass`），有人声时照常做 `duck` 压低中频，结尾前 `2–3 s` 做好自然淡出或能量回落托住落版。
+4. **讲题边界**：硬核课程与讲题仍默认纯净人声 + 克制事件微音效（`audio.mjs index.html - ...`），不要为了用配乐而强行铺满整支讲题片。

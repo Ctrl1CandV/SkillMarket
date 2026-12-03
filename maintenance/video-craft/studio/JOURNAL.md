@@ -390,3 +390,16 @@
 
 - **工作区整理与瘦身（`D:\Program Project\VideoCraftLab`）**：清理本次阶段 4–6 产生的重复快照、系统字体拷贝、冗余压缩包与中间帧/未合轨视频，共释放 **`2.27 GB`**（`stage5-carrier` `2020→264 MB`、`stage6-wild` `550→68 MB`、`renders/12..23` `111→77 MB`）；保留全部 **`47/47`** 支成品 `final.mp4`、工程源码、`run.json` 与校准评测指标/接触表，未触碰封存的 `evals/ab-1130/` 及历史依赖，并新增工作区总索引 `VideoCraftLab/README.md` 方便后续接续开发。
 - **版本发布与分支同步**：更新根目录 `README.md` 的 `video-craft` 条目至 `1.5.0`；在 `git pull` 核对远程零冲突后，将 `dev` 推送至 `origin/dev`，并将正式运行目录 `video-craft/` 与 `README.md`（严格排除 `maintenance/`）干净同步发布至 `main` 并推送 `origin/main`。
+
+
+## 2026-12-03 · `video-craft v1.5.1` 混合制作接入（`google-ai-ultra`）与 `24-hybrid-mistleaf` 实拍级验收发布
+
+- **定位与松耦合集成（5 文件最小改动，`SKILL.md` 维持 91 行）**：针对代码视频在真实光学材质/摄影级产品底版、真实器乐配乐与外语多角色对话上的天然短板，在不破坏纯代码核心、不硬绑定任何单一云厂商的前提下，完成 `video-craft v1.5.1` 混合路由升级：
+  - `SKILL.md` 第 0 步与 `references/drawing.md#混合制作本地与云端底版`：建立“纯代码为主、静态零文字底版按需增强、高价视频生成严格预算门禁”三档边界；支持通过 `google-ai-ultra` 的 `-i` 参考图编辑跨镜头锁定机位/光照/色彩，严禁 AI 底版出字与纯平移 PPT（代码必须掌控光影、微粒、镜头焦距与中文排版），不可用时自动无缝回退纯代码或 `imagecraft`。
+  - `references/sound.md#六云端原创配乐接入`：打通 `google-ai-ultra` Lyria `instrumental only` 原创配乐 → `kit/songmap.py` 段落/节拍/骤降定位 → `songAt(SONG, t)` 声画卡点与响度归一化闭环（讲题片仍默认纯净口播不加底乐）。
+  - `references/voice.md` 与 `references/look.md`：补充英语/多语/双人对谈可选云端 `tts --multi-speaker`（中文讲题默认保持免费本地 `VoxCPM1.5`），修复内部章节锚点并完成零死链复查。
+- **本机环境安装与端到端实测（`VideoCraftLab/renders/24-hybrid-mistleaf/`）**：
+  - 安装官方 `gemini-api v0.5.1` 并通过 `google-ai-ultra/scripts/doctor.py --env-file maintenance/.env` 体检。
+  - 以同品牌题「山雾 · MistLeaf」冷萃乌龙（与 Stage 6 纯代码 `mistleaf-v150` 直接对照）实测生产 **21.333 s @ 1080p60** 混合商业片：生成 2 张 1K 零文字跨镜一致底版（`plate-hot.jpg` + `-i` 生成的 `plate-cold-hero.jpg`，精准延续桌面地平线与斜向窗光焦散）+ 1 首 Lyria 3.5 原创东亚器乐（`90.00 BPM`，`songmap.py` 精准定位 Bar 4 `t = 10.671 s` 处 `-17.4 dB` 自然骤降至独奏钢片琴与钢琴），全程 API 成本约 **\$0.15**。
+  - 执行 4 帧样式帧审查后完成 3 项精修（480px 柔化冷雾斜向溶变消除硬切缝、微距 `1.52×` 计时排版上移、末帧左轴对齐 + 朱砂“冷萃”竖印），1080p60 渲染混流并经多模态看片与听审通过，用户确认对比纯代码版效果大幅提升。
+- **发布同步**：同步更新 `VideoCraftLab/README.md` 与 `SkillMarket/README.md` 至 `1.5.1`，经 `doctor.mjs` 与零差集核验后干净推送至 `origin/main` 与 `origin/dev`。

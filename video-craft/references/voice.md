@@ -8,7 +8,7 @@
 | 旁白（默认） | 本地 VoxCPM1.5 克隆一张声音卡：`narrate.py --voice teacher`。全片一个人，像人在说话，不联网，显存约 2 GB。盲听时和 5 GB 的 VoxCPM2 几乎听不出区别 |
 | 想要一个用文字描述的新声音 | VoxCPM2（约 5 GB）的声音设计：`--design "…"`。更好的做法是用它做一张新声音卡，以后都用小模型克隆这张卡 |
 | 用户自己的录音 | 每句一个 WAV，交给 [worked-lesson/build_voice.py](../examples/worked-lesson/build_voice.py) 的 `--recordings`，或在 `audio.mjs` 里用 `--vo` |
-| 英文旁白 | 同样用 VoxCPM1.5，但要一张英文声音卡（见下文[英文](#英文旁白)） |
+| 英文旁白 | 同样用 VoxCPM1.5，但要一张英文声音卡（见下文[英文](#英文旁白)）；若宿主已配置 `google-ai-ultra`，也可按需借其云端 `tts` 处理纯英文、多语种或双人播客对话（支持 `--multi-speaker`，先走其体检并告知估算花费），输出 WAV 后照常过 `vo.mjs` 对齐 |
 | 没有显卡或显卡正被占用 | 若已装 VoxCPM，可传 `--device cpu --takes 1` 在 CPU 上离线克隆声音卡（零显存占用，保住自然音色）；或传 `--engine edge` 走微软在线语音（默认中文 `teacher` 映射女声 `zh-CN-XiaoxiaoNeural`、`promo` 映射年轻男声 `zh-CN-YunxiNeural`、`story` 映射沉稳男声 `zh-CN-YunjianNeural`，英文用 `en-US-AriaNeural`，交付时说明） |
 | 原创演唱 | 见下文[原创演唱](#原创演唱) |
 
