@@ -21,7 +21,12 @@ node ad.mjs click '@s1abc:e12' --wait-for "button:确定"
 
 # 4. 已知多步放进单次 batch（单进程顺序执行，且能把动作与 wait --event 绑在一起防漏事件）
 $b = '[{"command":"click","args":{"ref_id":"@s1abc:e5"}},{"command":"wait","args":{"text":"完成","app":"notepad.exe","timeout":3000}}]'
-node ad.mjs batch ($b -replace '"','\"') --stop-on-error
+# PowerShell 5.1、7.0–7.2 或启用了 Legacy 参数传递
+if (!$PSNativeCommandArgumentPassing -or $PSNativeCommandArgumentPassing -eq 'Legacy') {
+  node ad.mjs batch ($b -replace '"','\"') --stop-on-error
+} else {
+  node ad.mjs batch $b --stop-on-error
+}
 ```
 
 注意：`batch` 外层返回 `ok: true` 时仍要逐条检查每个 entry 的 `ok`；它不是事务，失败不会回滚前面步骤。
@@ -30,15 +35,16 @@ node ad.mjs batch ($b -replace '"','\"') --stop-on-error
 
 每次操作看 `data.disposition` / `error.disposition` 与 `error.code`：
 
-- **只有 `not_delivered` 允许安全重试**；遇到 `delivered_unverified`、`delivery_uncertain`、`unknown` 或 `post_action_verification` 严禁盲目重放，先重新 `snapshot` 读真实状态。
+- 只有 `not_delivered` 可以直接重试。遇到 `delivered_unverified`、`delivery_uncertain`、`unknown` 或 `post_action_verification`，先用 `snapshot` 核对实际状态。
 - **`complete: false` 或 `truncated`**：说明读取不完整，不能据此断言元素不存在，增大预算或钻取确定节点。
 - **`AMBIGUOUS_TARGET`**：文件列表/表格里每一行控件长得一样时，UIA 拒绝猜行；立刻改走命令行/COM，不要换坐标硬点。
 - **浮层单独读**：动作返回 `data.surfaces`（弹出菜单、popover、警告框）时，先 `list-surfaces` 再 `snapshot --surface popover`（多个 popover 时必须带 `--window-id`）。
-- **无头铁律**：`type`、双击、右键、拖动、还原最小化窗口、展开下拉弹窗需要 `--headed`，返回 `POLICY_DENIED` 时停止并告诉用户，**绝不自动加 `--headed` 重试**。优先用 `set-value` 替代 `type`。
+- `type`、双击、右键、拖动、还原最小化窗口和打开下拉弹窗需要 `--headed`。遇到 `POLICY_DENIED` 时不要自动切到前台；可以用 `set-value` 替代 `type`，或请用户接手。
 
 ## 3. Windows 实测避坑
 
-- **PowerShell 引号**：ref 编号必须加单引号（`'@s1abc:e3'`）；PowerShell 5.1 传 JSON 给 `batch` 会吞双引号，必须 `($json -replace '"','\"')`；管道传 `--stdin` 会多附加换行，需精确文本时用 `cmd /c "node ad.mjs set-value '@ref' --stdin < file.txt"`。
+- 直接在 PowerShell 调用时，用单引号包住 ref，如 `'@s1abc:e3'`。`batch` 的 JSON 引号按上例区分参数传递模式。
+- PowerShell 文本管道可能添加换行。需要从文件逐字节传给 `--stdin` 时，用 `cmd.exe /d /s /c 'node ad.mjs set-value @s1abc:e3 --stdin < file.txt'`。命令整体的单引号由 PowerShell 处理，不要在 cmd 命令内部给 ref 加单引号。
 - **UTF-8 输出**：PowerShell 解析 JSON 前设 `[Console]::OutputEncoding = [Text.Encoding]::UTF8`。
 - **超长字段截断**：`get` 读取超过 2048 字符会报 `value_exceeds_read_limit`，不要重试；但 `clear`/`set-value`/`click` 仍可用。
 - **权限隔离（UIPI）**：以管理员身份运行的窗口能读不能点，不要为此提权，直接告知用户。

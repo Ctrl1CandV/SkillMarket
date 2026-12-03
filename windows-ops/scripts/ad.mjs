@@ -9,16 +9,14 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-
-const VERSION = '1.3.1';
+import { AGENT_DESKTOP_VERSION as VERSION, LOCAL, agentDesktopPath as exe } from './windows-process.mjs';
 const SHA256 = '6ee4b1e078f4e78792e79f16e32e4a78b9919464aa3c55629b7e27ed53a08c13';
 if (process.platform !== 'win32') {
   console.error('windows-ops: this launcher is for Windows only.');
   process.exit(2);
 }
 
-const base = join(process.env.LOCALAPPDATA || '', 'agent-desktop');
-const exe = process.env.WINOPS_AGENT_DESKTOP || join(base, VERSION, 'bin', 'agent-desktop.exe');
+const base = join(LOCAL, 'agent-desktop');
 
 function printInstallHelp() {
   const dirWin = join(base, VERSION);

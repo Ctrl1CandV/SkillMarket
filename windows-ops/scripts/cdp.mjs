@@ -9,15 +9,15 @@
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import { once } from 'node:events';
 import net from 'node:net';
-import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { BROWSERS, findApp, overrideKey, readInstallInventory } from './application-discovery.mjs';
+import { LOCAL, assertPortFree, killProcessTree, listenerPids, parsePort } from './windows-process.mjs';
 
 const SCRIPT_PATH = fileURLToPath(import.meta.url);
-const LOCAL = process.env.LOCALAPPDATA || join(homedir(), 'AppData', 'Local');
 const RUNTIME_DIR = join(LOCAL, 'windows-ops', 'cdp');
-mkdirSync(RUNTIME_DIR, { recursive: true });
 const DAEMONS_INDEX = join(RUNTIME_DIR, 'daemons.json');
 const IDLE_MS = 15 * 60 * 1000;
 const CMD_TIMEOUT_MS = 20000;
@@ -34,7 +34,7 @@ function parseArgs(argv) {
       } else {
         const k = a.slice(2);
         const nxt = argv[i + 1];
-        if (nxt !== undefined && !nxt.startsWith('--')) {
+        if (!['append', 'values'].includes(k) && nxt !== undefined && !nxt.startsWith('--')) {
           flags[k] = nxt;
           i++;
         } else {
@@ -53,7 +53,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function resolveBrowserWs(flags) {
   if (flags.ws) return String(flags.ws);
   if (flags.port) {
-    const port = Number(flags.port);
+    const port = parsePort(flags.port);
     const res = await fetch(`http://127.0.0.1:${port}/json/version`);
     if (!res.ok) throw new Error(`CDP HTTP /json/version failed on port ${port} (${res.status})`);
     const info = await res.json();
@@ -115,7 +115,10 @@ class CdpClient {
         rejectP(new Error(`WebSocket error connecting to ${wsUrl}: ${ev.message || 'failed'}`));
       });
       ws.addEventListener('close', () => {
-        for (const [, p] of this.pending) p.reject(new Error('CDP WebSocket closed'));
+        for (const [, p] of this.pending) {
+          clearTimeout(p.timer);
+          p.reject(new Error('CDP WebSocket closed'));
+        }
         this.pending.clear();
       });
       ws.addEventListener('message', (ev) => {
@@ -158,7 +161,7 @@ class CdpClient {
 }
 
 function pipeName(wsUrl, targetId) {
-  const hash = createHash('sha1').update(`${wsUrl}|${targetId}`).digest('hex').slice(0, 12);
+  const hash = createHash('sha1').update(`v2|${wsUrl}|${targetId}`).digest('hex').slice(0, 12);
   return `\\\\.\\pipe\\winops-cdp-${hash}`;
 }
 
@@ -166,6 +169,7 @@ function loadDaemonIndex() {
   try { return JSON.parse(readFileSync(DAEMONS_INDEX, 'utf8')); } catch { return {}; }
 }
 function saveDaemonIndex(idx) {
+  if (!Object.keys(idx).length && !existsSync(DAEMONS_INDEX)) return;
   try { writeFileSync(DAEMONS_INDEX, JSON.stringify(idx, null, 2), 'utf8'); } catch {}
 }
 
@@ -305,6 +309,7 @@ async function dispatchKeyCombo(cdp, sid, combo) {
 
 // ---------- Per-target persistent daemon ----------
 async function runDaemon(wsUrl, targetId, pipe) {
+  mkdirSync(RUNTIME_DIR, { recursive: true });
   const cdp = new CdpClient();
   await cdp.connect(wsUrl);
   const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
@@ -437,7 +442,7 @@ async function runDaemon(wsUrl, targetId, pipe) {
       if (!selector) throw new Error('Usage: fill <target> <@eN|cssSelector> <text>');
       await clickTarget(selector);
       await sleep(80);
-      if (flags.clear !== 'false' && flags.append !== true) {
+      if (flags.clear !== 'false' && flags.append !== true && flags.append !== 'true') {
         await dispatchKeyCombo(cdp, sessionId, 'Control+A');
         await dispatchKeyCombo(cdp, sessionId, 'Backspace');
       }
@@ -550,7 +555,12 @@ async function runDaemon(wsUrl, targetId, pipe) {
 
     if (cmd === 'cookies') {
       const { cookies } = await cdp.send('Network.getCookies', {}, sessionId);
-      return { ok: true, count: cookies.length, cookies };
+      const fields = ['name', 'domain', 'path', 'expires', 'httpOnly', 'secure', 'session', 'sameSite', 'sameParty', 'partitionKeyOpaque'];
+      return {
+        ok: true, count: cookies.length,
+        cookies: flags.values === true ? cookies : cookies.map(cookie =>
+          Object.fromEntries(fields.filter(field => Object.hasOwn(cookie, field)).map(field => [field, cookie[field]]))),
+      };
     }
 
     if (cmd === 'net') {
@@ -672,24 +682,22 @@ function resolveTarget(prefix, targets) {
   return hits[0];
 }
 
+const browserRecord = port => join(RUNTIME_DIR, `browser-${port}.json`);
+
+async function browserVersion(port) {
+  const r = await fetch(`http://127.0.0.1:${port}/json/version`, { signal: AbortSignal.timeout(900) });
+  return r.ok ? r.json() : null;
+}
+
 async function launchBrowser(flags) {
+  if (process.platform !== 'win32') throw new Error('launch-browser is for Windows only.');
   const which = String(flags.browser || 'chrome').toLowerCase();
-  const port = Number(flags.port || 9222);
-  const PF = process.env.ProgramFiles || 'C:\\Program Files';
-  const PF86 = process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)';
-  const exeMap = {
-    chrome: [
-      join(PF, 'Google', 'Chrome', 'Application', 'chrome.exe'),
-      join(PF86, 'Google', 'Chrome', 'Application', 'chrome.exe'),
-      join(LOCAL, 'Google', 'Chrome', 'Application', 'chrome.exe'),
-    ],
-    edge: [
-      join(PF86, 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
-      join(PF, 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
-    ],
-  };
-  const exe = (exeMap[which] || []).find(p => existsSync(p));
-  if (!exe) throw new Error(`Browser "${which}" executable not found.`);
+  const port = parsePort(flags.port ?? 9222);
+  const app = BROWSERS.find(b => b.id === which && b.id !== 'brave');
+  if (!app) throw new Error('--browser must be chrome or edge.');
+  const found = findApp(app, readInstallInventory());
+  if (!found) throw new Error(`${app.name} is not installed or was not found. Set ${overrideKey(which)} to its executable.`);
+  await assertPortFree(port);
 
   const profileDir = flags['use-default-profile']
     ? null
@@ -705,31 +713,78 @@ async function launchBrowser(flags) {
   if (flags.headless) args.push('--headless=new');
   if (flags.url) args.push(String(flags.url));
 
-  const child = spawn(exe, args, { detached: true, stdio: 'ignore', windowsHide: Boolean(flags.headless) });
+  const child = spawn(found.exe, args, { detached: true, stdio: 'ignore', windowsHide: Boolean(flags.headless) });
+  await once(child, 'spawn');
   child.unref();
 
-  const deadline = Date.now() + 12000;
-  while (Date.now() < deadline) {
-    try {
-      const r = await fetch(`http://127.0.0.1:${port}/json/version`);
-      if (r.ok) {
-        const info = await r.json();
-        return {
-          ok: true,
-          browser: info.Browser || which,
-          pid: child.pid,
-          port,
-          profile: profileDir || '(default)',
-          wsUrl: info.webSocketDebuggerUrl,
-        };
+  try {
+    const deadline = Date.now() + 12000;
+    while (Date.now() < deadline && child.exitCode === null) {
+      const owners = listenerPids(port);
+      if (owners.length && !owners.includes(child.pid)) {
+        throw new Error(`TCP port ${port} was taken by PID ${owners.join(', ')} during launch.`);
       }
-    } catch {}
-    await sleep(300);
+      if (owners.includes(child.pid)) {
+        const info = await browserVersion(port).catch(() => null);
+        if (info?.webSocketDebuggerUrl && listenerPids(port).includes(child.pid)) {
+          const result = { ok: true, browser: info.Browser || which, pid: child.pid, port,
+            profile: profileDir || '(default)', wsUrl: info.webSocketDebuggerUrl };
+          mkdirSync(RUNTIME_DIR, { recursive: true });
+          writeFileSync(browserRecord(port), JSON.stringify(result), 'utf8');
+          return result;
+        }
+      }
+      await sleep(300);
+    }
+    throw new Error(`Launched PID ${child.pid}, but it did not open CDP port ${port}. Use a fresh --profile directory.`);
+  } catch (err) {
+    if (child.exitCode === null && !killProcessTree(child.pid)) {
+      throw new Error(`${err.message} Cleanup of PID ${child.pid} could not be confirmed.`);
+    }
+    throw err;
   }
-  throw new Error(`Browser launched (pid=${child.pid}) but CDP port ${port} did not become ready within 12s. If using default profile, close existing browser windows first.`);
+}
+
+function isProcessAlive(pid) {
+  try { process.kill(pid, 0); return true; } catch (err) { return err.code !== 'ESRCH'; }
+}
+
+async function closeBrowser(flags) {
+  const port = parsePort(flags.port);
+  const file = browserRecord(port);
+  if (!existsSync(file)) throw new Error(`No launch-browser record for port ${port}; no browser was closed.`);
+  const record = JSON.parse(readFileSync(file, 'utf8'));
+  if (record.port !== port || !Number.isInteger(record.pid) || record.pid <= 0 ||
+      !record.wsUrl?.startsWith(`ws://127.0.0.1:${port}/devtools/browser/`)) {
+    throw new Error(`Invalid launch-browser record for port ${port}; no browser was closed.`);
+  }
+  const { pid, wsUrl } = record;
+  if (!isProcessAlive(pid)) {
+    unlinkSync(file);
+    return { ok: true, port, pid, alreadyClosed: true };
+  }
+  if (!listenerPids(port).includes(pid) || (await browserVersion(port))?.webSocketDebuggerUrl !== wsUrl ||
+      !listenerPids(port).includes(pid)) {
+    throw new Error(`Port ${port} no longer matches the recorded browser (PID ${pid}); no browser was closed.`);
+  }
+  const cdp = new CdpClient();
+  try {
+    await cdp.connect(wsUrl, 3000);
+    await cdp.send('Browser.close', {}, undefined, 3000).catch(err => {
+      if (err.message !== 'CDP WebSocket closed') throw err;
+    });
+  } finally {
+    cdp.close();
+  }
+  const deadline = Date.now() + 5000;
+  while (isProcessAlive(pid) && Date.now() < deadline) await sleep(150);
+  if (isProcessAlive(pid)) throw new Error(`Browser PID ${pid} did not exit after Browser.close.`);
+  unlinkSync(file);
+  return { ok: true, port, pid, closed: true };
 }
 
 async function main() {
+  if (Number(process.versions.node.split('.')[0]) < 22) throw new Error(`cdp.mjs requires Node.js 22 or later (found ${process.version}).`);
   if (process.argv[2] === '__daemon') {
     await runDaemon(process.argv[3], process.argv[4], process.argv[5]);
     return;
@@ -741,21 +796,27 @@ async function main() {
     console.log(JSON.stringify({
       ok: true,
       usage: [
-        'node cdp.mjs launch-browser [--browser chrome|edge] [--port 9222] [--profile dir] [--headless] [--url url]',
+        'node cdp.mjs launch-browser [--browser chrome|edge] [--port 9222] [--profile dir | --use-default-profile] [--headless] [--url url]',
+        'node cdp.mjs close-browser --port N (only instances started by launch-browser)',
         'node cdp.mjs list [--port N] [--ws url] [--all]',
         'node cdp.mjs open <url> [--port N] [--activate]',
         'node cdp.mjs nav <target> <url> [--wait load|domcontentloaded]',
         'node cdp.mjs snap <target> [--all] [--limit 220]',
         'node cdp.mjs click <target> <@eN|cssSelector> [--snap]',
-        'node cdp.mjs fill <target> <@eN|cssSelector> [text] [--stdin] [--submit] [--snap]',
+        'node cdp.mjs fill <target> <@eN|cssSelector> [text] [--stdin] [--append] [--submit [--submit-key Enter]] [--snap]',
         'node cdp.mjs type <target> [text] [--stdin]',
         'node cdp.mjs press <target> <Enter|Escape|Control+A|Control+Enter|...>',
         'node cdp.mjs eval <target> [expr] [--stdin]',
         'node cdp.mjs text <target> [cssSelector]',
-        'node cdp.mjs wait <target> [--text s] [--gone-text s] [--selector css] [--url s] [--stable ms] [--timeout ms]',
+        'node cdp.mjs wait <target> [--text s] [--gone-text s] [--selector css] [--url s] [--stable ms [--after-change]] [--timeout ms]',
         'node cdp.mjs shot <target> <out.png> [--full]',
-        'node cdp.mjs cookies <target> | net <target> | close <target>',
+        'node cdp.mjs cookies <target> [--values] | net <target> | close <target>',
         'node cdp.mjs daemons | stop [target|--all]',
+      ],
+      notes: [
+        'fill uses Ctrl+A then Backspace by default; this can erase an entire editor. Use --append to insert without that clear step (at the caret).',
+        'cookies omits values by default. --values exposes sensitive information, including HttpOnly values.',
+        '--use-default-profile reuses the signed-in profile; get permission first. Recent browsers may refuse to enable CDP on it.',
       ],
     }, null, 2));
     return;
@@ -763,6 +824,11 @@ async function main() {
 
   if (cmd === 'launch-browser') {
     console.log(JSON.stringify(await launchBrowser(flags), null, 2));
+    return;
+  }
+
+  if (cmd === 'close-browser') {
+    console.log(JSON.stringify(await closeBrowser(flags), null, 2));
     return;
   }
 
