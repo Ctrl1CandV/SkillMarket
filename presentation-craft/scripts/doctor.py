@@ -66,7 +66,8 @@ def main():
                 probe_error = result.stderr.strip()
         except (OSError, subprocess.TimeoutExpired, ValueError) as exc:
             probe_error = str(exc)
-    python_modules = {m: importlib.util.find_spec(m) is not None for m in ('pptx', 'PIL', 'pymupdf', 'fitz')}
+    python_modules = {m: importlib.util.find_spec(m) is not None
+                      for m in ('pptx', 'matplotlib', 'numpy', 'PIL', 'pymupdf', 'fitz')}
     soffice = find_soffice(args.soffice)
     poppler = shutil.which('pdftoppm')
     powerpoint = powerpoint_com_status()

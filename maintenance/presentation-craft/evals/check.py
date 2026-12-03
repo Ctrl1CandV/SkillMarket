@@ -17,6 +17,7 @@ SCRIPTS = Path(sys.argv.pop(1)).resolve() if len(sys.argv) > 1 and not sys.argv[
 sys.path.insert(0, str(SCRIPTS))
 from animate_pptx import animate, inventory
 from audit_pptx import audit, NS, sha256
+from build_chart_gallery import trend_axis
 from finalize import finalize
 from render_pptx import text_flags
 
@@ -42,6 +43,64 @@ def package_parts():
         'ppt/notesSlides/notes1.xml': f'<p:notes xmlns:p="{p}" xmlns:a="{a}"><a:t>notes-sentinel</a:t></p:notes>'.encode(),
         'ppt/charts/chart1.xml': b'untargeted chart sentinel'
     }
+
+
+class GalleryChecks(unittest.TestCase):
+    def test_trend_axis_uses_both_series_with_rounded_padding(self):
+        self.assertEqual(trend_axis([52, 76], [52, 82]), (50, 90, 10))
+        self.assertEqual(trend_axis([72, 72], [72]), (71, 73, 1))
+        low, high, step = trend_axis([76, 81], [42, 75])
+        self.assertLess(low, 42)
+        self.assertGreater(high, 81)
+        self.assertEqual(low % step, 0)
+        self.assertEqual(high % step, 0)
+
+    def test_builders_help_and_missing_dependencies_without_site_packages(self):
+        for name, packages in (('style', 'python-pptx'), ('chart', 'python-pptx matplotlib numpy')):
+            with self.subTest(builder=name), tempfile.TemporaryDirectory(dir=Path.cwd()) as directory:
+                command = [sys.executable, '-S', str(SCRIPTS / f'build_{name}_gallery.py')]
+                help_result = subprocess.run([*command, '--help'], capture_output=True, text=True)
+                self.assertEqual(help_result.returncode, 0, help_result.stderr)
+                self.assertIn('--output', help_result.stdout)
+                self.assertFalse(help_result.stderr)
+                output = Path(directory) / 'missing.pptx'
+                missing = subprocess.run([*command, '--output', str(output)], capture_output=True, text=True)
+                self.assertEqual(missing.returncode, 1, missing.stderr)
+                self.assertEqual(len(missing.stderr.splitlines()), 1, missing.stderr)
+                self.assertIn('task environment', missing.stderr)
+                self.assertIn(f'python -m pip install {packages}', missing.stderr)
+                self.assertFalse(output.exists())
+
+    def test_doctor_reports_plotting_modules(self):
+        command = [sys.executable, '-S', str(SCRIPTS / 'doctor.py')]
+        status = json.loads(subprocess.check_output(command, text=True, encoding='utf-8'))
+        for name in ('matplotlib', 'numpy'):
+            self.assertIs(status['python_modules'][name], False)
+
+    def test_gallery_assets_use_shared_type_and_clear_the_title_warning(self):
+        assets = SCRIPTS.parent / 'assets'
+        themes = json.loads((assets / 'themes.json').read_text(encoding='utf-8'))['themes']
+        self.assertEqual(len(themes), 12)
+        self.assertTrue(all(t['fonts'] == themes[0]['fonts'] for t in themes))
+        self.assertTrue(all(t['sizes'] == {'title': 36, 'body': 18, 'caption': 14, 'source': 11}
+                            for t in themes))
+        for name, count in (('style', 24), ('chart', 8)):
+            report = audit(assets / f'{name}-gallery.pptx', expected_slides=count)
+            self.assertTrue(report['structural_pass'], report['findings'])
+            self.assertNotIn('title_scale_weak', {item['code'] for item in report['findings']})
+
+    def test_chart_asset_uses_actual_data_range_but_columns_start_at_zero(self):
+        c = {'c': 'http://schemas.openxmlformats.org/drawingml/2006/chart'}
+        with zipfile.ZipFile(SCRIPTS.parent / 'assets' / 'chart-gallery.pptx') as deck:
+            trend = ET.fromstring(deck.read('ppt/charts/chart1.xml'))
+            columns = ET.fromstring(deck.read('ppt/charts/chart2.xml'))
+        series = [[float(v.text) for v in ser.findall('./c:val//c:pt/c:v', c)]
+                  for ser in trend.findall('.//c:lineChart/c:ser', c)]
+        axis = trend.find('.//c:valAx', c)
+        actual = tuple(float(axis.find(tag, c).get('val'))
+                       for tag in ('c:scaling/c:min', 'c:scaling/c:max', 'c:majorUnit'))
+        self.assertEqual(actual, trend_axis(*series))
+        self.assertEqual(float(columns.find('.//c:valAx/c:scaling/c:min', c).get('val')), 0)
 
 
 class BehaviorChecks(unittest.TestCase):

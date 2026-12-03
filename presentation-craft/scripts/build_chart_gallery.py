@@ -9,25 +9,9 @@ import argparse
 from copy import deepcopy
 from io import BytesIO
 import json
+from math import ceil, floor, log10
 from pathlib import Path
 import sys
-
-import matplotlib
-matplotlib.use('Agg')
-import matplotlib.pyplot as plt
-from matplotlib import font_manager
-import numpy as np
-from pptx import Presentation
-from pptx.chart.data import CategoryChartData, XyChartData
-from pptx.chart.datalabel import DataLabels
-from pptx.dml.color import RGBColor
-from pptx.enum.chart import (XL_CHART_TYPE, XL_DATA_LABEL_POSITION,
-                             XL_LEGEND_POSITION, XL_MARKER_STYLE, XL_TICK_MARK)
-from pptx.enum.dml import MSO_LINE_DASH_STYLE
-from pptx.enum.shapes import MSO_SHAPE
-from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
-from pptx.oxml.xmlchemy import OxmlElement
-from pptx.util import Inches, Pt
 
 ROOT = Path(__file__).resolve().parents[1]
 DEMO = '演示数据，非研究结果'
@@ -35,11 +19,26 @@ BLUE, GRAY = '2764A5', '637B98'
 
 
 def rgb(value):
+    from pptx.dml.color import RGBColor
+
     return RGBColor.from_string(value)
+
+
+def trend_axis(*series):
+    """Pad both ends, then round outwards to about five intervals on integer ticks."""
+    low, high = min(map(min, series)), max(map(max, series))
+    margin = max(1, (high - low) * .05)
+    ideal = max(1, (high - low + 2 * margin) / 5)
+    scale = 10 ** floor(log10(ideal))
+    step = next(n * scale for n in (1, 2, 5, 10) if n * scale >= ideal)
+    return floor((low - margin) / step) * step, ceil((high + margin) / step) * step, step
 
 
 class Gallery:
     def __init__(self, font):
+        from pptx import Presentation
+        from pptx.util import Inches
+
         catalog = json.loads((ROOT / 'assets' / 'themes.json').read_text(encoding='utf-8'))
         self.theme = deepcopy(next(t for t in catalog['themes'] if t['id'] == 'seminar-blue'))
         self.font = font
@@ -50,6 +49,9 @@ class Gallery:
         self.prs.core_properties.subject = DEMO
 
     def style(self, run, size, ink=None, bold=False):
+        from pptx.oxml.xmlchemy import OxmlElement
+        from pptx.util import Pt
+
         run.font.name, run.font.size = self.font, Pt(size)
         run.font.bold, run.font.color.rgb = bold, rgb(ink or self.theme['text'])
         ea = OxmlElement('a:ea')
@@ -60,6 +62,9 @@ class Gallery:
         props.append(ea)
 
     def text(self, slide, value, x, y, w, h, size=18, ink=None, bold=False, center=False):
+        from pptx.enum.text import PP_ALIGN
+        from pptx.util import Inches, Pt
+
         box = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
         frame = box.text_frame
         frame.clear()
@@ -91,6 +96,9 @@ class Gallery:
         return slide
 
     def native(self, slide, kind, data, x, y, w, h, colors=(GRAY, BLUE), axes=True):
+        from pptx.enum.chart import XL_LEGEND_POSITION, XL_TICK_MARK
+        from pptx.util import Inches, Pt
+
         chart = slide.shapes.add_chart(kind, Inches(x), Inches(y), Inches(w), Inches(h), data).chart
         chart.has_title = False
         chart.font.name, chart.font.size, chart.font.color.rgb = self.font, Pt(18), rgb(self.theme['text'])
@@ -125,6 +133,10 @@ class Gallery:
         self.style(run, 18)
 
     def table(self, slide, rows, x, y, w, h, widths=None, fills=None, numeric_right=False):
+        from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
+        from pptx.oxml.xmlchemy import OxmlElement
+        from pptx.util import Inches
+
         table = slide.shapes.add_table(len(rows), len(rows[0]), Inches(x), Inches(y), Inches(w), Inches(h)).table
         if widths:
             for col, fraction in zip(table.columns, widths):
@@ -151,6 +163,9 @@ class Gallery:
         return table
 
     def picture(self, slide, figure, x, y, w, h, description):
+        import matplotlib.pyplot as plt
+        from pptx.util import Inches
+
         stream = BytesIO()
         figure.savefig(stream, format='png', dpi=300, facecolor='#' + self.theme['background'])
         plt.close(figure)
@@ -160,15 +175,20 @@ class Gallery:
 
 
 def trend(g):
+    from pptx.chart.data import CategoryChartData
+    from pptx.enum.chart import XL_CHART_TYPE, XL_MARKER_STYLE
+    from pptx.enum.dml import MSO_LINE_DASH_STYLE
+
     a, b = [52, 62, 69, 73, 75, 76], [52, 63, 71, 77, 80, 82]
+    low, high, step = trend_axis(a, b)
     s = g.page('趋势观察：两条曲线在后段逐渐分开', '折线趋势',
                f'原生折线图，含嵌入工作簿。检查点1–6；基线={a}；配置B={b}。\n'
                '呈现目的：连续横轴上的变化与局部差异；末点差6个百分点，不是相对提升6%。单条轨迹无误差估计。')
-    g.text(s, '同一演示验证集；6 个检查点；每个配置展示一条轨迹', .7, 1.68, 11.9, .5)
+    g.text(s, f'同一演示验证集；6 个检查点；每个配置一条轨迹；纵轴 {low}–{high}%', .7, 1.68, 11.9, .5)
     d = CategoryChartData(); d.categories = list(range(1, 7))
     d.add_series('基线', a); d.add_series('配置 B', b)
     c = g.native(s, XL_CHART_TYPE.LINE_MARKERS, d, .65, 2.18, 9.3, 4.55)
-    c.value_axis.minimum_scale, c.value_axis.maximum_scale, c.value_axis.major_unit = 0, 100, 20
+    c.value_axis.minimum_scale, c.value_axis.maximum_scale, c.value_axis.major_unit = low, high, step
     g.axis_title(c.value_axis, '准确率 ↑ (%)'); g.axis_title(c.category_axis, '检查点')
     for series, ink, marker in zip(c.series, (GRAY, BLUE), (XL_MARKER_STYLE.SQUARE, XL_MARKER_STYLE.CIRCLE)):
         series.marker.style, series.marker.size = marker, 7
@@ -181,6 +201,10 @@ def trend(g):
 
 
 def comparison(g):
+    from pptx.chart.data import CategoryChartData
+    from pptx.enum.chart import XL_CHART_TYPE, XL_DATA_LABEL_POSITION
+    from pptx.util import Pt
+
     a, b = [68, 72, 75], [70, 74, 76]
     s = g.page('公平比较：固定预算后再比较配置差异', '分组柱状',
                f'原生分组柱状图，含嵌入数据。任务甲乙丙；基线={a}；配置B={b}。\n'
@@ -201,6 +225,11 @@ def comparison(g):
 
 
 def heatmap(g):
+    import numpy as np
+    from pptx.enum.shapes import MSO_SHAPE
+    from pptx.oxml.xmlchemy import OxmlElement
+    from pptx.util import Inches
+
     values = np.array([[61, 65, 68, 70], [66, 72, 76, 74], [68, 75, 81, 78], [67, 73, 77, 75]])
     s = g.page('二维扫描：局部高值需要连同邻域一起看', '原生热力图',
                f'原生表格单元格与色标形状可编辑。行=候选数，列=温度；准确率(%)={values.tolist()}。\n'
@@ -224,6 +253,12 @@ def heatmap(g):
 
 
 def tradeoff(g):
+    from pptx.chart.data import XyChartData
+    from pptx.chart.datalabel import DataLabels
+    from pptx.enum.chart import XL_CHART_TYPE, XL_DATA_LABEL_POSITION, XL_MARKER_STYLE
+    from pptx.oxml.xmlchemy import OxmlElement
+    from pptx.util import Pt
+
     points = [('A', 8, 53), ('B', 17, 68), ('C', 29, 79), ('D', 45, 83), ('E', 53, 84)]
     s = g.page('质量与成本：后段收益变小，成本仍在增加', '原生 XY 散点',
                f'原生XY散点，含嵌入工作簿。点为(配置, 延迟ms, 准确率%)：{points}。\n'
@@ -253,6 +288,9 @@ def tradeoff(g):
 
 
 def response(g):
+    import matplotlib.pyplot as plt
+    import numpy as np
+
     s = g.page('响应面与等高线：同一函数的两种空间读法', '三维与二维对照',
                '可重建PNG绘图资产，不是原生可编辑曲面/等高线。公式 z=80-20(x-0.6)^2-30(y-0.4)^2；'
                'x,y=np.linspace(0,1,41)，meshgrid后确定性求值。无测量样本或误差。\n'
@@ -277,6 +315,12 @@ def response(g):
 
 
 def proportions(g):
+    from pptx.chart.data import CategoryChartData
+    from pptx.enum.chart import XL_CHART_TYPE, XL_DATA_LABEL_POSITION
+    from pptx.enum.shapes import MSO_SHAPE
+    from pptx.oxml.xmlchemy import OxmlElement
+    from pptx.util import Inches, Pt
+
     s = g.page('组成与比较：环形看整体，条形对齐比例', '部分与整体',
                '两个原生图表均含嵌入数据。配置A=[60,25,15]、配置B=[48,32,20]；类别为计算、检索、其他，单位%。\n'
                '呈现目的：环形图表示单个整体；100%堆叠条形在一致顺序下比较组成。每组总计100%，无样本量或统计误差。')
@@ -318,6 +362,9 @@ def proportions(g):
 
 
 def distribution(g):
+    import matplotlib.pyplot as plt
+    import numpy as np
+
     a = [16, 17, 17, 18, 18, 19, 19, 20, 20, 21, 22, 29]
     b = [15, 16, 16, 17, 17, 18, 18, 18, 19, 19, 20, 23]
     s = g.page('分布观察：箱线保留概括，原始点保留样本', '箱线与原始点',
@@ -344,6 +391,8 @@ def distribution(g):
 
 
 def result_table(g):
+    import numpy as np
+
     runs = {'基线': ([71, 72, 73], [18, 19, 20]), '配置 B': ([73, 74, 75], [21, 22, 23]),
             '配置 C': ([72, 73, 74], [19, 20, 21])}
     rows = [['配置', '准确率 ↑ (%)', 'P95 延迟 ↓ (ms)', '运行次数 n']]
@@ -370,6 +419,12 @@ def main():
     try:
         if args.output.exists():
             raise ValueError('Output already exists; choose a new filename')
+        import matplotlib
+        matplotlib.use('Agg')
+        import matplotlib.pyplot as plt
+        from matplotlib import font_manager
+        from pptx.oxml.xmlchemy import OxmlElement
+
         font_manager.findfont(args.font, fallback_to_default=False)
         plt.rcParams.update({'font.family': args.font, 'font.size': 18, 'axes.labelsize': 18,
                              'xtick.labelsize': 18, 'ytick.labelsize': 18, 'axes.unicode_minus': False,
@@ -396,6 +451,10 @@ def main():
         print(json.dumps({'output': str(args.output), 'slides': 8, 'synthetic_content': True,
                           'native_charts': 5, 'png_assets': 2, 'visually_reviewed': False}, ensure_ascii=False))
         return 0
+    except ImportError as exc:
+        print(f"Cannot load a chart-gallery dependency ({exc.name or 'import failed'}); install the required packages "
+              "in the task environment with `python -m pip install python-pptx matplotlib numpy`.", file=sys.stderr)
+        return 1
     except (OSError, ValueError, KeyError) as exc:
         print(str(exc), file=sys.stderr)
         return 1
