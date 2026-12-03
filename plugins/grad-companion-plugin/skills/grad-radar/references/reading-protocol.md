@@ -88,7 +88,7 @@ quick 也可以依据部分正文，范围按实际材料写；简短交付不�
 
 ## 6. 来源与降级（决定能交付什么）
 
-获取优先级：arXiv HTML（`arxiv_html.py`，保留章节抽取）> 用户本地 PDF 走宿主实际可用的阅读能力 > 外部解析器（mineru 等，若可用）。来源枚举记入主记录 `source.parser`：`arxiv_html` / `host_pdf` / `external_parser`（另记 `parser_name`）/ `user_text`（用户直接粘贴）/ `metadata_only`（只有摘要）——不得把其他阅读工具伪装成 mineru。
+优先用 `arxiv_html.py` 获取 arXiv HTML，并按章节抽取。没有 HTML 时，用宿主可用的 PDF/OCR 能力读取用户提供的 PDF，也可用可用的外部解析器。将实际来源记入主记录 `source.parser`：`arxiv_html`、`host_pdf`、`external_parser`（另记 `parser_name`）、`user_text`（用户直接粘贴）或 `metadata_only`（只有摘要）。
 
 - **用户提供 vN 时必须读 vN**；未给版本按实际确认的固定版本获取（`arxiv_html.py` 会报告 version/version_status/fetched_at）。无法确认版本 → 记 version=null、version_status=unknown，不猜 v1。
 - 复杂版式/扫描件/关键图片无法识别：准确说明未读内容；影响核心理解就停在摘要卡或已有部分笔记。

@@ -66,6 +66,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="补录已登记 run 的结果（只动指标/状态/更新时间）")
     ap.add_argument("--run-id", required=True, help="要补录的 run id（目录名）")
     ap.add_argument("--runs-dir", default=".grad/runs")
+    ap.add_argument("--repo", default=".", help="项目根（默认当前目录）")
     ap.add_argument("--status", choices=("running", "success", "failed"), default="",
                     help="补录后的状态；不给则保持原状态")
     ap.add_argument("--failure-reason", default="", help="失败原因；status=failed 时必填")
@@ -74,16 +75,17 @@ def main() -> None:
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
 
-    runs_input = Path(args.runs_dir)
-    if ".grad" not in runs_input.resolve().parts:
-        die("BAD_ARGS", f"runs-dir 必须位于项目 .grad/ 下：{runs_input.resolve()}")
+    repo = Path(args.repo).resolve()
+    grad_root = (repo / ".grad").resolve()
+    runs_resolved = (repo / args.runs_dir).resolve()
+    if runs_resolved == grad_root or not runs_resolved.is_relative_to(grad_root):
+        die("BAD_ARGS", f"runs-dir 必须位于项目 .grad/ 的子目录下：{grad_root}")
     # REV-08：run-id 只接受单个合法目录名——绝对路径、父目录跳转、含分隔符一律先拒
     rid = args.run_id
     if (not rid or rid.strip() != rid or rid.startswith(".")
             or "/" in rid or "\\" in rid or re.search(r"[<>|:*?\x00]", rid)):
         die("BAD_ARGS", f"run-id 必须是单个合法目录名（不含路径分隔符/绝对路径/上级跳转）：{rid!r}")
-    runs_resolved = runs_input.resolve()
-    run_dir = (runs_resolved / rid)
+    run_dir = runs_resolved / rid
     if not run_dir.resolve().is_relative_to(runs_resolved):
         die("BAD_ARGS", f"run-id 解析后逃逸 runs 根目录：{rid!r}；拒绝写入")
     if args.status == "failed" and not args.failure_reason.strip():

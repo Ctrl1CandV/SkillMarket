@@ -214,8 +214,6 @@ def main() -> None:
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
 
-    if args.json and args.out:
-        die("BAD_ARGS", "--json 与 --out 不能同时使用")
     if args.force and not args.out:
         die("BAD_ARGS", "--force 只能与 --out 一起使用")
 
@@ -229,19 +227,23 @@ def main() -> None:
     out = Path(args.out) if args.out else None
     if out is not None and out.exists() and not args.force:
         die("CONFLICT", f"输出已存在，不会覆盖：{out}；明确需要覆盖时加 --force")
+    if out is not None:
+        temp = out.with_name(f".{out.name}.tmp-{os.getpid()}")
+        try:
+            out.parent.mkdir(parents=True, exist_ok=True)
+            try:
+                temp.write_text(doc, encoding="utf-8")
+                os.replace(temp, out)
+            finally:
+                temp.unlink(missing_ok=True)
+        except OSError as exc:
+            die("WRITE_FAILED", f"发布包写入失败：{exc}")
     if args.json:
-        print(json.dumps({"ok": True, "data": {**stats}}, ensure_ascii=False))
+        print(json.dumps({"ok": True, "data": stats}, ensure_ascii=False))
         return
 
     print(doc)
     if out is not None:
-        out.parent.mkdir(parents=True, exist_ok=True)
-        temp = out.with_name(f".{out.name}.tmp-{os.getpid()}")
-        try:
-            temp.write_text(doc, encoding="utf-8")
-            os.replace(temp, out)
-        finally:
-            temp.unlink(missing_ok=True)
         print(f"\n已写入 {out}")
     flagged = stats["n_missing_seed"] + stats["n_missing_cmd"]
     print(f"\n# {stats['n_runs']} 个 run｜seed 覆盖 {stats['n_seeded']}/{stats['n_runs']}｜"

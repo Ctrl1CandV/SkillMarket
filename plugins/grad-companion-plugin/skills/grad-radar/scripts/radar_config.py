@@ -65,6 +65,7 @@ def validate_config(data: object) -> list[str]:
     if not isinstance(data, dict):
         return ["配置根节点必须是 JSON 对象"]
 
+    data = {**TEMPLATE, **data}
     keywords = data.get("keywords")
     if not isinstance(keywords, list):
         errors.append("keywords 必须是嵌套数组（可为空，表示未指定范围）")
@@ -136,7 +137,7 @@ def init_config(path: Path) -> dict:
         try:
             os.link(temp_path, path)
         except FileExistsError:
-            return result(False, error="CONFLICT", detail=f"配置已存在，不会覆盖：{path}")
+            return complete_config(path)
     except OSError as exc:
         return result(False, error="WRITE_FAILED", detail=f"配置创建失败：{exc}")
     finally:
@@ -145,22 +146,45 @@ def init_config(path: Path) -> dict:
     return result(True, data={"config": str(path), "created": True, "config_data": TEMPLATE})
 
 
-def load_and_validate(path: Path) -> dict:
-    if not path.is_file():
-        return result(False, error="NOT_FOUND", detail=f"配置不存在：{path}；先运行 init")
+def read_valid_config(path: Path) -> dict:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         return result(False, error="BAD_CONFIG", detail=f"配置无法解析：{exc}")
     errors = validate_config(data)
     if errors:
         return result(False, error="INVALID_CONFIG", detail="radar 配置校验失败", errors=errors)
-    profile = data.get("reading_profile")
+    return result(True, data=data)
+
+
+def complete_config(path: Path) -> dict:
+    loaded = read_valid_config(path)
+    if not loaded["ok"]:
+        return loaded
+    data = loaded["data"]
+    if TEMPLATE.keys() <= data.keys():
+        return result(False, error="CONFLICT", detail=f"配置已有 radar 字段，不会覆盖：{path}")
+    merged = {**TEMPLATE, **data}
+    try:
+        _atomic_write_json(path, merged)
+    except OSError as exc:
+        return result(False, error="WRITE_FAILED", detail=f"配置写入失败：{exc}")
+    return result(True, data={"config": str(path), "created": False, "config_data": merged})
+
+
+def load_and_validate(path: Path) -> dict:
+    if not path.is_file():
+        return result(False, error="NOT_FOUND", detail=f"配置不存在：{path}；先运行 init")
+    loaded = read_valid_config(path)
+    if not loaded["ok"]:
+        return loaded
+    data = {**TEMPLATE, **loaded["data"]}
+    profile = data["reading_profile"]
     return result(True, data={"config": str(path), "valid": True, "radar": {
         "keywords": data["keywords"],
         "categories": data["categories"],
         "daily_caps": data["daily_caps"],
-        "days": data.get("days"),
+        "days": data["days"],
         # 旧配置缺 reading_profile 时按全空默认返回（未设置≠猜值）
         "reading_profile": {key: (profile or {}).get(key,
                               [] if key == "known_background" else None)
@@ -171,8 +195,8 @@ def load_and_validate(path: Path) -> dict:
 def update_profile(path: Path, fields: dict) -> dict:
     """按字段更新 reading_profile（用户明确要求记住背景配置时才持久化）。
 
-    只动 reading_profile 内被点名的键；未知字段与 venues_watch/thesis_rules 等其他
-    skill 的配置原样保留（R14）。known_background 支持 append/remove 语义由调用方
+    只动 reading_profile 内被点名的键；其他字段原样保留（R14）。
+    known_background 支持 append/remove 语义由调用方
     传入最终列表——本函数只整体替换被点的键。
     """
     if not path.is_file():
@@ -249,8 +273,10 @@ def main() -> None:
     elif output["ok"]:
         if args.action == "profile":
             print(f"reading_profile 已更新：{output['data']['reading_profile']}")
+        elif args.action == "init":
+            print(f"配置{'已创建' if output['data']['created'] else '已补齐 radar 字段'}：{args.config}")
         else:
-            print(f"配置{'已创建' if args.action == 'init' else '有效'}：{args.config}")
+            print(f"配置有效：{args.config}")
     else:
         print(f"{output['error']}: {output['detail']}", file=sys.stderr)
         for error in output.get("errors", []):

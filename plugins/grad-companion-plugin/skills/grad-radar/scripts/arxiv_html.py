@@ -258,6 +258,10 @@ class LatexmlReader(HTMLParser):
             return
         if self.skip:
             return
+        if self.suppress:
+            if tag not in self.VOID_TAGS:
+                self.suppress -= 1
+            return
         if self.structured_depth:
             if tag == "math":
                 self.math_depth = max(0, self.math_depth - 1)
@@ -272,10 +276,6 @@ class LatexmlReader(HTMLParser):
             return
         if tag == "math":
             self.math_depth = max(0, self.math_depth - 1)
-            return
-        if self.suppress:
-            if tag not in self.VOID_TAGS:
-                self.suppress = max(0, self.suppress - 1)
             return
         if tag in ("section", "div") and self.stack:
             current = self.stack[-1]

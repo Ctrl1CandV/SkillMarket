@@ -198,7 +198,7 @@ def build_tables(runs: list[dict]) -> tuple[list[dict], list[str]]:
                     source = ", ".join(
                         f"{run['run_id']}@{(run['commit'] or 'unknown')[:8]}" for run in members
                     )
-                    provenance.append(f"% provenance {key} | {method} | {benchmark}: {source or '（无 run）'}")
+                    provenance.append(f"% provenance {key} | {method} | {benchmark}: {source or '(no runs)'}")
                 body_rows.append(latex_escape(method) + " & " + " & ".join(cells) + " \\\\")
                 continue
             # 配置分列：一个 (benchmark, 比较设置组) 一行，行标签带分组依据，避免同名方法行无法区分
@@ -209,19 +209,19 @@ def build_tables(runs: list[dict]) -> tuple[list[dict], list[str]]:
                 for setting_key, setting_runs in sorted(buckets.items(), key=lambda i: str(i[0])):
                     members = [run for run in setting_runs if key in run["metrics"]]
                     text, _, _ = cell_stats([float(run["metrics"][key]) for run in members])
-                    label = f"{method}（{group_label(setting_key, setting_runs)}）"
+                    label = f"{method} ({group_label(setting_key, setting_runs, english=True)})"
                     row_cells = [text if bench == benchmark else "---" for bench in benchmarks]
                     body_rows.append(latex_escape(label) + " & " + " & ".join(row_cells) + " \\\\")
                     source = ", ".join(
                         f"{run['run_id']}@{(run['commit'] or 'unknown')[:8]}" for run in members
                     )
                     provenance.append(
-                        f"% provenance {key} | {label} | {benchmark}: {source or '（无 run，该设置组无此指标）'}")
+                        f"% provenance {key} | {label} | {benchmark}: {source or '(no runs with this metric)'}")
         latex = "\n".join([
             "\\begin{table}[t]",
             "  \\centering",
-            f"  \\caption{{{latex_escape(key)} (mean $\\pm$ std, 样本标准差；n=1 标注而非伪造误差；"
-            "不同比较设置分行不合并)}}",
+            f"  \\caption{{{latex_escape(key)} (mean $\\pm$ std; sample std; n=1 is marked without an error bar; "
+            "different comparison settings are kept on separate rows)}",
             f"  \\label{{tab:{label_safe(key)}-{hashlib.sha256(key.encode('utf-8')).hexdigest()[:8]}}}",
             f"  \\begin{{tabular}}{{l{'c' * len(benchmarks)}}}",
             "    \\toprule",

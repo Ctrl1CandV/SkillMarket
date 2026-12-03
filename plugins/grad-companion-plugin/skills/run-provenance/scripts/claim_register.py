@@ -79,12 +79,13 @@ def append_row(path: Path, row: dict) -> None:
         handle.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
-def require_grad_path(path_text: str) -> Path:
-    """台账只能写在 .grad/ 下（对齐 run_register 的 runs-dir 护栏：改动不越出项目状态目录）。"""
-    resolved = Path(path_text).resolve()
-    if ".grad" not in resolved.parts:
-        die("BAD_ARGS", f"claims-file 必须位于项目 .grad/ 目录下：{resolved}")
-    return Path(path_text)
+def require_grad_path(path: Path, repo: Path) -> Path:
+    """台账只能写在本项目的 .grad/ 下。"""
+    grad_root = (repo / ".grad").resolve()
+    resolved = path.resolve()
+    if resolved == grad_root or not resolved.is_relative_to(grad_root):
+        die("BAD_ARGS", f"claims-file 必须位于项目 .grad/ 目录下：{grad_root}")
+    return resolved
 
 
 def cmd_add(args: argparse.Namespace) -> None:
@@ -98,11 +99,13 @@ def cmd_add(args: argparse.Namespace) -> None:
     if not metric:
         die("BAD_ARGS", "--metric 不能为空")
 
-    claims_path = require_grad_path(args.claims_file)
+    repo = Path(args.repo)
+    claims_file = repo / args.claims_file
+    claims_path = require_grad_path(claims_file, repo)
     rows = load_rows(claims_path)
 
     warnings: list[str] = []
-    runs_dir = Path(args.runs_dir)
+    runs_dir = repo / args.runs_dir
     fields_seen: dict[str, set[str]] = {"method": set(), "benchmark": set()}
     settings_seen: list[dict] = []
     for rid in runs:
@@ -161,12 +164,12 @@ def cmd_add(args: argparse.Namespace) -> None:
         "support_at": None,
         "recorded_at": now_local(),
     })
-    data = {"claim_id": claim_id, "row_index": row_index, "claims_file": str(claims_path),
+    data = {"claim_id": claim_id, "row_index": row_index, "claims_file": str(claims_file),
             "support": "unreviewed", "warnings": warnings}
     if args.json:
         print(json.dumps({"ok": True, "data": data}, ensure_ascii=False))
         return
-    print(f"已登记 {claim_id} → {claims_path}（support=unreviewed，人的判定只能经 support 子命令写入）")
+    print(f"已登记 {claim_id} → {claims_file}（support=unreviewed，人的判定只能经 support 子命令写入）")
     for warning in warnings:
         print(f"  ⚠ {warning}")
 
@@ -175,7 +178,9 @@ def cmd_support(args: argparse.Namespace) -> None:
     by = args.by.strip()
     if not by:
         die("BAD_ARGS", "--by 不能为空；只记录用户明示的判定（agent 不得代填）")
-    claims_path = require_grad_path(args.claims_file)
+    repo = Path(args.repo)
+    claims_file = repo / args.claims_file
+    claims_path = require_grad_path(claims_file, repo)
     rows = load_rows(claims_path)
     latest = current_rows(rows)
     if args.id not in latest:
@@ -193,7 +198,7 @@ def cmd_support(args: argparse.Namespace) -> None:
         "recorded_at": timestamp,
     })
     data = {"claim_id": args.id, "row_index": len(rows), "support": args.verdict,
-            "support_by": by, "claims_file": str(claims_path)}
+            "support_by": by, "claims_file": str(claims_file)}
     if args.json:
         print(json.dumps({"ok": True, "data": data}, ensure_ascii=False))
         return
@@ -209,6 +214,7 @@ def main() -> None:
     ap_add.add_argument("--runs", required=True, help="绑定的 run id，逗号分隔；多 seed 全部绑定，不挑最好的")
     ap_add.add_argument("--metric", required=True, help="指标键，如 resolved_rate")
     ap_add.add_argument("--claims-file", default=".grad/claims.jsonl")
+    ap_add.add_argument("--repo", default=".", help="项目根（默认当前目录）")
     ap_add.add_argument("--runs-dir", default=".grad/runs", help="仅用于存在性与一致性警告，不阻断")
     ap_add.add_argument("--json", action="store_true")
 
@@ -217,6 +223,7 @@ def main() -> None:
     ap_sup.add_argument("--verdict", required=True, choices=("supported", "partial", "refuted"))
     ap_sup.add_argument("--by", required=True, help="谁判定的——必须来自用户明示，agent 不得代填")
     ap_sup.add_argument("--claims-file", default=".grad/claims.jsonl")
+    ap_sup.add_argument("--repo", default=".", help="项目根（默认当前目录）")
     ap_sup.add_argument("--json", action="store_true")
 
     args = ap.parse_args()
