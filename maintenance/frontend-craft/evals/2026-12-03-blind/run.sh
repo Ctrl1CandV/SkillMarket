@@ -7,7 +7,11 @@ export HTTPS_PROXY=http://127.0.0.1:7897 HTTP_PROXY=http://127.0.0.1:7897 npm_co
 TAIL="交付要求：成品放在当前目录，入口是 index.html；可以内联 CSS 和 JS，也可以带同目录的资源文件；不依赖外网资源；桌面和手机宽度都要能正常看。不需要向我确认，直接做完。"
 one() {
   local t="$1" dir pre skills
-  dir="$HERE/runs/$t-$ARM"; [ -s "$dir/index.html" ] && { echo "skip $t $ARM"; return 0; }
+  dir="$HERE/runs/$t-$ARM"
+  # 交付成立的条件：有 index.html、pi 正常收尾（有最终输出）、stderr 里没有网络错误。
+  # 只看 index.html 会把断网打断的半成品当成交付。
+  ok() { [ -s "$dir/index.html" ] && [ -s "$dir/_pi.out" ] && ! grep -qiE "fetch failed|ECONNRESET|socket|ETIMEDOUT" "$dir/_pi.err" 2>/dev/null; }
+  ok && { echo "skip $t $ARM"; return 0; }
   mkdir -p "$dir"
   case "$ARM" in
     A) pre="";;
@@ -23,12 +27,15 @@ one() {
        --model openai-codex/gpt-6.2-sol --thinking high "$pre$(cat "$HERE/prompts/$t.txt")
 
 $TAIL" > "$dir/_pi.out" 2> "$dir/_pi.err")
-    [ -s "$dir/index.html" ] && break
+    ok && break
     grep -qiE "fetch failed|ECONNRESET|socket|ETIMEDOUT" "$dir/_pi.err" || break
     [ "$n" -ge 4 ] && break
+    # 网络中断：保留错误日志，清掉半成品后整条重跑
+    cp "$dir/_pi.err" "$dir/../_neterr-$t-$ARM-$n.log" 2>/dev/null
+    find "$dir" -mindepth 1 -delete
     n=$((n+1)); sleep 20
   done
-  echo "done $t $ARM $( [ -s "$dir/index.html" ] && wc -c < "$dir/index.html" || echo NO-INDEX )"
+  echo "done $t $ARM $( ok && wc -c < "$dir/index.html" || echo NOT-DELIVERED )"
 }
 export -f one; export HERE REPO ARM TAIL
 for p in "$HERE"/prompts/*.txt; do basename "$p" .txt; done | xargs -P "$PAR" -I{} bash -c 'one "$0"' {}
