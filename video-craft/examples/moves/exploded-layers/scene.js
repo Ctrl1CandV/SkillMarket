@@ -1,10 +1,7 @@
-// exploded-layers (studio etude 02) — a flat poster editor bursts into an isometric stack of its own layers, then folds back into the
+// exploded-layers — a flat poster editor bursts into an isometric stack of its own layers, then folds back into the
 // finished poster. 1920x1080 @ 60fps, 9 s. DOM + inline SVG + CSS 3D: every edge and glyph stays vector-sharp.
-// Default is b, the version the user chose; window.CUT = 'a' shows the hard-cut alternative.
-// A/B variable = continuity ONLY (window.CUT):
-//   a: hard cut from the flat UI to the exploded stack, and a hard cut from the stack to the finished poster;
-//   b: one continuous shot — chrome slides away, the artboard tilts, layers separate, later fold back and fill frame.
-// Copy, cursors, layer art, labels, depth blur and timing are identical in both.
+// The default shot moves continuously. Set window.CUT = 'a' to cut directly between the flat UI,
+// the exploded stack and the finished poster.
 import { register, ease, seg, lerp, clamp, kf, rng, loadFonts, mixHex } from '../../../kit/kit.js';
 import { cursorAt } from '../../../kit/stage.js';
 

@@ -1,10 +1,7 @@
-// popout-card (studio etude 03) — a tiny settings chip pops out into a 2.5x card in mid-frame; an enlarged cursor drags its slider,
+// popout-card — a tiny settings chip pops out into a 2.5x card in mid-frame; an enlarged cursor drags its slider,
 // and the print preview (a live thin-film shader) changes colour temperature as it moves. 1920x1080 @ 60fps, 6.6 s.
-// Default is b, the version the user chose; window.BG = 'a' shows the untouched-background alternative.
-// A/B variable = background treatment while the card is out ONLY (window.BG):
-//   a: the interface behind stays exactly as it is (true scale, sharp);
-//   b: the interface behind goes soft and slightly dim — EXCEPT the preview image, which stays sharp because it is
-//      where the effect of the drag is shown (the "never hide what is being read" rule from round one).
+// The preview stays sharp while the surrounding interface goes soft and slightly dim.
+// Set window.BG = 'a' to leave the background unchanged.
 import { register, frameTime, ease, seg, lerp, clamp, rng, loadFonts, mixHex } from '../../../kit/kit.js';
 import { cursorAt } from '../../../kit/stage.js';
 import { shader } from '../../../kit/shader.js';

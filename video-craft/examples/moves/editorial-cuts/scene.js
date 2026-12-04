@@ -1,10 +1,6 @@
-// editorial-cuts (studio etude 01) — warm-paper editorial typography, beat-cut montage, highlighter sweeps. 1920x1080 @ 60fps, 9 s.
-// Default is c, the version the user chose; window.CAM = 'a' | 'b' shows the compared alternatives.
-// A/B variable = camera model ONLY (window.CAM):
-//   a: every shot is a composed frame; the camera never moves (layout fits the frame).
-//   b: the same plates are a physical page the camera travels over — pushes, crops at the frame edge, tracking,
-//      and a final pull-back that reveals the sheet lying on a table.
-// Copy, cut times, element animations, fonts and colours are identical in both.
+// editorial-cuts — warm-paper editorial typography, beat-cut montage, highlighter sweeps. 1920x1080 @ 60fps, 9 s.
+// By default the camera moves without cropping the active line. Set window.CAM = 'a' for a fixed camera,
+// or 'b' for a moving camera without the crop limit.
 import { register, ease, seg, lerp, clamp, kf, rng, loadFonts } from '../../../kit/kit.js';
 
 const W = 1920, H = 1080, FPS = 60, DUR = 9.0;

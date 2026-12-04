@@ -46,25 +46,47 @@ for f in sorted(glob.glob(os.path.join(sys.argv[1], "*.py"))):
 print(json.dumps(r))`;
 const KIT = decodeURIComponent(new URL('.', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
 out.three = existsSync(join(KIT, 'vendor', 'three', 'three.module.min.js'));
-out.blender = (() => {
-  const candidates = [process.env.VC_BLENDER, 'blender'].filter(Boolean);
-  for (const root of ['C:\\Program Files\\Blender Foundation', 'D:\\Program Files\\Blender Foundation', '/Applications/Blender.app/Contents/MacOS']) {
-    if (!existsSync(root)) continue;
-    if (root.endsWith('MacOS')) candidates.push(join(root, 'Blender'));
-    else {
-      for (const d of readdirSync(root).sort().reverse()) candidates.push(join(root, d, 'blender.exe'));
+function* blenderCandidates(env, platform) {
+  if (env.VC_BLENDER) yield env.VC_BLENDER;
+  yield platform === 'win32' ? 'blender.exe' : 'blender';
+
+  if (platform === 'win32') {
+    const roots = [env.ProgramW6432, env.ProgramFiles, env['ProgramFiles(x86)']].filter(Boolean);
+    if (env.LOCALAPPDATA) roots.push(join(env.LOCALAPPDATA, 'Programs'));
+    // Software is often installed to "Program Files" on a second drive.
+    for (const drive of 'DEF') roots.push(`${drive}:\\Program Files`);
+    for (const root of new Set(roots)) {
+      yield join(root, 'Blender', 'blender.exe');
+      const vendor = join(root, 'Blender Foundation');
+      yield join(vendor, 'blender.exe');
+      let installs;
+      try {
+        installs = readdirSync(vendor, { withFileTypes: true });
+      } catch { continue; }
+      const names = installs.filter((entry) => entry.isDirectory() && /^blender\b/i.test(entry.name)).map((entry) => entry.name);
+      names.sort((a, b) => b.localeCompare(a, 'en', { numeric: true }));
+      for (const name of names) yield join(vendor, name, 'blender.exe');
     }
+  } else if (platform === 'darwin') {
+    yield '/Applications/Blender.app/Contents/MacOS/Blender';
+    if (env.HOME) yield join(env.HOME, 'Applications', 'Blender.app', 'Contents', 'MacOS', 'Blender');
+  } else {
+    yield* ['/usr/bin/blender', '/usr/local/bin/blender', '/opt/blender/blender', '/snap/bin/blender'];
   }
-  for (const bin of candidates) {
-    try {
-      const b = spawnSync(bin, ['--version'], { encoding: 'utf8', timeout: 4000, windowsHide: true });
-      if (b.status === 0 && /Blender\s+\d+/i.test(b.stdout)) {
-        return { available: true, path: bin, version: b.stdout.trim().split(/\r?\n/)[0] };
-      }
-    } catch { /* try next */ }
+}
+
+out.blender = false;
+const triedBlender = new Set();
+for (const bin of blenderCandidates(process.env, process.platform)) {
+  if (triedBlender.has(bin)) continue;
+  triedBlender.add(bin);
+  const b = spawnSync(bin, ['--version'], { encoding: 'utf8', timeout: 4000, windowsHide: true });
+  const version = b.status === 0 && b.stdout.split(/\r?\n/).find((line) => /^Blender\s+\d+/i.test(line));
+  if (version) {
+    out.blender = { available: true, path: bin, version: version.trim() };
+    break;
   }
-  return false;
-})();
+}
 const py = spawnSync(PY, ['-c', probe, KIT], { encoding: 'utf8' });
 out.python = py.status === 0 ? JSON.parse(py.stdout.trim().split(/\r?\n/).pop()) : false;
 if (out.python) {
@@ -79,6 +101,7 @@ const tips = [];
 if (out.browserError) tips.push('Browser did not start: install one with `npx playwright install chromium`, or point VC_CHROME at chrome-headless-shell.');
 if (out.ffmpeg === false) tips.push('No ffmpeg: frames can still be reviewed, but videos cannot be encoded. Set VC_FFMPEG or install ffmpeg.');
 else if (!out.ffmpeg.h264) tips.push('ffmpeg has no libx264: deliver WebM (VP9 + Opus); convert to MP4 elsewhere.');
+if (!out.blender) tips.push('Blender not found or did not report a version. For Cycles, set VC_BLENDER to the Blender executable or add it to PATH. Otherwise use the built-in renderer.');
 if (out.gpu?.state === 'present_but_inaccessible') {
   tips.push('GPU tools are present, but device query failed (likely sandbox isolation). Ask the user to check `nvidia-smi` in a normal terminal; do not report this as "no GPU".');
 } else if (out.gpu?.available && !out.gpu.voxcpm15_safe) {
