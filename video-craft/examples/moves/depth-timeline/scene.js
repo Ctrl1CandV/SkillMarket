@@ -1,8 +1,7 @@
-// depth-timeline (studio etude 04) — cards with a solid edge stand on a tilted axis; the camera travels the timeline and the
+// depth-timeline — cards with a solid edge stand on a tilted axis; the camera travels the timeline and the
 // card in focus turns dark and lifts. 1920x1080 @ 60fps, 8.6 s. DOM + CSS 3D so every glyph stays vector-crisp.
-// Default is b, the version the user chose; window.DOF = 'a' shows the all-sharp alternative.
-// A/B variable = depth of field ONLY (window.DOF): a = everything sharp; b = blur grows with distance from the
-// focus plane, and the focus plane racks along with the camera. Layout, motion, light fall-off are identical.
+// Blur grows with distance from the focus plane, which moves with the camera.
+// Set window.DOF = 'a' to keep all cards sharp.
 import { register, ease, seg, lerp, clamp, kf, rng, loadFonts, mixHex } from '../../../kit/kit.js';
 
 const W = 1920, H = 1080, FPS = 60, DUR = 8.6;

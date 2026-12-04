@@ -690,6 +690,9 @@
       .telemetry-grid { grid-template-columns: minmax(0, 1fr); }
       .meter-module { min-width: 0; width: 100%; }
     }
+    @media (prefers-reduced-motion: reduce) {
+      .btn, .zoom-btn, .track-btn, .filter-btn, .note-action-btn, .track-row, .note-card { transition: none; }
+    }
   </style>
 </head>
 <body>

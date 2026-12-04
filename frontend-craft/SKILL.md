@@ -1,98 +1,101 @@
 ---
 name: frontend-craft
-description: 设计、改版或精修 Web 页面及局部界面时使用，覆盖分析平台、空间预约、专业工作台、数据新闻、品牌发布页与 3D 展陈。遵循“上游处境分析 + 开放工艺参考架 + 硬工程底线”原则：通过成品级参考样例、零依赖图表积木与多元配色方向启发原创设计，而非套用死模板，帮助强模型释放创造力、轻量纯文本模型守住高下限。适用于“页面平庸、像学生管理系统、AI 科技味重、单屏堆叠显乱、久读刺眼、风格撞车”等请求；平台和核心流程依据不足时衔接 product-design。纯后端、仅改文案、PDF 与原生 App 不在此列。
+description: 设计、改版或精修 Web 页面、工作台和局部界面，处理构图、排版、配色、素材和交互，并检查可读性、响应式与可访问性。适用于页面平庸、像学生管理系统、AI 科技味重、首屏显乱、久读刺眼或风格撞车等请求。新建平台或调整核心流程且依据不足时先用 product-design；不处理纯后端、仅改文案、PDF 或原生 App。
 metadata:
-  version: "2.2.0"
+  version: "2.4.0"
 ---
 
 # Frontend craft
 
-核心原则是**「锁底线、放上限；借技法、不借外壳」**。本技能内置的成品样例（`examples/`）、局部招式（`assets/moves/`）、配色方向（`references/color-directions.md`）与零依赖积木（`assets/kit/`），全部是**实操工艺参考架**，不是必须一对一填空的死模具。
-
-先读透本次任务的受众、使用场景、停留时长与核心对象物性，再从参考架里**跨样例观摩与拆借真正有用的手艺**（信息怎么分流、字阶留白怎么呼吸、动效阻尼怎么自然、SVG 图表怎么永不缩字、暗色怎么克制高级），最后为当前题目长出最贴切、甚至超越样例的专属设计。
+先了解受众、场景、停留时长和核心对象，再决定页面怎么组织。样例、局部示例、配色参考和零依赖组件用来查看具体做法，不决定新页面的结构或外观。
 
 ## 确定本次范围
 
-项目里有开工确认单（`docs/briefs/`）或上游 `product-design` 产出的《产品处境与体验命题》时，先读并直接兑现其中的受众、停留时长与信息关系判断。当前用户要求优先于技能默认，已认可的品牌与行为优先于参考起点。
+项目里有开工确认单（`docs/briefs/`）或 `product-design` 产出的《产品处境与体验命题》时，先读并落实其中对受众、停留时长和信息关系的判断。用户当前要求优先于技能默认；已认可的品牌与行为优先于参考。
 
-新建平台、调整核心流程或跨页关系且依据不足时，先衔接宿主可用的 `product-design` 把人、事、物、场分析清楚；单页、局部面板或样式精修直接在本技能内完成。
+新建平台、调整核心流程或跨页关系且依据不足时，先用可用的 `product-design` 梳理用户、任务、对象和场景。单页、局部面板或样式精修直接在本技能内完成。
 
 ## 工作过程
 
-### 1. 按处境找灵感：从工艺参考架里“借技法、不借外壳”
+### 1. 按本次任务找参考
 
-不要从零退回“左蓝侧栏 + 4 张等宽白底 KPI 卡 + 搜索条 + CRUD 表”或“白底大字 + 3 张图标卖点卡”；但也**不要把某个样例整页换皮照搬**。动手前先按当前任务最关键的挑战，**实际打开并读完 1–2 个相关样例的 `brief.md`**（必要时查看其 `index.html` 的布局、动效与图表关键段），把高工艺机制吸收到本次原创设计里：
+动手前打开并读完与当前难题最相关的样例简报。必要时看对应源码，弄清局部做法在原题材上为何成立，再判断能否借用。
 
-| 你正在解决什么设计难题 | 推荐观摩的实操样例（`examples/`） | 重点借什么手艺（**不抄原样例色号与固定外壳**） |
+| 当前难题 | 参考样例 | 可以观察什么 |
 | --- | --- | --- |
-| 多维数据、预算或经营分析容易堆满一屏显乱 | [analytical-console](examples/analytical-console/brief.md) · [源码](examples/analytical-console/index.html) | 顶层多视图 Tab 分流、单行竖线指标带、`ResizeObserver` 永不缩字 SVG 图表（见 [charts.js](assets/kit/charts.js)）、账面/试算隔离与 `<dialog>` 抽屉 |
-| 对象有真实位置、席位、机房或场馆拓扑关系 | [spatial-floorplan](examples/spatial-floorplan/brief.md) · [源码](examples/spatial-floorplan/index.html) | 交互式 SVG 空间态势画布占主导、多断点自适应重绘、原位点选联动检查面板与即时预约 |
-| 多轨时间轴、波形或高密度专业编辑工具 | [timeline-workbench](examples/timeline-workbench/brief.md) · [源码](examples/timeline-workbench/index.html) | 高 DPI Canvas 波形与播放头交互、同步批注跳转、外圈 `1rem+` 呼吸留白与无霓虹工业暗房工艺 |
-| 长文精读、论文核对或条款批注怕三栏拥挤 | [dual-pane-reader](examples/dual-pane-reader/brief.md) · [源码](examples/dual-pane-reader/index.html) | 舒适行宽正文 × `sticky` 同步批注双栏双向定位、微凹按键手感与长文护眼节奏 |
-| 品牌/产品发布页想打破“大字+三张圆角卡” | [framed-showcase](examples/framed-showcase/brief.md) · [源码](examples/framed-showcase/index.html) | 全幅框景聚焦、四角轻浮层 HUD、状态/光影随交互演进与非对称 Bento 实测曲线 |
-| 硬件、机械、建筑或立体展品需要三维空间表达 | [spatial-3d-stage](examples/spatial-3d-stage/brief.md) · [源码](examples/spatial-3d-stage/index.html) | 100vh 四镜平滑相机轨、轴向爆炸与对齐轴线、浅/暗双光场切换；书封等简单六面体另见 [gallery-3d](assets/starters/gallery-3d/index.html) 与 [3D 工艺指南](references/3d-web-craft.md) |
-| 数据新闻、专题图鉴或原理科普想做出记忆点 | [scrolly-atlas](examples/scrolly-atlas/brief.md) · [源码](examples/scrolly-atlas/index.html) | 零 WebGL `sticky` 样本底墙滚动叙事、实证散点与文内 60fps Canvas 因果模拟器的联动闭环 |
-| 单人高频派单队列 / 复杂设置表单 / 大规模检索目录 | [queue](assets/starters/queue/index.html) / [settings](assets/starters/settings/index.html) / [catalog](assets/starters/catalog/index.html) | 高频队列首屏直露条目、依赖清晰的表单分区、多维筛选零死胡同 |
+| 多维数据、预算或经营分析 | [analytical-console](examples/analytical-console/brief.md) · [源码](examples/analytical-console/index.html) | 按判断分配信息，区分账面与试算，按容器重绘图表 |
+| 对象有实际位置或拓扑关系 | [spatial-floorplan](examples/spatial-floorplan/brief.md) · [源码](examples/spatial-floorplan/index.html) | 将状态、详情和预约关联到空间中的对象 |
+| 多轨时间轴、波形或高密度编辑 | [timeline-workbench](examples/timeline-workbench/brief.md) · [源码](examples/timeline-workbench/index.html) | 高 DPI 波形、播放头与批注时间的同步 |
+| 长文精读、论文核对或条款批注 | [dual-pane-reader](examples/dual-pane-reader/brief.md) · [源码](examples/dual-pane-reader/index.html) | 保持正文连续，并让证据与相关段落双向定位 |
+| 品牌或产品发布 | [framed-showcase](examples/framed-showcase/brief.md) · [源码](examples/framed-showcase/index.html) | 让展品保持视觉主次，用光线变化解释材料表现 |
+| 硬件、机械、建筑或立体展品 | [spatial-3d-stage](examples/spatial-3d-stage/brief.md) · [源码](examples/spatial-3d-stage/index.html) | 用视点变化和拆解解释部件关系；简单六面体另见 [gallery-3d](assets/starters/gallery-3d/index.html) |
+| 数据新闻、专题图鉴或原理科普 | [scrolly-atlas](examples/scrolly-atlas/brief.md) · [源码](examples/scrolly-atlas/index.html) | 叙事与对应证据保持联系，样本数据可用于检验机理 |
+| 高频派单、复杂设置或检索目录 | [queue](assets/starters/queue/index.html) / [settings](assets/starters/settings/index.html) / [catalog](assets/starters/catalog/index.html) | 让当前操作就地可达，显示表单依赖，支持更改筛选条件 |
 
-鼓励**跨样例组合灵感**（例如：借 `analytical-console` 的分视图逻辑 + 借 `scrolly-atlas` 的物理因果交互 + 按当前题材全新提炼视觉风格）。当弱模型或时间紧张需要稳妥保底时，可以较接近的样例为起点，但仍必须重写主舞台形态与专属配色。完整参考目录见 [examples/README.md](examples/README.md) 与 [assets/moves/README.md](assets/moves/README.md)。
+可以从不同样例借用局部做法。即使时间紧，也按本次内容重定结构与配色。更多参考见 [样例索引](examples/README.md) 和 [局部示例](assets/moves/README.md)。
 
-### 2. 写代码前，先做三候选发散（淘汰默认众数）再落定 4 项决定
+### 2. 写代码前抽形式方向，记录四项决定
 
-尽早装入真实或脱敏业务数据（保留真实长度差异、异常态与边界值）。写第一行 HTML 之前，先在主页面开头注释里完成**反坍缩发散与四项原创决定**：
+尽早放入真实或脱敏的数据，保留长度差异、异常状态和边界值。写代码前把抽到的方向和下列决定记在主页面开头的源码注释中。
 
-0. **三候选正交发散与淘汰第一直觉（必做，防模式坍缩）**：用极短的 3 行列出 **A / B / C 三个空间骨架完全不同的页面结构候选**（在开屏拓扑、图文是否叠压、导航形态与段落节奏上互相正交）。立刻对最先想到的高频候选 A 做**换题反证**：*“如果把标题和图片换掉，A 的骨架是不是能直接拿去卖耳机、卖茶具和做美术馆？”* 只要答“是”，**当场淘汰 A**，从贴合本题独特物性的 B 或 C 中选定落笔。若同一会话或同一项目正在连续做第 2 个及以上页面，额外写一行前序页面已用的「开屏拓扑 × 图文关系 × 导航形态 × 明暗基调」，强制新页面在这四维上正交错开。
-1. **受众、停留时长与视觉力度定调**：谁在什么场景下看、预计停留多久（2–5 分钟快览冲击 vs >5 分钟久读/高频工作），由此决定表面柔和度、对比度力度与动效克制度，并写明拒绝什么反模式。
-2. **核心对象的原创主舞台与跨段落异构节奏**：基于对象自身物性（如温度频谱、高差剖面、时间轴、物理平面、账目流向）设计什么主舞台，从参考架里借用了哪些局部技法，以及**相邻大段落如何切换空间拓扑**（严禁默认滑向“圆角大横框左字右图 + 双按钮三指标 → 左右双栏面板 → 底部三列等宽卡”的万金油三段论）。
-3. **专属配色、字族与素材边界**：说明色彩如何从当前题材或 [配色方向](references/color-directions.md) / [表面起点](assets/kit/themes.css) 独立推导（**严禁机械照搬样例里的蓝/绿/赤橙/赭黄固定四色**）；说明展示标题与正文字族分工；若题材确需真实摄影、产品静物、材质肌理或微动背景视频，优先按 [影像与视频素材工艺](references/media-assets.md) 衔接宿主可用的 `google-ai-ultra` 或 `imagecraft` 生成匹配构图与画幅的资产（遵守其成本确认与多文件引用规范）；无可用通道或纯代码更合适时遵守**表达边界闸门**（绝不用粗糙 2D 色斑或幼稚 SVG 假装自然摄影或版画，改走程序光影、精密几何/机理图形、3D 或排版路线）。
-4. **内容的形状怎么决定版式**：至少三条“因为……所以……”（写任务与数据里的具体事实，换题也能成立的空话不算）。
+0. 用户没有指定外观、品牌或参考，项目里也没有既有设计系统时，先运行 `node <skill>/scripts/draw-direction.mjs`。它从[形式方向牌](references/form-directions.md)里随机抽出一张，抽到哪张做哪张。牌决定层级靠什么建立、用哪些形状、用几种颜色，脚本同时给出主色的起点；牌上和脚本输出里写明不用的东西，这一页就不用。内容、功能和下文的工程要求照常。记下编号，并写明牌上的每一句在这一页落在哪里。不要跳过抽牌凭感觉定外观，也不要自己从整副牌里挑：同一份需求每次凭感觉得到的是同一个页面。牌和受众或停留时长明显冲突时可以重抽一次，原因记下。连续做多个页面时用 `--exclude` 排除已用过的编号。
+1. 说明谁在什么场景下使用、停留多久。按快览、久读或高频操作选择对比、表面和动效力度。
+2. 说明内容如何组织，核心对象要怎样呈现。写清借用了哪种局部做法，以及相邻段落是否因任务变化需要调整组织方式。首屏每个元素都应支持读者理解、判断或行动，没有作用就拿掉。
+3. 说明配色如何从题材推导，以及标题和正文字族如何分工。抽了牌时，颜色的数量和用法按牌，主色按抽到的起点。
 
-### 3. 护眼舒适度、首屏活舞台、配色多样性与暗色/3D 纪律
+   需要生成图片时用 `imagecraft`，按可用情况选本机、GPT 订阅或 Gemini 通道。生成视频片段用 `clipgen`。不清楚可用能力时看 `capability-route`。
 
-- **按停留时长管住对比度与眩光，同时守住工艺质感（柔和 ≠ 苍白太素）**：
-  - 凡需要 **超过 5 分钟连续阅读或高频停留** 的页面（长文、分析系统、工作台、研究工具、详尽展品档案），底色应选用**低眩光柔和浅底**（如柔冷灰 `#f3f5f8`、柔暖纸 `#f5f3ee`、柔陶灰 `#f1efeb`、柔青雾 `#edf3f1`、柔亚麻等），边框退到 `1px` 低透明度细线（`0.10–0.16`），让眼睛久看不累。
-  - **高反差纯白浓黑印报风**（`#ffffff` 纯白底 + `2px solid #111` 粗黑框 + `6px` 实黑偏移影）属于**短时冲击型特种画报风格**，仅限 2–5 分钟强视觉专题、海报式导览或特定数据新闻按需选用，**绝不作为所有展览、专题或长文的默认皮肤**。
-  - **首屏必须立住高工艺活舞台（反“太素”线框感与简笔画占位）**：克制护眼绝不等于“大片空白大字 + 右边放一张 5 根线的幼稚几何简笔画”。展示页、硬件发布页、数据图志与交互长文的首屏，应把 50–70% 的视觉重心直接交给**可立即交互或数据驱动的核心主舞台**（如精密测绘/剖面画布、实时物理/光学模拟器、高密度交互图谱或 3D 展台），不要把真正精彩的交互器藏到第三屏之后；同时通过画布底与卡片面的明度分层、精准主色锚块、比例尺/坐标刻度与细腻微交互撑起高级质感。
-- **彻底打破配色偏科与单一风格化**：
-  - 不把所有浅色页都做成“暖米纸 + 宋体”，也**不把所有页面都做成“冷白/纯白 + 蓝/墨绿/赤橙/赭黄固定四色”**。
-  - 主动依据题材物性取色（如瓷器取天青/釉褐、园林取苔绿/亚麻、金融取石板蓝/石墨、文艺取浆果/暖陶、工业取钛灰/信号橙），并善用 [配色方向与模板](references/color-directions.md) 的九组色板与 [当代标杆实测索引](references/exemplars.md) 拓展审美广度。
-- **默认浅色优先 + 暗色三大原型与七条红线**：绝大多数系统、看板、阅读页、品牌落地页与文化展览均默认浅色开屏（可配暗色切换钮）；仅音视频暗房或用户显式要求时默认暗色。凡涉暗色必读 [深色模式指南](references/dark-mode-craft.md)，严禁蓝紫赛博黑底 + 极光背景雾、点阵叠毛玻璃、彩色霓虹外发光 `box-shadow`、亮色 1px 悬空描边、发光脉冲圆点与彩虹荧光胶囊墙。
-- **3D 诚实选型**：书封、唱片等简单六面体用纯 CSS 3D；复杂建筑、硬件或机械体块走 [spatial-3d-stage](examples/spatial-3d-stage/brief.md) 的透视/Three.js PBR 方案或高精 SVG 轴测，不用粗糙 CSS 方块冒充精细 3D。
+   可以尝试参考图改图或图生视频，结果要打开核对。按[影像与视频素材工艺](references/media-assets.md)处理成本确认、画幅和文件引用。缺少适合的影像时，用光影、几何或机理图、三维或排版表达，不把示意图当摄影。
+4. 用“因为……所以……”写出具体内容怎样决定版式。只写能用本次任务和数据核对的理由。
+
+### 3. 按停留时长、题材和内容选择表现方式
+
+- 久读或高频工作优先用低眩光表面和克制的边界。高反差的表现适用于需要短时视觉冲击的场景，不作为久读默认。软化表面时仍要保持正文、次级说明、表格标签与按钮对比度 ≥ 4.5:1。
+- 只有数据或机理题材需要读者自己调参数、观察变化时，才把交互作为主要呈现方式。若它承载首要任务，就在需要作判断的位置露出。展示、叙事和图录不需要交互主舞台。三数字行、眉标、参数模拟器和暗色切换钮都是可选手法，题材不需要就不用。
+- 没抽牌时，从题材的实物、材质和场所光线取色；抽了牌时主色按抽到的起点。先定背景、表面、文字和强调的明度关系，再选色相，并用实际组合检查可读性。[配色方向](references/color-directions.md)和[范例索引](references/exemplars.md)供比较，不是题材与颜色的对应表。
+- 通常从浅色考虑；用户明确要求深色或媒介需要暗场时，深色可以是主要方案。采用暗色时读[深色模式指南](references/dark-mode-craft.md)，按表面明度、真实素材与状态关系分配对比。
+- 简单六面体可用 CSS 3D。复杂结构用三维透视、材质渲染或精确轴测图表达，选型见[3D 空间工艺指南](references/3d-web-craft.md)。
 
 ### 4. 用代表性内容完整落实
 
-保留真实业务复杂度、完整状态闭环与细腻微交互（局部多控件组织见 [局部界面组织](references/local-interfaces.md)，成套线描图标见 [图标与示意图](references/icons-diagrams.md)）。数据图表推荐借鉴或内联 [charts.js](assets/kit/charts.js) 的 `ResizeObserver` 按容器像素重绘机制，避免窄屏缩字。含生成图片或视频时优先多文件相对路径引用（见 [影像与视频素材工艺](references/media-assets.md)）；纯代码单文件交付时零外链 CDN 并附内联 SVG favicon。
+保留真实业务的状态、边界和操作结果。控件组织见[局部界面组织](references/local-interfaces.md)，图形见[图标与示意图](references/icons-diagrams.md)。图表可借用 [charts.js](assets/kit/charts.js) 的 `ResizeObserver` 重绘方式，避免窄屏缩字。
 
-### 5. 双通道质量验证（只锁硬底线，不绑死创意）
+页面上的字写给页面读者，只放理解内容、判断和操作所需的信息。技能规则、实现说明和对设计的自我评价留在源码注释或交付说明里，不写进界面。
 
-**通道 A · 交付前必过《8 条纯代码硬底线》**（兼容 Claude 桌面端无 Playwright 会话与 Pi 纯文本模型盲写）：
-1. **单屏认知上限**：单个视图内主图表/主交互舞台 ≤ 2 个；信息维数高时拆进顶层分视图或按需抽屉，绝不把曲线、柱图、滑块与明细表堆死在一屏。
-2. **反平庸与反克隆模板（含 CSS 实证自查）**：严禁“左蓝侧栏 + 4 张等宽白底 KPI 盒子 + 搜索条 + CRUD 大表”，也严禁把不同展示页套进“圆角大横框左字右图 + 双按钮三指标 → 双栏面板 → 三列规格卡”的万金油三段论；汇总数字用紧凑指标带或融入主舞台，相邻区块须变化空间拓扑；若开头注释声明了非左右双栏首屏或非顶栏导航，须逐行核对实际 CSS 是否真删掉了默认双列 `.hero` 与顶栏，杜绝“注释说换骨架、CSS 照写左文右图”的言行脱节。
-3. **呼吸留白**：整页外框 `padding >= 1rem`，主区块间隙 `gap >= 0.85rem`，即便高频专业工作台也不贴死浏览器四边。
-4. **久读护眼与反撞色**：若页面面向 >5 分钟阅读或高频使用，确认未滥用刺眼纯白配 `2px` 粗黑框；确认强调色与数据色系是为当前题材独立挑选，没有机械照抄参考样例原色号。
-5. **图表不缩字 & 字体对比度达标**：所有含文字的 SVG 图表、剖面图与示意图都按容器像素宽 `ResizeObserver` 重绘（或改用 HTML 叠加标注，绝不靠宽 `viewBox` 等比缩放把文字压到 `< 12px`）；全部 CSS `font-size` 用 `rem`（零 `px`）且全页不同字号阶梯 ≤ 8 级；正文、次级说明、表格标签与按钮对比度全部 ≥ 4.5:1；交互控件 `min-height: 2.5rem`。
-6. **现代 Web 工程基线**：`:root` 与 `<meta name="color-scheme">` 声明 `color-scheme`；含文字容器（含甘特条、排程块与芯片标签）只写 `min-height` 不写死窄 `height` 且不产生文字重叠；对话框用 `<dialog>` + `showModal()`；`@media (forced-colors: active)` 补边界；动效尊重 `prefers-reduced-motion`；压字图片/视频配护字遮罩保 ≥ 4.5:1，背景视频必带 `muted` + 同帧 `poster` + 降动效静帧回退，且不把二进制或 base64 读进上下文。
-7. **零廉价 AI 模板味**：暗色表面 `box-shadow` 严禁含彩色霓虹发光值；中文页严禁装饰性全大写英文眉标（如 `OVERVIEW / 总览`）。
-8. **真实闭环**：零 `NaN` / `undefined`、零破图、所有筛选/滑块/切换/弹窗真实联动，数据横纵自洽。
+含生成图片或视频时优先用多文件相对路径引用。纯代码单文件交付时不用外链 CDN，并附内联 SVG favicon。
 
-**通道 B · 宿主有浏览器环境时，必跑实机检测并做二轮精修**：
-运行 `node <skill>/scripts/pagecheck.mjs <页面>` 检查四宽、强制颜色与深色截图，处理每一类报错；打开截图按 [看图与修订](references/review.md) 做至少一轮肉眼挑刺再收敛交付。
+### 5. 按可用能力验证
+
+**通道 A：交付前做代码自查。** 不能开浏览器或不能看图时，说明核验范围，不把源码核对当作看过页面。
+
+1. 画面同时承载的判断有限。把同一判断所需的内容放在一起，其他内容按需要出现。
+2. 核对实际 HTML 和 CSS 是否实现注释里选定的结构。抽了牌时，逐条核对牌上和脚本输出里写明不用的东西确实没有出现，牌上要求有的东西确实在页面上。逐项检查首屏元素是否帮助读者完成任务；只起重复作用的内容可以拿掉。
+3. 整页外框 `padding >= 1rem`，主区块间隙 `gap >= 0.85rem`，高频工作台也留出边界空间。
+4. 久读面避免眩光，强调色和数据色按本次内容独立选择。
+5. 含文字的 SVG 按容器像素重绘，或改用 HTML 标注，保证文字不小于 `12px`。CSS 字号用 `rem`，字号层级不超过八级。正文、次级说明、表格标签和按钮的对比度 ≥ 4.5:1；交互控件 `min-height: 2.5rem`。
+6. 在 `:root` 和 `<meta name="color-scheme">` 声明 `color-scheme`。含文字的容器用 `min-height`，检查文字不重叠。对话框用 `<dialog>` 和 `showModal()`。用 `forced-colors` 补清晰边界，尊重 `prefers-reduced-motion`。文字叠在媒体上时用遮罩保障 ≥ 4.5:1。有背景视频时使用 `muted`、同帧 `poster` 和降动效静帧回退。不要把媒体二进制或 base64 读进上下文。
+7. 暗面的投影用中性色，不用带色光晕抢占文字和状态的注意力。中文页的标签用读者能直接理解、且有实际作用的文字。
+8. 检查有无 `NaN`、`undefined` 或破图。逐项走通控件、弹窗和联动，核对数据一致性。
+
+**通道 B：能开浏览器时运行页面检查。** 用 `node <skill>/scripts/pagecheck.mjs <页面>` 检查四种宽度及强制颜色和受支持的深色状态。处理各类报错。能看图时打开截图，按[看图与修订](references/review.md)检查并修订至少一轮。
 
 ## 按需阅读
 
 | 当前决策 | 阅读 |
 | --- | --- |
-| 7 套成品级实操参考与技法拆解 | [examples/README.md](examples/README.md) |
-| 表面材质起点与永不缩字 SVG 图表积木 | [assets/kit/README.md](assets/kit/README.md) · [themes.css](assets/kit/themes.css) · [charts.js](assets/kit/charts.js) |
-| 9 组原创配色方向与完整搭配模板（**选色首选拓展库**） | [配色方向与模板](references/color-directions.md) |
-| 可独立拆借的 6 个双皮肤局部单招 | [assets/moves/README.md](assets/moves/README.md) |
-| 深色模式三大原型与反 AI 科技风七条红线 | [深色模式指南](references/dark-mode-craft.md) |
-| 3D 空间交互网页：CSS 3D 与实机 PBR 相机轨避坑 | [3D 空间工艺指南](references/3d-web-craft.md) |
-| 为展示页、品牌页或暗场展陈生成真实摄影、同机位改图或微动背景视频 | [影像与视频素材工艺](references/media-assets.md) |
-| 12 个当代标杆实测参数与选用原则 | [范例索引](references/exemplars.md) · [参考选用](references/reference-selection.md) |
-| 内容取舍、局部多控件组织、构图布局与中文排版 | [内容编排](references/content.md) · [局部界面组织](references/local-interfaces.md) · [构图与布局](references/layout.md) · [中文排版](references/cjk-typography.md) |
-| 视觉样式、成套图标画法与各场景展开说明 | [视觉样式](references/visual-style.md) · [图标与示意图](references/icons-diagrams.md) · [场景](references/scenarios.md) |
-| 队列/设置/图鉴参考样例与实机检查脚本 | [起步样例](assets/starters/) · `scripts/pagecheck.mjs` · [看图与修订](references/review.md) |
+| 找相关的成品样例 | [样例索引](examples/README.md) |
+| 查看表面变量与按容器重绘的 SVG 图表 | [组件说明](assets/kit/README.md) · [themes.css](assets/kit/themes.css) · [charts.js](assets/kit/charts.js) |
+| 定外观的起点 | [形式方向牌](references/form-directions.md) · [抽牌脚本](scripts/draw-direction.mjs) |
+| 比较配色 | [配色方向](references/color-directions.md) |
+| 拆借局部做法 | [局部示例](assets/moves/README.md) |
+| 安排深色表面、文字和状态 | [深色模式指南](references/dark-mode-craft.md) |
+| 为立体对象选择 CSS 3D、透视或材质渲染 | [3D 空间工艺指南](references/3d-web-craft.md) |
+| 选择、生成和接入网页媒体 | [影像与视频素材工艺](references/media-assets.md) |
+| 选择和观察公开案例 | [范例索引](references/exemplars.md) · [参考选用](references/reference-selection.md) |
+| 内容、界面组织、构图和中文排版 | [内容编排](references/content.md) · [局部界面组织](references/local-interfaces.md) · [构图与布局](references/layout.md) · [中文排版](references/cjk-typography.md) |
+| 视觉样式、图形和场景 | [视觉样式](references/visual-style.md) · [图标与示意图](references/icons-diagrams.md) · [场景](references/scenarios.md) |
+| 查看起步实现或运行检查 | [起步样例](assets/starters/) · [页面检查脚本](scripts/pagecheck.mjs) · [看图与修订](references/review.md) |
 
 ## 交付
 
-写明受众与停留时长定调、原创主舞台与拆借的局部技法、专属配色推导、开头注释四项决定、实际实现的交互闭环，以及通道 A 八条硬底线或通道 B `pagecheck.mjs` 的核验结果。
+说明受众与使用时长怎样影响设计、结构和配色怎样从当前题材得来、借用了哪些做法，以及哪些交互已实际走通。抽了牌时说明抽到的牌和主色起点。交代源码注释中的决定和两个核验通道实际覆盖的范围。

@@ -4,19 +4,23 @@
 
 宿主提供文档/幻灯片运行时或依赖加载入口时，优先使用它返回的 Node、Python 与包目录；没有时使用已有环境或任务内依赖。不要将某台机器的绝对路径写进源稿或技能。
 
-`scripts/doctor.py` 报告当前 Node、PptxGenJS、Python-PPTX、LibreOffice、Windows PowerPoint COM 和 PDF 栅格工具的可用性，分别列出原生制作引擎与渲染路线。没有可用渲染路线时，输出里的 `no_renderer_advice` 给出处理办法：常规安装只试一次，不行就停止补环境，做完成品并如实说明未做渲染验证。PowerPoint 只探测 Python 支持和 COM 注册，不启动软件；注册存在不保证授权、导出或字体正常。缺失的可选引擎不意味着所有路线失败。探测不安装软件、不访问模型服务、不证明生成效果。
+`scripts/doctor.py` 列出可用的原生 PPTX 制作引擎和渲染工具，也探测图表样张所用的 Matplotlib 和 NumPy。没有可用渲染路线时，输出里的 `no_renderer_advice` 给出处理办法：常规安装只试一次，不行就停止补环境，做完成品并如实说明未做渲染验证。PowerPoint 只探测 Python 支持和 COM 注册，不启动软件；注册存在不保证授权、导出或字体正常。缺失的可选引擎不意味着所有路线失败。探测不安装软件、不访问模型服务、不证明生成效果。
 
 宿主返回的 Node 与包目录没有进入默认搜索路径时，在当前任务进程临时设置 `NODE_PATH` 为该包目录，再运行 `doctor.py --node <宿主Node可执行文件>`；不用因此重复安装包或修改系统环境。运行时路径从宿主获取，不硬编码到技能和源稿。
 
 ## 原生 PPTX 路线
 
-PptxGenJS（MIT）用 JavaScript 创建文本、形状、表格、图表、图片和备注。适合需要可编辑 PPTX 的任务。复用安装的包；确有缺失时可在任务工程执行 `npm install pptxgenjs`，不要默认全局安装。
+PptxGenJS 和 python-pptx 都能制作可编辑 PPTX。先用 `doctor.py` 检查当前环境，再按任务选择。需要原生图表对象或接入 Node 工具链时，可用 PptxGenJS（MIT）。已有 Python 环境或要复用样张脚本时，可用 python-pptx；它也支持常见的原生图表。两份样张的重建脚本都使用 python-pptx。
+
+需要补包时，在任务目录安装 `npm install pptxgenjs`，或在任务的 Python 环境运行 `python -m pip install python-pptx`，避免影响其他项目。
+
+制作时先统一画布、字体和间距。使用 PptxGenJS 时可参考以下做法：
 
 - 在添加页面前设置画布，例如 `LAYOUT_WIDE` 为约 13.33 × 7.5 英寸。使用真实画布尺寸，不能混用其他尺寸下的坐标。
 - 定义少量主题字体、颜色、间距常量，具体元素仍按内容调整。原生文本/图表优先，复杂结构图可插入高分辨率或矢量资产。
 - 原生图表使用真实数据；备注使用 `slide.addNotes(...)`。不要将备注放进页面正文。
 - 颜色写为六位十六进制，不带 `#`；不要在颜色字符串里编码透明度。
-- 中文文字在文本选项里写 `lang: 'zh-CN'`（PptxGenJS 默认 `en-US`；python-pptx 在 run 的 `rPr` 上设 `lang`）。没标语言时 PowerPoint 按西文规则断行，会把“，”“）”排到行首；实测 2026-11-12 在 PowerPoint 16.0 上复现并确认此项修复有效。
+- 中文文字在文本选项里写 `lang: 'zh-CN'`（PptxGenJS 默认 `en-US`；python-pptx 在 run 的 `rPr` 上设 `lang`）。没标语言时，PowerPoint 可能按西文规则断行，把“，”“）”排到行首。
 - 新建每个对象的 options，避免共享被库修改的嵌套对象。公式与复杂结构图的实际编辑边界需说明。
 - 用异步入口等待 `writeFile` 完成，再检查和渲染文件；交付 JS 与实际使用的资源，保持相对路径可重建。
 - PptxGenJS 生成原生对象不等于自动生成入场动画。基本点击出现/淡入用 [基本动画](basic-motion.md) 的后处理脚本，之后检查最终动画文件；不以静态导出替代动态交付。

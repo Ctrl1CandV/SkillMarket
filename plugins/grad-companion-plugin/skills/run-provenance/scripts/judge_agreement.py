@@ -111,6 +111,8 @@ def main() -> None:
     pairs = [(a_scores[k], b_scores[k]) for k in common]
     mismatched_types = [k for k, (a, b) in zip(common, pairs) if not _compatible(a, b)]
     valid_pairs = [(a, b) for a, b in pairs if _compatible(a, b)]
+    if len({_score_type(a) for a, _ in valid_pairs}) > 1:
+        die("BAD_SCORES", "配对评分的标签类型混用；请统一使用字符串、数值或布尔值")
     agreement = sum(a == b for a, b in valid_pairs)
     kappa, reason = cohens_kappa(valid_pairs)
 
@@ -155,11 +157,20 @@ def main() -> None:
             print(f"  {row} → {col}: {count}")
 
 
+def _score_type(value) -> str | None:
+    if isinstance(value, bool):
+        return "boolean"
+    if isinstance(value, (int, float)):
+        return "number"
+    if isinstance(value, str):
+        return "string"
+    return None
+
+
 def _compatible(a, b) -> bool:
-    """同一可比类型才参与统计：字符串×字符串 或 数值×数值（bool 不算数值）。"""
-    def is_num(v):
-        return isinstance(v, (int, float)) and not isinstance(v, bool)
-    return (isinstance(a, str) and isinstance(b, str)) or (is_num(a) and is_num(b))
+    """同一可比类型才参与统计；布尔值不当作数值。"""
+    kind = _score_type(a)
+    return kind is not None and kind == _score_type(b)
 
 
 if __name__ == "__main__":

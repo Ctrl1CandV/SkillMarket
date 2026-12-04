@@ -4,7 +4,7 @@ description: 根据读者基础和学习问题找、选、读论文与综述，�
 argument-hint: "[论文链接/ID/PDF 路径或自然语言意图，可省略=每日发现]"
 license: MIT
 metadata:
-  version: "0.5.0"
+  version: "0.5.1"
 ---
 
 # grad-radar：需求选文、充分讲解与每日发现
@@ -22,7 +22,7 @@ metadata:
 ## 边界（不做什么）
 
 - 主题选文服务当前学习问题，保留实际渠道、查询与取舍，不声称穷尽或形成可发表的系统综述。需要系统检索时使用实际可用的专项方法。
-- **阅读方法论在插件内**（reading-protocol/note-templates 就是它）；`paper-reader` 等外部精读工具若可用是可选增强，缺失不影响基本阅读——「无外部工具无法继续」不成立。
+- 插件内的 reading-protocol 和 note-templates 提供基本阅读流程。宿主有可用的论文精读工具时可以配合使用。
 - 不做语义向量检索；不发邮件/推送；不自动创建定时任务；「每日」= 用户调用时处理当天窗口。
 - 重要性/难度/阅读路线是**可纠正的建议**；「结论成立」「用户已读完」不由脚本或模型代判。
 
@@ -39,7 +39,7 @@ uv run --no-project "{SKILL_DIR}/scripts/radar_config.py" init --config ".grad/c
 uv run --no-project "{SKILL_DIR}/scripts/radar_config.py" validate --config ".grad/config.json" --json
 ```
 
-- 脚本兼容 `keywords`/`categories`/`daily_caps`/`days`/`reading_profile`；`venues_watch`、`thesis_rules` 等其他 skill 字段原样保留。新模板的 `keywords`/`categories` 为空，不预填或保存研究方向。旧查询字段保留兼容，但不自动用于新的每日检索；用户本次明确指定使用旧配置范围时才读取它们。
+- 脚本兼容 `keywords`、`categories`、`daily_caps`、`days` 和 `reading_profile`。缺少这些字段时使用默认值；初始化可补齐缺失字段，其他字段原样保留。默认的 `keywords` 和 `categories` 为空，不预填研究方向。只有用户明确要求沿用旧配置范围时，才用旧查询字段进行本次每日检索。
 - 模板起点为低负担：`daily_caps: {must_read: 1, skim: 2}`、`days: 3`。本次数量/窗口要求优先；其余沿用已有设置，不静默覆盖。`daily_caps` 允许 0（该类不安排，允许零输出），拒绝负数/bool/非整数。
 - `reading_profile`（首次背景，四类）：direction/learning_goal/known_background/available_minutes。用户没填也能读论文（入门友好 + 难度标暂定）；会话内明确「我学过 X」本次生效；**用户明确要求记住才**按字段更新：
 
@@ -127,7 +127,7 @@ uv run --no-project "{SKILL_DIR}/scripts/arxiv_html.py" <id|idvN> --sections 3,3
 ## 降级链（按顺序，失败要说清卡在哪一级）
 
 1. `arxiv.org/html/<id>` 有 LaTeXML 结构 → 章节切片（主路径，`source: arxiv_html`）
-2. `NO_HTML`（无 LaTeXML，极老论文/纯图投稿）→ 询问用户是否有 PDF，或经宿主/外部解析器（mineru 等，若可用）读取（`source: host_pdf`/`external_parser` + `parser_name`）
+2. `NO_HTML`（无 LaTeXML）→ 询问用户是否有 PDF，或使用宿主可用的 PDF/OCR 能力读取。来源记为 `host_pdf` 或 `external_parser`；用外部解析器时另记 `parser_name`。
 3. 用户直接粘正文/摘要 → `source: user_text`
 4. 有可靠摘要、无正文 → quick，`basis: abstract`；仅身份/标题 → 原文入口，按授权只登记身份。`basis: metadata` 不能保存内容笔记。
 

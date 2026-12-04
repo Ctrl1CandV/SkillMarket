@@ -1,12 +1,6 @@
-/* frontend-craft Kit · 6 套表面明度材质起点与字族基础 (v2.1.0)
- * 使用规则：本文件提供的是经过对比度校验的“表面明度与边框材质起点”，绝非锁死的固定配色单选！
- * 换新题材时，请依据真实题材物性或 references/color-directions.md 九组方向自由重写 --fc-accent 与数据系列色，
- * 严禁所有页面反复照搬蓝/绿/赤橙/赭黄固定四件套。
- *
- * 停留时长护眼提醒：
- *  - 超过 5 分钟阅读或高频工作停留：优先柔和低眩光浅底（lab-crisp / mist-warm / mineral-mist 等）配 1px 细线；
- *  - editorial-ink（纯白 #fff + 2px 浓黑粗框 + 硬黑偏移影）是短时冲击型特种画报风（仅限 2-5 分钟快览专题），不可滥用为长读默认。
- *  - 除音视频暗房或用户指定外，默认浅色开屏，暗色作可选切换。
+/* Kit 表面变量 · 资产版本 2.1.0
+ * 用这些变量对照表面明度、文字和边界。按当前题材重新选择强调色与数据色，再核对对比度。
+ * 久读或高频操作采用低眩光表面。高反差做法适合需要短时视觉冲击的画面。
  */
 
 :root {
@@ -15,7 +9,7 @@
   --fc-font-mono: "JetBrains Mono", "Sarasa Term SC", "Cascadia Mono", ui-monospace, monospace;
   --fc-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* 默认皮肤：lab-crisp（严肃分析平台 & 工程工具首选，对比度全项 >= 4.5:1） */
+  /* 此文件的基础明度示例：lab-crisp。 */
   color-scheme: light;
   --fc-bg: #f3f5f8;
   --fc-surface: #ffffff;
@@ -86,7 +80,7 @@
   --fc-accent-soft: #e8f1ee;
 }
 
-/* 5. industrial-black：硬核工业编辑黑（音视频剪辑暗房 / 硬件暗室，零霓虹外发光） */
+/* 5. industrial-black：硬核工业编辑黑（暗色表面示例） */
 [data-fc-theme="industrial-black"] {
   color-scheme: dark;
   --fc-bg: #0c0d0f;
@@ -106,7 +100,7 @@
   --fc-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 14px 32px -16px rgba(0, 0, 0, 0.6);
 }
 
-/* 6. warm-charcoal：建筑哑光暖炭（严肃分析与业务系统的深色切换，零极光零外发光） */
+/* 6. warm-charcoal：建筑哑光暖炭（暗色表面示例） */
 [data-fc-theme="warm-charcoal"] {
   color-scheme: dark;
   --fc-bg: #141517;

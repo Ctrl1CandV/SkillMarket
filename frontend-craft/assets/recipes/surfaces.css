@@ -1,12 +1,10 @@
-/* frontend-craft Layer 3 · 实测表面材质、光影与中英数混排基础配方 (v1.0.1)
- * 使用方式：按题材气质挑选一套皮肤变量拷入页面 :root，再结合真实内容微调品牌强调色。
- * 重要：4 套浅色配方刻意覆盖“暖石 / 冷白实验 / 高反差纯白印报 / 矿物淡彩”四种不同气质，
- * 严禁把所有浅色页面都做成同一副“暖米纸 + 宋体 + 细灰线”的新套路；更多色相搭配见 references/color-directions.md。
- * 红线：绝不在深色皮肤上叠加彩色霓虹发光阴影、紫蓝极光晕染或点阵黑底浮窗。
+/* 表面、光影和字族变量 · 资产版本 1.0.1
+ * 比较各组的明度和边界。色相根据当前实物、材质与光线决定。
+ * 本文件的配方与 Kit 采用不同的选择器和基底，不要把同名配方混在同一作用域。
  */
 
 :root {
-  /* ====== 1. 中英数混排字族栈（按题材决定主标题用衬线还是无衬线，禁止千篇一律全用宋体或全用微软雅黑） ====== */
+  /* 中英数混排字族栈，按内容区分标题和正文。 */
   --fc-font-display: "Instrument Serif", "Newsreader", "Noto Serif SC", "Songti SC", "STSong", serif;
   --fc-font-sans: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif;
   --fc-font-mono: "JetBrains Mono", "Sarasa Term SC", "Cascadia Mono", ui-monospace, monospace;
@@ -76,7 +74,7 @@
   --fc-accent-soft: #dcf0ec;
 }
 
-/* ====== 3. 三种经验证的克制暗色原型（严禁混搭出霓虹发光/紫蓝极光 AI 科技感） ====== */
+/* 暗色表面示例 */
 
 /* 暗色原型 A · 建筑哑光暖炭 (warm-charcoal，适用严肃金融/数据/工具深色模式) */
 [data-fc-recipe="warm-charcoal"] {

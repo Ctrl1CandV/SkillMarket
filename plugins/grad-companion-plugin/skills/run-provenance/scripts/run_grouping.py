@@ -46,17 +46,21 @@ def same_setting_runs(runs: list[dict]) -> dict[tuple, list[dict]]:
     return buckets
 
 
-def group_label(key: tuple, members: list[dict]) -> str:
-    """给一个比较设置组生成可读标签（表内行/注释与告警共用）。"""
+def group_label(key: tuple, members: list[dict], *, english: bool = False) -> str:
+    """给一个比较设置组生成可读标签；LaTeX 表使用 ASCII 固定文字。"""
     kind, _method, _benchmark, tag = key
     if kind == "explicit":
-        shas = sorted({str((m.get("config") or {}).get("sha256") or "无快照")[:8] for m in members})
-        diff = f"（配置差异：{'/'.join(shas)}）" if len(shas) > 1 else ""
-        return f"实验组 {tag}{diff}"
+        missing = "no snapshot" if english else "无快照"
+        shas = sorted({str((m.get("config") or {}).get("sha256") or "")[:8] or missing for m in members})
+        diff = "/".join(shas) if len(shas) > 1 else ""
+        if english:
+            return f"group {tag}" + (f"; config differences: {diff}" if diff else "")
+        return f"实验组 {tag}" + (f"（配置差异：{diff}）" if diff else "")
     if kind == "config":
-        return f"配置 {tag[:8]}"
-    run_id = tag
-    return f"缺配置快照（run {run_id}，不与其他 run 合并）"
+        return f"config {tag[:8]}" if english else f"配置 {tag[:8]}"
+    if english:
+        return f"no config snapshot; run {tag} kept separate"
+    return f"缺配置快照（run {tag}，不与其他 run 合并）"
 
 
 

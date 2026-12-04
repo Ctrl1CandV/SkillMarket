@@ -2,7 +2,7 @@
 
 开发阶段需要调用其他 AI 辅助（代码审查、第二意见、并行子任务、不同模型专长分工）时，使用 `scripts/ai-dispatch.mjs` 统一发现和分发。
 
-先盘点本机所有可用 AI 目标（CLI 与桌面端、路径、Electron 标识、当前运行 PID）：
+先盘点可用 AI 目标（CLI 与桌面端、路径、Electron 标识、当前运行 PID）：
 
 ```powershell
 node "<技能目录>/scripts/ai-dispatch.mjs" list
@@ -10,8 +10,8 @@ node "<技能目录>/scripts/ai-dispatch.mjs" list
 
 ## 分发优先级
 
-1. **CLI AI Harness（最快、最稳、完全后台）**：本机已装 `claude`、`codex`、`pi`。无 GUI 噪声，支持超时控制、任务文件/stdin 传入、结构化 JSON 输出和落盘。
-2. **桌面 AI 客户端 / IDE（Electron CDP 优先）**：本机已装 `DeepSeek Harness`、`ZCode`、`TRAE CN`、`Qoder CN`、`Antigravity`、`VS Code`（均为 Electron 架构）。用 `open-app` 带项目目录、任务交接文件和 `--cdp-port` 启动，再由 `cdp.mjs` 或 `agent-browser` 接管界面。
+1. CLI 可用时，`run` 支持 `claude`、`codex` 和 `pi`。任务可从文件或 stdin 传入，结果以 JSON 返回。
+2. 桌面 AI 客户端支持调试端口时，用 `open-app` 带项目目录、交接单和 `--cdp-port` 启动，再用 `cdp.mjs` 或 `agent-browser` 点击与输入。
 3. **桌面 AI 客户端 UIA 兜底**：如果目标客户端已有运行实例且不能重启、或自身禁用了 CDP 调试端口，则先由 `open-app` 打开项目并生成 `.ai-dispatch/<app>-<ts>.md` 任务交接单，再用 `ad.mjs`（UIA）或告知用户接手。
 
 ---
@@ -45,7 +45,9 @@ node ai-dispatch.mjs run codex --cwd "D:\project" --prompt "hello" --dry-run
 
 ## 二、打开桌面 AI 软件并分发任务（`ai-dispatch.mjs open-app`）
 
-支持别名：`deepseek`、`zcode`、`trae`、`qoder`、`vscode`、`antigravity`、`cursor`、`windsurf`（内置真实路径，规避 `code` 被 `QoderCN` 占用的 PATH 撞名问题）。
+支持应用 ID：`deepseek`、`zcode`、`trae`、`qoder`、`vscode`、`antigravity`、`cursor`、`windsurf`。先检查 `WINOPS_APP_<ID>` 指定的完整路径（例如 `WINOPS_APP_VSCODE`），再查注册表、开始菜单快捷方式、常见安装目录和 `where`。CLI 可用相同形式指定路径，例如 `WINOPS_APP_CODEX`；未指定时从 `where` 查找。
+
+`run` 和 `open-app` 的 `--timeout` 都以秒为单位，默认分别为 180 和 15。`open-app` 的超时只用于等调试端口。两个命令都可用 `--dry-run` 预览，不启动应用，不写任务单或创建 profile。如果端口已被占用，另选端口再启动。
 
 ### 方式 A：项目 + 任务单 + Electron CDP 直连（推荐）
 
@@ -74,7 +76,7 @@ node cdp.mjs wait <id> --stable 3000 --after-change --timeout 120000 --port 9223
 
 ### 方式 C：网页端 AI 派单（ChatGPT / Claude / Gemini / DeepSeek / Kimi / 豆包）
 
-直接在已开启远程调试的 Chrome/Edge 中走 `cdp.mjs`：
+第一次连接用户正在使用的已登录浏览器前先征得同意。向网页或桌面 AI 提交任务属于对外发送，另需先确认。确认后，可在已开启远程调试的 Chrome/Edge 中用 `cdp.mjs`：
 1. `node cdp.mjs list` 找已有标签，或 `node cdp.mjs open <url>` 后台打开；
 2. `node cdp.mjs snap <id>` 找到输入框 `@eN`；
 3. `Get-Content task.md -Raw | node cdp.mjs fill <id> '@eN' --stdin --submit`（用 `Input.insertText` 一次写入长 prompt，避免逐字打字）；

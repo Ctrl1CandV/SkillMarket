@@ -3,6 +3,8 @@ name: submission-gate
 description: 投稿前机械核对与倒排期：页数/checklist/Limitations/匿名性/related work 位置/LLM 使用披露逐项检查，ICLR/NeurIPS/ICML/ACL 截稿日倒计时与冲突检测，rebuttal 意见分类（ARR 无效批评 H1-H17 与有效弱点 M/T/R/G）。触发词：投稿检查、截稿、deadline、desk reject、页数超了、rebuttal、审稿意见怎么回、投稿前核对。不生成审稿意见，不替你决定投哪里。
 argument-hint: "<venue>，如 ICLR / NeurIPS / ACL"
 license: MIT
+metadata:
+  version: "0.1.0"
 ---
 
 # submission-gate：投稿前机械核对
@@ -14,7 +16,7 @@ license: MIT
 - **不生成审稿意见**——AI 审稿有 hivemind effect 且可被操纵，ARR 规定 LLM 生成审稿可致审稿人自己的投稿被 desk reject。本 skill 只服务作者侧
 - **不替用户决定投哪里**——给证据与接收率参照，选择是用户的
 - **不编译 PDF**、不修改稿件（指出问题，改不改用户定）
-- rebuttal 的**写作方法论**是 `academic-writing` skill 的职责（它有 rebuttal 模式）；若可用则引导走它，本 skill 负责其前的**分类与排序**
+- 本技能负责给审稿意见分类和排序。宿主有可用的论文写作技能时，可用它协助撰写 rebuttal；没有也不影响本流程。
 
 ## 路径占位符
 

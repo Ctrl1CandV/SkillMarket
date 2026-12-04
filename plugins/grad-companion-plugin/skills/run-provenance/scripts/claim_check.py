@@ -187,6 +187,7 @@ def classify_claim(entry: dict, runs_dir: Path, include_failed: bool,
     runs_detail: list[dict] = []
     missing_runs: list[str] = []
     placeholder_runs: list[str] = []
+    excluded_failed: list[str] = []
     metric_missing_runs: list[str] = []
     non_numeric_runs: list[str] = []
     hints: list[str] = []
@@ -210,6 +211,11 @@ def classify_claim(entry: dict, runs_dir: Path, include_failed: bool,
                     meta = loaded
             except (OSError, json.JSONDecodeError):
                 warnings.append(f"run {rid} 的 meta.json 不可解析")
+        status = str(meta.get("status") or "success")
+        runs_detail.append({"run_id": rid, "found": True, "status": status})
+        if status == "failed" and not include_failed:
+            excluded_failed.append(rid)
+            continue
         metrics: dict = {}
         metrics_f = run_dir / "metrics.json"
         if metrics_f.is_file():
@@ -221,7 +227,6 @@ def classify_claim(entry: dict, runs_dir: Path, include_failed: bool,
                     warnings.append(f"run {rid} 的 metrics.json 不是 JSON 对象")
             except (OSError, json.JSONDecodeError):
                 warnings.append(f"run {rid} 的 metrics.json 不可解析")
-        status = str(meta.get("status") or "success")
         status_by_run[rid] = status
         settings_by_run[rid] = {
             "run_id": rid,
@@ -237,7 +242,8 @@ def classify_claim(entry: dict, runs_dir: Path, include_failed: bool,
         if not metrics:
             placeholder_runs.append(rid)
         metrics_by_run[rid] = metrics
-        runs_detail.append({"run_id": rid, "found": True, "status": status})
+    if excluded_failed:
+        warnings.append(f"已排除 failed run：{excluded_failed}（--include-failed 可纳入）")
     if len(methods) > 1:
         warnings.append(f"绑定的 run 混用 method：{sorted(methods)}（它们将被求均值，请确认）")
     if len(benchmarks) > 1:
@@ -245,7 +251,6 @@ def classify_claim(entry: dict, runs_dir: Path, include_failed: bool,
 
     values: list[float] = []
     used_rids: list[str] = []  # 实际进入均值的 run（可比性只对它们判定；被排除的 running/failed 不拖组）
-    excluded_failed: list[str] = []
     excluded_running: list[str] = []
     mean: float | None = None
     std: float | None = None
@@ -263,7 +268,9 @@ def classify_claim(entry: dict, runs_dir: Path, include_failed: bool,
     else:
         assert metric_path is not None
         for rid in run_ids:
-            metrics = metrics_by_run.get(rid) or {}
+            if rid not in metrics_by_run:
+                continue  # 默认排除的 failed run 不进入指标检查
+            metrics = metrics_by_run[rid]
             if metric_path not in metrics:
                 metric_missing_runs.append(rid)
                 hints.extend(drift_hints(sorted(metrics), metric_path))
@@ -274,9 +281,6 @@ def classify_claim(entry: dict, runs_dir: Path, include_failed: bool,
                 continue
             if status_by_run.get(rid) == "running":
                 excluded_running.append(rid)
-                continue
-            if status_by_run.get(rid) == "failed" and not include_failed:
-                excluded_failed.append(rid)
                 continue
             values.append(float(value))
             used_rids.append(rid)
@@ -291,8 +295,6 @@ def classify_claim(entry: dict, runs_dir: Path, include_failed: bool,
                 warnings.append("全部绑定 run 均为 failed/running 被排除，无可核对的数值"
                                 "（failed 可用 --include-failed 纳入；running 等补录后再核对）")
         else:
-            if excluded_failed:
-                warnings.append(f"已从均值排除 failed run：{excluded_failed}（--include-failed 可纳入）")
             if excluded_running:
                 warnings.append(f"已从均值排除 running 占位 run：{excluded_running}（结果未出，不参与统计）")
             mean = statistics.fmean(values)

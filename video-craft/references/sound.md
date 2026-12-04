@@ -1,27 +1,32 @@
 # 声音与配乐合成
 
-## 一、声音与画面讲同一件事（先定听觉性格，禁套单一循环）
+## 一、先选配乐来源
 
-动笔写 `score.js` 前，先根据片子的体裁、节奏与温度决定声音扮演什么角色——**不要一做产品片或科普片就条件反射铺一套“120 BPM C–G–Am–F 四和弦循环”**：
+讲题默认用清楚的旁白和少量事件音效，不必铺乐。需要配乐时，按以下顺序选：
+
+1. 用用户提供的曲子。
+2. 找有授权的现成音乐，核对发布范围和署名要求。
+3. 用 `soundgen` 生成。不清楚手上有哪些能力时，先看 `capability-route`。使用付费服务前，说明估算费用并取得用户同意。
+4. 前三种都没有合适曲子时，再用 `sound.js` 内置合成器编曲。
+
+前三种拿到曲子后，先用 `songmap.py` 取拍点，再排镜头，见[怎样用已有音轨排镜头](#六怎样用已有音轨排镜头)。选好曲子或开始编曲前，先想清声音在这支片子里承担什么作用。
 
 - **把规律直接变成声音**：[sky 的配乐](../examples/sky/score.js) 让红到紫六个波长对应由低到高六个音高——白光是六音齐响，三棱镜拆光时六音依次弹出，日落散射掉蓝光时高音逐个隐去只剩低音红光。
 - **用配器收放帮观众分辨段落**：[promo 的配乐](../examples/promo/score.js) 开头用 520 Hz 低通把鼓闷在底下衬托群聊嘈杂，画面豁然变亮那一拍打开滤波器进全鼓，揭晓核心算法时停鼓一拍只留和声，最后印章砸在重拍上。
-- **让声音先于画面引导注意力（J-cut / 留白）**：转场前 0.2 秒先听见下一场的环境声或 `riser` 吸气；人物摘下耳机或关键结论落定前一拍果断抽空伴奏，安静本身比堆满音符更有力量。
+- 需要用声音引出下一场时，可以先让观众听到那一场的环境声。需要让动作或台词独立成立时，给它留一段安静。
 
 ---
 
-## 二、四种开放的声音与配乐方向（`kit/sound.js`）
+## 二、没有合适曲子时，用内置合成器编曲
 
-`sound.js` 内置带早期反射与高频空气吸收阻尼的自然房间/大厅混响（消除了传统白噪卷积的金属嘶声），并支持可选磁带柔饱和 `warmth`。做新片时按气质自由选择或混搭：
+音色由片子的质地决定，不设固定组合或固定节拍。先分清哪些地方要人声、拟音或留白，哪些地方才需要乐音。
 
-| 声音方向 | 适合的场景 | 织体与 `kit/sound.js` 组合思路 |
-|---|---|---|
-| **1 · 触感拟音留白型（无和弦循环）** | 软件实操教程、极简桌面工具、硬核推演、冷峻科技短片 | **不写背景鼓组与和弦循环**；人声唱主角，只在指针落点、面板滑出、读数跳变和结论定格处点缀确定性微音效（`uiClick`、`swipe`、`tick`、`glass`），极淡 `wind` 室内空气底噪托底，干净高级 |
-| **2 · 温暖电钢与律动型（82–104 BPM）** | 日常效率产品、生活方式硬件、温暖人文科普、午后叙事 | `epiano`（FM 电钢琴，可开轻微 `tremolo: 4.5`）弹七/九和弦，`subBass` 走松弛根音，轻柔 `hat` 与反拍小音量 `snare`，混音台开 `{ warmth: 0.14, reverb: 0.2 }`，松弛不吵耳 |
-| **3 · 现代合成器侧链脉冲型（108–128 BPM）** | 快节奏发布会短片、多步状态流转、动态版面片头 | `kick` + `clap` 立住骨架，`subBass` 或切分 `bass` 铺底，`warmPad` 经 `sidechain(m.music, beatTimes, { depth: -7 })` 随底鼓呼吸让位，`pluck` 或 `glass` 在高频点亮关键视觉节点 |
-| **4 · 木质室内与电影氛围型（慢拍或自由拍）** | 电影感叙事短片、自然跨尺度科普、情绪留白片尾 | `piano` 稀疏单音与双音，`tone` 或 `warmPad` 缓慢推开和声色彩，`wind` 随室内外切镜改变滤波中心频率，混响设 `{ reverb: 0.26, irSec: 3.2, irDamp: 0.8 }` 营造深远空间 |
+- 人声主导时，可以省掉和弦循环和鼓，只给动作加拟音。需要室内外空间感时，可用 `wind` 随切镜调整滤波。
+- 需要和声时，可用 `epiano` 的七和弦、九和弦和轻微 `tremolo`，也可用 `piano` 的稀疏单音或双音。用 `subBass` 或 `bass` 补根音时，给中高音留出空间。
+- 需要明确拍点时再写鼓组或切分低音。底鼓和铺底相撞时，用 `sidechain(m.music, beatTimes, { depth })` 让铺底随拍点退开。短乐音可以只留给重要动作。
+- `sound.js` 提供带早期反射和高频阻尼的混响。按空间大小调 `reverb`、`irSec`、`irDamp`，需要磁带饱和时再加 `warmth`。
 
-### 写和声不发闷浑浊的三条铁律
+### 写和声时保持清晰
 
 1. **低音区（`< C3` / 130 Hz 以下）只放单音根音**：用单声道 `subBass` 或 `bass`，绝不在低音区叠三度、五度双音，同时笔记本/手机外放靠 `subBass` 自带的温和低通泛音就能听清根音走向。
 2. **中音和弦（`A3–C5`）拉开声部间距**：`warmPad`、`epiano`、`piano` 排和弦时优先用开离排列或加九音/挂留音（如 `['C4', 'E4', 'G4', 'D5']` 或 `['D4', 'F4', 'A4', 'C5']`），避免四五个锯齿波挤在同一八度里糊成一团。
@@ -36,19 +41,18 @@
 ```js
 // scene.js
 register({ duration: 24, fps: 30, width: 1920, height: 1080, seek, meta: {
-  events: [{ t: 1.25, type: 'click' }, { t: 3.8, type: 'drawer', pan0: -0.2, pan1: 0.2 }, { t: 8.0, type: 'done' }],
+  events: [{ t: 1.25, type: 'click' }, { t: 3.8, type: 'drawer', pan0: -0.2, pan1: 0.2 }],
 } });
 
 // score.js
-import { install, epiano, subBass, sidechain, uiClick, swipe, glass, NOTE } from '<kit>/sound.js';
+import { install, uiClick, swipe } from '<kit>/sound.js';
 function score(m, events, duration) {
   for (const e of events) {
     if (e.type === 'click') uiClick(m, m.sfx, e.t, { freq: 1900, gain: 0.07 });
     else if (e.type === 'drawer') swipe(m, m.sfx, e.t, { dur: 0.22, pan0: e.pan0, pan1: e.pan1 });
-    else if (e.type === 'done') glass(m, m.sfx, e.t, NOTE('E6'), { gain: 0.055, dur: 1.5 });
   }
 }
-install(score, { reverb: 0.18, irSec: 1.8, irDamp: 0.75, warmth: 0.12 });
+install(score);
 ```
 
 若无需编写整页配乐（如实操教程、讲题或旁白主导的产品短片），直接运行 `node <kit>/audio.mjs index.html - out/audio.webm --vo vo/ [--srt out/captions.srt]`，即可将 `meta.cues` 干声与 `meta.sfx`（支持 `uiClick`/`click`、`swipe`、`glass`、`epiano`、`tick`、`pop`、`pluck`、`chime`、`thud`、`whoosh`、`glide`）合成至 `-16 LUFS`。
@@ -68,7 +72,10 @@ install(score, { reverb: 0.18, irSec: 1.8, irDamp: 0.75, warmth: 0.12 });
 | 大跨度穿屏、升空蓄力、盖章落地 | `whoosh` / `riser` / `impact` / `thud` | 留给全片关键转折，克制使用 |
 | 随节拍呼吸压低铺底 | `sidechain(bus, beatTimes, { depth, attack, release })` | 独立作用于 `bus.sc`，不与 `duck()` 冲突 |
 | 人声期间压低音乐 | `duck(bus, [[t0, t1], ...], { depth: -9 })` | 平滑让出人声清晰度 |
-| 尾卡前骤静留白 | `tailDrop(bus, tDrop, { dur: 0.28, targetDb: -18 })` | 结尾前 2–3 秒抽空主律动降 ≥12 dB，只留清脆余韵托住品牌/片名落版 |
+
+### 片尾怎么收
+
+结尾需要一个明确的收束、音乐却还在往前推时，再处理尾音。按片子情绪选择：可以渐弱、停在一个长音上、直接切断，或让主律动骤静但留一点余韵。用内置合成器且确实需要快速压低伴奏时，可试 `tailDrop(m.music, tDrop, { dur: 0.28, targetDb: -18 })`。听落点再调幅度和时间，不要求固定降幅，也不需要补一声玻璃音。
 
 ---
 
@@ -84,11 +91,6 @@ install(score, { reverb: 0.18, irSec: 1.8, irDamp: 0.75, warmth: 0.12 });
 
 ---
 
-## 六、云端原创配乐接入
+## 六、怎样用已有音轨排镜头
 
-宣传片、品牌短片、高节奏片头或情绪叙事若希望突破 Web Audio 合成器的编曲质感上限，且宿主已配置 `google-ai-ultra` 时，可按需借其音乐能力（如 Lyria 纯乐母带，实时单价见 `google-ai-ultra` 的 `pricing.md`）生成原创 BGM，再接回本工具链精确同步：
-
-1. **先体检与说明花费**：按 `google-ai-ultra` 流程先跑其 `doctor.py` 确认凭证就绪，在线对话告知估算费用后再调用；提示词写明 `instrumental only`（纯音乐无人声）、风格、配器与目标 BPM。未配置时直接回退内置 `kit/sound.js`。
-2. **用 `songmap.py` 选段与驱动画面**：生成的完整曲目（常约 2.5 分钟）绝不从 0 秒盲目硬截断——先跑 `python <kit>/songmap.py <bgm.mp3> out/song` 查看段落与能量曲线，挑出最贴合片长的 `20–35 s` 高契合段落裁剪入点，画面切点与动态呼吸直接绑定 `songAt(SONG, t)`。
-3. **保留人声避让与尾声骤静**：合片时叠上 `sound.js` 触感微音效（`uiClick`/`swipe`/`glass`），有人声时照常做 `duck` 压低中频，结尾前 `2–3 s` 做好自然淡出或能量回落托住落版。
-4. **讲题边界**：硬核课程与讲题仍默认纯净人声 + 克制事件微音效（`audio.mjs index.html - ...`），不要为了用配乐而强行铺满整支讲题片。
+运行 `python <kit>/songmap.py <曲目文件> out/song`。听过原曲，再用拍点、段落和能量曲线选入点与镜头切点。按片长选段，不从零秒硬截。需要由音乐驱动动作时，可用 `songAt(SONG, t)` 读取歌曲的数据；用了选段时，把项目时间加上歌曲入点再查。有人声时混音要为人声让位，拟音只留对画面有帮助的部分。

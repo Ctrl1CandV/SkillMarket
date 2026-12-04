@@ -50,7 +50,7 @@ DIFFICULTY_VALUES = {"accessible", "needs_background", "challenging", "unknown"}
 PAPER_TYPE_VALUES = {"method", "survey", "theory", "system", "evaluation", "other"}
 MODE_VALUES = {"quick", "standard", "deep"}
 STATUS_VALUES = {"unread", "reading", "read", "deferred"}
-# 实际来源能力枚举（§5.3）——不再是「只能 arxiv_html／mineru」
+# 实际来源能力枚举（§5.3）
 PARSER_VALUES = {"arxiv_html", "host_pdf", "external_parser", "user_text", "metadata_only"}
 BASIS_VALUES = {"metadata", "abstract", "sections", "fulltext", "unavailable"}
 VERSION_STATUS_VALUES = {"confirmed", "cache-fallback", "unknown", "legacy"}
@@ -431,7 +431,7 @@ def locate_record(grad: Path, query: str) -> dict:
         die("AMBIGUOUS_IDENTITY", "查询命中多条记录，列出候选让用户确认，不猜：" +
             "；".join(f"{r['paper_id']}（{str(r.get('title', ''))[:30]}）" for r in hits[:6]),
             candidates=[r["paper_id"] for r in hits[:6]])
-    die("NOT_FOUND", f"没有匹配 {query!r} 的论文记录；先用 /grad:radar 阅读入口或直接 register 登记")
+    die("NOT_FOUND", f"没有匹配 {query!r} 的论文记录；先用 grad-radar 技能阅读，或用 register 登记")
     raise AssertionError
 
 

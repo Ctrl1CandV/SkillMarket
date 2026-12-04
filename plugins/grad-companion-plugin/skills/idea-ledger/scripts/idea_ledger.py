@@ -80,12 +80,13 @@ def next_idea_id(rows: list[dict]) -> str:
     return f"i-{max_no + 1:03d}"
 
 
-def require_grad_path(path_text: str) -> Path:
-    """台账只能写在 .grad/ 下（对齐 claim_register/run_register 的目录护栏）。"""
-    resolved = Path(path_text).resolve()
-    if ".grad" not in resolved.parts:
-        die("BAD_ARGS", f"ideas-file 必须位于项目 .grad/ 目录下：{resolved}")
-    return Path(path_text)
+def require_grad_path(path: Path, repo: Path) -> Path:
+    """台账只能写在本项目的 .grad/ 下。"""
+    grad_root = (repo / ".grad").resolve()
+    resolved = path.resolve()
+    if resolved == grad_root or not resolved.is_relative_to(grad_root):
+        die("BAD_ARGS", f"ideas-file 必须位于项目 .grad/ 目录下：{grad_root}")
+    return resolved
 
 
 def append_row(path: Path, row: dict) -> None:
@@ -109,7 +110,9 @@ def cmd_add(args: argparse.Namespace) -> None:
     if not text:
         die("BAD_ARGS", "--text 不能为空")
 
-    ledger = require_grad_path(args.ideas_file)
+    repo = Path(args.repo)
+    ideas_file = repo / args.ideas_file
+    ledger = require_grad_path(ideas_file, repo)
     rows = load_rows(ledger)
 
     warnings: list[str] = []
@@ -131,19 +134,20 @@ def cmd_add(args: argparse.Namespace) -> None:
         "killed_reason": None,
         "recorded_at": now_local(),
     })
-    data = {"idea_id": idea_id, "row_index": len(rows), "ideas_file": str(ledger),
+    data = {"idea_id": idea_id, "row_index": len(rows), "ideas_file": str(ideas_file),
             "status": "candidate", "warnings": warnings}
     if args.json:
         print(json.dumps({"ok": True, "data": data}, ensure_ascii=False))
         return
-    print(f"已登记 {idea_id} → {ledger}")
+    print(f"已登记 {idea_id} → {ideas_file}")
     for warning in warnings:
         print(f"  ⚠ {warning}")
 
 
 def cmd_update(args: argparse.Namespace) -> None:
-
-    ledger = require_grad_path(args.ideas_file)
+    repo = Path(args.repo)
+    ideas_file = repo / args.ideas_file
+    ledger = require_grad_path(ideas_file, repo)
     rows = load_rows(ledger)
     latest = current_rows(rows)
     if args.id not in latest:
@@ -174,7 +178,7 @@ def cmd_update(args: argparse.Namespace) -> None:
         "recorded_at": timestamp,
     })
     data = {"idea_id": args.id, "status": args.status, "killed_reason": reason,
-            "row_index": len(rows), "ideas_file": str(ledger), "warnings": warnings}
+            "row_index": len(rows), "ideas_file": str(ideas_file), "warnings": warnings}
     if args.json:
         print(json.dumps({"ok": True, "data": data}, ensure_ascii=False))
         return
@@ -311,6 +315,7 @@ def main() -> None:
 
     p_add = sub.add_parser("add", help="登记候选方向")
     p_add.add_argument("--ideas-file", default=".grad/ideas.jsonl")
+    p_add.add_argument("--repo", default=".", help="项目根（默认当前目录）")
     p_add.add_argument("--json", action="store_true")
     p_add.add_argument("--text", required=True, help="一句话方向描述")
     p_add.add_argument("--source", default="", help="来源：arXiv id、讨论记录指针或一句话")
@@ -320,6 +325,7 @@ def main() -> None:
 
     p_upd = sub.add_parser("update", help="状态流转（追加新行）")
     p_upd.add_argument("--ideas-file", default=".grad/ideas.jsonl")
+    p_upd.add_argument("--repo", default=".", help="项目根（默认当前目录）")
     p_upd.add_argument("--json", action="store_true")
     p_upd.add_argument("--id", required=True, help="idea_id，如 i-001")
     p_upd.add_argument("--status", required=True, choices=STATUSES)

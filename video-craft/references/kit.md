@@ -36,10 +36,10 @@ npx playwright install chromium        # 或 chromium-headless-shell
 | `VC_PYTHON` | doctor 检查的 Python（默认 `python`）；装了 VoxCPM 的环境另建时指向它 |
 | `VC_VOXCPM` | VoxCPM 模型目录或 Hugging Face id（默认优先离线发现本机 ModelScope/HF 缓存中的 `VoxCPM1.5`） |
 | `VC_WHISPER` | faster-whisper 模型目录或名字（默认优先离线发现本机缓存中的 `large-v3-turbo`），供 `songmap.py --lyrics` 与 `narrate.py` 词级对齐 |
-| `VC_BLENDER` | 可选 Blender 可执行文件路径（供第二档离线光追桥接 `blender_bridge.py` 与 `doctor.mjs` 探测） |
+| `VC_BLENDER` | Blender 可执行文件路径，供 `doctor.mjs` 优先探测。运行 Cycles 命令时，若 `blender` 不在 PATH，把命令里的 `blender` 换成带引号的可执行文件路径。 |
 | `VC_SOFTWARE_GL` | 设为 `1` 时强制无头浏览器走 SwiftShader 软件渲染，避开高占用物理显卡 |
 
-有些沙箱需要额外设置 `LD_LIBRARY_PATH`（缺系统库时）和 `FONTCONFIG_FILE`（没有中文字体时）。`node kit/doctor.mjs` 会报告浏览器版本、WebGL 渲染器、WebCodecs 支持哪些编码、语音数量，以及 ffmpeg 有没有 VP9/H.264/AAC 编码器，并给出建议。
+有些沙箱需要额外设置 `LD_LIBRARY_PATH`（缺系统库时）和 `FONTCONFIG_FILE`（没有中文字体时）。`node kit/doctor.mjs` 会报告浏览器、WebGL、WebCodecs、语音与 FFmpeg 编码器。它按 `VC_BLENDER`、PATH、系统常见安装位置的顺序试运行 `blender --version`。找不到时会提示如何指定可执行文件；不需要 Cycles 时可继续用内置渲染器。
 
 Ubuntu/WSL 上 `sudo apt install ffmpeg` 就够了（22.04 的 4.4.2 自带 libx264 和 aac）。目标文件名写成 `.mp4` 时，`render.mjs` 输出 H.264（yuv420p、faststart），合入音轨时转成 AAC 192k。实测 28 秒的 DOM 宣传片在 crf 18 下约 19 MB；带颗粒的片子码率更高，59 秒约 41 MB，用于网络分享时可以用 `--crf 20`–`23`。
 
@@ -64,7 +64,7 @@ register({ duration: 28, fps: 30, width: 1920, height: 1080, seek, meta: { event
 seek(0);
 ```
 
-- `seek(t)` 必须是纯函数：同一个 t 永远得到同一帧，可以任意顺序调用。**严禁在 DOM/SVG 场景中使用 CSS `transition`、`animation` 或 `@keyframes`**（无头渲染器禁用浏览器动画，一切动效均由 `seek(t)` 直接计算赋值）。
+- 逐帧导出会按任意顺序调用 `seek(t)`。同一个 `t` 要得到同一帧，由它直接计算并更新 DOM、SVG 或画布。不要用 CSS `transition`、`animation` 或 `@keyframes` 驱动视频画面：无头截图会禁用浏览器动画，跳序取帧也不能依赖上一帧。
 - 有异步素材时让 `seek(t)` 返回 Promise，完成取帧和绘制后再 resolve，截图会等待。长录屏、实拍和其他已经渲染的片段直接放进剪辑单更省资源。
 - 画布、DOM、SVG、WebGL 可以混用。WebGL 在软件 GL（SwiftShader）上很慢，按 1/3 分辨率渲染再放大到 2D 画布上，天空就是这样做的。
 - 页面用 `file://` 打开，取媒体文件时 `fetch` 会失败。字体用 `FontFace` 加载；音频交给 Node 读成 base64 再传给页面（`--vo` 已经处理好）。
@@ -76,7 +76,7 @@ seek(0);
 | `clamp, lerp, inv` | 基础插值；`inv(a,b,x)` 把 x 映射到 0–1 |
 | `ease.{linear,out,outSoft,in,inOut,inOutSoft,back}`、`bezier()` | 缓动曲线 |
 | `seg(t, t0, dur, ease)` / `span(t, t0, t1, ease)` | 持续 `dur` 或绝对区间 `[t0, t1]` 的 0–1 进度 |
-| `uiMotion.{decel,std,snap,spring}` / `macroFocus(ctx, W, H, fx, fy, scale, p)` | 60fps 微交互阻尼曲线（70–350 ms）与平滑局部微距放大相机（推荐 `scale = 1.8–2.4`） |
+| `uiMotion.{decel,std,snap,spring}` / `macroFocus(ctx, W, H, fx, fy, scale, p)` | 控件响应的缓动曲线和平滑局部放大。放大尺度以[操作可读性](explain-and-demo.md#二四条制作底线)为准 |
 | `kf(t, keys, log)` | 关键帧轨道：`[[t, v, ease?], …]`，`log=true` 时在对数空间插值 |
 | `spring(s, {stiffness, damping})` | 弹簧阶跃响应，s 是开始后经过的秒数 |
 | `rng(seed)` | 带种子的随机数（mulberry32） |
@@ -130,7 +130,7 @@ seek(0);
 
 ## stage3d.js（第二档重装 3D PBR 与 HDR 泛光引擎）
 
-用法、五种开放美学世界与反屏保铁律详见[第二档：重装绚丽视效指南](spectacle-3d.md)。在 `--draft` 下自动半分辨率快渲，`VC_SOFTWARE_GL=1` 下自动关闭多重采样避开软件光栅化退化。
+材质、用光与分镜见[第二档：重装绚丽视效指南](spectacle-3d.md)。在 `--draft` 下自动半分辨率快渲，`VC_SOFTWARE_GL=1` 下自动关闭多重采样避开软件光栅化退化。
 
 | 名称 | 用途 |
 |---|---|
@@ -171,13 +171,13 @@ blender -b --factory-startup --python <kit>/cycles_render.py -- --scene out/cycl
   --samples 256 --noise 0.01 --still 60,240,420                         # 先渲几张静帧核对
 blender -b --factory-startup --python <kit>/cycles_render.py -- --scene out/cycles --out out/cycles/frames \
   --samples 256 --noise 0.01                                            # 再渲整段（或 --frames 1-240）
-node <kit>/render.mjs b.html video out/shot.mp4 --fps 60
+node <kit>/render.mjs b.html video out/shot.mp4
 python <kit>/texgen.py assets/tex stone wood                            # 可选：生成可平铺贴图
 ```
 
 流程：先用实时页出联系表和 `--draft` 预览，把构图、机位运动、光扫过的时机定下来（几秒一张，不要在 Cycles 上试错）；再导出、`--still` 渲三四张关键帧，经 `cyclesPlates` 页核对亮度、焦点和材质；最后渲整段出片，字幕和标题照常在网页里叠 2D，抽帧验收首尾帧和光扫过的几帧。HDRI 可从 Poly Haven（CC0）下载，下载前先征得用户同意，放在项目外的资源目录。
 
-成本（RTX 4060 Laptop 8 GB，1080p，256 采样，自适应阈值 0.01，OptiX 降噪）：每帧 10–13 秒，8 秒 60 fps 一镜 85–105 分钟，同一镜头实时出片约 4 分钟；线性 `.hdr` 帧每帧约 5 MB，一镜约 2.3 GB，定剪后再删。换机器时先按目标设置渲一张 `--still` 计时，乘上帧数再和用户能等的时间比；渲染期间独占显卡，和配音、生图串行。
+先按目标设置用 `--still` 渲代表帧，按耗时、帧大小和总帧数估算时间及磁盘空间，再安排整段渲染。定剪前留住线性 `.hdr` 帧。Cycles 渲染会占用显卡，与需要显卡的配音或生图串行。
 
 实时那边的三个坑：VSM 阴影只认单面几何的正面，会被灯从背后照到的墙、隔板要用有厚度的盒子，不然光直接穿过去；一个物体站在另一个物体投下的光影图案里（百叶窗、树叶条纹里的杯子），VSM 会让它自己的影子漏光消失，这时写 `shadowType: 'pcf'`，`shadowRadius` 取 2–4 保持条纹清晰；实时玻璃写 `three: { transmission: 0, color: '#000000', fresnelAlpha: [0.03, 0.65, 3] }`，正面几乎全透、边缘更密，并自动放到景深之后再画。
 
@@ -195,7 +195,7 @@ python <kit>/texgen.py assets/tex stone wood                            # 可选
 | `epiano, piano, subBass, bass, glass, pluck, warmPad, pad, tone, chime, glide` | 乐音（含 FM 电钢、笔记本外放清晰的单声道泛音超低音、通透玻璃钟琴） |
 | `kick, clap, snare, hat, crash, impact` | 鼓与冲击 |
 | `uiClick, swipe, pop, tick, whoosh, riser, rewind, thud, wind` | 触感界面拟音（确定性微点击、卡片空气滑擦）与环境音效 |
-| `voice(m, t, id)`、`duck(bus, regions, {depth})`、`sidechain(...)`、`tailDrop(bus, tDrop, {targetDb})` | 配音、闪避、节拍侧链与尾卡前自动骤降（默认 `-18 dB`） |
+| `voice(m, t, id)`、`duck(bus, regions, {depth})`、`sidechain(...)` | 配音、闪避与节拍侧链。尾声相关参数见[片尾怎么收](sound.md#片尾怎么收) |
 | `install(score, {reverb, irSec, irPow, irDamp, preDelay, warmth})` | 在乐谱页注册渲染入口；内置早期反射与高频阻尼混响，`warmth` 开启柔和磁带饱和（默认 `0` 透明直通）；`m.music / m.sfx / m.voice` 是三条总线 |
 | `lufs, momentary, peakDb, normalize, encodeWebmOpus, toWav` | 测量与输出（工具内部使用） |
 
@@ -209,7 +209,7 @@ python <kit>/texgen.py assets/tex stone wood                            # 可选
 |---|---|---|
 | `cut.mjs` | `edit.json final.mp4` | 静帧、已有镜头和可选成品音轨，按剪辑单出 MP4 |
 | `captions.mjs` | `source.srt cues.mjs [--from a --to b] [--no-overlap] [--allow-draft]` | 把已核对的定时字幕转为场景模块；自动拦截未校对的 `*.draft.srt` 与 `(repeated, check by ear)` 占位词，MV 单槽字幕加 `--no-overlap` 拦截叠句，见[字幕示例](timed-text.md) |
-| `render.mjs` | `page stills <dir> t… [--scale 0.5] [--jpg] [--crop x,y,w,h]` / `sheet <jpg> [--every s] [--times a,b] [--cols n] [--w px] [--still s]` / `strip <jpg> --at t… [--offsets f…]` / `video <out.webm\|.mp4> [--draft] [--scale 0.5] [--fps n] [--crf n] [--shutter 16 [--angle 180]] [--from a --to b] [--audio track] [--srt subs.srt] [--mux out]` | `stills` 默认存 1080p PNG；给自己看图时加 `--scale 0.5 --jpg`（960 宽，一张几十 KB），查细节用 `--crop` 截 1:1 局部，不要成批读 1080p PNG（一张 1–2 MB，会撑爆模型的图片上限）；`--draft` 以 `960×540@15fps` 快渲预览（保持 `1920×1080` 场景坐标不变，严禁用于最终交付）；`--shutter k` 每帧拍 k 个子帧、取前 k·angle/360 个平均，得到只向后看的运动模糊（见[运动模糊](motion.md#运动模糊60fps-快镜)），采集时间约乘 k；`--srt` 在合入 MP4 时封装 `mov_text` 可开关软字幕轨，只在用户要可开关字幕时用（抖音、B 站不显示它；讲题与科普的字幕用 `register({ captions: true })` 烧进画面） |
+| `render.mjs` | `page stills <dir> t… [--scale 0.5] [--jpg] [--crop x,y,w,h]` / `sheet <jpg> [--every s] [--times a,b] [--cols n] [--w px] [--still s]` / `strip <jpg> --at t… [--offsets f…]` / `video <out.webm\|.mp4> [--draft] [--scale 0.5] [--fps n] [--crf n] [--shutter 16 [--angle 180]] [--from a --to b] [--audio track] [--srt subs.srt] [--mux out]` | `stills` 默认存 1080p PNG；给自己看图时加 `--scale 0.5 --jpg`（960 宽，一张几十 KB），查细节用 `--crop` 截 1:1 局部，不要成批读 1080p PNG（一张 1–2 MB，会撑爆模型的图片上限）；`--draft` 以 `960×540@15fps` 快渲预览（保持 `1920×1080` 场景坐标不变，严禁用于最终交付）；`--shutter k` 每帧拍 k 个子帧、取前 k·angle/360 个平均，得到只向后看的运动模糊（见[运动模糊](motion.md#快镜的运动模糊)），采集时间约乘 k；`--srt` 在合入 MP4 时封装 `mov_text` 可开关软字幕轨，只在用户要可开关字幕时用（抖音、B 站不显示它；讲题与科普的字幕用 `register({ captions: true })` 烧进画面） |
 | `audio.mjs` | `page score\|- out.webm [--vo dir] [--srt out.srt] [--stems] [--target -16] [--wav out.wav]` | `score` 传 `'-'` 时无需乐谱页，直接按场景 `meta.cues` 干声与 `meta.sfx`（支持 `uiClick`/`click`/`swipe`/`glass`/`epiano`/`tick`/`pop`/`pluck`/`chime`/`thud`/`whoosh`/`glide`）合成 `-16 LUFS` 音轨；`--srt` 导出对齐字幕文件 |
 | `mixcheck.mjs` | `page score out.png [--vo dir] [--from a --to b]` | 各轨瞬时响度曲线 + 事件线 |
 | `audiocheck.mjs` | `media page out.png [--from a --to b] [--scene-offset s]` | 从成片解码，画频谱、包络和事件线 |
@@ -227,6 +227,7 @@ python <kit>/texgen.py assets/tex stone wood                            # 可选
 | `cycles_render.py` | `blender -b --factory-startup --python cycles_render.py -- --scene dir --out frames [--samples 256] [--noise 0.01] [--frames a-b \| --still f1,f2] [--percent 100] [--blend out.blend]` | 在 Blender（5.2 LTS 实测）里重建场景，Cycles GPU 路径追踪 + 降噪，输出线性 `.hdr` 帧；1080p 每帧约 5 MB |
 | `texgen.py` | `out-dir [names…]` | 生成 2048² 可平铺 PBR 贴图（石材、拉丝、指纹污迹、木纹、墙灰、书页） |
 | `doctor.mjs` | — | 环境、显卡占用率与 kit Python/JS 脚本编译检查 |
+| `direction.mjs` | `[--exclude 03,11]` | 从[画面方向牌](look-deck.md)里随机抽牌，定美术的起点 |
 
 速度参考（软件渲染）：DOM 场景约每秒 10 帧；带 WebGL 天空的画布场景约每秒 6 帧。
 

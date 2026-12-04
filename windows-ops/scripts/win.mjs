@@ -2,25 +2,26 @@
 // Windows infrastructure CLI with unified UTF-8 JSON output.
 // Wraps PowerShell 5.1 safely using UTF-16LE -EncodedCommand to eliminate BOM/encoding/quoting bugs.
 // Usage: node win.mjs <command> [options]
-import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { cleanTimedOutComProcess, comProcessSetup } from './com-process.mjs';
+import { runPowerShell } from './windows-process.mjs';
 
 if (process.platform !== 'win32') {
   console.log(JSON.stringify({ ok: false, error: 'win.mjs is for Windows only.' }));
   process.exit(2);
 }
 
-function runPS(script, timeout = 20000) {
-  const full = `$ErrorActionPreference = 'Stop'; [Console]::OutputEncoding = [Text.Encoding]::UTF8; $OutputEncoding = [Text.Encoding]::UTF8; ${script}`;
-  const enc = Buffer.from(full, 'utf16le').toString('base64');
-  const r = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand', enc], {
-    encoding: 'utf8',
-    timeout,
-  });
+function runPS(script, { timeout = 20000, input, com = false } = {}) {
+  const r = runPowerShell(com ? comProcessSetup + script : script, { timeout, input, maxBuffer: 16 * 1024 * 1024 });
+  if (r.error?.code === 'ETIMEDOUT') {
+    const cleanup = com ? ` ${cleanTimedOutComProcess(r.stderr)}` : '';
+    throw new Error(`PowerShell timed out after ${timeout} ms.${cleanup}`);
+  }
   if (r.error) throw new Error(`PowerShell spawn failed: ${r.error.message}`);
   if (r.status !== 0) {
-    throw new Error((r.stderr || r.stdout || `PowerShell exited with ${r.status}`).trim());
+    const stderr = (r.stderr || '').replace(/^WINOPS_COM_PROCESS .*$/gm, '').trim();
+    throw new Error(stderr || r.stdout?.trim() || `PowerShell exited with ${r.status}`);
   }
   return (r.stdout || '').trim();
 }
@@ -53,10 +54,6 @@ function parseFlags(argv) {
     }
   }
   return { pos, flags };
-}
-
-function readStdin() {
-  return readFileSync(0, 'utf8').replace(/^\uFEFF/, '');
 }
 
 function cmdWindows(flags) {
@@ -219,13 +216,19 @@ ConvertTo-Json -InputObject @($list) -Depth 4 -Compress
 
 function cmdClipboard(action, pos, flags) {
   if (action === 'get') {
-    const out = runPS(`$v = Get-Clipboard -Raw; if ($null -eq $v) { '' } else { $v }`);
-    return { ok: true, text: out };
+    const out = runPS(`Add-Type -AssemblyName System.Windows.Forms; $v = [Windows.Forms.Clipboard]::GetText(); [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($v))`);
+    return { ok: true, text: Buffer.from(out, 'base64').toString('utf8') };
   }
   if (action === 'set') {
-    const text = flags.stdin ? readStdin() : (pos[2] ?? '');
-    const b64 = Buffer.from(text, 'utf8').toString('base64');
-    runPS(`$txt = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('${b64}')); Set-Clipboard -Value $txt`);
+    const text = flags.stdin ? readFileSync(0, 'utf8') : (pos[2] ?? '');
+    runPS(`
+Add-Type -AssemblyName System.Windows.Forms
+$source = [Console]::OpenStandardInput()
+$bytes = New-Object IO.MemoryStream
+$source.CopyTo($bytes)
+$txt = [Text.Encoding]::UTF8.GetString($bytes.ToArray())
+if ($txt.Length) { [Windows.Forms.Clipboard]::SetText($txt) } else { [Windows.Forms.Clipboard]::Clear() }
+`, { input: text });
     return { ok: true, length: text.length };
   }
   throw new Error('Usage: win.mjs clipboard <get|set> [text|--stdin]');
@@ -308,6 +311,7 @@ function cmdWps(action, targetPath, flags) {
 $app = $null; $wb = $null; $ws = $null; $used = $null
 try {
   $app = New-Object -ComObject ${psQuote(progId)}
+  $ownApp = Register-ComProcess $app
   $app.Visible = $false; $app.DisplayAlerts = $false
   $wb = $app.Workbooks.Open(${psQuote(full)}, $null, $true)
   $ws = $wb.Worksheets.Item(${sheetIdx})
@@ -338,11 +342,11 @@ try {
   if ($used) { [void][Runtime.InteropServices.Marshal]::ReleaseComObject($used) }
   if ($ws) { [void][Runtime.InteropServices.Marshal]::ReleaseComObject($ws) }
   if ($wb) { try { $wb.Close($false) } catch {}; [void][Runtime.InteropServices.Marshal]::ReleaseComObject($wb) }
-  if ($app) { try { $app.Quit() } catch {}; [void][Runtime.InteropServices.Marshal]::ReleaseComObject($app) }
+  if ($app) { try { if ($ownApp) { $app.Quit() } } catch {}; [void][Runtime.InteropServices.Marshal]::ReleaseComObject($app) }
   [GC]::Collect(); [GC]::WaitForPendingFinalizers()
 }
 `;
-    const out = runPS(ps, 30000);
+    const out = runPS(ps, { timeout: 30000, com: true });
     return { ok: true, engine: progId, ...JSON.parse(out) };
   }
 
@@ -356,12 +360,13 @@ try {
 $app = $null; $doc = $null
 try {
   $app = New-Object -ComObject ${psQuote(progId)}
+  $ownApp = Register-ComProcess $app
   $app.Visible = $false; $app.DisplayAlerts = 0
   $doc = $app.Documents.Open(${psQuote(full)}, $false, $true)
   $doc.ExportAsFixedFormat(${psQuote(outPath)}, 17)
 } finally {
   if ($doc) { try { $doc.Close($false) } catch {}; [void][Runtime.InteropServices.Marshal]::ReleaseComObject($doc) }
-  if ($app) { try { $app.Quit() } catch {}; [void][Runtime.InteropServices.Marshal]::ReleaseComObject($app) }
+  if ($app) { try { if ($ownApp) { $app.Quit() } } catch {}; [void][Runtime.InteropServices.Marshal]::ReleaseComObject($app) }
   [GC]::Collect(); [GC]::WaitForPendingFinalizers()
 }
 Write-Output 'ok'
@@ -372,12 +377,13 @@ Write-Output 'ok'
 $app = $null; $wb = $null
 try {
   $app = New-Object -ComObject ${psQuote(progId)}
+  $ownApp = Register-ComProcess $app
   $app.Visible = $false; $app.DisplayAlerts = $false
   $wb = $app.Workbooks.Open(${psQuote(full)}, $null, $true)
   $wb.ExportAsFixedFormat(0, ${psQuote(outPath)})
 } finally {
   if ($wb) { try { $wb.Close($false) } catch {}; [void][Runtime.InteropServices.Marshal]::ReleaseComObject($wb) }
-  if ($app) { try { $app.Quit() } catch {}; [void][Runtime.InteropServices.Marshal]::ReleaseComObject($app) }
+  if ($app) { try { if ($ownApp) { $app.Quit() } } catch {}; [void][Runtime.InteropServices.Marshal]::ReleaseComObject($app) }
   [GC]::Collect(); [GC]::WaitForPendingFinalizers()
 }
 Write-Output 'ok'
@@ -388,11 +394,12 @@ Write-Output 'ok'
 $app = $null; $pres = $null
 try {
   $app = New-Object -ComObject ${psQuote(progId)}
+  $ownApp = Register-ComProcess $app
   $pres = $app.Presentations.Open(${psQuote(full)}, $true, $false, $false)
   $pres.SaveAs(${psQuote(outPath)}, 32)
 } finally {
   if ($pres) { try { $pres.Close() } catch {}; [void][Runtime.InteropServices.Marshal]::ReleaseComObject($pres) }
-  if ($app) { try { $app.Quit() } catch {}; [void][Runtime.InteropServices.Marshal]::ReleaseComObject($app) }
+  if ($app) { try { if ($ownApp) { $app.Quit() } } catch {}; [void][Runtime.InteropServices.Marshal]::ReleaseComObject($app) }
   [GC]::Collect(); [GC]::WaitForPendingFinalizers()
 }
 Write-Output 'ok'
@@ -400,7 +407,7 @@ Write-Output 'ok'
     } else {
       throw new Error(`Unsupported file extension for export-pdf: .${ext}`);
     }
-    runPS(ps, 45000);
+    runPS(ps, { timeout: 45000, com: true });
     return { ok: true, input: full, output: outPath, exists: existsSync(outPath) };
   }
 

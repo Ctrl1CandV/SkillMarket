@@ -4,17 +4,28 @@
 //   1) CLI AI Harnesses (claude, codex, pi) -> non-interactive background dispatch with safe readonly default
 //   2) Desktop AI IDEs / Clients (DeepSeek Harness, ZCode, TRAE CN, Qoder CN, Antigravity, VS Code, Cursor...)
 //      -> open with workspace dir, optional handoff task file, and optional Electron CDP port for cdp.mjs/agent-browser
-import { spawn, spawnSync } from 'node:child_process';
+import { once } from 'node:events';
 import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
-import { homedir, tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { DESKTOP_APPS, desktopCli, findApp, findCli, overrideKey, readInstallInventory } from './application-discovery.mjs';
+import { LOCAL, assertPortFree, listenerPids, parsePort, runPowerShell, runWindows, startWindows } from './windows-process.mjs';
 
 if (process.platform !== 'win32') {
   console.log(JSON.stringify({ ok: false, error: 'ai-dispatch.mjs is for Windows only.' }));
   process.exit(2);
 }
 
-const LOCAL = process.env.LOCALAPPDATA || join(homedir(), 'AppData', 'Local');
+const CLI_TARGETS = ['claude', 'codex', 'pi'];
+const APP_IDS = DESKTOP_APPS.map(app => app.id).join('|');
+
+function timeoutSeconds(value, fallback) {
+  const seconds = Number(value ?? fallback);
+  if (typeof value === 'boolean' || !Number.isFinite(seconds) || seconds <= 0 || seconds * 1000 > 2 ** 31 - 1) {
+    throw new Error('--timeout must be a positive number of seconds (up to 2147483).');
+  }
+  return seconds;
+}
 
 function parseArgs(argv) {
   const pos = [];
@@ -42,118 +53,31 @@ function parseArgs(argv) {
   return { pos, flags };
 }
 
-function whereFirst(cmd) {
-  const r = spawnSync('where.exe', [cmd], { encoding: 'utf8', timeout: 3000 });
-  if (r.status !== 0 || !r.stdout) return null;
-  return r.stdout.split(/\r?\n/).map(s => s.trim()).filter(Boolean)[0] || null;
-}
-
 function getRunningPidsByExe(exePath) {
   const base = exePath.split(/[/\\]/).pop().replace(/\.exe$/i, '');
   const ps = `$p = Get-Process -Name '${base.replace(/'/g, "''")}' -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Id; ConvertTo-Json -InputObject @($p) -Compress`;
-  const enc = Buffer.from(ps, 'utf16le').toString('base64');
-  const r = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand', enc], { encoding: 'utf8', timeout: 5000 });
+  const r = runPowerShell(ps, { timeout: 5000 });
   if (r.status !== 0 || !r.stdout.trim()) return [];
   try { return JSON.parse(r.stdout.trim()); } catch { return []; }
 }
 
-const DESKTOP_CATALOG = [
-  {
-    id: 'deepseek',
-    aliases: ['deepseek', 'deepseek-harness', 'dsh'],
-    name: 'DeepSeek Harness',
-    exes: [join(LOCAL, 'Programs', 'DeepSeek Harness', 'DeepSeek Harness.exe')],
-    clis: [],
-    electron: true,
-    acceptsCwdArg: false,
-  },
-  {
-    id: 'zcode',
-    aliases: ['zcode'],
-    name: 'ZCode',
-    exes: ['D:\\Program Files\\ZCode\\ZCode.exe', join(LOCAL, 'Programs', 'ZCode', 'ZCode.exe')],
-    clis: [],
-    electron: true,
-    acceptsCwdArg: true,
-  },
-  {
-    id: 'trae',
-    aliases: ['trae', 'trae-cn', 'traecn'],
-    name: 'TRAE CN',
-    exes: [join(LOCAL, 'Programs', 'Trae CN', 'Trae CN.exe')],
-    clis: [join(LOCAL, 'Programs', 'Trae CN', 'bin', 'trae-cn.cmd')],
-    electron: true,
-    acceptsCwdArg: true,
-  },
-  {
-    id: 'qoder',
-    aliases: ['qoder', 'qoder-cn', 'qodercn'],
-    name: 'Qoder CN',
-    exes: ['D:\\Program Files\\QoderCN\\QoderCN.exe', 'C:\\Program Files\\Qoder CN IDE\\Qoder CN IDE.exe'],
-    clis: ['D:\\Program Files\\QoderCN\\bin\\qoder-cn.cmd'],
-    electron: true,
-    acceptsCwdArg: true,
-  },
-  {
-    id: 'vscode',
-    aliases: ['vscode', 'vs-code', 'code'],
-    name: 'Visual Studio Code',
-    exes: [join(LOCAL, 'Programs', 'Microsoft VS Code', 'Code.exe'), 'C:\\Program Files\\Microsoft VS Code\\Code.exe'],
-    clis: [join(LOCAL, 'Programs', 'Microsoft VS Code', 'bin', 'code.cmd')],
-    electron: true,
-    acceptsCwdArg: true,
-  },
-  {
-    id: 'antigravity',
-    aliases: ['antigravity', 'agy'],
-    name: 'Antigravity',
-    exes: [join(LOCAL, 'Programs', 'antigravity', 'Antigravity.exe')],
-    clis: [],
-    electron: true,
-    acceptsCwdArg: true,
-  },
-  {
-    id: 'cursor',
-    aliases: ['cursor'],
-    name: 'Cursor',
-    exes: [join(LOCAL, 'Programs', 'cursor', 'Cursor.exe')],
-    clis: [],
-    electron: true,
-    acceptsCwdArg: true,
-  },
-  {
-    id: 'windsurf',
-    aliases: ['windsurf'],
-    name: 'Windsurf',
-    exes: [join(LOCAL, 'Programs', 'Windsurf', 'Windsurf.exe')],
-    clis: [],
-    electron: true,
-    acceptsCwdArg: true,
-  },
-];
-
 function discoverTargets() {
   const cli = {};
-  for (const name of ['claude', 'codex', 'pi', 'gemini']) {
-    const p = whereFirst(`${name}.cmd`) || whereFirst(`${name}.exe`) || whereFirst(name);
-    if (p) cli[name] = { id: name, path: p };
+  for (const name of [...CLI_TARGETS, 'gemini']) {
+    const p = findCli(name);
+    if (p) cli[name] = { id: name, path: p, supportsRun: CLI_TARGETS.includes(name) };
   }
+  const inventory = readInstallInventory();
   const desktop = [];
-  for (const item of DESKTOP_CATALOG) {
-    const exe = item.exes.find(p => existsSync(p));
-    if (!exe) continue;
-    const cliPath = item.clis.find(p => existsSync(p)) || null;
+  for (const item of DESKTOP_APPS) {
+    const found = findApp(item, inventory);
+    if (!found) continue;
     desktop.push({
-      id: item.id,
-      name: item.name,
-      exe,
-      cli: cliPath,
-      electron: item.electron,
-      acceptsCwdArg: item.acceptsCwdArg,
-      runningPids: getRunningPidsByExe(exe),
+      id: item.id, name: item.name, ...found, cli: desktopCli(item, found.exe), electron: true,
+      acceptsCwdArg: item.acceptsCwdArg, runningPids: getRunningPidsByExe(found.exe),
     });
   }
-  return { cli, desktop };
+  return { cli, desktop, warnings: inventory.warning ? [inventory.warning] : [] };
 }
 
 function readPrompt(flags) {
@@ -163,8 +87,9 @@ function readPrompt(flags) {
   return '';
 }
 
-function runCliAgent(targetName, flags) {
+async function runCliAgent(targetName, flags) {
   const name = String(targetName || '').toLowerCase();
+  if (!CLI_TARGETS.includes(name)) throw new Error(`Unsupported CLI target "${name}". Supported: ${CLI_TARGETS.join(', ')}.`);
   const prompt = readPrompt(flags);
   if (!prompt.trim()) throw new Error('Missing prompt. Provide --prompt, --prompt-file, or --stdin.');
 
@@ -173,11 +98,11 @@ function runCliAgent(targetName, flags) {
 
   const mode = String(flags.mode || 'readonly').toLowerCase();
   if (!['readonly', 'edit'].includes(mode)) throw new Error('--mode must be "readonly" or "edit".');
-  const timeoutSec = Number(flags.timeout || 180);
+  const timeoutSec = timeoutSeconds(flags.timeout, 180);
   const startedAt = Date.now();
 
-  const bin = whereFirst(`${name}.cmd`) || whereFirst(`${name}.exe`) || whereFirst(name);
-  if (!bin) throw new Error(`CLI AI "${name}" not found in PATH.`);
+  const bin = findCli(name);
+  if (!bin) throw new Error(`CLI AI "${name}" is not installed or was not found. Set ${overrideKey(name)} to its executable.`);
 
   let args = [];
   let stdinPayload = null;
@@ -204,36 +129,16 @@ function runCliAgent(targetName, flags) {
     if (flags.provider) args.push('--provider', String(flags.provider));
     if (flags.model) args.push('--model', String(flags.model));
     tempPromptFile = join(tmpdir(), `winops-pi-prompt-${Date.now()}.md`);
-    writeFileSync(tempPromptFile, prompt, 'utf8');
     args.push(`@${tempPromptFile}`, '请按所附任务文件内容执行，并直接输出结果。');
-  } else {
-    throw new Error(`Unsupported CLI target "${name}". Supported: claude, codex, pi.`);
   }
 
   if (flags['dry-run']) {
-    if (tempPromptFile && existsSync(tempPromptFile)) unlinkSync(tempPromptFile);
-    return { ok: true, dryRun: true, target: name, bin, cwd, mode, args, promptLength: prompt.length };
+    return { ok: true, dryRun: true, target: name, bin, cwd, mode, args, timeoutSec, promptLength: prompt.length };
   }
 
   try {
-    const isCmd = /\.(cmd|bat)$/i.test(bin);
-    const r = isCmd
-      ? spawnSync('cmd.exe', ['/d', '/c', bin, ...args], {
-          cwd,
-          input: stdinPayload ?? undefined,
-          encoding: 'utf8',
-          timeout: timeoutSec * 1000,
-          maxBuffer: 16 * 1024 * 1024,
-          windowsHide: true,
-        })
-      : spawnSync(bin, args, {
-          cwd,
-          input: stdinPayload ?? undefined,
-          encoding: 'utf8',
-          timeout: timeoutSec * 1000,
-          maxBuffer: 16 * 1024 * 1024,
-          windowsHide: true,
-        });
+    if (tempPromptFile) writeFileSync(tempPromptFile, prompt, 'utf8', { flag: 'wx' });
+    const r = await runWindows(bin, args, { cwd, input: stdinPayload ?? undefined, timeout: timeoutSec * 1000 });
 
     const durationMs = Date.now() - startedAt;
     const rawStdout = (r.stdout || '').trim();
@@ -257,14 +162,15 @@ function runCliAgent(targetName, flags) {
       meta.savedTo = outAbs;
     }
 
-    const timedOut = Boolean(r.error && r.error.code === 'ETIMEDOUT');
+    const timedOut = Boolean(r.failure?.startsWith('ETIMEDOUT'));
     return {
-      ok: r.status === 0 && !timedOut && !meta.isError,
+      ok: r.status === 0 && !r.failure && !meta.isError,
       target: name,
       mode,
       cwd,
-      exitCode: r.status ?? (timedOut ? 124 : 1),
+      exitCode: timedOut ? 124 : r.status ?? 1,
       timedOut,
+      ...(r.failure && { failure: r.failure }),
       durationMs,
       answer,
       stderr: rawStderr ? rawStderr.slice(0, 1500) : '',
@@ -278,11 +184,15 @@ function runCliAgent(targetName, flags) {
 
 async function openDesktopApp(appQuery, flags) {
   const q = String(appQuery || '').toLowerCase().trim();
-  if (!q) throw new Error('Usage: ai-dispatch.mjs open-app <deepseek|zcode|trae|qoder|vscode|antigravity> [options]');
-  const entry = DESKTOP_CATALOG.find(d => d.id === q || d.aliases.includes(q) || d.name.toLowerCase().includes(q));
+  if (!q) throw new Error(`Usage: ai-dispatch.mjs open-app <${APP_IDS}> [options]`);
+  const entry = DESKTOP_APPS.find(d => d.id === q || d.aliases.includes(q) || d.name.toLowerCase().includes(q));
   if (!entry) throw new Error(`Unknown desktop AI app "${appQuery}". Run "ai-dispatch.mjs list" to see available apps.`);
-  const exe = entry.exes.find(p => existsSync(p));
-  if (!exe) throw new Error(`${entry.name} is not installed on this machine.`);
+  const inventory = readInstallInventory();
+  const found = findApp(entry, inventory);
+  if (!found) throw new Error(`${entry.name} is not installed or was not found. Set ${overrideKey(entry.id)} to its executable.${inventory.warning ? ` ${inventory.warning}` : ''}`);
+  const { exe } = found;
+  const timeoutSec = timeoutSeconds(flags.timeout, 15);
+  const cdpPort = flags['cdp-port'] === undefined ? null : parsePort(flags['cdp-port']);
 
   const cwd = flags.cwd ? resolve(String(flags.cwd)) : null;
   if (cwd && !existsSync(cwd)) throw new Error(`Workspace directory does not exist: ${cwd}`);
@@ -295,23 +205,17 @@ async function openDesktopApp(appQuery, flags) {
     } else {
       const baseDir = cwd || join(LOCAL, 'windows-ops', 'dispatch');
       const taskDir = join(baseDir, '.ai-dispatch');
-      mkdirSync(taskDir, { recursive: true });
       taskFile = join(taskDir, `${entry.id}-${Date.now()}.md`);
     }
-    writeFileSync(taskFile, prompt, 'utf8');
   }
 
   const runningPids = getRunningPidsByExe(exe);
-  const cdpPort = flags['cdp-port'] ? Number(flags['cdp-port']) : null;
   const isolated = Boolean(flags['isolated-profile']);
+  const profileDir = isolated ? join(LOCAL, 'windows-ops', 'app-profiles', `${entry.id}-${cdpPort || 'iso'}`) : null;
   const launchArgs = [];
 
   if (cdpPort) launchArgs.push(`--remote-debugging-port=${cdpPort}`);
-  if (isolated) {
-    const profileDir = join(LOCAL, 'windows-ops', 'app-profiles', `${entry.id}-${cdpPort || 'iso'}`);
-    mkdirSync(profileDir, { recursive: true });
-    launchArgs.push(`--user-data-dir=${profileDir}`);
-  }
+  if (profileDir) launchArgs.push(`--user-data-dir=${profileDir}`);
   if (cwd && entry.acceptsCwdArg) {
     if (['vscode', 'trae', 'qoder', 'cursor', 'windsurf'].includes(entry.id)) launchArgs.push('-n', cwd);
     else launchArgs.push(cwd);
@@ -326,26 +230,42 @@ async function openDesktopApp(appQuery, flags) {
   }
 
   if (flags['dry-run']) {
-    return { ok: true, dryRun: true, app: entry.name, exe, launchArgs, taskFile, runningPids, warnings };
+    return { ok: true, dryRun: true, app: entry.name, exe, launchArgs, taskFile, profileDir, cdpPort, timeoutSec, runningPids, warnings };
   }
 
-  const child = spawn(exe, launchArgs, { detached: true, stdio: 'ignore' });
+  if (cdpPort) await assertPortFree(cdpPort);
+  if (taskFile) {
+    if (!flags['task-file']) mkdirSync(dirname(taskFile), { recursive: true });
+    writeFileSync(taskFile, prompt, 'utf8');
+  }
+  if (profileDir) mkdirSync(profileDir, { recursive: true });
+  const child = startWindows(exe, launchArgs, { detached: true, stdio: 'ignore', windowsHide: false });
+  await once(child, 'spawn');
   child.unref();
 
   let cdpReady = false;
   let targets = [];
   if (cdpPort) {
-    const deadline = Date.now() + Number(flags.timeout || 15000);
+    const deadline = Date.now() + timeoutSec * 1000;
     while (Date.now() < deadline) {
-      try {
-        const r = await fetch(`http://127.0.0.1:${cdpPort}/json/list`);
-        if (r.ok) {
-          targets = (await r.json()).map(t => ({ id: t.id?.slice(0, 8), type: t.type, title: t.title, url: t.url }));
-          cdpReady = true;
-          break;
-        }
-      } catch {}
-      await new Promise(r => setTimeout(r, 400));
+      const owners = listenerPids(cdpPort);
+      if (owners.length && !owners.includes(child.pid)) {
+        throw new Error(`TCP port ${cdpPort} was taken by PID ${owners.join(', ')} during launch of ${entry.name}.`);
+      }
+      if (child.exitCode !== null) break;
+      if (owners.includes(child.pid)) {
+        try {
+          const r = await fetch(`http://127.0.0.1:${cdpPort}/json/list`, {
+            signal: AbortSignal.timeout(Math.max(1, Math.min(1000, Math.ceil(deadline - Date.now())))),
+          });
+          if (r.ok && listenerPids(cdpPort).includes(child.pid)) {
+            targets = (await r.json()).map(t => ({ id: t.id?.slice(0, 8), type: t.type, title: t.title, url: t.url }));
+            cdpReady = true;
+            break;
+          }
+        } catch {}
+      }
+      await new Promise(r => setTimeout(r, Math.min(400, Math.max(0, deadline - Date.now()))));
     }
     if (!cdpReady) {
       warnings.push(`已启动 ${entry.name}，但 CDP 端口 ${cdpPort} 在超时内未响应（可能是单实例锁复用旧进程或该客户端禁用了调试端口）。可改用 --isolated-profile 或 agent-desktop UIA 接管。`);
@@ -378,9 +298,10 @@ async function main() {
       ok: true,
       usage: [
         'node ai-dispatch.mjs list',
-        'node ai-dispatch.mjs run <claude|codex|pi> (--prompt text | --prompt-file file | --stdin) [--cwd dir] [--model m] [--mode readonly|edit] [--timeout 180] [--out file]',
-        'node ai-dispatch.mjs open-app <deepseek|zcode|trae|qoder|vscode|antigravity> [--cwd dir] [--prompt text|--prompt-file file] [--task-file path] [--cdp-port 9223] [--isolated-profile]',
+        'node ai-dispatch.mjs run <claude|codex|pi> (--prompt text | --prompt-file file | --stdin) [--cwd dir] [--model m] [--provider p (pi)] [--mode readonly|edit] [--timeout 180] [--out file] [--dry-run]',
+        `node ai-dispatch.mjs open-app <${APP_IDS}> [--cwd dir] [--prompt text|--prompt-file file|--stdin] [--task-file path] [--cdp-port 9223] [--isolated-profile] [--timeout 15] [--dry-run]`,
       ],
+      notes: ['--timeout is in seconds (CLI runtime or wait for desktop CDP).', '--dry-run shows the plan without launching or writing files.'],
     }, null, 2));
     return;
   }
@@ -390,7 +311,7 @@ async function main() {
     return;
   }
   if (cmd === 'run') {
-    const res = runCliAgent(pos[1], flags);
+    const res = await runCliAgent(pos[1], flags);
     console.log(JSON.stringify(res, null, 2));
     if (!res.ok) process.exit(1);
     return;

@@ -430,7 +430,7 @@ dialog#city-dialog::backdrop { background: rgba(17, 17, 16, 0.56); }
     <div class="wrap">
       <div class="sec-head">
         <div>
-          <div class="sec-kicker" style="color:var(--c-lingnan)">地理结论 · 四套工艺铁律</div>
+          <div class="sec-kicker" style="color:var(--c-lingnan)">地理结论 · 四地制面做法</div>
           <h2>从一碗面读懂中国麦作与味觉分工</h2>
         </div>
       </div>
@@ -536,7 +536,7 @@ function openCityDialog(idx) {
     <div class="dlg-block"><strong>汤底与风味搭档</strong><p>${c.soup}</p></div>
     <div class="dlg-actions"><button type="button" class="ink-btn solid" id="dlg-load">载入水合模拟器</button><button type="button" class="ink-btn" id="dlg-ok">返回图谱</button></div>`;
   $('#dlg-close').onclick = $('#dlg-ok').onclick = () => dlg.close();
-  $('#dlg-load').onclick = () => { dlg.close(); loadCityPreset(idx); $('#simulator').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  $('#dlg-load').onclick = () => { dlg.close(); loadCityPreset(idx); $('#simulator').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); };
   dlg.showModal();
 }
 dlg.onclick = (e) => { if (e.target === dlg) dlg.close(); };

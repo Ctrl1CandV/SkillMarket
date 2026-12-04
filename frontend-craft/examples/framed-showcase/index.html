@@ -1,8 +1,6 @@
 <!doctype html>
 <!--
-  母本 B1：全幅框景光影与四时辰产品发布页（Framed Showcase）
-  适用题材：消费硬件发布、桌面软件旗舰页、空间与生活方式品牌落地页（惊艳代表作档）。
-  改装说明见同目录 brief.md。
+  示例：光线与产品表现。不同光线下的画面与读数相互对应，做法见 brief.md。
 -->
 <html lang="zh-CN" data-skin="warm">
 <head>
@@ -155,6 +153,11 @@ dialog::backdrop { background: rgba(14,17,9,0.58); backdrop-filter: blur(4px); }
   .phase-metrics { grid-template-columns: 1fr; }
 }
 @media (forced-colors: active) { .nav-pill, .hud-br, .bcard, .phase-stage { border: 2px solid CanvasText; } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  body, .device-stage, .phase-stage, .phase-slab { transition: none; }
+  .device-stage:hover { transform: rotate(-2.5deg); }
+}
 </style>
 </head>
 <body>
