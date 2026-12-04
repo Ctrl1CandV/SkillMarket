@@ -227,6 +227,7 @@ python <kit>/texgen.py assets/tex stone wood                            # 可选
 | `cycles_render.py` | `blender -b --factory-startup --python cycles_render.py -- --scene dir --out frames [--samples 256] [--noise 0.01] [--frames a-b \| --still f1,f2] [--percent 100] [--blend out.blend]` | 在 Blender（5.2 LTS 实测）里重建场景，Cycles GPU 路径追踪 + 降噪，输出线性 `.hdr` 帧；1080p 每帧约 5 MB |
 | `texgen.py` | `out-dir [names…]` | 生成 2048² 可平铺 PBR 贴图（石材、拉丝、指纹污迹、木纹、墙灰、书页） |
 | `doctor.mjs` | — | 环境、显卡占用率与 kit Python/JS 脚本编译检查 |
+| `direction.mjs` | `[--exclude 03,11]` | 从[画面方向牌](look-deck.md)里随机抽牌，定美术的起点 |
 
 速度参考（软件渲染）：DOM 场景约每秒 10 帧；带 WebGL 天空的画布场景约每秒 6 帧。
 

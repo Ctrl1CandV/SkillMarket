@@ -2,7 +2,7 @@
 name: video-craft
 description: 用代码制作可交付的视频。用户说“做个视频”“讲题视频”“动画”“MV”“宣传片”“讲解视频”或“短视频”时使用，也适用于需要电影感或三维效果的片头。不为视频生成模型写提示词，不做实拍素材的剪辑或调色，也不做纯音频制作。
 metadata:
-  version: "1.6.0"
+  version: "1.7.0"
 ---
 
 # Video craft
@@ -29,7 +29,8 @@ metadata:
 
 1. 谁会在什么场合观看？前两秒用什么吸引这群人？确定片子最想让他们记住的一件事。缩减次要内容，把主要篇幅留给能看见的证据。
 2. 把抽象原理或主张变成可见的变化。产品片要能看见麻烦、动作和结果；讲题先演出现象或直觉碰壁的地方，再引出公式。盖住字，看看观众能否认出对象并跟上变化。
-3. 从[题材和观看场合](references/inspiration.md#二从题材和观看场合推导风格)推导底色、字体、节奏和落版。不要把别的题材的样片当模板。
+3. 用户没有给美术要求、品牌规范或参考片，片子也不属于已有外观的系列时，先运行 `node <kit>/direction.mjs`。它从[画面方向牌](references/look-deck.md)里随机抽出一张，抽到哪张做哪张。牌决定图形怎么画、用几种颜色、表面是什么质感、运动像什么，脚本同时给出主色的起点；牌上和脚本输出里写明不用的东西，这支片子就不用。记下编号，并写明牌上的每一句落在哪些镜头里。不要跳过抽牌凭第一联想定美术，也不要自己从整副牌里挑：同一份需求每次这样得到的是同一支片子。环境做不了这张牌或它和观众明显冲突时可以重抽一次，原因记下。
+4. 在抽到的方向里，从[题材和观看场合](references/inspiration.md#二从题材和观看场合推导风格)推导字体、节奏和落版；没抽牌时色相也从这里推导。不要把别的题材的样片当模板。
 
 ### 二、定妆：检查三张静帧
 
@@ -65,7 +66,7 @@ metadata:
 | 抽象原理只剩换标签 | [连续变化](examples/moves/anchor-critical-dual/brief.md)、[天空](examples/sky/brief.md) | 保留观众认得出的参照，让相关变量的变化看得见。 |
 | 开头像匀速翻页 | [杂志快切](examples/moves/editorial-cuts/brief.md) | 看短镜和长镜怎样分担铺陈、强调与阅读。 |
 | 空间层次和时间线像平铺网页 | [图层展开](examples/moves/exploded-layers/brief.md)、[景深时间轴](examples/moves/depth-timeline/brief.md)、[地铁图](examples/transit-map/brief.md) | 看前后关系怎样通过展开、焦点或连续变形说明。 |
-| 想摆脱同一套美术外观 | [风格推导](references/inspiration.md#二从题材和观看场合推导风格)、[画面质感](references/look.md)、[声音](references/sound.md) | 根据当前题材决定观众该看见什么、听见什么。 |
+| 想摆脱同一套美术外观 | [画面方向牌](references/look-deck.md)、[风格推导](references/inspiration.md#二从题材和观看场合推导风格)、[画面质感](references/look.md)、[声音](references/sound.md) | 抽一张牌定画法，再根据当前题材决定观众该看见什么、听见什么。 |
 
 另有：[人声生成与声音卡](references/voice.md)、[运动与缓动曲线](references/motion.md)、[核心画面构思](references/pictures.md)、[外部素材剪辑单](references/editing.md)、[已有 SRT 字幕导入](references/timed-text.md)。
 
@@ -76,6 +77,7 @@ metadata:
 | 目的 | 命令 |
 |---|---|
 | 环境与显卡负载探测 | `node <kit>/doctor.mjs` |
+| 抽画面方向 | `node <kit>/direction.mjs [--exclude 03,11]` |
 | 生成旁白 | `python <kit>/narrate.py cues.json vo/ --voice teacher --style lesson --takes 2`（显卡忙时用 `--device cpu --takes 1` 或 `--engine edge`） |
 | 合成音轨与检查响度 | `node <kit>/audio.mjs index.html -\|score.html out/audio.webm [--vo vo/] [--srt output/captions.srt]` · `node <kit>/mixcheck.mjs index.html score.html out/mix.png` |
 | 三帧定妆 / 1:1 局部 / 联系表 / 切点条 | `node <kit>/render.mjs index.html stills out/styleframes 1.5 10.0 18.5 --scale 0.5 --jpg` · `stills … --crop x,y,w,h --jpg` · `sheet out/sheet.jpg --every 2` · `strip out/strip.jpg --at 9.8` |
@@ -88,6 +90,7 @@ metadata:
 ## 交付前核对
 
 - [ ] 说明显卡降档、抽象替代和没有亲耳试听的部分。只测了响度（如 `-16 LUFS`）和频谱，就写明实际测过的项目。
+- [ ] 抽了牌时，牌上和脚本输出里写明不用的东西没有出现在成片里，牌上要求有的东西在定妆帧里看得到。
 - [ ] 看过三张定妆帧并处理发现的问题。首帧是完整构图，没有意外黑屏、帧号或调试线。
 - [ ] 画面和旁白里的因果与物理量一致。讲题有底板字幕，大标题不复读口播。逐处确认多音字，检查有无明显句首吸气声。
 - [ ] 主体认得出，此刻要读的内容不被裁切、遮挡或模糊。没有照用其他题材的色板或版式。

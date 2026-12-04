@@ -4,17 +4,22 @@
 用法：
     python -X utf8 run_blind.py [--arms noskill,old,new] [--tasks porthole,market] [--minutes 35]
 输出：D:/Program Project/VideoCraftLab/evals/2026-12-03-blind/runs/<task>-<arm>/
+换模型时设环境变量 BLIND_TAG=<名字>，产物放到 runs-<名字>/，盲评页放到 blind-<名字>/。
+同一臂要多跑几次时也用 BLIND_TAG 分开存放。
 """
 import argparse
 import json
+import os
 from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "stage6-wild"))
 import run_stage6 as s  # noqa: E402
 
-RUNS = s.LAB / "evals/2026-12-03-blind/runs"
-REFS = {"noskill": None, "old": "75d09dc", "new": "HEAD"}  # old = 1.5.1 所在提交；new 需在 1.6.0 提交后再跑
+SFX = f"-{os.environ['BLIND_TAG']}" if os.environ.get("BLIND_TAG") else ""
+RUNS = s.LAB / f"evals/2026-12-03-blind/runs{SFX}"
+# old = 1.5.1 所在提交；new 默认取 HEAD，要试未提交的版本时用 BLIND_NEW_REF 指定一个快照提交
+REFS = {"noskill": None, "old": "75d09dc", "new": os.environ.get("BLIND_NEW_REF", "HEAD")}
 
 s.TASKS = {
     "porthole": (

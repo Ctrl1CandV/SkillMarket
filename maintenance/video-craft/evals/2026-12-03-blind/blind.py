@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import run_blind as rb  # noqa: E402
 
 ROOT = rb.RUNS.parent
-OUT = ROOT / "blind"
+OUT = ROOT / f"blind{rb.SFX}"
 ARMS = ["noskill", "old", "new"]
 LABELS = ["X", "Y", "Z"]
 
@@ -51,7 +51,7 @@ def main():
             run = rb.RUNS / f"{task}-{arm}"
             src = run / "task/output/final.mp4"
             meta = json.loads((run / "log/run.json").read_text(encoding="utf-8")) if (run / "log/run.json").is_file() else {}
-            fact = {"delivered": src.is_file(), "resumed": bool(meta.get("resumed")), "timed_out": bool(meta.get("timed_out"))}
+            fact = {"delivered": src.is_file(), "network_error_at_end": rb.network_failed(run), "resumed": bool(meta.get("resumed")), "timed_out": bool(meta.get("timed_out"))}
             if meta.get("start") and meta.get("end"):
                 from datetime import datetime
                 fact["minutes"] = round((datetime.fromisoformat(meta["end"]) - datetime.fromisoformat(meta["start"])).total_seconds() / 60, 1)
@@ -73,8 +73,8 @@ def main():
         '也可以留意不同题目之间是不是长得像。</p>' + "".join(body)
     )
     (OUT / "index.html").write_text(page, encoding="utf-8")
-    (ROOT / "blind-key.json").write_text(json.dumps(key, ensure_ascii=False, indent=2), encoding="utf-8")
-    (ROOT / "blind-facts.json").write_text(json.dumps(facts, ensure_ascii=False, indent=2), encoding="utf-8")
+    (ROOT / f"blind-key{rb.SFX}.json").write_text(json.dumps(key, ensure_ascii=False, indent=2), encoding="utf-8")
+    (ROOT / f"blind-facts{rb.SFX}.json").write_text(json.dumps(facts, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(facts, ensure_ascii=False, indent=1))
 
 
