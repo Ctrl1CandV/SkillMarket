@@ -1,8 +1,9 @@
 // 把 runs/<题目>-<臂>/index.html 截图并打乱成盲评页。
-// 用法：node blind.mjs    （需要环境变量 VC_NODE_MODULES 指向装有 playwright-core 的目录，默认用 VideoCraftLab 的）
+// 用法：node blind.mjs    （环境变量 TAG=qwen 时读 runs-qwen/、写 blind-qwen/ 和 blind-key-qwen.json；
+//       需要环境变量 VC_NODE_MODULES 指向装有 playwright-core 的目录，默认用 VideoCraftLab 的）
 // 输出：blind/index.html（给评审看，只有 X/Y/Z）、blind/shots/*.png、blind-key.json（对应关系，评完再打开）
 import { createRequire } from 'node:module';
-import { mkdirSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync, existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { randomInt } from 'node:crypto';
@@ -14,7 +15,8 @@ const { chromium } = createRequire(join(mods, 'x.js'))('playwright-core');
 const topics = readdirSync(join(here, 'prompts')).filter(f => f.endsWith('.txt')).map(f => f.replace(/\.txt$/, '')).sort();
 const arms = ['A', 'B', 'C'];
 const labels = ['X', 'Y', 'Z'];
-const out = join(here, 'blind'), shots = join(out, 'shots');
+const sfx = process.env.TAG ? `-${process.env.TAG}` : '';
+const out = join(here, 'blind' + sfx), shots = join(out, 'shots');
 mkdirSync(shots, { recursive: true });
 
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = randomInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -32,10 +34,9 @@ img{width:100%;border:1px solid #ccc;display:block}a{color:#06c}</style>
 for (const t of topics) {
   const order = shuffle(arms);
   key[t] = Object.fromEntries(order.map((a, i) => [labels[i], a]));
-  const { readFileSync } = await import('node:fs');
   html += `<h2>${t}</h2><p class="q">${readFileSync(join(here, 'prompts', t + '.txt'), 'utf8').trim().replace(/</g, '&lt;')}</p><div class="row">`;
   for (let i = 0; i < 3; i++) {
-    const dir = join(here, 'runs', `${t}-${order[i]}`), page0 = join(dir, 'index.html');
+    const dir = join(here, 'runs' + sfx, `${t}-${order[i]}`), page0 = join(dir, 'index.html');
     const id = `${t}-${labels[i]}`;
     if (!existsSync(page0)) { html += `<div class="cell"><h3>${labels[i]}</h3>没有交付 index.html</div>`; facts[id] = { delivered: false }; continue; }
     const errs = [];
@@ -55,6 +56,9 @@ for (const t of topics) {
       await ctx.close();
     }
     facts[id].errors = [...new Set(errs)];
+    // 运行是否正常收尾：有最终输出且 stderr 没有网络错误。没收尾的页面是半成品，不能进结论。
+    const tail = f => existsSync(join(dir, f)) ? readFileSync(join(dir, f), 'utf8') : '';
+    facts[id].finished = tail('_pi.out').trim().length > 0 && !/fetch failed|ECONNRESET|socket|ETIMEDOUT/i.test(tail('_pi.err'));
     // 复制一份去掉臂名的入口，避免链接地址泄露分组
     const { cpSync } = await import('node:fs');
     cpSync(dir, join(out, 'pages', id), { recursive: true, filter: s => !/_pi\.(out|err)$/.test(s) });
@@ -64,6 +68,6 @@ for (const t of topics) {
 }
 await browser.close();
 writeFileSync(join(out, 'index.html'), html);
-writeFileSync(join(here, 'blind-key.json'), JSON.stringify(key, null, 2));
-writeFileSync(join(here, 'blind-facts.json'), JSON.stringify(facts, null, 2));
+writeFileSync(join(here, `blind-key${sfx}.json`), JSON.stringify(key, null, 2));
+writeFileSync(join(here, `blind-facts${sfx}.json`), JSON.stringify(facts, null, 2));
 console.log('ok', Object.keys(facts).length, 'cells');
