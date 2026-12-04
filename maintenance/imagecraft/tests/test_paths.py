@@ -4,7 +4,7 @@ import sys
 import tempfile
 import unittest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "imagecraft/scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "plugins/capability-kit-plugin/skills/imagecraft/scripts"))
 from ic import common
 from ic.common import Error, external_path
 

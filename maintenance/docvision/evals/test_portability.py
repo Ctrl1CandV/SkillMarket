@@ -12,7 +12,7 @@ from unittest.mock import patch
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / 'docvision' / 'scripts'))
+sys.path.insert(0, str(ROOT / 'plugins/capability-kit-plugin/skills/docvision/scripts'))
 from dv import cache, config, corrections, portability, read, refine, util
 from dv.base import DocVisionError, Options, RawBlock, RawDoc, RawPage
 from dv.output import write_document

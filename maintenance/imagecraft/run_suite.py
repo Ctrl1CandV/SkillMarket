@@ -18,7 +18,8 @@ import time
 from benchmark import memory_sample
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO / "imagecraft/scripts"))
+SCRIPTS = REPO / "plugins/capability-kit-plugin/skills/imagecraft/scripts"
+sys.path.insert(0, str(SCRIPTS))
 # Load the selected source-tree CLI helpers, not an unrelated installed package.
 _common = import_module("ic.common")
 Error, atomic_json, now = _common.Error, _common.atomic_json, _common.now
@@ -163,7 +164,7 @@ def main(argv=None) -> int:
                   "model": args.model, "suite_source_sha256": hashlib.sha256(args.suite.read_bytes()).hexdigest(), "planned_jobs": len(suite["cases"]),
                   "memory_scope": "approximately 1-second whole-GPU and whole-system RAM samples, not process/PyTorch peaks", "cases": []}
         atomic_json(output / "report.json", report)
-        base = [args.python, "-B", str(REPO / "imagecraft/scripts/imagecraft.py"), "--config", str(args.config.resolve())]
+        base = [args.python, "-B", str(SCRIPTS / "imagecraft.py"), "--config", str(args.config.resolve())]
         for case in suite["cases"]:
             safety(cfg)
             name = case["id"]

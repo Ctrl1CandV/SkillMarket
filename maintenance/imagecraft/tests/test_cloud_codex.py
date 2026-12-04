@@ -1,5 +1,5 @@
 """Subscription backend regression tests use only a local stdio fixture."""
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 import io
 from importlib import import_module
 import json
@@ -13,7 +13,7 @@ from unittest.mock import patch
 import zlib
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT/"imagecraft/scripts"))
+sys.path.insert(0, str(ROOT / "plugins/capability-kit-plugin/skills/imagecraft/scripts"))
 cloud = import_module("cloud_codex")
 Error = import_module("ic.common").Error
 decode = import_module("ic.png").decode
@@ -69,6 +69,15 @@ class CloudTests(unittest.TestCase):
         self.assertEqual(self.methods().count("exec"), 1)
         self.assertEqual(job["cleanup"], "exited_after_stdin_close")
         self.assertEqual(job["exec_cleanup"], "exited_after_stdin_close")
+
+    def test_other_codex_version_warns_and_keeps_running(self):
+        with redirect_stderr(io.StringIO()) as err:
+            code, _, job = self.generate("version-mismatch")
+        self.assertEqual(code, 0)
+        self.assertEqual(job["client_version"], "codex-cli 0.155.0")
+        self.assertIn(cloud.TESTED_CODEX_VERSION, job["client_version_warning"])
+        self.assertEqual(err.getvalue().splitlines(), [job["client_version_warning"]])
+        self.assertEqual(self.methods().count("exec"), 1)
 
     def test_official_saved_path_and_directory_fallback(self):
         for mode, source in (("saved", "native_saved_path"), ("fallback", "native_generated_images_directory")):

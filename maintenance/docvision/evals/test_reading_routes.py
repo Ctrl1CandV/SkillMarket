@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'docvision' / 'scripts'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'plugins/capability-kit-plugin/skills/docvision/scripts'))
 from dv import cli, config, detect, refine, util
 from dv.base import DocVisionError, Options
 from dv.providers import PROVIDERS, paddle_local, text_local

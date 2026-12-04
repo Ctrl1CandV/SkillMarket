@@ -1,0 +1,6 @@
+# Runtime artifacts that must never be committed from this folder.
+# Ignore legacy files until the user migrates them. New credentials.env files
+# live in the user data directory by default, outside this installation.
+.credentials.env
+.credentials.env.*
+.staging/

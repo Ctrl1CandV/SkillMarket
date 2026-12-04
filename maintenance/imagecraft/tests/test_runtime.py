@@ -9,7 +9,7 @@ from unittest.mock import patch
 import uuid
 from urllib.request import Request
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "imagecraft/scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "plugins/capability-kit-plugin/skills/imagecraft/scripts"))
 from ic import jobs
 from ic.client import Client, HTTPFailure, NoRedirects
 from ic.common import Error, atomic_json, endpoint, safe_child

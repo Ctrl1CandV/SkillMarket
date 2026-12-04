@@ -12,7 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import redirect_stderr, redirect_stdout
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'docvision' / 'scripts'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'plugins/capability-kit-plugin/skills/docvision/scripts'))
 from dv import cli, config, credentials, detect, refine, util
 from dv.base import DocVisionError, Options
 from dv.config import Engine
@@ -35,6 +35,10 @@ class CredentialBoundaryTests(unittest.TestCase):
         self.cwd = patch.object(Path, 'cwd', return_value=self.root)
         self.cwd.start()
         self.addCleanup(self.cwd.stop)
+        for setting, choice in [('app_dir', self.root / 'data'), ('skill_dir', self.target.parent)]:
+            fixture = patch.object(util, setting, return_value=choice)
+            fixture.start()
+            self.addCleanup(fixture.stop)
 
     def invoke(self, argv, token='FAKE_BOUNDARY_TOKEN\n'):
         output = io.StringIO()

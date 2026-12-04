@@ -2,6 +2,7 @@
 import importlib
 import importlib.util
 import io
+import json
 import os
 from pathlib import Path
 import sys
@@ -10,7 +11,7 @@ import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'docvision' / 'scripts'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'plugins/capability-kit-plugin/skills/docvision/scripts'))
 from dv import cli, config, util
 from dv.base import DocVisionError
 from dv.providers import paddle_cloud
@@ -21,10 +22,23 @@ class CredentialTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory(prefix='docvision-fake-credentials-')
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
-        # Keep the real installation's credential file out of every test.
-        patcher = patch.dict(os.environ, {'DOCVISION_CREDENTIALS': str(self.root / 'skill' / '.credentials.env')})
-        patcher.start()
-        self.addCleanup(patcher.stop)
+        self.data = self.root / 'user' / 'docvision'
+        self.legacy = self.root / 'skill' / '.credentials.env'
+        env = {key: value for key, value in os.environ.items() if not key.startswith('DOCVISION_')}
+        env['DOCVISION_CONFIG'] = str(self.root / 'user' / 'config.json')
+        env['LOCALAPPDATA' if os.name == 'nt' else 'XDG_DATA_HOME'] = str(self.data.parent)
+        for fixture in (patch.dict(os.environ, env, clear=True),
+                        patch.object(util, 'skill_dir', return_value=self.legacy.parent),
+                        patch.object(Path, 'cwd', return_value=self.root)):
+            fixture.start()
+            self.addCleanup(fixture.stop)
+
+    def invoke(self, argv, value='FAKE_PRIVATE_TOKEN\n'):
+        with patch.object(sys, 'stdin', io.StringIO(value)), redirect_stdout(io.StringIO()) as out, \
+             redirect_stderr(io.StringIO()) as err:
+            code = cli.main(argv)
+        self.assertNotIn(value.strip(), out.getvalue() + err.getvalue())
+        return code, out.getvalue(), err.getvalue()
 
     def credentials(self):
         self.assertIsNotNone(importlib.util.find_spec('dv.credentials'), 'credential loader is not implemented')
@@ -77,17 +91,107 @@ class CredentialTests(unittest.TestCase):
         self.assertIsNone(self.credentials().load_env_file(environ=empty, cwd=child))
         self.assertEqual(empty, {})
 
-    def test_default_order_is_skill_file_then_cwd_dotenv(self):
-        # No skill file yet: the working-directory .env is the fallback.
-        self.credentials().save_credentials({'PADDLEAPIKEY': 'cwd-fake'}, self.root / '.env')
-        env = {}
-        self.credentials().load_env_file(environ=env, cwd=self.root)
-        self.assertEqual(env['PADDLEAPIKEY'], 'cwd-fake')
-        # The canonical skill file wins once it exists.
-        skill = self.credentials().save_credentials({'PADDLEOCR_ACCESS_TOKEN': 'skill-fake'})
-        env = {}
-        self.assertEqual(self.credentials().load_env_file(environ=env, cwd=self.root), skill)
-        self.assertEqual(env['PADDLEOCR_ACCESS_TOKEN'], 'skill-fake')
+    def test_all_read_sources_in_order_and_legacy_warning(self):
+        token = 'PADDLEOCR_ACCESS_TOKEN'
+        cred = self.credentials()
+        override = self.root / 'custom.env'
+        cwd = self.root / '.env'
+        default = self.data / 'credentials.env'
+        arg = self.write_env('explicit.env', f'{token}=arg-fake')
+        configured = self.write_env('selected.env', f'{token}=selected-fake')
+        for path, value in [(override, 'custom-fake'), (default, 'user-fake'),
+                            (self.legacy, 'legacy-fake'), (cwd, 'cwd-fake')]:
+            cred.save_credentials({token: value}, path)
+        choices = {'DOCVISION_CREDENTIALS': str(override), 'DOCVISION_ENV_FILE': str(configured)}
+        for path, value in [(arg, 'arg-fake'), (configured, 'selected-fake'), (override, 'custom-fake'),
+                            (default, 'user-fake'), (self.legacy, 'legacy-fake'), (cwd, 'cwd-fake')]:
+            env = choices.copy()
+            with self.subTest(value=value), redirect_stderr(io.StringIO()) as stderr:
+                self.assertEqual(cred.load_env_file(arg if path == arg else None, environ=env), path)
+                self.assertEqual(env[token], value)
+                lines = stderr.getvalue().splitlines()
+                self.assertNotIn(value, stderr.getvalue())
+                self.assertEqual(len(lines), int(path == self.legacy))
+                if path == self.legacy:
+                    self.assertIn('credentials migrate', lines[0])
+            if path == configured:
+                del choices['DOCVISION_ENV_FILE']
+            elif path not in {arg, override}:
+                path.unlink()
+            elif path == override:
+                path.unlink()  # An absent write override must allow fallback to user data.
+
+    def test_cli_set_show_and_remove_use_new_data_location(self):
+        default = self.data / 'credentials.env'
+        self.assertEqual(self.invoke(['credentials', 'set', '--stdin', '--local-only'])[0], 0)
+        self.assertTrue(default.is_file())
+        self.assertFalse(self.legacy.exists())
+        selected = self.write_env('explicit.env', 'PADDLEOCR_ACCESS_TOKEN=FAKE_PRIVATE_TOKEN')
+        code, out, _ = self.invoke(['--env-file', str(selected), 'credentials', 'show', '--json'])
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(out), {'path': str(selected), 'present': True, 'active_path': str(selected),
+                                          'storage_path': str(default), 'storage_present': True})
+        self.assertEqual(self.invoke(['credentials', 'remove'])[0], 0)
+        self.assertFalse(default.exists())
+        self.assertTrue(selected.exists())
+        self.assertEqual(config.remote_consent(), 'local-only')
+
+    def test_show_distinguishes_a_file_shadowed_by_process_credentials(self):
+        selected = self.write_env('explicit.env', 'PADDLEOCR_ACCESS_TOKEN=FAKE_PRIVATE_TOKEN')
+        with patch.dict(os.environ, {'PADDLEAPIKEY': 'FAKE_PROCESS_OVERRIDE'}):
+            code, out, err = self.invoke(['--env-file', str(selected), 'credentials', 'show', '--json'])
+        self.assertEqual(code, 0)
+        self.assertTrue(json.loads(out)['present'])
+        self.assertIsNone(json.loads(out)['active_path'])
+        self.assertNotIn('FAKE_PROCESS_OVERRIDE', out + err)
+
+    def save_fake_legacy(self):
+        self.credentials().save_credentials({'PADDLEOCR_ACCESS_TOKEN': 'FAKE_PRIVATE_TOKEN'}, self.legacy)
+
+    def test_migrate_dry_run_does_not_read_or_write(self):
+        self.save_fake_legacy()
+        with patch.object(self.credentials(), '_read_file_data', side_effect=AssertionError('read during dry run')):
+            code, out, _ = self.invoke(['credentials', 'migrate', '--dry-run'])
+        self.assertEqual(code, 0)
+        self.assertIn('Would move', out)
+        self.assertTrue(self.legacy.exists())
+        self.assertFalse(self.data.exists())
+
+    def test_migration_preserves_bound_bytes_and_private_mode(self):
+        self.save_fake_legacy()
+        raw = self.legacy.read_bytes()
+        self.assertEqual(self.invoke(['credentials', 'migrate'])[0], 0)
+        self.assertFalse(self.legacy.exists())
+        target = self.data / 'credentials.env'
+        self.assertEqual(target.read_bytes(), raw)
+        # Automatic read checks the current binding and private ACL/mode.
+        self.assertEqual(self.credentials().read_credentials(target)['PADDLEOCR_ACCESS_TOKEN'], 'FAKE_PRIVATE_TOKEN')
+        self.assertEqual(list(self.data.iterdir()), [target])
+
+    def test_migration_never_replaces_an_existing_target(self):
+        self.save_fake_legacy()
+        target = self.write_env('user/docvision/credentials.env', 'unchanged')
+        code, _, err = self.invoke(['credentials', 'migrate'])
+        self.assertEqual(code, 1)
+        self.assertIn('target already exists', err)
+        self.assertEqual(target.read_text(encoding='utf-8'), 'unchanged')
+        self.assertTrue(self.legacy.exists())
+
+    def test_migration_missing_legacy_is_a_noop(self):
+        code, out, _ = self.invoke(['credentials', 'migrate'])
+        self.assertEqual(code, 0)
+        self.assertIn('nothing to migrate', out)
+        self.assertFalse(self.data.exists())
+
+    def test_migration_refuses_unbound_or_foreign_file(self):
+        self.write_env('skill/.credentials.env', 'PADDLEOCR_ACCESS_TOKEN=FAKE_PRIVATE_TOKEN')
+        self.assertEqual(self.invoke(['credentials', 'migrate'])[0], 1)
+        self.legacy.unlink()
+        self.save_fake_legacy()
+        with patch.object(self.credentials(), '_identity', return_value='foreign'):
+            self.assertEqual(self.invoke(['credentials', 'migrate'])[0], 1)
+        self.assertTrue(self.legacy.exists())
+        self.assertFalse(self.data.exists())
 
     def test_saved_file_is_restrictive_and_only_holds_recognized_names(self):
         path = self.credentials().save_credentials(

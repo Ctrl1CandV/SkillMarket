@@ -13,7 +13,7 @@ from unittest.mock import patch
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / 'docvision' / 'scripts'))
+sys.path.insert(0, str(ROOT / 'plugins/capability-kit-plugin/skills/docvision/scripts'))
 
 from dv import config, read, refine, util  # noqa: E402
 from dv.base import DocVisionError, Options, RawBlock, RawDoc, RawPage  # noqa: E402
@@ -60,6 +60,20 @@ class ReadingEvidenceTests(unittest.TestCase):
                           lambda: read.crop(self.docdir, page=1, block_id='p1-b0')):
             with self.subTest(operation=operation), self.assertRaisesRegex(DocVisionError, 'changed'):
                 operation()
+
+    def test_same_page_crops_are_distinct_by_block_and_bbox(self):
+        content = util.read_json(self.docdir / 'content.json')
+        content['pages'][0]['blocks'].append({'id': 'p1-b1', 'bbox': [.15, .15, .85, .85]})
+        util.write_json(self.docdir / 'content.json', content)
+        first = read.crop(self.docdir, page=1, block_id='p1-b0')
+        original = first.read_bytes()
+        second = read.crop(self.docdir, page=1, block_id='p1-b1')
+        third = read.crop(self.docdir, page=1, bbox='.2,.2,.8,.8')
+        fourth = read.crop(self.docdir, page=1, bbox='.3,.3,.6,.6')
+        self.assertEqual(len({first, second, third, fourth}), 4)
+        self.assertNotEqual(original, second.read_bytes())
+        self.assertEqual(first.read_bytes(), original)
+        self.assertEqual(first, read.crop(self.docdir, page=1, block_id='p1-b0'))
 
     def test_reconverted_source_excludes_old_refinement_but_keeps_history(self):
         old = self.packet()

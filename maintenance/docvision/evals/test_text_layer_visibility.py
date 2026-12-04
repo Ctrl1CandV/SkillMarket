@@ -10,9 +10,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-ROOT = Path(__file__).resolve().parents[3]
-ENTRY = ROOT / 'docvision' / 'scripts' / 'docvision.py'
-sys.path.insert(0, str(ROOT / 'docvision' / 'scripts'))
+SCRIPTS = Path(__file__).resolve().parents[3] / 'plugins/capability-kit-plugin/skills/docvision/scripts'
+ENTRY = SCRIPTS / 'docvision.py'
+sys.path.insert(0, str(SCRIPTS))
 
 from dv import config, read, util  # noqa: E402
 from dv.base import Options, RawBlock, RawDoc, RawPage  # noqa: E402
@@ -91,7 +91,9 @@ class TextLayerVisibilityTests(unittest.TestCase):
             str(source), Options(), out_root=self.root / 'out',
             info={'pages': 1, 'sha256': util.sha256_file(source)})
         env = dict(os.environ, PYTHONIOENCODING='gbk', DOCVISION_CONFIG=str(self.root / 'config.json'))
-        proc = subprocess.run([sys.executable, str(ENTRY), 'read', str(docdir), '--page', '1'],
+        env_file = self.root / 'fake.env'
+        env_file.touch()
+        proc = subprocess.run([sys.executable, str(ENTRY), '--env-file', str(env_file), 'read', str(docdir), '--page', '1'],
                               capture_output=True, env=env, timeout=60)
         self.assertEqual(proc.returncode, 0, proc.stderr.decode('utf-8', 'replace'))
         self.assertIn('ϕ and the ﬁ ligature', proc.stdout.decode('utf-8'))

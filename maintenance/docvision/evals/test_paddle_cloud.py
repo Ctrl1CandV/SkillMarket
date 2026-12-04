@@ -18,7 +18,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "docvision" / "scripts"))
+sys.path.insert(0, str(ROOT / "plugins/capability-kit-plugin/skills/docvision/scripts"))
 from dv.base import DocVisionError, Options
 
 TOKEN_NAMES = ("DOCVISION_PADDLE_TOKEN", "PADDLEOCR_API_TOKEN", "AI_STUDIO_TOKEN", "PADDLEOCR_ACCESS_TOKEN")

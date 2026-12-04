@@ -8,7 +8,7 @@ from unittest.mock import patch
 import urllib.parse
 import uuid
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "imagecraft/scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "plugins/capability-kit-plugin/skills/imagecraft/scripts"))
 from ic.client import Client
 from ic.common import Error
 

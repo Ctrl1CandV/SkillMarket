@@ -9,7 +9,7 @@ import zlib
 
 scenario = os.environ.get("IMAGECRAFT_FAKE_SCENARIO", "inline")
 if "--version" in sys.argv:
-    print("codex-cli 0.154.0")
+    print("codex-cli 0.155.0" if scenario == "version-mismatch" else "codex-cli 0.154.0")
     raise SystemExit(0)
 if "login" in sys.argv:
     print("Logged in using an API key: sk-private-test" if scenario == "api" else "Logged in using ChatGPT")

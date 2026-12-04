@@ -14,7 +14,7 @@ from unittest.mock import patch
 
 from PIL import Image
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'docvision' / 'scripts'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'plugins/capability-kit-plugin/skills/docvision/scripts'))
 from dv import config, credentials, refine, util
 from dv.base import DocVisionError, Options
 from dv.providers import openai_compat

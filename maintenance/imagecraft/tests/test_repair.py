@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'imagecraft/scripts'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'plugins/capability-kit-plugin/skills/imagecraft/scripts'))
 mod = import_module('repair_image')
 Image = import_module('PIL.Image')
 ImageDraw = import_module('PIL.ImageDraw')

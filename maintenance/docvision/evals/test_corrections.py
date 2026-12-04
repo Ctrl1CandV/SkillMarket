@@ -11,7 +11,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / 'docvision' / 'scripts'))
+sys.path.insert(0, str(ROOT / 'plugins/capability-kit-plugin/skills/docvision/scripts'))
 
 from dv import corrections, read, util  # noqa: E402
 from dv.base import DocVisionError, Options, RawBlock, RawDoc, RawPage  # noqa: E402
