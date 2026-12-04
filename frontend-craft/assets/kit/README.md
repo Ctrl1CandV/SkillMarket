@@ -1,11 +1,12 @@
-# 高精度零依赖零件库（Kit）
+# 零依赖组件
 
-面向无外部依赖单文件 HTML（Claude Desktop Artifacts、Pi 纯文本模型与本地离线页面）提供可直接内联拷贝的配色变量与出版级图表函数，避免弱模型手搓坐标轴、留白和对比度时翻车。
+这些配色变量和图表函数可以内联到单文件离线 HTML。能开浏览器时用页面检查工具；不能开浏览器或不能看图时，说明做过哪些源码检查。
 
-- [themes.css](themes.css)：6 套按停留时长与表面材质整理的浅/暗色参考起点（全项对比度 ≥ 4.5:1），用于加速起手或做护眼底色校验；鼓励根据题材物性继续改写主色与强调色，不强制照抄原色号。
-- [charts.js](charts.js)：3 个零依赖、自带 `ResizeObserver` 容器重绘（保证手机端 SVG 文字永不小于 12px）的出版级数据可视化函数：`renderLineChart`、`renderBulletBars`、`renderStackedBar`。
+- [themes.css](themes.css) 提供可以比较的表面明度和文字角色。按当前对象、素材和使用场景重新决定色相，并核对实际前景与背景的对比度。
+- [charts.js](charts.js) 提供 `renderLineChart`、`renderBulletBars` 和 `renderStackedBar`，用 `ResizeObserver` 按容器宽度重绘，避免窄屏缩字。
 
 ## 使用原则
 
-1. 单文件交付时，将 `themes.css` 里选中的 1 套变量（及可选 1 套深色切换变量）直接拷入 `<style>`，将所需图表函数直接内联进 `<script>`，零外链 CDN。
-2. 严禁把 `renderLineChart` 塞在缩死宽度的静态 `viewBox` 里；必须保持按容器像素宽度绘制，才能同时通过桌面与 390px 窄屏的清晰度检查。
+1. 单文件交付时把需要的变量和图表函数内联到 `<style>` 和 `<script>`，不用外链 CDN。
+2. 图表按容器像素宽度绘制。不要将 `renderLineChart` 放进固定尺寸后整体缩放的 `viewBox`，否则窄屏上的文字可能小于 `12px`。
+3. 在技能目录运行 `node scripts/pagecheck.mjs <页面> --out <输出目录>`。如浏览器依赖已放在另一目录，用 `FC_NODE_MODULES` 指定包含 `node_modules` 的目录；用 `FC_CHROME` 指定可运行的 Chrome。能看图时打开截图，按[看图与修订](../../references/review.md)核对。

@@ -1,9 +1,6 @@
 <!doctype html>
 <!--
-  母本 C2：暖石双栏精读与溯源批注工作台（Dual-Pane Reader）
-  适用题材：论文精读、长文深度审阅、政策/合同条款对照与研究笔记。
-  核心破局：坚决砍掉三栏杂乱（左目录+中正文+右工具挤成窄条），只留舒适正文版心 × sticky 同步批注双栏。
-  改装说明见同目录 brief.md。
+  示例：长文精读与溯源批注。正文和依据保持双向定位，做法见 brief.md。
 -->
 <html lang="zh-CN">
 <head>
@@ -114,6 +111,9 @@ dialog::backdrop { background: rgba(28,29,26,0.52); }
 
 @media (max-width: 920px) { .bench { grid-template-columns: 1fr; } .margin { position: static; } }
 @media (forced-colors: active) { .paper, .note.active { border: 2px solid CanvasText; } }
+@media (prefers-reduced-motion: reduce) {
+  .hl, .note { transition: none; }
+}
 </style>
 </head>
 <body>
@@ -213,7 +213,9 @@ function focusNote(id, scrollPaper = false) {
   document.querySelectorAll('.hl').forEach(el => {
     const hit = el.dataset.n === id;
     el.classList.toggle('active', hit);
-    if (hit && scrollPaper) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (hit && scrollPaper) {
+      el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+    }
   });
   renderNotes();
 }

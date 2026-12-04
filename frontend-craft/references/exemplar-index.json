@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "updated_at": "2026-10-29",
-  "basis": "2026-10-29: added ten documented references for local information/action/state relationships; no new visual captures. 2026-10-26: six original-interface states captured and viewed from four independent publishers; Wikipedia body/source states were added after the paired-build freeze and are not evidence of their effect on those builds.",
+  "basis": "Each entry records the available source and evidence. Entries without screenshots describe documented or candidate references, not captured views.",
   "entries": [
     {
       "id": "oil-reader",
@@ -16,7 +16,7 @@
       ],
       "source_url": "https://ui.oiloil.org/works/reader/live/index.html",
       "evidence_kind": "inherited_description",
-      "notes": "继承基线范例中的描述；本轮尚未直接核验原页面或采集画面。观察连续正文与旁注关系，勿固定深底/宋体/丝带。",
+      "notes": "条目依据来源描述，未直接查看发布页。可用于查找连续正文与旁注的关系。",
       "screenshots": [],
       "capture": null,
       "license": null,
@@ -35,7 +35,7 @@
       ],
       "source_url": "https://ui.oiloil.org/works/minutes/live/index.html",
       "evidence_kind": "inherited_description",
-      "notes": "继承基线描述；需核验原页面。关注整理结果与原始依据的定位，不预设证据都常驻一栏。",
+      "notes": "条目依据来源描述，需打开发布页核对整理结果与原始依据的定位方式。",
       "screenshots": [],
       "capture": null,
       "license": null,
@@ -55,7 +55,7 @@
       ],
       "source_url": "https://ui.oiloil.org/works/mail/live/index.html",
       "evidence_kind": "inherited_description",
-      "notes": "继承基线描述；需核验原页面。关注列表选中、阅读与回复分工，三栏与橙色不是默认答案。",
+      "notes": "条目依据来源描述，需打开发布页核对列表选中、阅读与回复分工。",
       "screenshots": [],
       "capture": null,
       "license": null,
@@ -73,7 +73,7 @@
       ],
       "source_url": "https://linear.app/now/behind-the-latest-design-refresh",
       "evidence_kind": "primary_method_article",
-      "notes": "已核对官方改版说明：保留丰富密度，调整导航和主要工作区权重、边界与图标。本轮尚无本地截图包。",
+      "notes": "依据官方改版说明，观察导航与主要工作区的分量、边界和图标。无本地截图。",
       "screenshots": [],
       "capture": null,
       "license": null,
@@ -190,7 +190,7 @@
           "height": 990
         },
         "page_state": "官方示例的 Sidenotes 章节；连续正文、编号 3 的短旁注和行内/块级代码；截图区域没有外部插图。",
-        "method": "Codex cua_repl / IAB 原始在线页面 tab.screenshot(fullPage:false)，DOM 核对 CSS 视口 1440×1000；工具输出原始 JPEG 为 1425×990，未裁切、重绘或缩放。"
+        "method": "截取原网页当前视口。DOM 核对 CSS 视口为 1440×1000；原始 JPEG 为 1425×990，未裁切、重绘或缩放。"
       },
       "license": {
         "redistribution": "allowed",
@@ -244,7 +244,7 @@
           "height": 990
         },
         "page_state": "Tabler 1.7.1 DataTables；实际点击 Name 列升序，首行为 Eejanaika new；导航到原页 #content 锚点，工作表格占完整视口，未包含头像照片。",
-        "method": "Codex cua_repl / IAB 原始在线页面 tab.screenshot(fullPage:false)，DOM 核对 CSS 视口 1440×1000；工具输出原始 JPEG 为 1425×990，未裁切、重绘或缩放。"
+        "method": "截取原网页当前视口。DOM 核对 CSS 视口为 1440×1000；原始 JPEG 为 1425×990，未裁切、重绘或缩放。"
       },
       "license": {
         "redistribution": "allowed",
@@ -296,7 +296,7 @@
           "height": 990
         },
         "page_state": "PhotoSwipe 5.4.4 官方首页的五张 Luca Bravo 图片，灯箱尚未打开；左侧大竖图、右侧四张横图和摄影署名。",
-        "method": "Codex cua_repl / IAB 原始在线页面 tab.screenshot(fullPage:false)，DOM 核对 CSS 视口 1440×1000；工具输出原始 JPEG 为 1425×990，未裁切、重绘或缩放。"
+        "method": "截取原网页当前视口。DOM 核对 CSS 视口为 1440×1000；原始 JPEG 为 1425×990，未裁切、重绘或缩放。"
       },
       "license": {
         "redistribution": "allowed",
@@ -348,7 +348,7 @@
           "height": 990
         },
         "page_state": "实际点击官方首页第一张图片，灯箱打开至 1 / 5；显示 Zoom、Close、Previous、Next 控件，保持原图纵横比。",
-        "method": "Codex cua_repl / IAB 原始在线页面 tab.screenshot(fullPage:false)，DOM 核对 CSS 视口 1440×1000；工具输出原始 JPEG 为 1425×990，未裁切、重绘或缩放。"
+        "method": "截取原网页当前视口。DOM 核对 CSS 视口为 1440×1000；原始 JPEG 为 1425×990，未裁切、重绘或缩放。"
       },
       "license": {
         "redistribution": "allowed",
@@ -384,7 +384,7 @@
         "reading-verification"
       ],
       "evidence_kind": "original_online_interface_capture",
-      "notes": "正文与来源为同一页面的两个实际状态；同属一个发布主体。六次配对构建冻结后补充，不宣称这些构建使用过该参考。",
+      "notes": "正文与来源是同一页面的两个状态，来自同一发布主体。",
       "license": {
         "redistribution": "allowed",
         "basis": "Wikipedia 文字以 CC BY-SA 4.0 提供；作者通过文章及完整编辑历史署名。两图是未经像素修改的页面状态记录，不含第三方论文插图。来源图页脚标识仅用于教育性说明网站界面，不暗示背书，不将商标纳入文字许可。详见 assets/references/wikipedia-attention/ATTRIBUTION.md 和 SOURCE.md。",
@@ -400,7 +400,7 @@
         "transfer_limits": [
           "英文百科的文献追溯只验证来源定位关系，没有核验论文结论真伪；页面自身的 original research? 提示按原样保留。",
           "回链目标位于视口顶边（DOM top 约 -0.225px），不能把其留白当理想答案；迁移时须为标题和上下文留空间。",
-          "没有验证中文、长 AI 回答、可编辑笔记、多来源共同可见或外部页面窄屏；不要求复制百科三栏。"
+          "未验证中文、长 AI 回答、可编辑笔记、多个来源同屏或外部页面在窄屏下的表现。"
         ]
       },
       "id": "wikipedia-attention-body",
@@ -419,7 +419,7 @@
           "height": 990
         },
         "page_state": "实际点击目录 Attention with seq2seq；正文首段旁有 [21][22] 与原页提示，尚未跳至文末来源。",
-        "method": "Codex cua_repl / IAB 原在线页面 tab.screenshot(fullPage:false) 原始 JPEG；DOM 核对 CSS 1440×1000，未裁切、重绘或缩放。操作与时间记录见维护 evidence/references/wikipedia-*.json；正文精确捕获时间未保存，仅保留文件保存时间。"
+        "method": "截取原网页当前视口，DOM 核对 CSS 视口为 1440×1000。JPEG 未裁切、重绘或缩放。时间依据见 assets/references/wikipedia-attention/SOURCE.md。"
       }
     },
     {
@@ -438,7 +438,7 @@
         "reading-verification"
       ],
       "evidence_kind": "original_online_interface_capture",
-      "notes": "正文与来源为同一页面的两个实际状态；同属一个发布主体。六次配对构建冻结后补充，不宣称这些构建使用过该参考。",
+      "notes": "正文与来源是同一页面的两个状态，来自同一发布主体。",
       "license": {
         "redistribution": "allowed",
         "basis": "Wikipedia 文字以 CC BY-SA 4.0 提供；作者通过文章及完整编辑历史署名。两图是未经像素修改的页面状态记录，不含第三方论文插图。来源图页脚标识仅用于教育性说明网站界面，不暗示背书，不将商标纳入文字许可。详见 assets/references/wikipedia-attention/ATTRIBUTION.md 和 SOURCE.md。",
@@ -454,7 +454,7 @@
         "transfer_limits": [
           "英文百科的文献追溯只验证来源定位关系，没有核验论文结论真伪；页面自身的 original research? 提示按原样保留。",
           "回链目标位于视口顶边（DOM top 约 -0.225px），不能把其留白当理想答案；迁移时须为标题和上下文留空间。",
-          "没有验证中文、长 AI 回答、可编辑笔记、多来源共同可见或外部页面窄屏；不要求复制百科三栏。"
+          "未验证中文、长 AI 回答、可编辑笔记、多个来源同屏或外部页面在窄屏下的表现。"
         ]
       },
       "id": "wikipedia-attention-source",
@@ -473,7 +473,7 @@
           "height": 990
         },
         "page_state": "实际点击正文第一次 [21] 后，Cho 等 2014 文献条目高亮，显示作者、论文题目、ACL/DOI 及两个回链。",
-        "method": "Codex cua_repl / IAB 原在线页面 tab.screenshot(fullPage:false) 原始 JPEG；DOM 核对 CSS 1440×1000，未裁切、重绘或缩放。操作与时间记录见维护 evidence/references/wikipedia-*.json；正文精确捕获时间未保存，仅保留文件保存时间。"
+        "method": "截取原网页当前视口，DOM 核对 CSS 视口为 1440×1000。JPEG 未裁切、重绘或缩放。时间依据见 assets/references/wikipedia-attention/SOURCE.md。"
       }
     },
     {
@@ -617,7 +617,7 @@
       ],
       "source_url": "https://www.zotero.org/support/pdf_reader",
       "evidence_kind": "primary_product_documentation",
-      "notes": "2026-10-29 核对官方文档：主体阅读、注释与笔记面板关联，添加到笔记的注释保留回到 PDF 的路径。适合内容生产与来源往返；不将 PDF 笔记布局当作长会话模板或固定三栏比例。未看图或操作。",
+      "notes": "2026-10-29 核对官方文档：主体阅读、注释与笔记面板关联，添加到笔记的注释保留回到 PDF 的路径。可用于研究写笔记时如何返回原文。未看图或操作。",
       "screenshots": [],
       "capture": null,
       "license": null,

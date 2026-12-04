@@ -1,9 +1,6 @@
 <!doctype html>
 <!--
-  母本 B2：3D 空间相机轨与轴向爆炸展台（Spatial 3D Stage）
-  适用题材：精密硬件、机械/建筑构造展示、立体工业品拆解（惊艳代表作档）。
-  关键纪律：默认瑞士冷白展台开屏（附工业哑黑暗室双光场切换），零霓虹外发光；全自包含 60fps 三维透视投影，
-            若目标工程允许引入 Three.js，可按同目录 brief.md 直接升格为真 PBR 金属光场。
+  示例：立体部件与空间关系。离线 Canvas 透视投影，拆解时显示部件的对齐关系。
 -->
 <html lang="zh-CN" data-skin="light">
 <head>
@@ -128,6 +125,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .foot { display: none; }
 }
 @media (forced-colors: active) { .copy, .bench, .ch-btn, .skin-btn, .act-btn { border: 1px solid CanvasText; } }
+@media (prefers-reduced-motion: reduce) {
+  html, body, .dot i { transition: none; }
+}
 </style>
 </head>
 <body>
@@ -188,8 +188,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 </div>
 
 <script>
-// 自包含零外链 60fps 三维相机轨透视引擎（支持 Claude Desktop / Pi 离线直出；Three.js PBR 升格代码见 brief.md）
 const cv = document.getElementById('stage'), ctx = cv.getContext('2d');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let frameId = 0;
+function requestRender() {
+  if (!frameId) frameId = requestAnimationFrame(render);
+}
 const CHAPTERS = [
   { idx:'镜头 01 / 04 · 空间总览', title:'镂空双拱，齿比同轴', desc:'全幅三维透视展台呈现四组真实啮合齿比轮系、镂空夹桥与红宝石套筒。滚动滚轮或点击顶部章节，镜头沿空间轨道平滑切换至爆炸拆解与游丝微距。', yaw:0.42, pitch:0.78, zoom:1.05, panX:0, panY:0, explode:0 },
   { idx:'镜头 02 / 04 · 轴向爆炸拆解', title:'五层架构，凌空同轴', desc:'镜头压低至斜侧展陈角，主夹板、啮合传动轮系、擒纵摆轮、镂空双拱夹桥与蓝钢秒针沿垂直钢轴清晰悬浮展开。', yaw:0.86, pitch:0.36, zoom:0.96, panX:0, panY:18, explode:1.0 },
@@ -212,21 +216,23 @@ function setChapter(n) {
   document.getElementById('ch-title').textContent = c.title;
   document.getElementById('ch-desc').textContent = c.desc;
   document.querySelectorAll('.ch-btn, .dot').forEach(el => el.classList.toggle('active', Number(el.dataset.ch) === curCh));
+  requestRender();
 }
 document.querySelectorAll('.ch-btn, .dot').forEach(b => b.onclick = () => setChapter(Number(b.dataset.ch)));
-expSl.oninput = e => { targetExp = Number(e.target.value) / 100; document.getElementById('exp-val').textContent = `${e.target.value}%`; };
+expSl.oninput = e => { targetExp = Number(e.target.value) / 100; document.getElementById('exp-val').textContent = `${e.target.value}%`; requestRender(); };
 spdSl.oninput = e => {
   speedMul = Number(e.target.value) / 100;
   document.getElementById('spd-val').textContent = `${speedMul.toFixed(1)}×`;
   document.getElementById('rpm').textContent = `${speedMul.toFixed(2)}×`;
   document.getElementById('vph').textContent = `${Math.round(28800 * speedMul).toLocaleString()} vph`;
 };
-document.getElementById('wire-btn').onclick = e => { wire = !wire; e.target.classList.toggle('on', wire); };
+document.getElementById('wire-btn').onclick = e => { wire = !wire; e.target.classList.toggle('on', wire); requestRender(); };
 document.getElementById('reset-btn').onclick = () => { tDragYaw = 0; tDragPitch = 0; setChapter(curCh); };
 document.getElementById('skin-btn').onclick = e => {
   const next = document.documentElement.dataset.skin === 'light' ? 'dark' : 'light';
   document.documentElement.dataset.skin = next;
   e.target.textContent = next === 'light' ? '切暗室工业黑' : '切冷白展台';
+  requestRender();
 };
 
 let dragging = false, lx = 0, ly = 0;
@@ -237,6 +243,7 @@ window.addEventListener('pointermove', e => {
   tDragYaw += (e.clientX - lx) * 0.008;
   tDragPitch = Math.max(-0.55, Math.min(0.65, tDragPitch + (e.clientY - ly) * 0.006));
   lx = e.clientX; ly = e.clientY;
+  requestRender();
 });
 window.addEventListener('wheel', e => {
   const now = Date.now();
@@ -253,8 +260,10 @@ function resize() {
   cv.width = Math.round(window.innerWidth * dpr);
   cv.height = Math.round(window.innerHeight * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  requestRender();
 }
-window.addEventListener('resize', resize); resize();
+window.addEventListener('resize', resize);
+reducedMotion.addEventListener('change', requestRender);
 
 // 3D 透视投影函数（右手坐标系：x 右, y 上, z 前）
 function proj(x, y, z, W, H, sc) {
@@ -319,19 +328,24 @@ function drawGear3D(cx, cy, cz, teeth, r, rot, fillTop, fillSide, strokeCol, W, 
 
 let tClock = 0, lastT = performance.now();
 function render(now) {
-  requestAnimationFrame(render);
+  frameId = 0;
+  const reduce = reducedMotion.matches;
   const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
-  tClock += dt * speedMul;
+  if (!reduce) {
+    tClock += dt * speedMul;
+    requestRender();
+  }
 
   const ch = CHAPTERS[curCh];
-  curExp += (targetExp - curExp) * 0.09;
-  yaw += (ch.yaw - yaw) * 0.08;
-  pitch += (ch.pitch - pitch) * 0.08;
-  zoom += (ch.zoom - zoom) * 0.08;
-  panX += (ch.panX - panX) * 0.08;
-  panY += (ch.panY - panY) * 0.08;
-  dragYaw += (tDragYaw - dragYaw) * 0.12;
-  dragPitch += (tDragPitch - dragPitch) * 0.12;
+  const move = (current, target, ease) => reduce ? target : current + (target - current) * ease;
+  curExp = move(curExp, targetExp, 0.09);
+  yaw = move(yaw, ch.yaw, 0.08);
+  pitch = move(pitch, ch.pitch, 0.08);
+  zoom = move(zoom, ch.zoom, 0.08);
+  panX = move(panX, ch.panX, 0.08);
+  panY = move(panY, ch.panY, 0.08);
+  dragYaw = move(dragYaw, tDragYaw, 0.12);
+  dragPitch = move(dragPitch, tDragPitch, 0.12);
 
   const W = window.innerWidth, H = window.innerHeight;
   const dark = document.documentElement.dataset.skin === 'dark';
@@ -430,7 +444,7 @@ function render(now) {
   ctx.beginPath(); ctx.moveTo(h0.x, h0.y); ctx.lineTo(h1.x, h1.y); ctx.stroke();
   ctx.lineCap = 'butt';
 }
-requestAnimationFrame(render);
+resize();
 </script>
 </body>
 </html>

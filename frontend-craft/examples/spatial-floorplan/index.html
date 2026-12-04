@@ -178,6 +178,9 @@
       .kpi-pill { min-width: 0; }
       .timeline-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
+    @media (prefers-reduced-motion: reduce) {
+      .chip-btn, .station-node, .load-fill, .slot-cell, .btn { transition: none; }
+    }
   </style>
 </head>
 <body>
