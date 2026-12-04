@@ -2,7 +2,7 @@
 name: frontend-craft
 description: 设计、改版或精修 Web 页面、工作台和局部界面，处理构图、排版、配色、素材和交互，并检查可读性、响应式与可访问性。适用于页面平庸、像学生管理系统、AI 科技味重、首屏显乱、久读刺眼或风格撞车等请求。新建平台或调整核心流程且依据不足时先用 product-design；不处理纯后端、仅改文案、PDF 或原生 App。
 metadata:
-  version: "2.4.0"
+  version: "2.4.1"
 ---
 
 # Frontend craft
