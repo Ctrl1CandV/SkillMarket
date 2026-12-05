@@ -1,0 +1,1314 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>窑火与回声 · 2026 东方手作器物与声景双年展 景德镇站</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23111110'/%3E%3Cpath d='M6 26V16a10 10 0 0 1 20 0v10Z' fill='%23b3261e'/%3E%3Cpath d='M12 26v-7a4 4 0 0 1 8 0v7' fill='%23111110'/%3E%3Cpath d='M23 7a6 6 0 0 1 3 4M21 9a3 3 0 0 1 2 2' stroke='%23ffffff' stroke-width='1.6' fill='none'/%3E%3C/svg%3E">
+<!--
+  《空间与分视图蓝图》（product-design → frontend-craft 交接）
+  1. 空间原型：B「物理/时间态势画布」× E「单件展台」的混合——首屏主体是一张「烧成温度 × 声音主频」坐标舞台，
+     作品按真实烧成温度与主频落点，火色游标可拖动；取代“居中大字 + 三张圆角卖点卡”。
+  2. 分区：顶层用锚点导航拆成 3 段（导览舞台 / 展场动线 / 日程与预约），每段只留 1 个主舞台 + 1 个联动面板（≤2）。
+  3. 砍掉：卖点卡、等宽 KPI 白卡、轮播大图、作品缩略图墙（6 件作品数量少且没有真实摄影，缩略图墙只会变成色块）。
+  4. 色卡：editorial-ink 纯白印报 + 2px 浓黑硬框，默认浅色，右上角切“夜场”暗皮；四个标色取自景德镇釉色：
+     祭红（窑火/游标）、霁蓝（瓷）、影青（炻）、酱釉（陶）。
+  5. 起步母本：frontend-craft/examples/scrolly-atlas（样本落点 → 原生 <dialog> 档案 → 机理面板的因果闭环）。
+
+  开头四项决定（frontend-craft）
+  1. 母本与红线：scrolly-atlas，档位「惊艳代表作」。拒绝居中大字 + 三张圆角卡、拒绝 4 等宽 KPI 卡、拒绝默认暗色与暖米纸宋体同质化。
+  2. 唯一主舞台：首屏就是坐标舞台（横轴 800–1340℃ 下贴“火色标尺”，纵轴主频对数刻度），右侧读数面板随游标实时给出
+     胎体阶段、吸水率、同形碗主频与余音包络，并可用 Web Audio 合成试听；七种声学芯片在舞台内筛选高亮。
+  3. 色卡/字族/素材：editorial-ink；展示标题用粗无衬线（印报气质，不用衬线），数字用等宽；没有真实作品摄影，
+     所以不画假器物插画，作品以“温度—频率坐标 + 余音环”这一精确机理图形出场，火色用物理白炽色渐变。
+  4. 内容形状决定版式：
+     - 因为 6 件作品各有确定的烧成温度与主频，且《滴釉计时器》12 只同形碗本身就是一条温度—频率曲线，所以主舞台用二维坐标而不是卡片墙。
+     - 因为陶工凭火色判断窑温（暗红→白炽），所以横轴下方贴一条火色标尺，游标颜色跟随温度，而不是用一个抽象的品牌色。
+     - 因为 4 处展场分在陶溪川与三宝村两地、要坐接驳车，所以展场用动线示意图 + 详情面板，而不是 4 张并列卡片。
+     - 因为 8 场活动有 4 场已结束、1 场满员、日期各不相同，而一张通票只对应一天，所以日程用按日期排列的账目行，
+       “加入预约”会同步改入场日期并剔除不同日的活动；预约面板与日程并排常驻。
+-->
+<style>
+:root {
+  color-scheme: light dark;
+  --fc-font-sans: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif;
+  --fc-font-mono: "JetBrains Mono", "Sarasa Term SC", "Cascadia Mono", ui-monospace, monospace;
+  --fc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --fc-bg: #ffffff; --fc-surface: #f7f7f5; --fc-surface-sub: #ecece8;
+  --fc-ink: #111110; --fc-ink-2: #484844; --fc-ink-3: #5d5d58;
+  --fc-line: rgba(17, 17, 16, 0.18); --fc-line-strong: #111110;
+  --fc-shadow: 6px 6px 0 #111110;
+  --c-fire: #b3261e; --c-porcelain: #164ec4; --c-stone: #0f6b4e; --c-earth: #9a5a08;
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-skin="day"]) {
+    --fc-bg: #131518; --fc-surface: #1b1e23; --fc-surface-sub: #23272e;
+    --fc-ink: #f3f4f6; --fc-ink-2: #b4bcc8; --fc-ink-3: #96a0b0;
+    --fc-line: rgba(243, 244, 246, 0.18); --fc-line-strong: #e2e6ec;
+    --fc-shadow: 6px 6px 0 #070809;
+    --c-fire: #f47968; --c-porcelain: #7db2ff; --c-stone: #52cca0; --c-earth: #e8ad4a;
+  }
+}
+html[data-skin="night"] {
+  --fc-bg: #131518; --fc-surface: #1b1e23; --fc-surface-sub: #23272e;
+  --fc-ink: #f3f4f6; --fc-ink-2: #b4bcc8; --fc-ink-3: #96a0b0;
+  --fc-line: rgba(243, 244, 246, 0.18); --fc-line-strong: #e2e6ec;
+  --fc-shadow: 6px 6px 0 #070809;
+  --c-fire: #f47968; --c-porcelain: #7db2ff; --c-stone: #52cca0; --c-earth: #e8ad4a;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
+body { margin: 0; background: var(--fc-bg); color: var(--fc-ink); font: 400 1rem/1.7 var(--fc-font-sans); transition: background 0.25s ease, color 0.25s ease; }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+button, input, select { font: inherit; color: inherit; }
+a { color: inherit; }
+
+/* 6 阶字号：0.78 / 0.875 / 1 / 1.25 / 1.75 / 2.75rem（手机 h1 2rem） */
+.t-xs { font-size: 0.78rem; }
+.t-sm { font-size: 0.875rem; }
+.mono { font-family: var(--fc-font-mono); font-variant-numeric: tabular-nums; }
+.muted { color: var(--fc-ink-2); }
+.wrap { max-width: 82rem; margin: 0 auto; padding-inline: 1.25rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.e-earth { --cat: var(--c-earth); }
+.e-stone { --cat: var(--c-stone); }
+.e-porcelain { --cat: var(--c-porcelain); }
+.e-fire { --cat: var(--c-fire); }
+
+/* 报头 */
+.masthead { position: sticky; top: 0; z-index: 20; border-bottom: 2px solid var(--fc-line-strong); background: var(--fc-bg); }
+.masthead-in { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem 1.25rem; flex-wrap: wrap; padding-block: 0.55rem; }
+.brand { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; min-height: 2.5rem; text-decoration: none; }
+.brand-mark { display: inline-flex; align-items: center; padding: 0.2rem 0.55rem; background: var(--fc-ink); color: var(--fc-bg); font-weight: 800; font-size: 0.875rem; letter-spacing: 0.04em; }
+.brand-meta { font-size: 0.875rem; color: var(--fc-ink-2); font-weight: 500; }
+.nav-row { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+
+.nav-link, .ink-btn, .chip {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+  min-height: 2.5rem; min-width: 2.5rem; padding: 0.35rem 0.8rem;
+  font-size: 0.875rem; font-weight: 700; text-decoration: none; line-height: 1.3;
+  background: var(--fc-bg); color: var(--fc-ink); border: 2px solid var(--fc-line-strong);
+  cursor: pointer; transition: background 0.16s ease, color 0.16s ease, transform 0.14s ease;
+}
+.nav-link { border-color: transparent; font-weight: 600; }
+.nav-link:hover, .nav-link:focus-visible { border-color: var(--fc-line-strong); background: var(--fc-surface); outline: none; }
+.ink-btn { box-shadow: 3px 3px 0 var(--fc-line-strong); }
+.ink-btn:hover, .ink-btn:focus-visible, .chip:hover, .chip:focus-visible { background: var(--fc-surface); outline: 2px solid transparent; }
+.ink-btn:focus-visible, .chip:focus-visible, .nav-link:focus-visible { box-shadow: 0 0 0 3px var(--fc-bg), 0 0 0 5px var(--c-fire); }
+.ink-btn:hover { transform: translate(-1px, -1px); }
+.ink-btn.solid, .chip[aria-pressed="true"] { background: var(--fc-ink); color: var(--fc-bg); }
+.ink-btn.solid:hover { background: var(--fc-ink); }
+.ink-btn.fire { background: var(--c-fire); color: #fff; border-color: var(--fc-line-strong); }
+html[data-skin="night"] .ink-btn.fire { color: #131518; }
+@media (prefers-color-scheme: dark) { html:not([data-skin="day"]) .ink-btn.fire { color: #131518; } }
+.ink-btn[disabled], .chip[disabled] { cursor: not-allowed; opacity: 1; background: var(--fc-surface-sub); color: var(--fc-ink-2); border-color: var(--fc-line); box-shadow: none; transform: none; }
+.dot { display: inline-block; width: 0.6rem; height: 0.6rem; flex-shrink: 0; background: var(--cat, var(--fc-ink)); }
+
+/* 刊头 */
+.title-band { border-bottom: 2px solid var(--fc-line-strong); }
+.title-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem 2rem; align-items: end; padding-block: 1.3rem 1.1rem; }
+.issue-tag { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; font-weight: 700; color: var(--c-fire); margin-bottom: 0.35rem; }
+.title-line { display: flex; align-items: baseline; gap: 0.4rem 1rem; flex-wrap: wrap; }
+h1 { font-size: 2.75rem; font-weight: 900; line-height: 1.12; letter-spacing: -0.03em; }
+.h1-sub { font-size: 1.25rem; font-weight: 800; }
+.metric-strip { display: flex; flex-wrap: wrap; align-items: stretch; border: 2px solid var(--fc-line-strong); background: var(--fc-surface); }
+.metric { padding: 0.45rem 0.9rem; display: grid; align-content: center; min-width: 5.5rem; }
+.metric + .metric { border-left: 1.5px solid var(--fc-line); }
+.metric strong { font-size: 1.25rem; font-weight: 800; line-height: 1.25; }
+.metric span { font-size: 0.78rem; color: var(--fc-ink-2); }
+.today-line { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; font-size: 0.875rem; color: var(--fc-ink-2); }
+.today-line strong { color: var(--fc-ink); }
+
+/* 主舞台 */
+.band { padding-block: 1.4rem 2.6rem; border-bottom: 2px solid var(--fc-line-strong); }
+.sec-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 0.8rem 1.2rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.sec-kicker { font-size: 0.875rem; font-weight: 800; color: var(--c-fire); margin-bottom: 0.2rem; }
+.sec-head h2 { font-size: 1.75rem; font-weight: 900; line-height: 1.22; letter-spacing: -0.02em; }
+.sec-desc { margin-top: 0.3rem; max-width: 46rem; color: var(--fc-ink-2); }
+
+.stage-grid { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(19rem, 1fr); gap: 1.2rem; align-items: start; }
+.frame { background: var(--fc-surface); border: 2px solid var(--fc-line-strong); box-shadow: var(--fc-shadow); }
+.chart-frame { padding: 0.9rem 1rem 1rem; display: grid; gap: 0.7rem; }
+.chart-bar { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem 0.9rem; flex-wrap: wrap; padding-bottom: 0.6rem; border-bottom: 1px solid var(--fc-line); font-size: 0.875rem; }
+.chart-bar strong { font-weight: 800; }
+#stage-host { width: 100%; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+#stage-host svg { display: block; max-width: 100%; font-family: var(--fc-font-mono); }
+.wk { cursor: pointer; outline: none; }
+.wk .core { transition: r 0.2s var(--fc-ease); }
+.wk:hover .core, .wk:focus-visible .core { r: 8.5; }
+.wk:focus-visible .focus-ring { stroke: var(--c-fire); stroke-width: 2.5; }
+.wk.dim, .bowls.dim, .cavity.dim { opacity: 0.18; }
+.wk, .bowls, .cavity { transition: opacity 0.25s ease; }
+.acoustic-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; padding-top: 0.6rem; border-top: 1px solid var(--fc-line); }
+.acoustic-row > span { font-size: 0.875rem; font-weight: 800; margin-right: 0.2rem; }
+.acoustic-cap { font-size: 0.875rem; color: var(--fc-ink-2); min-height: 1.5rem; }
+.acoustic-cap strong { color: var(--fc-ink); }
+
+.readout { padding: 1rem 1.1rem 1.1rem; display: grid; gap: 0.85rem; background: var(--fc-bg); }
+.ro-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.6rem; padding-bottom: 0.7rem; border-bottom: 2px solid var(--fc-line-strong); }
+.ro-temp { font-size: 2.75rem; font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
+.ro-temp small { font-size: 1.25rem; font-weight: 700; }
+.fire-chip { display: grid; justify-items: end; gap: 0.3rem; font-size: 0.875rem; font-weight: 700; }
+.fire-swatch { width: 4.2rem; height: 1.4rem; border: 2px solid var(--fc-line-strong); }
+.range-box { display: grid; gap: 0.2rem; }
+.range-box input[type="range"] { width: 100%; min-height: 2.5rem; accent-color: var(--c-fire); cursor: pointer; }
+.range-ends { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--fc-ink-2); }
+.preset-row { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.preset-row .chip { padding-inline: 0.6rem; }
+.ro-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1.5px solid var(--fc-line-strong); }
+.ro-list div { padding: 0.45rem 0.65rem; border-bottom: 1px solid var(--fc-line); }
+.ro-list div:nth-child(odd) { border-right: 1px solid var(--fc-line); }
+.ro-list div:nth-last-child(-n+2) { border-bottom: 0; }
+.ro-list dt { font-size: 0.78rem; color: var(--fc-ink-2); }
+.ro-list dd { font-size: 1rem; font-weight: 800; line-height: 1.35; }
+.wave-box { display: grid; gap: 0.25rem; }
+.wave-head { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.78rem; color: var(--fc-ink-2); }
+#wave-host { width: 100%; border: 1.5px solid var(--fc-line); background: var(--fc-surface); }
+#wave-host svg { display: block; }
+.verdict { background: var(--fc-ink); color: var(--fc-bg); padding: 0.65rem 0.85rem; font-size: 0.875rem; line-height: 1.6; }
+.near { display: grid; gap: 0.4rem; }
+.near-title { font-size: 0.78rem; font-weight: 700; color: var(--fc-ink-2); }
+.near-list { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.near-empty { font-size: 0.875rem; color: var(--fc-ink-2); }
+.ro-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+/* 展场 */
+.venue-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(18rem, 1fr); gap: 1.2rem; align-items: start; }
+.map-frame { padding: 0.9rem 1rem; display: grid; gap: 0.6rem; }
+#map-host { width: 100%; }
+#map-host svg { display: block; max-width: 100%; }
+.vn { cursor: pointer; outline: none; }
+.vn:focus-visible .vn-ring { stroke: var(--c-fire); stroke-width: 3; }
+.venue-panel { padding: 1.1rem 1.2rem; display: grid; gap: 0.85rem; background: var(--fc-bg); }
+.vp-head { padding-bottom: 0.65rem; border-bottom: 2px solid var(--fc-line-strong); }
+.vp-head h3 { font-size: 1.75rem; font-weight: 900; line-height: 1.2; }
+.vp-meta { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; font-size: 0.875rem; color: var(--fc-ink-2); margin-top: 0.25rem; }
+.vp-block { display: grid; gap: 0.4rem; }
+.vp-block h4 { margin: 0; font-size: 0.875rem; font-weight: 800; }
+.vp-works { display: grid; gap: 0.4rem; }
+.work-link { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.6rem; min-height: 2.75rem; padding: 0.45rem 0.7rem; text-align: left; background: var(--fc-surface); border: 2px solid var(--fc-line-strong); cursor: pointer; }
+.work-link:hover, .work-link:focus-visible { background: var(--fc-surface-sub); outline: none; box-shadow: 3px 3px 0 var(--cat); }
+.work-link b { font-weight: 800; }
+.vp-notes li { position: relative; padding-left: 1rem; font-size: 0.875rem; color: var(--fc-ink-2); }
+.vp-notes li + li { margin-top: 0.3rem; }
+.vp-notes li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 0.42rem; height: 2px; background: var(--fc-ink); }
+
+/* 日程与预约 */
+.book-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(20rem, 1fr); gap: 1.4rem; align-items: start; }
+.filter-bar { display: grid; gap: 0.6rem; padding: 0.8rem 0.9rem; background: var(--fc-surface); border: 2px solid var(--fc-line-strong); margin-bottom: 0.9rem; }
+.filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; }
+.filter-row label.sel { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.875rem; font-weight: 700; }
+select, input[type="text"], input[type="tel"], input[type="date"] {
+  min-height: 2.5rem; padding: 0.35rem 0.6rem; background: var(--fc-bg); color: var(--fc-ink);
+  border: 2px solid var(--fc-line-strong); border-radius: 0; font-size: 1rem;
+}
+select:focus-visible, input:focus-visible { outline: 3px solid var(--c-fire); outline-offset: 1px; }
+.check { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.5rem; font-size: 0.875rem; font-weight: 600; cursor: pointer; }
+.check input { width: 1.15rem; height: 1.15rem; accent-color: var(--fc-ink); }
+.filter-count { font-size: 0.875rem; color: var(--fc-ink-2); margin-left: auto; }
+.filter-count strong { color: var(--fc-ink); }
+
+.ev-list { border-top: 2px solid var(--fc-line-strong); }
+.ev { display: grid; grid-template-columns: 5.4rem minmax(0, 1fr) 11rem; gap: 0.9rem; padding: 0.9rem 0.2rem; border-bottom: 1.5px solid var(--fc-line); align-items: start; }
+.ev-date { display: grid; gap: 0.05rem; }
+.ev-date strong { font-size: 1.75rem; font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; }
+.ev-date span { font-size: 0.78rem; color: var(--fc-ink-2); }
+.ev-tags { display: flex; flex-wrap: wrap; gap: 0.3rem 0.5rem; margin-bottom: 0.25rem; }
+.tag { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.78rem; font-weight: 700; padding: 0.05rem 0.45rem; border: 1.5px solid var(--fc-line-strong); }
+.tag.type-workshop { background: var(--fc-ink); color: var(--fc-bg); }
+.tag.temp { border-color: var(--c-fire); color: var(--c-fire); }
+.ev-title { font-size: 1.25rem; font-weight: 800; line-height: 1.35; }
+.ev-sub { font-size: 0.875rem; color: var(--fc-ink-2); margin-top: 0.2rem; }
+.ev-side { display: grid; gap: 0.4rem; justify-items: stretch; }
+.seat-line { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--fc-ink-2); }
+.seat-line strong { color: var(--fc-ink); }
+.seat-track { height: 0.4rem; background: var(--fc-surface-sub); border: 1px solid var(--fc-line); }
+.seat-fill { display: block; height: 100%; background: var(--fc-ink); }
+.ev.past .ev-date strong, .ev.past .ev-title { color: var(--fc-ink-2); }
+.ev.past .ev-title { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.ev.picked { background: var(--fc-surface); box-shadow: inset 4px 0 0 var(--c-fire); padding-left: 0.7rem; }
+.ev-empty { padding: 1.4rem 0.4rem; color: var(--fc-ink-2); border-bottom: 1.5px solid var(--fc-line); }
+
+.book-panel { position: sticky; top: 4.6rem; padding: 1.05rem 1.15rem 1.15rem; display: grid; gap: 0.9rem; background: var(--fc-bg); }
+.bp-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; padding-bottom: 0.6rem; border-bottom: 2px solid var(--fc-line-strong); }
+.bp-head h3 { font-size: 1.25rem; font-weight: 900; }
+.field { display: grid; gap: 0.3rem; }
+.field > .lbl, .field > label { font-size: 0.875rem; font-weight: 800; }
+.field input { width: 100%; }
+.hint { font-size: 0.78rem; color: var(--fc-ink-2); }
+.slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.35rem; }
+.slot { display: grid; justify-items: center; gap: 0; min-height: 2.9rem; padding: 0.25rem 0.2rem; border: 2px solid var(--fc-line-strong); background: var(--fc-bg); cursor: pointer; font-size: 0.875rem; font-weight: 800; line-height: 1.25; }
+.slot small { font-size: 0.78rem; font-weight: 600; color: var(--fc-ink-2); }
+.slot[aria-pressed="true"] { background: var(--fc-ink); color: var(--fc-bg); }
+.slot[aria-pressed="true"] small { color: var(--fc-bg); }
+.slot[disabled] { cursor: not-allowed; background: var(--fc-surface-sub); color: var(--fc-ink-2); border-color: var(--fc-line); }
+.stepper-row { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; padding: 0.3rem 0; }
+.stepper-row + .stepper-row { border-top: 1px solid var(--fc-line); }
+.stepper-row .who { font-size: 0.875rem; font-weight: 700; }
+.stepper-row .who small { display: block; font-size: 0.78rem; font-weight: 500; color: var(--fc-ink-2); }
+.stepper { display: inline-flex; align-items: center; border: 2px solid var(--fc-line-strong); }
+.stepper button { min-width: 2.5rem; min-height: 2.5rem; border: 0; background: var(--fc-bg); cursor: pointer; font-weight: 800; font-size: 1rem; }
+.stepper button:hover { background: var(--fc-surface); }
+.stepper button[disabled] { color: var(--fc-ink-3); cursor: not-allowed; background: var(--fc-surface-sub); }
+.stepper output { min-width: 2.2rem; text-align: center; font-weight: 800; }
+.picked-list { display: grid; gap: 0.35rem; }
+.picked-item { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.35rem 0.4rem 0.35rem 0.65rem; background: var(--fc-surface); border-left: 4px solid var(--c-fire); font-size: 0.875rem; }
+.picked-item button { min-height: 2.5rem; min-width: 2.5rem; border: 1.5px solid var(--fc-line-strong); background: var(--fc-bg); cursor: pointer; font-size: 0.78rem; font-weight: 700; }
+.picked-empty { font-size: 0.875rem; color: var(--fc-ink-2); padding: 0.5rem 0.65rem; border: 1.5px dashed var(--fc-line); }
+.two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+.notice { font-size: 0.875rem; padding: 0.5rem 0.7rem; background: var(--fc-surface); border-left: 4px solid var(--fc-ink); }
+.notice:empty { display: none; }
+.errors { font-size: 0.875rem; color: var(--c-fire); font-weight: 700; display: grid; gap: 0.15rem; }
+.errors:empty { display: none; }
+.total-row { display: flex; justify-content: space-between; align-items: baseline; gap: 0.6rem; padding-top: 0.7rem; border-top: 2px solid var(--fc-line-strong); }
+.total-row strong { font-size: 1.75rem; font-weight: 900; }
+.total-row span { font-size: 0.78rem; color: var(--fc-ink-2); }
+
+.colophon { padding-block: 1.4rem 2.4rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; font-size: 0.875rem; color: var(--fc-ink-2); }
+
+/* 原生 dialog：作品档案 与 电子通行凭证 */
+dialog { width: min(40rem, 94vw); max-height: 90vh; padding: 0; border: 2px solid var(--fc-line-strong); background: var(--fc-bg); color: var(--fc-ink); box-shadow: 8px 8px 0 var(--fc-line-strong); }
+dialog::backdrop { background: rgba(17, 17, 16, 0.56); }
+.dlg-in { padding: 1.25rem 1.35rem; display: grid; gap: 0.9rem; }
+.dlg-head { display: flex; justify-content: space-between; align-items: start; gap: 0.75rem; padding-bottom: 0.75rem; border-bottom: 2px solid var(--fc-line-strong); }
+.dlg-cat { display: inline-block; font-size: 0.78rem; font-weight: 800; padding: 0.1rem 0.5rem; border: 2px solid var(--cat); color: var(--cat); margin-bottom: 0.35rem; }
+.dlg-title { font-size: 1.75rem; font-weight: 900; line-height: 1.22; }
+.dlg-by { font-size: 0.875rem; color: var(--fc-ink-2); margin-top: 0.2rem; }
+.dlg-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
+.dlg-m { background: var(--fc-surface); border: 1.5px solid var(--fc-line); padding: 0.5rem 0.65rem; }
+.dlg-m span { display: block; font-size: 0.78rem; color: var(--fc-ink-2); }
+.dlg-m strong { display: block; font-size: 1rem; font-weight: 800; margin-top: 0.1rem; }
+.dlg-block { background: var(--fc-surface); border-left: 4px solid var(--cat); padding: 0.65rem 0.9rem; display: grid; gap: 0.25rem; font-size: 0.875rem; }
+.dlg-block p { color: var(--fc-ink-2); }
+.dlg-spec { display: grid; grid-template-columns: auto 1fr; gap: 0.2rem 0.9rem; font-size: 0.875rem; }
+.dlg-spec dt { color: var(--fc-ink-2); }
+.dlg-spec dd { font-weight: 600; }
+.dlg-actions { display: flex; justify-content: flex-end; gap: 0.5rem; flex-wrap: wrap; }
+
+.pass { border: 2px solid var(--fc-line-strong); background: var(--fc-bg); }
+.pass-fire { height: 1.1rem; border-bottom: 2px solid var(--fc-line-strong); }
+.pass-body { display: grid; grid-template-columns: minmax(0, 1fr) 11rem; }
+.pass-main { padding: 0.95rem 1.05rem; display: grid; gap: 0.6rem; }
+.pass-stub { padding: 0.95rem 0.9rem; border-left: 2px dashed var(--fc-line-strong); display: grid; gap: 0.5rem; align-content: start; background: var(--fc-surface); }
+.pass-kicker { font-size: 0.78rem; font-weight: 800; color: var(--c-fire); }
+.pass-title { font-size: 1.25rem; font-weight: 900; line-height: 1.3; }
+.pass-when { font-size: 1.75rem; font-weight: 900; line-height: 1.15; letter-spacing: -0.02em; }
+.pass-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.35rem 0.9rem; font-size: 0.875rem; }
+.pass-grid dt { font-size: 0.78rem; color: var(--fc-ink-2); }
+.pass-grid dd { font-weight: 700; }
+.route { display: grid; gap: 0.25rem; counter-reset: r; font-size: 0.875rem; }
+.route li { counter-increment: r; position: relative; padding-left: 1.9rem; min-height: 1.5rem; }
+.route li::before { content: counter(r); position: absolute; left: 0; top: 0.1rem; display: grid; place-items: center; width: 1.35rem; height: 1.35rem; background: var(--fc-ink); color: var(--fc-bg); font-size: 0.78rem; font-weight: 800; font-family: var(--fc-font-mono); }
+.route li.bus { counter-increment: none; }
+.route li.bus::before { content: "车"; background: var(--fc-bg); color: var(--fc-ink); border: 1.5px solid var(--fc-line-strong); }
+.verify { font-size: 1.25rem; font-weight: 800; letter-spacing: 0.04em; line-height: 1.4; }
+.pass-foot { padding: 0.6rem 1.05rem; border-top: 1.5px solid var(--fc-line); font-size: 0.78rem; color: var(--fc-ink-2); }
+
+@media (max-width: 1040px) {
+  .stage-grid, .venue-grid, .book-grid { grid-template-columns: 1fr; }
+  .book-panel { position: static; }
+}
+@media (max-width: 760px) {
+  html { scroll-padding-top: 0.5rem; }
+  .masthead { position: static; }
+  .brand-meta { display: none; }
+  .masthead-in { gap: 0.4rem; }
+  .nav-link { padding-inline: 0.55rem; }
+  h1 { font-size: 2rem; }
+  .title-grid { grid-template-columns: 1fr; }
+  .metric { min-width: 0; flex: 1 1 40%; padding: 0.4rem 0.7rem; }
+  .metric:nth-child(3) { border-left: 0; }
+  .metric:nth-child(n+3) { border-top: 1.5px solid var(--fc-line); }
+  .ev { grid-template-columns: 4.2rem minmax(0, 1fr); }
+  .ev-side { grid-column: 1 / -1; grid-template-columns: 1fr auto; align-items: center; }
+  .ev-side .seat-box { grid-column: 1 / -1; }
+  .dlg-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pass-body { grid-template-columns: 1fr; }
+  .pass-stub { border-left: 0; border-top: 2px dashed var(--fc-line-strong); }
+  .filter-count { margin-left: 0; width: 100%; }
+}
+@media (max-width: 420px) {
+  .wrap { padding-inline: 1rem; }
+  .slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .two-col, .pass-grid { grid-template-columns: 1fr; }
+  .ro-list { grid-template-columns: 1fr; }
+  .ro-list div:nth-child(odd) { border-right: 0; }
+  .ro-list div:nth-last-child(2) { border-bottom: 1px solid var(--fc-line); }
+}
+@media (forced-colors: active) {
+  .frame, .ink-btn, .chip, .slot, dialog, .pass, .tag, .metric-strip, .work-link { border: 2px solid CanvasText; }
+  .fire-swatch, .pass-fire { forced-color-adjust: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+@media print {
+  body.printing > *:not(#pass-dialog) { display: none !important; }
+  body.printing #pass-dialog { position: static; display: block; box-shadow: none; border: 0; width: 100%; max-height: none; }
+  body.printing #pass-dialog .dlg-actions { display: none; }
+}
+</style>
+</head>
+<body>
+<header class="masthead" id="top">
+  <div class="wrap masthead-in">
+    <a class="brand" href="#top">
+      <span class="brand-mark">窑火与回声</span>
+      <span class="brand-meta">2026 东方手作器物与声景双年展 · 景德镇站</span>
+    </a>
+    <nav class="nav-row" aria-label="页面导航">
+      <a class="nav-link" href="#stage">导览舞台</a>
+      <a class="nav-link" href="#venues">展场动线</a>
+      <a class="nav-link" href="#schedule">日程与预约</a>
+      <button type="button" class="ink-btn" id="my-pass-btn" hidden>我的凭证</button>
+      <button type="button" class="ink-btn" id="skin-btn" aria-pressed="false">切换夜场</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="title-band" aria-labelledby="page-title">
+    <div class="wrap title-grid">
+      <div>
+        <div class="issue-tag"><span class="dot e-fire" aria-hidden="true"></span>主题展 · 陶溪川 × 三宝村</div>
+        <div class="title-line">
+          <h1 id="page-title">窑火与回声</h1>
+          <span class="h1-sub">泥土的七种声学</span>
+        </div>
+      </div>
+      <div class="metric-strip" aria-label="展览概况">
+        <div class="metric"><strong class="mono">11.06–12.28</strong><span>2026 展期</span></div>
+        <div class="metric"><strong class="mono">4</strong><span>处展场</span></div>
+        <div class="metric"><strong class="mono">6</strong><span>件器物与声音装置</span></div>
+        <div class="metric"><strong class="mono">8</strong><span>场工作坊与对谈</span></div>
+      </div>
+      <p class="today-line" id="today-line"></p>
+    </div>
+  </section>
+
+  <!-- 主舞台：窑温 × 声频 -->
+  <section class="band" id="stage" aria-labelledby="stage-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">导览舞台</div>
+          <h2 id="stage-title">烧到多少度，泥土就发出什么声音</h2>
+          <p class="sec-desc">横轴是烧成温度，下面那条色带是窑工凭肉眼判断窑温的火色；纵轴是作品被敲、被吹、被风灌满时的主频。拖动火色游标，右侧会给出这一温度下同一只碗的读数，并可以合成试听。</p>
+        </div>
+      </div>
+
+      <div class="stage-grid">
+        <div class="frame chart-frame">
+          <div class="chart-bar">
+            <strong>烧成温度 800–1340℃ × 声音主频（对数刻度）</strong>
+            <span class="muted mono" id="hover-readout" aria-live="polite">点作品圆点打开档案 · 在图上横向拖动可移动游标</span>
+          </div>
+          <div id="stage-host" role="group" aria-label="窑温与声频坐标舞台"></div>
+          <div class="acoustic-row" role="group" aria-label="按七种声学筛选">
+            <span>七种声学</span>
+            <button type="button" class="chip" data-ac="all" aria-pressed="true">全部</button>
+          </div>
+          <p class="acoustic-cap" id="acoustic-cap" aria-live="polite"></p>
+        </div>
+
+        <aside class="frame readout" aria-label="火色游标读数">
+          <div class="ro-head">
+            <div>
+              <div class="t-xs muted">火色游标</div>
+              <div class="ro-temp mono" id="ro-temp">1280<small>℃</small></div>
+            </div>
+            <div class="fire-chip"><span class="fire-swatch" id="fire-swatch" aria-hidden="true"></span><span id="fire-name">亮黄</span></div>
+          </div>
+          <div class="range-box">
+            <label class="sr-only" for="temp-range">烧成温度</label>
+            <input type="range" id="temp-range" min="800" max="1340" step="10" value="1280">
+            <div class="range-ends mono"><span>800℃ 暗红</span><span>1340℃ 白炽</span></div>
+          </div>
+          <div class="preset-row" role="group" aria-label="常用温度">
+            <button type="button" class="chip" data-t="900" aria-pressed="false">乐烧 900</button>
+            <button type="button" class="chip" data-t="1150" aria-pressed="false">炻化 1150</button>
+            <button type="button" class="chip" data-t="1280" aria-pressed="true">柴窑 1280</button>
+            <button type="button" class="chip" data-t="1340" aria-pressed="false">上限 1340</button>
+          </div>
+          <dl class="ro-list">
+            <div><dt>胎体阶段</dt><dd id="ro-phase">—</dd></div>
+            <div><dt>吸水率</dt><dd class="mono" id="ro-abs">—</dd></div>
+            <div><dt>同形碗主频</dt><dd class="mono" id="ro-freq">—</dd></div>
+            <div><dt>余音 T60</dt><dd class="mono" id="ro-decay">—</dd></div>
+          </dl>
+          <div class="wave-box">
+            <div class="wave-head"><span>叩击余音包络（0–4.5 秒）</span><span class="mono" id="wave-note"></span></div>
+            <div id="wave-host"></div>
+          </div>
+          <p class="verdict" id="verdict" aria-live="polite"></p>
+          <div class="near">
+            <div class="near-title" id="near-title">这一温度附近的作品</div>
+            <div class="near-list" id="near-list"></div>
+          </div>
+          <div class="ro-actions">
+            <button type="button" class="ink-btn fire" id="play-bowl">试听这只碗</button>
+            <button type="button" class="ink-btn" id="play-sweep">听完 12 只碗</button>
+          </div>
+          <p class="t-xs muted">读数来自《滴釉计时器》12 只同形 Ø12cm 碗的展陈实测，温度之间按相邻两窑插值；不同器型的主频不能直接互比。</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- 展场动线 -->
+  <section class="band" id="venues" aria-labelledby="venue-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">展场动线</div>
+          <h2 id="venue-title">三处在陶溪川，一处在三宝村溪谷</h2>
+          <p class="sec-desc">建议先走陶溪川的三处展场，再乘接驳车进山。溪谷声学亭 16:30 关闭，最晚一班接驳车 15:40 从陶溪川北门发车。</p>
+        </div>
+      </div>
+      <div class="venue-grid">
+        <div class="frame map-frame">
+          <div class="chart-bar"><strong>展场与接驳示意（非比例）</strong><span class="muted mono">1→2 步行 4 分 · 2→3 步行 5 分 · 3→4 接驳车 25 分</span></div>
+          <div id="map-host" role="group" aria-label="四处展场动线示意图"></div>
+        </div>
+        <aside class="frame venue-panel" id="venue-panel" aria-live="polite"></aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- 日程与预约 -->
+  <section class="band" id="schedule" aria-labelledby="sched-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">日程与预约</div>
+          <h2 id="sched-title">8 场窑变工作坊与对谈</h2>
+          <p class="sec-desc">展览通票按日、按入场时段预约，一张凭证对应一天。工作坊与对谈需要另外加选，加选后入场日期会自动对齐活动当天。</p>
+        </div>
+      </div>
+      <div class="book-grid">
+        <div>
+          <div class="filter-bar">
+            <div class="filter-row" role="group" aria-label="活动类型">
+              <button type="button" class="chip" data-type="all" aria-pressed="true">全部</button>
+              <button type="button" class="chip" data-type="workshop" aria-pressed="false">窑变工作坊</button>
+              <button type="button" class="chip" data-type="talk" aria-pressed="false">对谈</button>
+            </div>
+            <div class="filter-row">
+              <label class="sel">展场
+                <select id="f-venue">
+                  <option value="all">全部 4 处</option>
+                </select>
+              </label>
+              <label class="check"><input type="checkbox" id="f-hide-past">隐藏已结束</label>
+              <label class="check"><input type="checkbox" id="f-avail">只看有余位</label>
+              <span class="filter-count" id="filter-count" aria-live="polite"></span>
+            </div>
+          </div>
+          <ol class="ev-list" id="ev-list"></ol>
+        </div>
+
+        <form class="frame book-panel" id="book-form" novalidate aria-labelledby="bp-title">
+          <div class="bp-head"><h3 id="bp-title">在线预约</h3><span class="t-xs muted">周一闭馆 · 12.28 闭幕日开放</span></div>
+          <div class="field">
+            <label for="b-date">入场日期</label>
+            <input type="date" id="b-date" required>
+            <span class="hint" id="date-hint"></span>
+          </div>
+          <div class="field">
+            <span class="lbl" id="slot-lbl">入场时段</span>
+            <div class="slots" id="slots" role="group" aria-labelledby="slot-lbl"></div>
+          </div>
+          <div class="field">
+            <span class="lbl">票种与人数</span>
+            <div>
+              <div class="stepper-row"><span class="who">标准票 <span class="mono">¥80</span><small>含 4 处展场与接驳车</small></span>
+                <span class="stepper"><button type="button" data-step="std:-1" aria-label="标准票减一">−</button><output id="n-std" class="mono">1</output><button type="button" data-step="std:1" aria-label="标准票加一">+</button></span></div>
+              <div class="stepper-row"><span class="who">优惠票 <span class="mono">¥40</span><small>学生、60 岁以上、陶瓷从业者，入场核验证件</small></span>
+                <span class="stepper"><button type="button" data-step="disc:-1" aria-label="优惠票减一">−</button><output id="n-disc" class="mono">0</output><button type="button" data-step="disc:1" aria-label="优惠票加一">+</button></span></div>
+            </div>
+            <span class="hint">每张凭证最多 6 人；工作坊按人数占位。</span>
+          </div>
+          <div class="field">
+            <span class="lbl">加选活动</span>
+            <div class="picked-list" id="picked-list"></div>
+          </div>
+          <div class="two-col">
+            <div class="field"><label for="b-name">联系人</label><input type="text" id="b-name" autocomplete="name" maxlength="20" placeholder="姓名"></div>
+            <div class="field"><label for="b-phone">手机号</label><input type="tel" id="b-phone" autocomplete="tel" inputmode="numeric" maxlength="11" placeholder="11 位手机号"></div>
+          </div>
+          <p class="notice" id="book-notice" aria-live="polite"></p>
+          <div class="errors" id="book-errors" role="alert"></div>
+          <div class="total-row"><div><span>合计</span><br><span id="total-detail"></span></div><strong class="mono" id="total">¥80</strong></div>
+          <button type="submit" class="ink-btn solid" id="submit-btn">生成电子通行凭证</button>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap colophon">
+  <span>主办：2026 东方手作器物与声景双年展组委会 · 景德镇站 · 咨询请到陶溪川北门服务台</span>
+  <a class="ink-btn" href="#top">返回顶部</a>
+</footer>
+
+<dialog id="work-dialog" aria-labelledby="wd-title"><div class="dlg-in" id="wd-body"></div></dialog>
+<dialog id="pass-dialog" aria-labelledby="pd-title"><div class="dlg-in" id="pd-body"></div></dialog>
+
+<script>
+/* ---------- 数据 ---------- */
+const T_MIN = 800, T_MAX = 1340, F_MIN = 80, F_MAX = 5000;
+const EXPO = { start: '2026-11-06', end: '2026-12-28', closeDayOpen: '2026-12-28' };
+
+const BODY = {
+  earth: { name: '陶', cls: 'e-earth', v: '--c-earth' },
+  stone: { name: '炻', cls: 'e-stone', v: '--c-stone' },
+  porcelain: { name: '瓷', cls: 'e-porcelain', v: '--c-porcelain' }
+};
+
+// 《滴釉计时器》12 只同形碗：[烧成温度℃, 主频 Hz, 余音 T60 秒, 吸水率 %]
+const BOWLS = [
+  [800, 610, 0.12, 16.8], [850, 640, 0.14, 15.9], [900, 680, 0.16, 14.6], [950, 730, 0.19, 13.2],
+  [1000, 800, 0.24, 11.5], [1050, 880, 0.31, 9.6], [1100, 990, 0.45, 7.4], [1150, 1160, 0.78, 4.9],
+  [1200, 1420, 1.4, 2.6], [1250, 1780, 2.3, 1.1], [1300, 2140, 3.1, 0.4], [1340, 2400, 3.6, 0.2]
+];
+
+const VENUES = {
+  xiabo: { name: '匣钵墙长廊', area: '陶溪川 · 中轴', hours: '09:30–17:30', kind: '室外长廊 · 长 140 米',
+    acoustic: ['共鸣'], notes: ['风速 3 米/秒以上时装置自响最饱满，午后通常最佳。', '长廊为碎石地面，轮椅请走东侧木栈道。'] },
+  yuanyao: { name: '老圆窑遗址', area: '陶溪川 · 东区', hours: '09:30–17:30（窑膛内 17:00 止）', kind: '半露天遗址 + 窑膛',
+    acoustic: ['叩击', '窑腔'], notes: ['窑膛内同时限 25 人，每批停留约 8 分钟。', '窑腔混响约 2.8 秒，说话会被放大，请轻声。'] },
+  youliao: { name: '地下釉料库', area: '陶溪川 · 西区地下一层', hours: '09:30–17:30', kind: '地下 6 米 · 恒温 16℃',
+    acoustic: ['摩擦', '开片'], notes: ['地下手机信号弱，请提前保存电子凭证。', '恒温 16℃，建议带一件外套。'] },
+  xigu: { name: '溪谷声学亭', area: '三宝村 · 溪谷步道尽头', hours: '10:00–16:30', kind: '露天声学亭 · 临溪',
+    acoustic: ['吹奏', '滴落'], notes: ['接驳车从陶溪川北门出发约 25 分钟，09:40 起每 30 分钟一班，末班 15:40。', '雨后水量大，陶埙音高会整体上浮约半音。'] }
+};
+const VENUE_ORDER = ['xiabo', 'yuanyao', 'youliao', 'xigu'];
+
+const ACOUSTICS = [
+  { k: 'strike', n: '叩击', d: '敲击让器壁弯曲振动。烧成温度越高、气孔越少，器壁越硬，余音越长。' },
+  { k: 'rub', n: '摩擦', d: '低温胎体疏松多孔，敲只有闷响；湿竹片沿口缘摩擦，气孔把声音磨成沙沙声。' },
+  { k: 'blow', n: '吹奏', d: '埙是闭口腔体，音高由腔体容积和开孔决定，和烧成温度关系不大。' },
+  { k: 'resonate', n: '共鸣', d: '风掠过匣钵开口形成亥姆霍兹共鸣，口径越小、腔体越浅，音越高。' },
+  { k: 'drip', n: '滴落', d: '同一模具的 12 只碗分别烧到 800–1340℃，水滴依次敲过，就是舞台上那条曲线。' },
+  { k: 'crackle', n: '开片', d: '釉与胎冷却收缩不同步，釉面开裂时发出极短的高频“叮”声，可持续数日。' },
+  { k: 'cavity', n: '窑腔', d: '老圆窑的拱形窑膛本身是一间混响室，95 Hz 附近共振最强，余响约 2.8 秒。' }
+];
+
+const WORKS = [
+  { id: 'W1', title: '一千二百八十度的钟', short: '1280度的钟', artist: '宁砚秋', from: '景德镇', year: '2026', kind: '器物',
+    venue: 'yuanyao', temp: 1280, freq: 1046, decay: 4.2, body: 'porcelain', bodyName: '青白瓷', acoustic: 'strike',
+    kiln: '柴窑 · 还原焰 · 烧成 36 小时', size: '编磬 13 枚 · 最大 42 × 18 cm',
+    desc: '十三枚青白瓷磬按十二平均律排列，出自同一窑次。艺术家前后烧了三窑，只有第三窑温度稳定在 1280℃ 上下，磬片音高误差才落进 ±8 音分。舞台上标的是中央 C6 磬片的读数。',
+    listen: '每日 10:30、14:30 驻场乐手演奏 12 分钟；其余时间可用展台木槌轻叩最右侧三枚。' },
+  { id: 'W2', title: '匣钵合唱', short: '匣钵合唱', artist: '柯以谦', from: '杭州', year: '2025–2026', kind: '声音装置',
+    venue: 'xiabo', temp: 1320, freq: 180, decay: 1.1, body: 'stone', bodyName: '耐火黏土匣钵', acoustic: 'resonate',
+    kiln: '回收匣钵 · 原为气窑 1320℃ 承烧具', size: '312 只退役匣钵 · 墙长 140 m',
+    desc: '匣钵是烧瓷时罩住坯体的耐火套，用到开裂就退役。312 只匣钵嵌进墙面，开口朝向主风向，口径各不相同，合起来覆盖 110–260 Hz 的共鸣带，舞台上标的是群体主峰 180 Hz。',
+    listen: '有风时自响；无风时可对第 4 区标记过的匣钵哼唱，找到让它“接话”的音高。' },
+  { id: 'W3', title: '低温的耳语', short: '低温的耳语', artist: '迟野', from: '宜兴', year: '2026', kind: '器物',
+    venue: 'youliao', temp: 900, freq: 420, decay: 0.3, body: 'earth', bodyName: '乐烧陶', acoustic: 'rub',
+    kiln: '乐烧 · 900℃ 出窑后入草木屑急冷', size: '碗 7 只 · Ø 11–15 cm',
+    desc: '900℃ 的乐烧胎体疏松，吸水率超过 14%，敲上去只有一声闷响。艺术家改用湿竹片沿碗口摩擦，七只碗的口径不同，摩出的低语也高低不一。',
+    listen: '展台备有竹片与清水，请戴上手套，沿碗口外沿匀速擦 5 秒以上。' },
+  { id: 'W4', title: '溪声陶埙', short: '溪声陶埙', artist: '罗满川 与 三宝村陶坊', from: '景德镇', year: '2026', kind: '声音装置',
+    venue: 'xigu', temp: 980, freq: 523, decay: 1.6, body: 'earth', bodyName: '素烧红陶', acoustic: 'blow',
+    kiln: '电窑素烧 · 不施釉', size: '陶埙 24 枚 · 溪水驱动木质气囊',
+    desc: '溪水推动木质气囊，把气流送进 24 枚陶埙。基准埙调到 C5（523 Hz）。不施釉的素烧内壁会吸掉一部分高频，听起来比瓷埙更“糙”，也更像风。',
+    listen: '晴天午后最接近设计音高；雨后水量大，整体会上浮约半音。' },
+  { id: 'W5', title: '开片', short: '开片', artist: '苏未', from: '龙泉', year: '2026', kind: '声音装置',
+    venue: 'youliao', temp: 1230, freq: 3200, decay: 0.02, body: 'porcelain', bodyName: '青瓷', acoustic: 'crackle',
+    kiln: '气窑 · 青瓷釉 · 出窑后连续录音 72 小时', size: '梅瓶 5 只 · 8 声道回放',
+    desc: '青瓷出窑后，釉面因冷却收缩慢于胎体而开裂，每一次开裂都是一声极短的“叮”。艺术家在出窑后 72 小时里录下 4,816 次开裂，展厅按原速回放，能量峰值在 3.2 kHz 附近。',
+    listen: '请在釉料库最深处的黑房停留至少 3 分钟，开裂声会越来越稀疏。' },
+  { id: 'W6', title: '滴釉计时器', short: '滴釉计时器', artist: '杭小满', from: '景德镇', year: '2026', kind: '声音装置',
+    venue: 'xigu', temp: null, tRange: [800, 1340], freq: null, fRange: [610, 2400], decay: null, body: 'stone', bodyName: '同一坯料 · 12 个烧成温度', acoustic: 'drip',
+    kiln: '电窑 · 800–1340℃ 每档单独一窑', size: '同形碗 12 只 · Ø 12 cm',
+    desc: '十二只同一模具成形的碗，分别烧到 800℃ 至 1340℃。溪水每 7 秒滴落一次，依次敲过十二只碗。舞台上那条曲线就是它们的实测主频：温度越高，气孔越少，碗越“硬”，音也越高越长。',
+    listen: '从左往右听一遍，再倒着听一遍。1150℃ 之后的几只碗之间，差别最明显。' }
+];
+const CAVITY = { freq: 95, decay: 2.8, venue: 'yuanyao' };
+
+const EVENTS = [
+  { id: 'E1', date: '2026-11-07', time: '19:00–22:00', type: 'workshop', title: '柴窑夜班：守一班 1280℃ 的窑火', venue: 'yuanyao', temp: 1280, host: '宁砚秋 · 驻场窑工 2 名', cap: 16, left: 0, fee: 180 },
+  { id: 'E2', date: '2026-11-15', time: '14:00–16:00', type: 'talk', title: '窑温能被听见吗？', venue: 'xigu', temp: null, host: '杭小满 × 声学工程师 程北', cap: 60, left: 9, fee: 0 },
+  { id: 'E3', date: '2026-11-21', time: '13:30–16:30', type: 'workshop', title: '釉料库里的铁与铜：窑变试片', venue: 'youliao', temp: 1250, host: '苏未', cap: 12, left: 0, fee: 220 },
+  { id: 'E4', date: '2026-11-29', time: '09:30–11:30', type: 'workshop', title: '匣钵墙声学走读', venue: 'xiabo', temp: null, host: '柯以谦', cap: 20, left: 3, fee: 60 },
+  { id: 'E5', date: '2026-12-06', time: '14:00–16:00', type: 'talk', title: '退役匣钵与一座城的记忆', venue: 'xiabo', temp: null, host: '柯以谦 × 陶溪川口述史小组', cap: 80, left: 41, fee: 0 },
+  { id: 'E6', date: '2026-12-12', time: '10:00–16:00', type: 'workshop', title: '乐烧一日窑：900℃ 出窑急冷', venue: 'yuanyao', temp: 900, host: '迟野', cap: 10, left: 0, fee: 360 },
+  { id: 'E7', date: '2026-12-20', time: '15:00–16:30', type: 'workshop', title: '溪边调埙：找到你的 C 调', venue: 'xigu', temp: 980, host: '罗满川', cap: 14, left: 6, fee: 150 },
+  { id: 'E8', date: '2026-12-27', time: '19:00–21:00', type: 'talk', title: '闭幕前夜：开窑，听开片', venue: 'yuanyao', temp: 1230, host: '苏未 × 宁砚秋', cap: 120, left: 57, fee: 0 }
+];
+const TYPE_NAME = { workshop: '窑变工作坊', talk: '对谈' };
+const SLOTS = ['09:30', '11:30', '13:30', '15:00'];
+const PRICE = { std: 80, disc: 40 };
+
+/* ---------- 工具 ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const cssVar = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const WD = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+const parseISO = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const toISO = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const mmdd = (s) => s.slice(5).replace('-', '.');
+const now = new Date();
+const TODAY = toISO(now);
+const dayDiff = (a, b) => Math.round((parseISO(b) - parseISO(a)) / 86400000);
+const fmtHz = (f) => f >= 1000 ? `${(f / 1000).toFixed(f >= 10000 ? 0 : 2).replace(/\.?0+$/, '')} kHz` : `${Math.round(f)} Hz`;
+const fmtSec = (s) => s < 0.1 ? `${Math.round(s * 1000)} 毫秒` : `${s.toFixed(s < 1 ? 2 : 1)} 秒`;
+const store = {
+  get(k, f) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : f; } catch (e) { return f; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 隐私模式下忽略 */ } }
+};
+
+/* ---------- 今日状态 ---------- */
+(function todayLine() {
+  const el = $('#today-line');
+  const wd = WD[now.getDay()];
+  if (TODAY < EXPO.start) { el.innerHTML = `距开幕还有 <strong class="mono">${dayDiff(TODAY, EXPO.start)}</strong> 天 · 预约通道已开放`; return; }
+  if (TODAY > EXPO.end) { el.innerHTML = `<strong>本届展期已于 2026.12.28 结束</strong> · 感谢到访`; return; }
+  const n = dayDiff(EXPO.start, TODAY) + 1, total = dayDiff(EXPO.start, EXPO.end) + 1;
+  const open = now.getDay() !== 1 || TODAY === EXPO.closeDayOpen;
+  el.innerHTML = `<span>今天 ${mmdd(TODAY)} ${wd} · 展期第 <strong class="mono">${n}</strong> / ${total} 天</span>
+    <span>${open ? '今日开放 <strong class="mono">09:30–17:30</strong>（溪谷声学亭 10:00–16:30）' : '<strong>今日周一闭馆</strong>'}</span>
+    <span>距闭幕 <strong class="mono">${dayDiff(TODAY, EXPO.end)}</strong> 天</span>`;
+})();
+
+/* ---------- 皮肤 ---------- */
+const skinBtn = $('#skin-btn');
+const isNight = () => document.documentElement.dataset.skin ? document.documentElement.dataset.skin === 'night' : matchMedia('(prefers-color-scheme: dark)').matches;
+function syncSkin() { const d = isNight(); skinBtn.textContent = d ? '切换日场' : '切换夜场'; skinBtn.setAttribute('aria-pressed', String(d)); }
+skinBtn.onclick = () => { document.documentElement.dataset.skin = isNight() ? 'day' : 'night'; syncSkin(); renderAll(); };
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { syncSkin(); renderAll(); });
+syncSkin();
+
+/* ---------- 物理模型 ---------- */
+function bowlAt(T) {
+  T = Math.max(T_MIN, Math.min(T_MAX, T));
+  let i = 0; while (i < BOWLS.length - 2 && T > BOWLS[i + 1][0]) i++;
+  const a = BOWLS[i], b = BOWLS[i + 1], t = (T - a[0]) / (b[0] - a[0]);
+  const lg = (u, v) => Math.exp(Math.log(u) + (Math.log(v) - Math.log(u)) * t);
+  return { f: lg(a[1], b[1]), decay: lg(a[2], b[2]), abs: a[3] + (b[3] - a[3]) * t };
+}
+const FIRE = [[800, [122, 26, 12]], [900, [163, 38, 14]], [1000, [207, 74, 18]], [1100, [232, 118, 28]], [1200, [246, 168, 58]], [1280, [251, 210, 122]], [1340, [255, 240, 196]]];
+function fireRGB(T) {
+  let i = 0; while (i < FIRE.length - 2 && T > FIRE[i + 1][0]) i++;
+  const [ta, ca] = FIRE[i], [tb, cb] = FIRE[i + 1], t = Math.max(0, Math.min(1, (T - ta) / (tb - ta)));
+  return `rgb(${ca.map((c, k) => Math.round(c + (cb[k] - c) * t)).join(',')})`;
+}
+const fireName = (T) => T < 880 ? '暗红' : T < 980 ? '樱红' : T < 1080 ? '橙红' : T < 1180 ? '橙黄' : T < 1260 ? '亮黄' : T < 1310 ? '黄白' : '白炽';
+function phaseOf(T) {
+  if (T < 950) return { name: '低温陶', body: 'earth' };
+  if (T < 1100) return { name: '陶 · 开始烧结', body: 'earth' };
+  if (T < 1230) return { name: '炻 · 玻璃相填孔', body: 'stone' };
+  if (T < 1300) return { name: '瓷 · 基本瓷化', body: 'porcelain' };
+  return { name: '瓷 · 近过烧临界', body: 'porcelain' };
+}
+function verdictOf(T, b) {
+  const f = fmtHz(b.f), d = fmtSec(b.decay), a = b.abs.toFixed(1);
+  if (T < 950) return `${T}℃：坯体刚烧硬，气孔仍然连通，吸水率约 ${a}%。敲下去主频只有 ${f}，${d}内就没了声——所以《低温的耳语》放弃敲击，改用摩擦。`;
+  if (T < 1100) return `${T}℃：颗粒开始互相粘结，但气孔还多，吸水率约 ${a}%。声音比生坯亮一些，余音约 ${d}，听起来像木头。`;
+  if (T < 1230) return `${T}℃：长石熔成玻璃相，开始填进气孔，吸水率降到 ${a}%。这一段主频涨得最快，${f}，余音拉长到 ${d}。`;
+  if (T < 1300) return `${T}℃：坯体基本瓷化，吸水率约 ${a}%，叩击余音约 ${d}。编磬选在 1280℃，是为了让音高稳定、尾音够长。`;
+  return `${T}℃：接近这批坯料的上限，吸水率只剩 ${a}%，主频 ${f}、余音 ${d}。再往上烧，坯体开始软塌变形，音高反而不稳。`;
+}
+
+/* ---------- 主舞台 ---------- */
+const stageHost = $('#stage-host');
+const state = { T: 1280, ac: 'all', geo: null };
+const acOf = (k) => ACOUSTICS.find((a) => a.k === k);
+
+// 七种声学芯片
+const acRow = $('.acoustic-row');
+ACOUSTICS.forEach((a) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'chip'; b.dataset.ac = a.k; b.setAttribute('aria-pressed', 'false'); b.textContent = a.n;
+  acRow.appendChild(b);
+});
+$$('.acoustic-row .chip').forEach((b) => { b.onclick = () => setAcoustic(b.dataset.ac); });
+function setAcoustic(k) {
+  state.ac = state.ac === k && k !== 'all' ? 'all' : k;
+  $$('.acoustic-row .chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ac === state.ac)));
+  const cap = $('#acoustic-cap');
+  if (state.ac === 'all') cap.innerHTML = '泥土的七种声学：六件作品各占一种，第七种是老圆窑窑膛本身。点芯片只看一种。';
+  else {
+    const a = acOf(state.ac), w = WORKS.find((x) => x.acoustic === state.ac);
+    cap.innerHTML = `<strong>${a.n}</strong> · ${a.d}${w ? `（《${w.title}》，${VENUES[w.venue].name}）` : '（老圆窑遗址）'}`;
+  }
+  applyDim();
+}
+function applyDim() {
+  $$('#stage-host .wk').forEach((g) => g.classList.toggle('dim', state.ac !== 'all' && g.dataset.ac !== state.ac));
+  const bw = $('#stage-host .bowls'), cv = $('#stage-host .cavity');
+  if (bw) bw.classList.toggle('dim', state.ac !== 'all' && state.ac !== 'drip');
+  if (cv) cv.classList.toggle('dim', state.ac !== 'all' && state.ac !== 'cavity');
+}
+
+function renderStage() {
+  const W = Math.max(280, Math.round(stageHost.clientWidth || 720));
+  const compact = W < 560;
+  const H = compact ? 380 : Math.max(400, Math.min(470, Math.round(W * 0.55)));
+  const pad = { top: 30, right: compact ? 12 : 22, bottom: 62, left: compact ? 46 : 58 };
+  const iw = W - pad.left - pad.right, ih = H - pad.top - pad.bottom;
+  const x = (T) => pad.left + ((T - T_MIN) / (T_MAX - T_MIN)) * iw;
+  const y = (f) => pad.top + ih - (Math.log(f / F_MIN) / Math.log(F_MAX / F_MIN)) * ih;
+  state.geo = { W, H, pad, iw, ih, x, y, compact };
+  const ink2 = 'var(--fc-ink-2)';
+
+  // 胎体分区
+  const zones = [['earth', 800, 1100, '陶 800–1100'], ['stone', 1100, 1230, '炻'], ['porcelain', 1230, 1340, '瓷']];
+  let s = zones.map(([b, a, c, lbl]) => `<rect x="${x(a)}" y="${pad.top}" width="${x(c) - x(a)}" height="${ih}" fill="var(${BODY[b].v})" fill-opacity="0.07"/>
+    <text x="${x(a) + 6}" y="${pad.top - 10}" font-size="12" font-weight="700" fill="var(${BODY[b].v})">${compact && b === 'earth' ? '陶' : lbl}${!compact && b === 'stone' ? ' 1100–1230' : ''}${!compact && b === 'porcelain' ? ' 1230+' : ''}</text>`).join('');
+
+  // 纵轴
+  [[100, '100'], [200, '200'], [500, '500'], [1000, '1k'], [2000, '2k'], [5000, '5k Hz']].forEach(([f, l]) => {
+    const yy = y(f);
+    s += `<line x1="${pad.left}" y1="${yy}" x2="${W - pad.right}" y2="${yy}" stroke="var(--fc-line)"/>
+      <text x="${pad.left - 7}" y="${yy + 4}" text-anchor="end" font-size="12" fill="${ink2}">${compact && l === '5k Hz' ? '5k' : l}</text>`;
+  });
+  // 横轴 + 火色标尺
+  const ticks = compact ? [800, 1000, 1200, 1340] : [800, 900, 1000, 1100, 1200, 1300];
+  const bandY = pad.top + ih + 6;
+  const stops = FIRE.map(([t]) => `<stop offset="${((t - T_MIN) / (T_MAX - T_MIN) * 100).toFixed(1)}%" stop-color="${fireRGB(t)}"/>`).join('');
+  s += `<defs><linearGradient id="fireGrad" x1="0" x2="1" y1="0" y2="0">${stops}</linearGradient></defs>
+    <rect x="${pad.left}" y="${bandY}" width="${iw}" height="11" fill="url(#fireGrad)" stroke="var(--fc-line-strong)" stroke-width="1"/>`;
+  ticks.forEach((t) => {
+    s += `<line x1="${x(t)}" y1="${pad.top}" x2="${x(t)}" y2="${bandY + 15}" stroke="var(--fc-line)"/>
+      <text x="${x(t)}" y="${bandY + 29}" text-anchor="middle" font-size="12" fill="${ink2}">${t}</text>`;
+  });
+  if (!compact) s += `<text x="${x(1340)}" y="${bandY + 29}" text-anchor="end" font-size="12" fill="${ink2}">1340</text>`;
+  s += `<text x="${W - pad.right}" y="${H - 4}" text-anchor="end" font-size="12" fill="${ink2}">烧成温度 ℃ →</text>
+    <text x="${pad.left}" y="${H - 4}" font-size="12" fill="${ink2}">火色：暗红 → 白炽</text>`;
+  s += `<rect x="${pad.left}" y="${pad.top}" width="${iw}" height="${ih}" fill="none" stroke="var(--fc-line-strong)" stroke-width="1.5"/>`;
+
+  // 第七种声学：窑腔
+  const cy = y(CAVITY.freq);
+  s += `<g class="cavity"><line x1="${pad.left}" y1="${cy}" x2="${W - pad.right}" y2="${cy}" stroke="var(--fc-ink-3)" stroke-width="1.5" stroke-dasharray="6 5"/>
+    <text x="${pad.left + 6}" y="${cy - 7}" font-size="12" fill="var(--fc-ink-2)">${compact ? '窑腔 95 Hz' : '窑腔混响 95 Hz · 老圆窑遗址本体'}</text></g>`;
+
+  // 《滴釉计时器》曲线
+  const path = BOWLS.map((b, i) => `${i ? 'L' : 'M'}${x(b[0]).toFixed(1)},${y(b[1]).toFixed(1)}`).join('');
+  const lx = x(800) + 6, ly = y(640) - 22;
+  s += `<g class="wk bowls" data-ac="drip" data-id="W6" tabindex="0" role="button" aria-label="滴釉计时器，12 只同形碗，800 到 1340 摄氏度">
+    <path d="${path}" fill="none" stroke="transparent" stroke-width="22"/>
+    <path d="${path}" fill="none" stroke="var(--fc-ink)" stroke-width="2"/>
+    ${BOWLS.map((b) => `<rect x="${(x(b[0]) - 4).toFixed(1)}" y="${(y(b[1]) - 4).toFixed(1)}" width="8" height="8" fill="var(--fc-bg)" stroke="var(--fc-ink)" stroke-width="1.6"/>`).join('')}
+    <text x="${lx}" y="${ly}" font-size="12" font-weight="700" fill="var(--fc-ink)">《滴釉计时器》${compact ? '' : '12 只同形碗'}</text></g>`;
+
+  // 其余五件作品：落点 + 余音环
+  const boxes = [{ l: lx, r: lx + (compact ? 88 : 180), t: ly - 12, b: ly + 3 }];
+  WORKS.filter((w) => w.temp).forEach((w) => {
+    const px = x(w.temp), py = y(w.freq), col = `var(${BODY[w.body].v})`;
+    const rings = w.decay >= 3 ? 3 : w.decay >= 1 ? 2 : 1;
+    let rs = '';
+    for (let k = 1; k <= rings; k++) rs += `<circle cx="${px}" cy="${py}" r="${7 + k * 6}" fill="none" stroke="${col}" stroke-opacity="${1 - k * 0.25}" stroke-width="1.4" stroke-dasharray="${k === 1 ? '0' : '3 3'}"/>`;
+    const label = `《${compact ? w.short : w.title}》`;
+    const tw = label.length * 12 + 4;
+    const cands = [{ dx: 14 + rings * 6, dy: 4, a: 'start' }, { dx: -(14 + rings * 6), dy: 4, a: 'end' }, { dx: 0, dy: -(14 + rings * 6), a: 'middle' }, { dx: 0, dy: 22 + rings * 6, a: 'middle' }];
+    let best = null;
+    for (const c of cands) {
+      const tx = px + c.dx, l = c.a === 'start' ? tx : c.a === 'end' ? tx - tw : tx - tw / 2, t = py + c.dy - 12;
+      if (l < pad.left + 2 || l + tw > W - pad.right - 2 || t < pad.top + 2 || t + 15 > pad.top + ih - 2) continue;
+      if (boxes.some((b) => !(l + tw < b.l || l > b.r || t + 15 < b.t || t > b.b))) continue;
+      best = c; boxes.push({ l, r: l + tw, t, b: t + 15 }); break;
+    }
+    best = best || cands[1];
+    s += `<g class="wk" data-ac="${w.acoustic}" data-id="${w.id}" tabindex="0" role="button" aria-label="${w.title}，${w.temp} 摄氏度，主频 ${Math.round(w.freq)} 赫兹，打开档案">
+      <circle class="focus-ring" cx="${px}" cy="${py}" r="22" fill="transparent" stroke="transparent"/>
+      ${rs}<circle class="core" cx="${px}" cy="${py}" r="6.5" fill="${col}" stroke="var(--fc-bg)" stroke-width="2"/>
+      <text x="${px + best.dx}" y="${py + best.dy}" text-anchor="${best.a}" font-size="12" font-weight="700" fill="var(--fc-ink)">${label}</text></g>`;
+  });
+
+  s += `<g id="cursor-g" pointer-events="none"></g>`;
+  stageHost.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="六件作品按烧成温度与主频分布，火色游标当前 ${state.T} 摄氏度">${s}</svg>`;
+
+  $$('#stage-host .wk').forEach((g) => {
+    const w = WORKS.find((v) => v.id === g.dataset.id);
+    g.addEventListener('pointerenter', () => {
+      $('#hover-readout').textContent = w.temp ? `《${w.title}》${w.temp}℃ · ${fmtHz(w.freq)} · 余音 ${fmtSec(w.decay)}` : `《${w.title}》800–1340℃ · 610 Hz–2.4 kHz`;
+    });
+    g.addEventListener('click', (e) => { e.stopPropagation(); openWork(w.id); });
+    g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openWork(w.id); } });
+  });
+  applyDim();
+  drawCursor();
+}
+
+function drawCursor() {
+  const G = state.geo; if (!G) return;
+  const g = $('#cursor-g'); if (!g) return;
+  const T = state.T, b = bowlAt(T), cx = G.x(T), cy = G.y(b.f), col = fireRGB(T);
+  const flagW = 64, fx = Math.max(G.pad.left, Math.min(G.W - G.pad.right - flagW, cx - flagW / 2));
+  g.innerHTML = `<line x1="${cx}" y1="${G.pad.top}" x2="${cx}" y2="${G.pad.top + G.ih + 17}" stroke="var(--fc-ink)" stroke-width="2"/>
+    <line x1="${G.pad.left}" y1="${cy}" x2="${cx}" y2="${cy}" stroke="var(--fc-ink)" stroke-width="1" stroke-dasharray="2 3"/>
+    <rect x="${fx}" y="${G.pad.top + 4}" width="${flagW}" height="22" fill="var(--fc-ink)"/>
+    <text x="${fx + flagW / 2}" y="${G.pad.top + 19}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fc-bg)">${T}℃</text>
+    <polygon points="${cx - 7},${G.pad.top + G.ih + 22} ${cx + 7},${G.pad.top + G.ih + 22} ${cx},${G.pad.top + G.ih + 13}" fill="var(--fc-ink)"/>
+    <circle cx="${cx}" cy="${cy}" r="8" fill="${col}" stroke="var(--fc-ink)" stroke-width="2"/>`;
+}
+
+// 在舞台上横向拖动 = 移动游标（作品圆点除外）
+let dragging = false;
+function tFromEvent(e) {
+  const G = state.geo, r = stageHost.getBoundingClientRect();
+  const px = e.clientX - r.left;
+  return Math.round((T_MIN + ((px - G.pad.left) / G.iw) * (T_MAX - T_MIN)) / 10) * 10;
+}
+stageHost.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.wk') || !state.geo) return;
+  const r = stageHost.getBoundingClientRect(), py = e.clientY - r.top;
+  if (py < state.geo.pad.top - 4 || py > state.geo.pad.top + state.geo.ih + 30) return;
+  dragging = true; stageHost.setPointerCapture(e.pointerId); setTemp(tFromEvent(e));
+});
+stageHost.addEventListener('pointermove', (e) => { if (dragging) setTemp(tFromEvent(e)); });
+stageHost.addEventListener('pointerup', () => { dragging = false; });
+stageHost.addEventListener('pointercancel', () => { dragging = false; });
+
+const range = $('#temp-range');
+range.addEventListener('input', () => setTemp(Number(range.value)));
+$$('.preset-row .chip').forEach((b) => { b.onclick = () => setTemp(Number(b.dataset.t)); });
+
+function setTemp(T) {
+  T = Math.max(T_MIN, Math.min(T_MAX, Math.round(T / 10) * 10));
+  state.T = T; range.value = String(T);
+  const b = bowlAt(T), ph = phaseOf(T);
+  $('#ro-temp').innerHTML = `${T}<small>℃</small>`;
+  $('#fire-swatch').style.background = fireRGB(T);
+  $('#fire-name').textContent = `火色 · ${fireName(T)}`;
+  $('#ro-phase').innerHTML = `<span style="color:var(${BODY[ph.body].v})">${ph.name}</span>`;
+  $('#ro-abs').textContent = `${b.abs.toFixed(1)}%`;
+  $('#ro-freq').textContent = fmtHz(b.f);
+  $('#ro-decay').textContent = fmtSec(b.decay);
+  $('#verdict').textContent = verdictOf(T, b);
+  $$('.preset-row .chip').forEach((c) => c.setAttribute('aria-pressed', String(Number(c.dataset.t) === T)));
+  // 附近作品（±80℃）
+  const near = WORKS.filter((w) => w.temp && Math.abs(w.temp - T) <= 80).sort((a, c) => Math.abs(a.temp - T) - Math.abs(c.temp - T));
+  $('#near-title').textContent = `${T - 80}–${T + 80}℃ 附近的作品`;
+  $('#near-list').innerHTML = near.length
+    ? near.map((w) => `<button type="button" class="chip ${BODY[w.body].cls}" data-open="${w.id}"><i class="dot" aria-hidden="true"></i>《${w.short}》${w.temp}℃</button>`).join('')
+    : `<span class="near-empty">这一温度区间没有单独展出的作品，但《滴釉计时器》里有一只 ${BOWLS.reduce((a, c) => Math.abs(c[0] - T) < Math.abs(a[0] - T) ? c : a)[0]}℃ 的碗。</span>`;
+  $$('#near-list [data-open]').forEach((btn) => { btn.onclick = () => openWork(btn.dataset.open); });
+  drawCursor(); renderWave();
+}
+
+const waveHost = $('#wave-host');
+function renderWave() {
+  const W = Math.max(200, Math.round(waveHost.clientWidth || 300)), H = 84, mid = H / 2, span = 4.5;
+  const b = bowlAt(state.T), cycles = Math.max(14, Math.min(90, b.f / 28));
+  let d = '';
+  for (let i = 0; i <= W; i++) {
+    const t = (i / W) * span, env = Math.exp(-6.9 * t / b.decay);
+    const v = env * Math.sin((i / W) * cycles * Math.PI * 2);
+    d += `${i ? 'L' : 'M'}${i},${(mid - v * (mid - 6)).toFixed(1)}`;
+  }
+  const tx = Math.min(W - 2, (b.decay / span) * W);
+  waveHost.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="余音包络，约 ${fmtSec(b.decay)} 衰减 60 分贝">
+    <line x1="0" y1="${mid}" x2="${W}" y2="${mid}" stroke="var(--fc-line)"/>
+    <path d="${d}" fill="none" stroke="${fireRGB(state.T)}" stroke-width="1.2"/>
+    <path d="${d}" fill="none" stroke="var(--fc-ink)" stroke-width="0.6" stroke-opacity="0.55"/>
+    ${b.decay <= span ? `<line x1="${tx}" y1="4" x2="${tx}" y2="${H - 4}" stroke="var(--c-fire)" stroke-width="1.5" stroke-dasharray="3 3"/>` : ''}</svg>`;
+  $('#wave-note').textContent = b.decay <= span ? `T60 ≈ ${fmtSec(b.decay)}` : '';
+}
+
+/* ---------- 合成试听（仅在点击后发声） ---------- */
+let actx = null;
+function ac() {
+  const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+  if (!actx) actx = new C();
+  if (actx.state === 'suspended') actx.resume();
+  return actx;
+}
+function noiseBuf(a, sec) {
+  const buf = a.createBuffer(1, Math.max(1, Math.floor(a.sampleRate * sec)), a.sampleRate), ch = buf.getChannelData(0);
+  for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+  return buf;
+}
+function envGain(a, t0, peak, att, dur) {
+  const g = a.createGain(); g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(peak, t0 + att); g.gain.exponentialRampToValueAtTime(0.0001, t0 + att + dur);
+  return g;
+}
+function strike(f, decay, when = 0, vol = 0.22) {
+  const a = ac(); if (!a) return; const t0 = a.currentTime + 0.02 + when;
+  [[1, 1], [2.71, 0.42], [5.15, 0.18]].forEach(([r, amp], i) => {
+    const fr = f * r; if (fr > 16000) return;
+    const o = a.createOscillator(); o.frequency.value = fr;
+    const d = Math.max(0.06, decay / (1 + i * 0.9)), g = envGain(a, t0, amp * vol, 0.004, d);
+    o.connect(g).connect(a.destination); o.start(t0); o.stop(t0 + d + 0.1);
+  });
+  if (decay < 0.6) { // 多孔低温胎：叠一声闷响
+    const n = a.createBufferSource(); n.buffer = noiseBuf(a, 0.12);
+    const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900;
+    const g = envGain(a, t0, vol * 0.5, 0.003, 0.08); n.connect(lp).connect(g).connect(a.destination); n.start(t0);
+  }
+}
+function playWork(w) {
+  const a = ac(); if (!a) { alert('当前浏览器不支持网页音频合成。'); return; }
+  const t0 = a.currentTime + 0.02;
+  if (w.acoustic === 'strike') strike(w.freq, w.decay);
+  else if (w.acoustic === 'drip') BOWLS.forEach((b, i) => strike(b[1], b[2], i * 0.42, 0.18));
+  else if (w.acoustic === 'blow') {
+    const o = a.createOscillator(), o2 = a.createOscillator(), lfo = a.createOscillator(), lg = a.createGain();
+    o.frequency.value = w.freq; o2.frequency.value = w.freq * 2; lfo.frequency.value = 5; lg.gain.value = 4;
+    lfo.connect(lg); lg.connect(o.frequency);
+    const g = a.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.16, t0 + 0.12); g.gain.setValueAtTime(0.16, t0 + 1.3); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.8);
+    const g2 = a.createGain(); g2.gain.value = 0.18;
+    o.connect(g); o2.connect(g2).connect(g); g.connect(a.destination);
+    [o, o2, lfo].forEach((x) => { x.start(t0); x.stop(t0 + 1.9); });
+    const n = a.createBufferSource(); n.buffer = noiseBuf(a, 1.8); const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = w.freq * 3; bp.Q.value = 1.5;
+    const ng = a.createGain(); ng.gain.value = 0.03; n.connect(bp).connect(ng).connect(g); n.start(t0);
+  } else if (w.acoustic === 'resonate') {
+    const n = a.createBufferSource(); n.buffer = noiseBuf(a, 2.6); const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = w.freq; bp.Q.value = 14;
+    const g = a.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(1.6, t0 + 0.9); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.5);
+    n.connect(bp).connect(g).connect(a.destination); n.start(t0);
+  } else if (w.acoustic === 'rub') {
+    const n = a.createBufferSource(); n.buffer = noiseBuf(a, 1.6); const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = w.freq * 2.2; bp.Q.value = 3;
+    const g = a.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.5, t0 + 0.3); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.5);
+    n.connect(bp).connect(g).connect(a.destination); n.start(t0);
+    strike(w.freq, w.decay, 1.6, 0.18);
+  } else if (w.acoustic === 'crackle') {
+    for (let i = 0; i < 26; i++) {
+      const at = Math.pow(Math.random(), 1.8) * 2.8, f = w.freq * (0.7 + Math.random() * 0.8);
+      const o = a.createOscillator(); o.frequency.value = f; const g = envGain(a, t0 + at, 0.05 + Math.random() * 0.08, 0.001, 0.03 + Math.random() * 0.05);
+      o.connect(g).connect(a.destination); o.start(t0 + at); o.stop(t0 + at + 0.12);
+    }
+  }
+}
+$('#play-bowl').onclick = () => { if (!ac()) { alert('当前浏览器不支持网页音频合成。'); return; } const b = bowlAt(state.T); strike(b.f, b.decay); };
+$('#play-sweep').onclick = () => playWork(WORKS.find((w) => w.id === 'W6'));
+
+/* ---------- 作品档案（原生 dialog） ---------- */
+const wDlg = $('#work-dialog'), wBody = $('#wd-body');
+function openWork(id) {
+  const w = WORKS.find((v) => v.id === id); if (!w) return;
+  const v = VENUES[w.venue], a = acOf(w.acoustic);
+  wDlg.className = BODY[w.body].cls;
+  const tTxt = w.temp ? `${w.temp}℃` : `${w.tRange[0]}–${w.tRange[1]}℃`;
+  const fTxt = w.freq ? fmtHz(w.freq) : `${w.fRange[0]} Hz–${fmtHz(w.fRange[1])}`;
+  const dTxt = w.decay ? fmtSec(w.decay) : '0.12–3.6 秒';
+  wBody.innerHTML = `<div class="dlg-head"><div>
+      <span class="dlg-cat">${w.id} · ${w.kind} · ${a.n}</span>
+      <h2 class="dlg-title" id="wd-title">《${w.title}》</h2>
+      <p class="dlg-by">${esc(w.artist)} · ${w.from} · ${w.year}</p></div>
+      <button type="button" class="ink-btn" data-close>关闭</button></div>
+    <div class="dlg-metrics mono">
+      <div class="dlg-m"><span>烧成温度</span><strong>${tTxt}</strong></div>
+      <div class="dlg-m"><span>主频</span><strong>${fTxt}</strong></div>
+      <div class="dlg-m"><span>余音 / 时长</span><strong>${dTxt}</strong></div>
+      <div class="dlg-m"><span>胎体</span><strong>${BODY[w.body].name}</strong></div></div>
+    <dl class="dlg-spec"><dt>材质</dt><dd>${w.bodyName}</dd><dt>窑与烧成</dt><dd>${w.kiln}</dd><dt>规格</dt><dd>${w.size}</dd><dt>展场</dt><dd>${v.name}（${v.area}）· ${v.hours}</dd></dl>
+    <div class="dlg-block"><strong>作品说明</strong><p>${w.desc}</p></div>
+    <div class="dlg-block"><strong>怎么听</strong><p>${w.listen}</p></div>
+    <div class="dlg-actions">
+      <button type="button" class="ink-btn fire" data-play>合成试听</button>
+      <button type="button" class="ink-btn" data-locate>在舞台上定位</button>
+      <button type="button" class="ink-btn" data-venue>查看展场</button></div>`;
+  $('[data-close]', wBody).onclick = () => wDlg.close();
+  $('[data-play]', wBody).onclick = () => playWork(w);
+  $('[data-locate]', wBody).onclick = () => { wDlg.close(); setAcoustic(w.acoustic); setTemp(w.temp || 1060); $('#stage').scrollIntoView({ behavior: 'smooth' }); };
+  $('[data-venue]', wBody).onclick = () => { wDlg.close(); selectVenue(w.venue); $('#venues').scrollIntoView({ behavior: 'smooth' }); };
+  wDlg.showModal();
+}
+wDlg.addEventListener('click', (e) => { if (e.target === wDlg) wDlg.close(); });
+
+/* ---------- 展场动线示意 ---------- */
+const mapHost = $('#map-host');
+let curVenue = 'yuanyao';
+function renderMap() {
+  const W = Math.max(260, Math.round(mapHost.clientWidth || 600)), narrow = W < 560;
+  const H = narrow ? 470 : 320;
+  const P = narrow
+    ? { xiabo: [0.28, 0.13], yuanyao: [0.70, 0.27], youliao: [0.30, 0.43], xigu: [0.55, 0.84] }
+    : { xiabo: [0.12, 0.34], yuanyao: [0.33, 0.70], youliao: [0.52, 0.32], xigu: [0.86, 0.58] };
+  const pt = (k) => [P[k][0] * W, P[k][1] * H];
+  const regA = narrow ? [12, 12, W - 24, H * 0.56] : [12, 22, W * 0.64, H - 44];
+  const regB = narrow ? [12, H * 0.64, W - 24, H * 0.36 - 12] : [W * 0.72, 22, W * 0.28 - 12, H - 44];
+  let s = `<rect x="${regA[0]}" y="${regA[1]}" width="${regA[2]}" height="${regA[3]}" fill="var(--fc-surface-sub)" stroke="var(--fc-line-strong)" stroke-width="1.5"/>
+    <text x="${regA[0] + 10}" y="${regA[1] + 20}" font-size="12" font-weight="700" fill="var(--fc-ink-2)">陶溪川 · 原宇宙瓷厂</text>
+    <rect x="${regB[0]}" y="${regB[1]}" width="${regB[2]}" height="${regB[3]}" fill="var(--fc-surface-sub)" stroke="var(--fc-line-strong)" stroke-width="1.5"/>
+    <text x="${regB[0] + 10}" y="${regB[1] + 20}" font-size="12" font-weight="700" fill="var(--fc-ink-2)">三宝村 · 溪谷</text>`;
+  const walk = (a, b) => { const [x1, y1] = pt(a), [x2, y2] = pt(b);
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--fc-ink)" stroke-width="2"/>`; };
+  s += walk('xiabo', 'yuanyao') + walk('yuanyao', 'youliao');
+  const [bx1, by1] = pt('youliao'), [bx2, by2] = pt('xigu');
+  const cx = narrow ? W * 0.9 : (bx1 + bx2) / 2 + 20, cyy = narrow ? (by1 + by2) / 2 : by1 - 40;
+  s += `<path d="M${bx1},${by1} Q${cx},${cyy} ${bx2},${by2}" fill="none" stroke="var(--c-fire)" stroke-width="2.5" stroke-dasharray="8 6"/>
+    <text x="${narrow ? W - 20 : (bx1 + bx2) / 2 + 14}" y="${narrow ? (by1 + by2) / 2 + 4 : Math.min(by1, by2) - 22}" text-anchor="${narrow ? 'end' : 'middle'}" font-size="12" font-weight="700" fill="var(--c-fire)">接驳车 约 25 分</text>`;
+  VENUE_ORDER.forEach((k, i) => {
+    const [x, y] = pt(k), v = VENUES[k], on = k === curVenue, n = WORKS.filter((w) => w.venue === k).length;
+    s += `<g class="vn" data-v="${k}" tabindex="0" role="button" aria-pressed="${on}" aria-label="${v.name}，${n} 件作品">
+      <circle class="vn-ring" cx="${x}" cy="${y}" r="24" fill="${on ? 'var(--fc-ink)' : 'var(--fc-bg)'}" stroke="var(--fc-line-strong)" stroke-width="2"/>
+      <text x="${x}" y="${y + 5}" text-anchor="middle" font-size="14" font-weight="800" fill="${on ? 'var(--fc-bg)' : 'var(--fc-ink)'}" font-family="var(--fc-font-mono)">${i + 1}</text>
+      <text x="${x}" y="${y + 42}" text-anchor="middle" font-size="14" font-weight="800" fill="var(--fc-ink)">${v.name}</text>
+      <text x="${x}" y="${y + 58}" text-anchor="middle" font-size="12" fill="var(--fc-ink-2)">${n} 件作品 · ${v.acoustic.join('/')}</text></g>`;
+  });
+  mapHost.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="展场动线示意：匣钵墙长廊、老圆窑遗址、地下釉料库在陶溪川，溪谷声学亭在三宝村" style="font-family:var(--fc-font-sans)">${s}</svg>`;
+  $$('#map-host .vn').forEach((g) => {
+    g.onclick = () => selectVenue(g.dataset.v);
+    g.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectVenue(g.dataset.v); } };
+  });
+}
+function selectVenue(k) {
+  curVenue = k; renderMap();
+  const v = VENUES[k], works = WORKS.filter((w) => w.venue === k), evs = EVENTS.filter((e) => e.venue === k);
+  const upcoming = evs.filter((e) => e.date >= TODAY).length;
+  $('#venue-panel').innerHTML = `<div class="vp-head"><div class="t-xs muted mono">展场 ${VENUE_ORDER.indexOf(k) + 1} / 4</div><h3>${v.name}</h3>
+      <div class="vp-meta"><span>${v.area}</span><span>${v.kind}</span><span class="mono">${v.hours}</span></div></div>
+    <div class="vp-block"><h4>在这里展出</h4><div class="vp-works">
+      ${works.map((w) => `<button type="button" class="work-link ${BODY[w.body].cls}" data-open="${w.id}"><i class="dot" aria-hidden="true"></i><span><b>《${w.title}》</b><br><span class="t-xs muted">${w.kind} · ${acOf(w.acoustic).n}</span></span><span class="mono t-sm">${w.temp ? w.temp + '℃' : '800–1340℃'}</span></button>`).join('')}
+      ${k === 'yuanyao' ? `<div class="work-link e-fire" style="cursor:default"><i class="dot" aria-hidden="true"></i><span><b>窑腔本身</b><br><span class="t-xs muted">第七种声学 · 混响 2.8 秒</span></span><span class="mono t-sm">95 Hz</span></div>` : ''}
+    </div></div>
+    <div class="vp-block"><h4>到访须知</h4><ul class="vp-notes">${v.notes.map((n) => `<li>${n}</li>`).join('')}</ul></div>
+    <div class="vp-block"><h4>本展场活动</h4><p class="t-sm muted">共 ${evs.length} 场，尚未举行 ${upcoming} 场。</p>
+      <button type="button" class="ink-btn" id="vp-filter">只看这里的活动</button></div>`;
+  $$('#venue-panel [data-open]').forEach((b) => { b.onclick = () => openWork(b.dataset.open); });
+  $('#vp-filter').onclick = () => { $('#f-venue').value = k; filters.venue = k; renderEvents(); $('#schedule').scrollIntoView({ behavior: 'smooth' }); };
+}
+
+/* ---------- 日程 ---------- */
+const filters = { type: 'all', venue: 'all', hidePast: false, avail: false };
+const fVenue = $('#f-venue');
+VENUE_ORDER.forEach((k) => { const o = document.createElement('option'); o.value = k; o.textContent = VENUES[k].name; fVenue.appendChild(o); });
+fVenue.onchange = () => { filters.venue = fVenue.value; renderEvents(); };
+$('#f-hide-past').onchange = (e) => { filters.hidePast = e.target.checked; renderEvents(); };
+$('#f-avail').onchange = (e) => { filters.avail = e.target.checked; renderEvents(); };
+$$('[data-type]').forEach((b) => { b.onclick = () => { filters.type = b.dataset.type; $$('[data-type]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); renderEvents(); }; });
+
+const isPast = (e) => e.date < TODAY;
+function renderEvents() {
+  const list = EVENTS.filter((e) => (filters.type === 'all' || e.type === filters.type)
+    && (filters.venue === 'all' || e.venue === filters.venue)
+    && (!filters.hidePast || !isPast(e))
+    && (!filters.avail || (!isPast(e) && e.left > 0)))
+    .sort((a, b) => (isPast(a) - isPast(b)) || a.date.localeCompare(b.date));   // 未举行的排前，已结束的沉底
+  const open = EVENTS.filter((e) => !isPast(e) && e.left > 0).length;
+  $('#filter-count').innerHTML = `显示 <strong class="mono">${list.length}</strong> / 8 场 · 可预约 <strong class="mono">${open}</strong> 场`;
+  $('#ev-list').innerHTML = list.length ? list.map((e) => {
+    const past = isPast(e), full = e.left <= 0, picked = book.events.has(e.id), v = VENUES[e.venue];
+    const used = Math.round(((e.cap - e.left) / e.cap) * 100);
+    const btn = past ? `<button type="button" class="ink-btn" disabled>已结束</button>`
+      : full ? `<button type="button" class="ink-btn" disabled>已满员</button>`
+      : picked ? `<button type="button" class="ink-btn solid" data-pick="${e.id}" aria-pressed="true">已加入 · 移除</button>`
+      : `<button type="button" class="ink-btn" data-pick="${e.id}" aria-pressed="false">加入预约</button>`;
+    return `<li class="ev${past ? ' past' : ''}${picked ? ' picked' : ''}">
+      <div class="ev-date"><strong class="mono">${mmdd(e.date)}</strong><span>${WD[parseISO(e.date).getDay()]} · ${past ? '已结束' : (e.date === TODAY ? '今天' : `${dayDiff(TODAY, e.date)} 天后`)}</span></div>
+      <div><div class="ev-tags"><span class="tag ${e.type === 'workshop' ? 'type-workshop' : ''}">${TYPE_NAME[e.type]}</span><span class="tag">${v.name}</span>${e.temp ? `<span class="tag temp mono">${e.temp}℃</span>` : ''}</div>
+        <h3 class="ev-title">${e.title}</h3>
+        <p class="ev-sub"><span class="mono">${e.time}</span> · ${e.host}</p></div>
+      <div class="ev-side"><div class="seat-box"><div class="seat-line"><span>${past ? '名额' : '余位'}</span><span><strong class="mono">${past ? e.cap : e.left}</strong> / ${e.cap}</span></div>
+        <div class="seat-track" aria-hidden="true"><span class="seat-fill" style="width:${past ? 100 : used}%"></span></div></div>
+        <div class="seat-line"><span>费用 / 人</span><strong class="mono">${e.fee ? '¥' + e.fee : '免费'}</strong></div>${btn}</div></li>`;
+  }).join('') : `<li class="ev-empty">没有符合条件的活动。试试取消“只看有余位”或切换展场。</li>`;
+  $$('#ev-list [data-pick]').forEach((b) => { b.onclick = () => togglePick(b.dataset.pick); });
+}
+
+/* ---------- 预约 ---------- */
+const book = { date: '', slot: -1, std: 1, disc: 0, events: new Set() };
+const booked = store.get('kiln-booked', {});      // 本机已占用的时段名额
+let passes = store.get('kiln-passes', []);
+const dateIn = $('#b-date');
+const minDate = TODAY > EXPO.start ? TODAY : EXPO.start;
+dateIn.min = minDate; dateIn.max = EXPO.end;
+const expoOver = TODAY > EXPO.end;
+
+const isClosed = (iso) => parseISO(iso).getDay() === 1 && iso !== EXPO.closeDayOpen;
+function slotLeft(iso, i) {
+  let h = 7; for (const ch of iso + i) h = (h * 31 + ch.charCodeAt(0)) % 9973;
+  const wk = parseISO(iso).getDay(), weekend = wk === 0 || wk === 6;
+  const base = weekend ? 16 : 34, left = base - (h % 15) - (i === 1 || i === 2 ? 4 : 0);
+  return Math.max(0, left - (booked[`${iso}|${i}`] || 0));
+}
+function firstOpenDate() {
+  for (let d = parseISO(minDate); toISO(d) <= EXPO.end; d.setDate(d.getDate() + 1)) { if (!isClosed(toISO(d))) return toISO(d); }
+  return '';
+}
+function notice(msg) { $('#book-notice').textContent = msg || ''; }
+
+const mins = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
+// 入场时段最晚不能晚于所选活动开场；溪谷的活动另需约 60 分钟（接驳车 25 分 + 候车与步行）
+function latestSlotMin() {
+  return [...book.events].reduce((m, id) => { const e = EVENTS.find((x) => x.id === id); return Math.min(m, mins(e.time.slice(0, 5)) - (e.venue === 'xigu' ? 60 : 15)); }, Infinity);
+}
+function renderSlots() {
+  const box = $('#slots'), iso = book.date;
+  const valid = iso && iso >= minDate && iso <= EXPO.end && !isClosed(iso);
+  const late = latestSlotMin();
+  const usable = (i) => valid && slotLeft(iso, i) >= book.std + book.disc && mins(SLOTS[i]) <= late;
+  box.innerHTML = SLOTS.map((t, i) => {
+    const left = valid ? slotLeft(iso, i) : 0;
+    const tooLate = valid && mins(t) > late;
+    return `<button type="button" class="slot mono" data-slot="${i}" aria-pressed="${book.slot === i}" ${usable(i) ? '' : 'disabled'}>${t}<small>${!valid ? '—' : tooLate ? '赶不上活动' : left === 0 ? '约满' : '余 ' + left}</small></button>`;
+  }).join('');
+  if (book.slot >= 0 && !usable(book.slot)) book.slot = -1;
+  $$('#slots [data-slot]').forEach((b) => { b.onclick = () => { book.slot = Number(b.dataset.slot); renderSlots(); }; });
+  $$('#slots [data-slot]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.slot) === book.slot)));
+  const hint = $('#date-hint');
+  if (expoOver) hint.textContent = '本届展期已结束，预约通道关闭。';
+  else if (!iso) hint.textContent = `可约 ${mmdd(minDate)}–12.28。`;
+  else if (iso < minDate || iso > EXPO.end) hint.textContent = `请选择 ${mmdd(minDate)}–12.28 之间的日期。`;
+  else if (isClosed(iso)) hint.textContent = `${mmdd(iso)} 是周一，闭馆。`;
+  else hint.textContent = `${mmdd(iso)} ${WD[parseISO(iso).getDay()]} · 每时段 40 人，余位为实时数。`;
+}
+
+function renderPicked() {
+  const box = $('#picked-list'), evs = [...book.events].map((id) => EVENTS.find((e) => e.id === id));
+  box.innerHTML = evs.length ? evs.map((e) => `<div class="picked-item"><span><strong>${e.title}</strong><br><span class="t-xs muted mono">${mmdd(e.date)} ${e.time} · ${VENUES[e.venue].name} · ${e.fee ? '¥' + e.fee + '/人' : '免费'}</span></span><button type="button" data-unpick="${e.id}" aria-label="移除 ${e.title}">移除</button></div>`).join('')
+    : `<p class="picked-empty">还没有加选活动。在左侧日程点“加入预约”，或只预约展览通票。</p>`;
+  $$('#picked-list [data-unpick]').forEach((b) => { b.onclick = () => togglePick(b.dataset.unpick); });
+}
+
+function togglePick(id) {
+  const e = EVENTS.find((x) => x.id === id);
+  if (book.events.has(id)) { book.events.delete(id); notice(''); }
+  else {
+    if (isPast(e) || e.left <= 0) return;
+    const others = [...book.events].filter((x) => EVENTS.find((y) => y.id === x).date !== e.date);
+    if (others.length) { others.forEach((x) => book.events.delete(x)); notice(`一张凭证只对应一天：已改为 ${mmdd(e.date)} 入场，并移除了 ${others.length} 场不同日期的活动。`); }
+    else if (book.date && book.date !== e.date) notice(`入场日期已改为活动当天 ${mmdd(e.date)}。`);
+    else notice('');
+    book.events.add(id); book.date = e.date; dateIn.value = e.date;
+  }
+  renderEvents(); renderPicked(); renderSlots(); renderTotal();
+}
+
+dateIn.addEventListener('change', () => {
+  book.date = dateIn.value;
+  const drop = [...book.events].filter((id) => EVENTS.find((e) => e.id === id).date !== book.date);
+  if (drop.length) { drop.forEach((id) => book.events.delete(id)); notice(`改了入场日期，已移除 ${drop.length} 场不在当天的活动。`); renderEvents(); renderPicked(); }
+  renderSlots(); renderTotal();
+});
+
+$$('[data-step]').forEach((b) => {
+  b.onclick = () => {
+    const [k, d] = b.dataset.step.split(':'); const n = book[k] + Number(d);
+    if (n < 0 || n > 6) return;
+    if (book.std + book.disc + Number(d) < 1 || book.std + book.disc + Number(d) > 6) return;
+    book[k] = n; renderSteppers(); renderSlots(); renderTotal();
+  };
+});
+function renderSteppers() {
+  const tot = book.std + book.disc;
+  $('#n-std').textContent = book.std; $('#n-disc').textContent = book.disc;
+  $$('[data-step]').forEach((b) => { const [k, d] = b.dataset.step.split(':'); b.disabled = Number(d) < 0 ? (book[k] === 0 || tot <= 1) : tot >= 6; });
+}
+function calc() {
+  const ppl = book.std + book.disc, ticket = book.std * PRICE.std + book.disc * PRICE.disc;
+  const evFee = [...book.events].reduce((s, id) => s + EVENTS.find((e) => e.id === id).fee * ppl, 0);
+  return { ppl, ticket, evFee, total: ticket + evFee };
+}
+function renderTotal() {
+  const c = calc();
+  $('#total').textContent = `¥${c.total}`;
+  $('#total-detail').textContent = `通票 ¥${c.ticket}${book.events.size ? ` + 活动 ¥${c.evFee}` : ''} · ${c.ppl} 人`;
+}
+
+function validate() {
+  const errs = [], name = $('#b-name').value.trim(), phone = $('#b-phone').value.trim(), c = calc();
+  if (expoOver) errs.push('本届展期已结束。');
+  if (!book.date) errs.push('请选择入场日期。');
+  else if (book.date < minDate || book.date > EXPO.end) errs.push(`入场日期需在 ${mmdd(minDate)}–12.28 之间。`);
+  else if (isClosed(book.date)) errs.push('所选日期为周一闭馆日。');
+  if (book.slot < 0) errs.push(book.events.size && latestSlotMin() < mins(SLOTS[0]) ? '所选活动开场太早，没有来得及的入场时段。' : '请选择入场时段。');
+  book.events.forEach((id) => { const e = EVENTS.find((x) => x.id === id); if (e.left < c.ppl) errs.push(`「${e.title}」只剩 ${e.left} 个位置，当前 ${c.ppl} 人。`); });
+  if (!name) errs.push('请填写联系人姓名。');
+  if (!/^1[3-9]\d{9}$/.test(phone)) errs.push('请填写 11 位有效手机号。');
+  return errs;
+}
+$('#b-phone').addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 11); });
+
+$('#book-form').addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  const errs = validate();
+  $('#book-errors').innerHTML = errs.map((e) => `<span>· ${e}</span>`).join('');
+  if (errs.length) return;
+  const c = calc(), name = $('#b-name').value.trim(), phone = $('#b-phone').value.trim();
+  const code = Array.from({ length: 4 }, () => '23456789ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random() * 31)]).join('');
+  const verify = Array.from({ length: 3 }, () => String(Math.floor(1000 + Math.random() * 9000))).join(' ');
+  const pass = {
+    id: `JDZ26-${book.date.slice(5).replace('-', '')}-${code}`, verify, name, phone: phone.slice(0, 3) + '****' + phone.slice(7),
+    date: book.date, slot: SLOTS[book.slot], std: book.std, disc: book.disc, events: [...book.events], total: c.total, temp: state.T, created: Date.now()
+  };
+  booked[`${book.date}|${book.slot}`] = (booked[`${book.date}|${book.slot}`] || 0) + c.ppl;
+  pass.events.forEach((id) => { const e = EVENTS.find((x) => x.id === id); e.left -= c.ppl; });
+  passes.unshift(pass); passes = passes.slice(0, 10);
+  store.set('kiln-passes', passes); store.set('kiln-booked', booked);
+  book.events.clear(); book.slot = -1; notice('');
+  renderEvents(); renderPicked(); renderSlots(); renderTotal(); syncMyPass();
+  openPass(pass);
+});
+
+/* ---------- 电子通行凭证 ---------- */
+const pDlg = $('#pass-dialog'), pBody = $('#pd-body');
+function routeFor(p) {
+  const evs = p.events.map((id) => EVENTS.find((e) => e.id === id));
+  const at = (k) => evs.filter((e) => e.venue === k).map((e) => `${e.time.slice(0, 5)} ${e.title}`).join('；');
+  const items = ['xiabo', 'yuanyao', 'youliao'].map((k) => `<li>${VENUES[k].name}${at(k) ? `<span class="muted"> · ${at(k)}</span>` : ''}</li>`);
+  const lateSlot = p.slot === '15:00';
+  items.push(`<li class="bus">北门接驳车 → 三宝村${lateSlot ? '<span class="muted"> · 15:00 入场者建议先去溪谷，末班 15:40</span>' : ''}</li>`);
+  items.push(`<li>${VENUES.xigu.name}${at('xigu') ? `<span class="muted"> · ${at('xigu')}</span>` : '<span class="muted"> · 16:30 关闭</span>'}</li>`);
+  if (lateSlot) { const bus = items.splice(3, 2); items.unshift(...bus); }
+  return items.join('');
+}
+function openPass(p) {
+  const evs = p.events.map((id) => EVENTS.find((e) => e.id === id));
+  pBody.innerHTML = `<div class="dlg-head"><div><span class="pass-kicker">预约成功</span><h2 class="dlg-title" id="pd-title">电子通行凭证</h2></div>
+      <button type="button" class="ink-btn" data-close>关闭</button></div>
+    <article class="pass" aria-label="通行凭证 ${p.id}">
+      <div class="pass-fire" style="background:linear-gradient(90deg, ${fireRGB(Math.max(800, p.temp - 160))}, ${fireRGB(p.temp)}, ${fireRGB(Math.min(1340, p.temp + 60))})"></div>
+      <div class="pass-body">
+        <div class="pass-main">
+          <div><div class="pass-kicker">窑火与回声 · 景德镇站</div><div class="pass-title">展览通票${evs.length ? ` + ${evs.length} 场活动` : ''}</div></div>
+          <div class="pass-when mono">${mmdd(p.date)} ${WD[parseISO(p.date).getDay()]} · ${p.slot}</div>
+          <dl class="pass-grid">
+            <div><dt>联系人</dt><dd>${esc(p.name)} · <span class="mono">${p.phone}</span></dd></div>
+            <div><dt>人数</dt><dd>${p.std ? `标准 ${p.std}` : ''}${p.std && p.disc ? ' · ' : ''}${p.disc ? `优惠 ${p.disc}（核验证件）` : ''}</dd></div>
+            ${evs.map((e) => `<div style="grid-column:1/-1"><dt>${TYPE_NAME[e.type]}</dt><dd>${e.title} · <span class="mono">${e.time}</span> · ${VENUES[e.venue].name}</dd></div>`).join('')}
+            <div><dt>合计</dt><dd class="mono">¥${p.total}</dd></div>
+            <div><dt>入场口</dt><dd>陶溪川北门 · 匣钵墙长廊起</dd></div>
+          </dl>
+          <div><div class="t-xs muted" style="margin-bottom:0.3rem">建议动线</div><ol class="route">${routeFor(p)}</ol></div>
+        </div>
+        <div class="pass-stub">
+          <div class="t-xs muted">凭证号</div><div class="mono" style="font-weight:800">${p.id}</div>
+          <div class="t-xs muted">入口核验号</div><div class="verify mono">${p.verify}</div>
+          <div class="t-xs muted">凭证火色</div><div class="t-sm"><span class="mono">${p.temp}℃</span> · ${fireName(p.temp)}<br><span class="t-xs muted">取自你离开导览舞台时的游标</span></div>
+        </div>
+      </div>
+      <p class="pass-foot">入场时向工作人员出示凭证号或核验号。地下釉料库信号弱，请截图或打印保存。当日 ${p.slot} 起 30 分钟内入场有效。</p>
+    </article>
+    <div class="dlg-actions"><button type="button" class="ink-btn" data-print>打印凭证</button><button type="button" class="ink-btn solid" data-ok>完成</button></div>`;
+  $('[data-close]', pBody).onclick = $('[data-ok]', pBody).onclick = () => pDlg.close();
+  $('[data-print]', pBody).onclick = () => { document.body.classList.add('printing'); window.print(); document.body.classList.remove('printing'); };
+  if (!pDlg.open) pDlg.showModal();
+}
+pDlg.addEventListener('click', (e) => { if (e.target === pDlg) pDlg.close(); });
+function syncMyPass() {
+  const b = $('#my-pass-btn');
+  b.hidden = !passes.length; b.textContent = `我的凭证（${passes.length}）`;
+  b.onclick = () => passes.length && openPass(passes[0]);
+}
+
+/* ---------- 启动 ---------- */
+function renderAll() { renderStage(); renderWave(); renderMap(); }
+setAcoustic('all');
+book.date = expoOver ? '' : firstOpenDate(); dateIn.value = book.date;
+if (expoOver) { $('#submit-btn').disabled = true; dateIn.disabled = true; }
+renderSteppers(); renderEvents(); renderPicked(); renderSlots(); renderTotal(); syncMyPass();
+renderStage(); setTemp(1280); selectVenue('yuanyao');
+if (typeof ResizeObserver !== 'undefined') {
+  let last = { s: 0, w: 0, m: 0 };
+  new ResizeObserver(() => {
+    const s = stageHost.clientWidth, w = waveHost.clientWidth, m = mapHost.clientWidth;
+    if (s !== last.s) renderStage(); if (w !== last.w) renderWave(); if (m !== last.m) renderMap();
+    last = { s, w, m };
+  }).observe(document.body);
+}
+</script>
+</body>
+</html>

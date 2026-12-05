@@ -1,0 +1,1159 @@
+<!doctype html>
+<!--
+  声棱 ACOUSTIC-M1 · 同轴三单元桌面监听音箱 · 3D 拆解交互展示页（虚拟产品）
+
+  开工四项决定
+  1. 母本与红线：认领 examples/spatial-3d-stage（惊艳代表作档）。继承 100vh 四角 HUD、顶栏渐变遮罩、
+     4 镜相机轨、轴向爆炸 + 对齐轴线、≤920px 纵向流。拒绝黑底荧光线框、霓虹外发光、紫蓝极光、
+     4 张等宽 KPI 卡、装饰性全大写英文眉标。
+  2. 顶层视图与唯一主舞台：主舞台是中央三维样机（自写零外链 WebGL：深度缓冲 + 逐像素影棚光 + 程序化环境反射）；
+     顶层 4 个镜头即 4 个“视图”（01 外观总览 / 02 轴向爆炸拆解 / 03 高音号角与低音盆微距 / 04 自由旋转检视）。
+     右栏只放 1 张分频频响图 + 参数滑块，单屏主面板 = 2。
+  3. 色卡与字族：默认瑞士冷白展台（冷灰白底 #e9ecf0 + 墨黑字 + 单一信号橙），右上角切工业哑黑暗室。
+     无衬线标题（精密硬件，非人文阅读），数字用等宽。产品本体是石墨色压铸铝机身 + 铝/铍/玄武岩材质，
+     不用位图，全部程序几何与影棚光，不假装摄影。
+  4. 内容形状决定版式：
+     - 因为三只单元同轴，所有零件都是绕同一条声轴的回转体，所以爆炸方向就是这条轴，镜头 02 转到侧面让八层沿水平轴一字排开；
+     - 因为分频点是两个对数频率，所以频响图横轴用对数刻度，两个分频点各配一根对数滑块，合成波动与 −3 dB 带宽实时重算；
+     - 因为号角与锥盆的接续只有几毫米，所以镜头 03 用推轨近景 + 引线标注，而不是在总览里硬塞文字；
+     - 因为右栏图表在 1440 与 390 宽下都要可读，所以频响 SVG 按容器像素重绘，字号固定 12。
+-->
+<html lang="zh-CN" data-skin="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='3' y='2' width='26' height='28' rx='7' fill='%2343474d'/><circle cx='16' cy='15' r='10' fill='%23222326'/><circle cx='16' cy='15' r='5' fill='%23c3c7cc'/><circle cx='16' cy='15' r='2' fill='%23cbb98b'/></svg>">
+<title>声棱 ACOUSTIC-M1 · 同轴三单元监听音箱拆解展台</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #e9ecf0;
+  --panel: rgba(255, 255, 255, 0.9);
+  --panel-solid: #ffffff;
+  --top-scrim: linear-gradient(180deg, rgba(233,236,240,0.96) 0%, rgba(233,236,240,0.55) 70%, transparent 100%);
+  --ink: #11151b;
+  --ink2: #48515e;
+  --line: rgba(17, 21, 27, 0.14);
+  --line-strong: rgba(17, 21, 27, 0.3);
+  --accent: #b3420e;
+  --accent-ink: #ffffff;
+  --c-w: #2c5f91;
+  --c-m: #23786a;
+  --c-t: #b3420e;
+  --font-sans: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", "Sarasa Term SC", ui-monospace, monospace;
+}
+html[data-skin="dark"] {
+  color-scheme: dark;
+  --bg: #0c0d0f;
+  --panel: rgba(18, 19, 22, 0.88);
+  --panel-solid: #141518;
+  --top-scrim: linear-gradient(180deg, rgba(12,13,15,0.94) 0%, rgba(12,13,15,0.5) 70%, transparent 100%);
+  --ink: #f1efe9;
+  --ink2: #a8a69e;
+  --line: rgba(241, 239, 233, 0.13);
+  --line-strong: rgba(241, 239, 233, 0.3);
+  --accent: #ef7a3e;
+  --accent-ink: #140b06;
+  --c-w: #8db4dd;
+  --c-m: #6cc3ae;
+  --c-t: #ef7a3e;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg); color: var(--ink); font: 400 0.9375rem/1.55 var(--font-sans); transition: background 0.35s ease, color 0.3s ease; }
+h1, h2, p, dl, dd, ul { margin: 0; padding: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* 三层画布：地面与轴线 / WebGL 样机 / 标注引线 */
+.stage { position: fixed; inset: 0; z-index: -1; cursor: grab; touch-action: pan-y; }
+.stage:active { cursor: grabbing; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#ov { pointer-events: none; }
+.stage .fallback { position: absolute; inset: 0; display: none; place-items: center; padding: 2rem; text-align: center; color: var(--ink2); }
+.hud > .top-scrim { position: fixed; left: 0; right: 0; top: 0; height: 5.5rem; z-index: 0; pointer-events: none; background: var(--top-scrim); transition: height 0.4s ease; }
+/* 微距镜头满幅，顶栏背后加实底渐变，保证导航文字对比度 */
+.hud > .bot-scrim { position: fixed; left: 0; right: 0; bottom: 0; height: 5rem; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 0.4s ease; background: linear-gradient(0deg, var(--bg) 0%, var(--bg) 45%, transparent 100%); }
+body[data-ch="2"] .hud > .bot-scrim { opacity: 1; }
+body[data-ch="2"] .hud > .top-scrim { height: 7rem; background: linear-gradient(180deg, var(--bg) 0%, var(--bg) 52%, transparent 100%); }
+
+.hud {
+  position: fixed; inset: 0; z-index: 10; pointer-events: none;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  display: grid;
+  grid-template-columns: minmax(17rem, 24rem) 1fr minmax(19rem, 23rem);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 1rem;
+}
+.hud > * { pointer-events: auto; }
+
+.topbar {
+  grid-column: 1 / -1; position: relative; z-index: 1;
+  display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;
+  padding-bottom: 0.65rem; border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: baseline; gap: 0.75rem; flex-wrap: wrap; }
+.brand strong { font-size: 1rem; letter-spacing: 0.04em; font-weight: 700; }
+.brand span { font-size: 0.8125rem; color: var(--ink2); }
+.nav-ch { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+.ch-btn {
+  border: 1px solid transparent; background: transparent; color: var(--ink2);
+  padding: 0.5rem 0.8rem; min-height: 2.75rem; font-size: 0.8125rem; border-radius: 3px;
+}
+.ch-btn:hover { color: var(--ink); border-color: var(--line); }
+.ch-btn.active { color: var(--ink); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 11%, transparent); font-weight: 600; }
+.ch-btn .num { margin-right: 0.3rem; }
+.skin-btn {
+  border: 1px solid var(--line-strong); background: var(--panel);
+  padding: 0.5rem 0.95rem; min-height: 2.75rem; font-size: 0.8125rem; border-radius: 3px;
+}
+
+.copy {
+  position: relative; z-index: 1;
+  grid-column: 1 / 2; grid-row: 2 / 3; align-self: end;
+  padding: 1.1rem 1.25rem; background: var(--panel); backdrop-filter: blur(12px);
+  border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 3px;
+  display: grid; gap: 0.5rem;
+}
+.copy .idx { font-size: 0.8125rem; font-weight: 600; color: var(--accent); }
+.copy h1 { font-size: clamp(1.375rem, 2.1vw, 1.75rem); line-height: 1.2; letter-spacing: -0.01em; font-weight: 700; }
+.copy p { font-size: 0.875rem; color: var(--ink2); line-height: 1.65; }
+.specs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem 1rem; padding-top: 0.6rem; border-top: 1px solid var(--line); }
+.specs dt { font-size: 0.8125rem; color: var(--ink2); }
+.specs dd { font-size: 0.875rem; font-weight: 600; }
+
+.bench {
+  position: relative; z-index: 1;
+  grid-column: 3 / 4; grid-row: 2 / 3; align-self: end; max-height: 100%; overflow: auto;
+  padding: 0.9rem 1.05rem; background: var(--panel); backdrop-filter: blur(12px);
+  border: 1px solid var(--line); border-radius: 3px;
+  display: grid; gap: 0.75rem;
+}
+.bench-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; }
+.bench-head h2 { font-size: 0.9375rem; font-weight: 700; }
+.bench-head span { font-size: 0.8125rem; color: var(--ink2); }
+.metric-strip { display: flex; flex-wrap: wrap; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 0.5rem 0; }
+.metric-strip > div { flex: 1 1 8rem; padding: 0 0.75rem; border-left: 1px solid var(--line); }
+.metric-strip > div:first-child { padding-left: 0; border-left: 0; }
+.metric-strip small { display: block; font-size: 0.8125rem; color: var(--ink2); }
+.metric-strip strong { font-size: 0.875rem; font-weight: 600; white-space: nowrap; }
+.legend { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem 0.9rem; font-size: 0.8125rem; color: var(--ink2); }
+.legend li { display: flex; align-items: center; gap: 0.45rem; }
+.legend i { flex: none; width: 0.9rem; height: 3px; background: currentColor; }
+.legend b { margin-left: auto; font-weight: 600; color: var(--ink); }
+.legend li.lead b { color: var(--accent); }
+.legend .lw i { color: var(--c-w); } .legend .lm i { color: var(--c-m); } .legend .lt i { color: var(--c-t); } .legend .ls i { color: var(--ink); height: 4px; }
+.chart { height: clamp(8.5rem, 19vh, 11rem); min-width: 0; }
+.chart svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart .axis-t { fill: var(--ink2); }
+.chart .xo { stroke: var(--line-strong); stroke-dasharray: 3 3; }
+.chart .xo-t { fill: var(--ink2); }
+.chart .cw { stroke: var(--c-w); } .chart .cm { stroke: var(--c-m); } .chart .ct { stroke: var(--c-t); }
+.chart .cs { stroke: var(--ink); }
+.chart .fw { fill: var(--c-w); } .chart .fm { fill: var(--c-m); } .chart .ft { fill: var(--c-t); } .chart .fs { fill: var(--ink); }
+.chart .cur { stroke: var(--accent); stroke-width: 1.25; }
+.ctrls { display: grid; grid-template-columns: 1fr 1fr; gap: 0.15rem 0.9rem; }
+@media (max-width: 380px) { .ctrls { grid-template-columns: 1fr; } }
+.ctrl { display: grid; gap: 0.1rem; }
+.ctrl-row { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.8125rem; color: var(--ink2); }
+.ctrl-row strong { color: var(--ink); font-weight: 600; }
+.ctrl input { width: 100%; min-height: 2.5rem; accent-color: var(--accent); margin: 0; }
+.actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; }
+@media (max-width: 380px) { .actions { grid-template-columns: 1fr 1fr; } }
+.act-btn {
+  border: 1px solid var(--line-strong); background: transparent; padding: 0.45rem 0.3rem;
+  min-height: 2.75rem; font-size: 0.8125rem; border-radius: 3px;
+}
+.act-btn:hover { border-color: var(--ink2); }
+.act-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+
+.foot {
+  position: relative; z-index: 1;
+  grid-column: 1 / -1; grid-row: 3 / 4;
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
+  padding-top: 0.5rem; border-top: 1px solid var(--line); font-size: 0.8125rem; color: var(--ink2);
+}
+.dots { display: flex; gap: 0.35rem; align-items: center; }
+.dot { min-width: 2.5rem; min-height: 2.5rem; border: 0; background: transparent; padding: 0; display: grid; place-items: center; }
+.dot i { display: block; width: 1.75rem; height: 3px; background: var(--line-strong); transition: background 0.25s, width 0.25s; }
+.dot.active i { background: var(--accent); width: 2.5rem; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (max-width: 920px) {
+  html, body { overflow: auto; height: auto; }
+  .hud { position: relative; inset: auto; min-height: 100vh; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto; }
+  .nav-ch { order: 3; width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .ch-btn { flex: none; }
+  .stage { position: relative; inset: auto; z-index: auto; grid-column: 1; grid-row: 2; height: 54vh; min-height: 19rem; max-height: 30rem; margin: 0 calc(-1 * clamp(1rem, 2vw, 1.5rem)); }
+  .copy { grid-column: 1; grid-row: 3; }
+  .bench { grid-column: 1; grid-row: 4; max-height: none; overflow: visible; }
+  .foot { display: none; }
+  .top-scrim, .bot-scrim { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { html, body, .dot i { transition: none; } }
+@media (forced-colors: active) { .copy, .bench, .ch-btn, .skin-btn, .act-btn { border: 1px solid CanvasText; } .legend i { background: CanvasText; } }
+</style>
+</head>
+<body>
+<div class="hud">
+  <header class="topbar">
+    <div class="brand">
+      <strong>声棱 ACOUSTIC-M1</strong>
+      <span>同轴三单元桌面监听音箱 · 拆解展台</span>
+    </div>
+    <nav class="nav-ch" aria-label="相机轨镜头">
+      <button type="button" class="ch-btn active" data-ch="0"><span class="num">01</span>外观总览</button>
+      <button type="button" class="ch-btn" data-ch="1"><span class="num">02</span>轴向爆炸拆解</button>
+      <button type="button" class="ch-btn" data-ch="2"><span class="num">03</span>号角与低音盆微距</button>
+      <button type="button" class="ch-btn" data-ch="3"><span class="num">04</span>自由旋转检视</button>
+    </nav>
+    <button type="button" class="skin-btn" id="skin-btn" aria-pressed="false">切暗室工业黑</button>
+  </header>
+
+  <div class="stage" id="stage" aria-label="声棱 M1 三维样机，可拖拽旋转" role="img">
+    <canvas id="floor"></canvas>
+    <canvas id="gl"></canvas>
+    <canvas id="ov"></canvas>
+    <div class="fallback" id="fallback">当前浏览器没有开启 WebGL，三维样机无法显示；右侧频响与分频计算仍可使用。</div>
+  </div>
+  <div class="top-scrim" aria-hidden="true"></div>
+  <div class="bot-scrim" aria-hidden="true"></div>
+
+  <section class="copy" aria-live="polite">
+    <div class="idx" id="ch-idx">镜头 01 / 04 · 外观总览</div>
+    <h1 id="ch-title">三段频带，同出一点</h1>
+    <p id="ch-desc"></p>
+    <dl class="specs">
+      <div><dt>单元</dt><dd class="num">25 / 80 / 165 mm</dd></div>
+      <div><dt>箱体</dt><dd class="num">290 × 320 × 250 mm</dd></div>
+      <div><dt>内置功放</dt><dd class="num">150 + 90 + 90 W</dd></div>
+      <div><dt>最大声压</dt><dd class="num">112 dB @ 1 m</dd></div>
+    </dl>
+  </section>
+
+  <aside class="bench" aria-label="分频与频响">
+    <div class="bench-head">
+      <h2>分频与频响</h2>
+      <span>−3 dB 带宽 <strong class="num" id="m-band">—</strong></span>
+    </div>
+    <div class="metric-strip">
+      <div><small>分频点 · LR4</small><strong class="num" id="m-xo">—</strong></div>
+      <div><small>合成波动 0.1–10 kHz</small><strong class="num" id="m-rip">—</strong></div>
+    </div>
+    <ul class="legend" aria-live="polite">
+      <li class="lw" id="lg-w"><i></i>低音 165<b class="num" id="lv-w">—</b></li>
+      <li class="lm" id="lg-m"><i></i>中音 80<b class="num" id="lv-m">—</b></li>
+      <li class="lt" id="lg-t"><i></i>高音 25<b class="num" id="lv-t">—</b></li>
+      <li class="ls"><i></i>合成<b class="num" id="lv-s">—</b></li>
+    </ul>
+    <div class="chart" id="chart" role="img" aria-label="三路分频频响曲线，横轴 20 Hz 到 20 kHz 对数刻度"></div>
+    <div class="ctrls">
+      <label class="ctrl">
+        <span class="ctrl-row"><span>爆炸进度</span><strong class="num" id="exp-val">0%</strong></span>
+        <input type="range" id="exp-sl" min="0" max="100" value="0">
+      </label>
+      <label class="ctrl">
+        <span class="ctrl-row"><span>低 / 中分频点</span><strong class="num" id="f1-val">—</strong></span>
+        <input type="range" id="f1-sl" min="0" max="1000" value="0">
+      </label>
+      <label class="ctrl">
+        <span class="ctrl-row"><span>中 / 高分频点</span><strong class="num" id="f2-val">—</strong></span>
+        <input type="range" id="f2-sl" min="0" max="1000" value="0">
+      </label>
+      <label class="ctrl">
+        <span class="ctrl-row"><span>测试频率</span><strong class="num" id="ft-val">—</strong></span>
+        <input type="range" id="ft-sl" min="0" max="1000" value="0">
+      </label>
+    </div>
+    <div class="actions">
+      <button type="button" class="act-btn" id="vib-btn" aria-pressed="false">单元振动</button>
+      <button type="button" class="act-btn" id="sweep-btn" aria-pressed="false">自动扫频</button>
+      <button type="button" class="act-btn" id="wire-btn" aria-pressed="false">箱体透视</button>
+      <button type="button" class="act-btn" id="reset-btn">复位视角</button>
+    </div>
+  </aside>
+
+  <footer class="foot">
+    <span>滚轮切换镜头 · 在样机上拖拽 360° 旋转 · 方向键 ↑↓ 步进</span>
+    <div class="dots">
+      <button type="button" class="dot active" data-ch="0" aria-label="第 1 镜 外观总览"><i></i></button>
+      <button type="button" class="dot" data-ch="1" aria-label="第 2 镜 轴向爆炸拆解"><i></i></button>
+      <button type="button" class="dot" data-ch="2" aria-label="第 3 镜 高音号角与低音盆微距"><i></i></button>
+      <button type="button" class="dot" data-ch="3" aria-label="第 4 镜 自由旋转检视"><i></i></button>
+    </div>
+  </footer>
+</div>
+
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const TAU = Math.PI * 2;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mqMobile = matchMedia('(max-width: 920px)');
+
+/* ============================================================
+   1. 产品数据：箱体尺寸（1 单位 = 100 mm）、镜头轨、零件表
+   ============================================================ */
+const YC = 0.10;                                   // 同轴单元声学中心高度
+const CAB = { a: 1.45, b: 1.6, n: 4.4, depth: 2.5, rho: 0.16 };
+const FLOOR = -CAB.b;
+
+const CHAPTERS = [
+  { idx: '镜头 01 / 04 · 外观总览', title: '三段频带，同出一点',
+    desc: '高音、中音、低音三只单元叠在同一条声学轴线上：25 mm 铍球顶居中，外圈是 80 mm 铝镁中音环，再外圈是 165 mm 玄武岩纤维低音盆。三段频率从同一个点发出，近场听音时转头，声像也不会跟着挪位。',
+    yaw: 0.62, pitch: 0.2, dist: 10.6, t: [0, 0, -1.25], exp: 0, bias: 0.47, xb: 0.58 },
+  { idx: '镜头 02 / 04 · 轴向爆炸拆解', title: '沿声轴拆成八层',
+    desc: '镜头转到侧面，八层零件沿同一条声轴前后拉开：前障板、高音号角、中音环锥、低音盆、盆架磁路、压铸箱体、分频板和背板功放。画面里的虚线就是这条共用的轴。右侧滑块可以让拆解停在任意进度。',
+    yaw: 1.02, pitch: 0.24, dist: 15.5, t: [0, -0.2, -1.2], exp: 1, bias: 0.4, xb: 0.6 },
+  { idx: '镜头 03 / 04 · 高音号角与低音盆微距', title: '号角曲线接进锥盆',
+    desc: '推近看声学中心。铍球顶藏在六片橘瓣相位塞后面，铝号角的出口曲率一路接进中音环锥和低音盆，三段锥面拼成一条连续的导波曲线，高音离轴衰减因此平缓。把测试频率拉到 50 Hz，能看到低音盆的大冲程。',
+    yaw: 0.78, pitch: 0.3, dist: 2.3, t: [-0.08, YC, -0.56], exp: 0, bias: 0.5, xb: 0.55, micro: true },
+  { idx: '镜头 04 / 04 · 自由旋转检视', title: '转到任意角度检视',
+    desc: '在画布空白处按住拖动，可以 360° 转看；松手两秒后展台慢慢自转。调右侧两个分频点，频响曲线和合成波动立即重算；测试频率落在哪一段，对应的单元就跟着振动。',
+    yaw: -0.8, pitch: 0.3, dist: 12, t: [0, -0.05, -1.3], exp: 0.45, bias: 0.5, xb: 0.58, spin: true },
+];
+
+/* ============================================================
+   2. 程序几何：回转体扫掠 + 平面盒体，全部在加载时生成
+   ============================================================ */
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const norm3 = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+const lin = (hex) => { const v = parseInt(hex.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255].map((c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }); };
+const scaleC = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
+
+function newell(pts) {
+  let x = 0, y = 0, z = 0;
+  for (let k = 0; k < pts.length; k++) {
+    const p = pts[k], q = pts[(k + 1) % pts.length];
+    x += (p[1] - q[1]) * (p[2] + q[2]); y += (p[2] - q[2]) * (p[0] + q[0]); z += (p[0] - q[0]) * (p[1] + q[1]);
+  }
+  return [x, y, z];
+}
+function buildMesh(P, C, quads, o = {}) {
+  const pos = [], nor = [], col = [], idx = [], lines = [];
+  if (o.flat) {
+    for (const q of quads) {
+      const pts = q.map((k) => P[k]);
+      let n = norm3(newell(pts));
+      if (o.center) {
+        const cen = pts.reduce((s, p) => [s[0] + p[0] / 4, s[1] + p[1] / 4, s[2] + p[2] / 4], [0, 0, 0]);
+        if (dot(n, sub(cen, o.center)) < 0) n = [-n[0], -n[1], -n[2]];
+      }
+      const b = pos.length / 3;
+      q.forEach((k) => { pos.push(...P[k]); nor.push(...n); col.push(...C[k]); });
+      idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
+      lines.push(b, b + 1, b + 1, b + 2, b + 2, b + 3, b + 3, b);
+    }
+  } else {
+    const N = P.map(() => [0, 0, 0]);
+    for (const q of quads) { const n = newell(q.map((k) => P[k])); q.forEach((k) => { N[k][0] += n[0]; N[k][1] += n[1]; N[k][2] += n[2]; }); }
+    P.forEach((p, k) => { pos.push(...p); nor.push(...norm3(N[k])); col.push(...C[k]); });
+    for (const q of quads) { idx.push(q[0], q[1], q[2], q[0], q[2], q[3]); lines.push(q[0], q[1], q[0], q[3]); }
+  }
+  return { pos, nor, col, idx, lines };
+}
+// 网格扫掠：ni 条环 × nj 段，pos(i,j) 给出顶点；环向首尾相接
+function sweep(ni, nj, pos, col, o = {}) {
+  const wrap = o.wrap !== false;
+  const P = [], C = [];
+  for (let i = 0; i < ni; i++) for (let j = 0; j < nj; j++) { P.push(pos(i, j)); C.push(typeof col === 'function' ? col(i, j) : col); }
+  const quads = [];
+  const nq = wrap ? nj : nj - 1;
+  for (let i = 0; i < ni - 1; i++) for (let j = 0; j < nq; j++) {
+    const j1 = (j + 1) % nj;
+    quads.push([i * nj + j, i * nj + j1, (i + 1) * nj + j1, (i + 1) * nj + j]);
+  }
+  return buildMesh(P, C, quads, o);
+}
+function mapAxis(c, lx, ly, lz, ax) {
+  if (ax === 'x') return [c[0] + lz, c[1] + lx, c[2] + ly];
+  if (ax === 'y') return [c[0] + ly, c[1] + lz, c[2] + lx];
+  return [c[0] + lx, c[1] + ly, c[2] + lz];
+}
+// 回转体：profile = [[r, z], ...]，法线朝向按 (dz, −dr) 规则
+function lathe(profile, col, o = {}) {
+  const segs = o.segs || 64, c = o.c || [0, YC, 0], ax = o.axis || 'z';
+  return sweep(profile.length, segs, (i, j) => {
+    const t = (j / segs) * TAU, r = profile[i][0];
+    return mapAxis(c, r * Math.cos(t), r * Math.sin(t), profile[i][1], ax);
+  }, typeof col === 'function' ? (i) => col(i) : col, o);
+}
+function donut(rO, rI, z0, z1, col, o = {}) {
+  const parts = [lathe([[rO, z0], [rO, z1]], col, o), lathe([[rO, z1], [rI, z1]], col, o), lathe([[rI, z0], [rO, z0]], col, o)];
+  if (rI > 0) parts.push(lathe([[rI, z1], [rI, z0]], col, o));
+  return merge(parts);
+}
+function box(c, h, col, U = [1, 0, 0], V = [0, 1, 0]) {
+  const W = cross(U, V);
+  const pt = (sx, sy, sz) => [0, 1, 2].map((k) => c[k] + U[k] * h[0] * sx + V[k] * h[1] * sy + W[k] * h[2] * sz);
+  const P = [], C = [];
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) { P.push(pt(sx, sy, sz)); C.push(col); }
+  const id = (sx, sy, sz) => (sx > 0 ? 4 : 0) + (sy > 0 ? 2 : 0) + (sz > 0 ? 1 : 0);
+  const quads = [
+    [id(1, -1, -1), id(1, 1, -1), id(1, 1, 1), id(1, -1, 1)], [id(-1, -1, -1), id(-1, -1, 1), id(-1, 1, 1), id(-1, 1, -1)],
+    [id(-1, 1, -1), id(-1, 1, 1), id(1, 1, 1), id(1, 1, -1)], [id(-1, -1, -1), id(1, -1, -1), id(1, -1, 1), id(-1, -1, 1)],
+    [id(-1, -1, 1), id(1, -1, 1), id(1, 1, 1), id(-1, 1, 1)], [id(-1, -1, -1), id(-1, 1, -1), id(1, 1, -1), id(1, -1, -1)],
+  ];
+  return buildMesh(P, C, quads, { flat: true, center: c });
+}
+function merge(list) {
+  const out = { pos: [], nor: [], col: [], idx: [], lines: [] };
+  for (const m of list) {
+    const b = out.pos.length / 3;
+    out.pos.push(...m.pos); out.nor.push(...m.nor); out.col.push(...m.col);
+    for (const k of m.idx) out.idx.push(k + b);
+    for (const k of m.lines) out.lines.push(k + b);
+  }
+  return out;
+}
+
+// 箱体截面：超椭圆圆角方，按弧长均匀取样
+const SEG = 96;
+const SE = (() => {
+  const N = 4000, raw = [];
+  const { a, b, n } = CAB;
+  for (let k = 0; k <= N; k++) {
+    const t = (k / N) * TAU, c = Math.cos(t), s = Math.sin(t);
+    const x = a * Math.sign(c) * Math.pow(Math.abs(c), 2 / n), y = b * Math.sign(s) * Math.pow(Math.abs(s), 2 / n);
+    raw.push([x, y]);
+  }
+  const acc = [0];
+  for (let k = 1; k <= N; k++) acc.push(acc[k - 1] + Math.hypot(raw[k][0] - raw[k - 1][0], raw[k][1] - raw[k - 1][1]));
+  const total = acc[N], out = [];
+  let k = 0;
+  for (let j = 0; j < SEG; j++) {
+    const target = (j / SEG) * total;
+    while (acc[k + 1] < target) k++;
+    const f = (target - acc[k]) / ((acc[k + 1] - acc[k]) || 1);
+    const x = raw[k][0] + (raw[k + 1][0] - raw[k][0]) * f, y = raw[k][1] + (raw[k + 1][1] - raw[k][1]) * f;
+    let gx = Math.sign(x) * Math.pow(Math.abs(x / a), n - 1) / a, gy = Math.sign(y) * Math.pow(Math.abs(y / b), n - 1) / b;
+    const L = Math.hypot(gx, gy) || 1;
+    out.push({ x, y, nx: gx / L, ny: gy / L, ang: Math.atan2(y - YC, x) });
+  }
+  return out;
+})();
+const seOff = (j, d) => [SE[j].x - d * SE[j].nx, SE[j].y - d * SE[j].ny];
+const circ = (j, r) => [r * Math.cos(SE[j].ang), YC + r * Math.sin(SE[j].ang)];
+
+/* 材质：metal / rough / 是否双面 / 背面颜色（线性空间） */
+const MAT = {
+  cab: { metal: 0.42, rough: 0.4, dbl: 1, back: lin('#121314') },
+  alu: { metal: 1, rough: 0.18, dbl: 1, back: lin('#55595f') },
+  rubber: { metal: 0, rough: 0.6, dbl: 1, back: lin('#0e0e0f') },
+  cone: { metal: 0, rough: 0.7, dbl: 1, back: lin('#4b4438') },
+  alumag: { metal: 1, rough: 0.28, dbl: 1, back: lin('#6a6e74') },
+  beryl: { metal: 1, rough: 0.24, dbl: 1, back: lin('#6b6250') },
+  plug: { metal: 0.35, rough: 0.42, dbl: 1, back: lin('#202224') },
+  kapton: { metal: 0.1, rough: 0.45, dbl: 1, back: lin('#7b5a26') },
+  copper: { metal: 1, rough: 0.3, dbl: 1, back: lin('#6b3f1f') },
+  fabric: { metal: 0, rough: 0.9, dbl: 1, back: lin('#a48c58') },
+  cast: { metal: 0.8, rough: 0.44, dbl: 1, back: lin('#4d5258') },
+  steel: { metal: 1, rough: 0.3, dbl: 0 },
+  ferrite: { metal: 0.3, rough: 0.5, dbl: 0 },
+  matte: { metal: 0, rough: 0.55, dbl: 0 },
+  gloss: { metal: 0, rough: 0.38, dbl: 0 },
+  plate: { metal: 0.6, rough: 0.34, dbl: 0 },
+  dark: { metal: 0.25, rough: 0.55, dbl: 1, back: lin('#0b0b0c') },
+};
+const COL = {
+  cab: lin('#45494f'), cabIn: lin('#1a1b1d'), alu: lin('#c9ced4'), rubber: lin('#1c1c1d'), cone: lin('#2f3032'),
+  alumag: lin('#c6cacf'), beryl: lin('#cfbd8d'), plug: lin('#2b2d30'), kapton: lin('#b9893b'), copper: lin('#c07a40'),
+  fabric: lin('#c9b17a'), cast: lin('#8a9097'), steel: lin('#b7bbc0'), ferrite: lin('#2a2b2d'), pcb: lin('#1f4232'),
+  capY: lin('#d8b545'), capB: lin('#4f6575'), ceramic: lin('#e7e3d8'), plate: lin('#2b2d31'), led: lin('#d0571d'), black: lin('#0c0c0d'),
+};
+
+function buildParts() {
+  const parts = [];
+  const part = (key, name, spec, off, extra = {}) => { const p = { key, name, spec, off, meshes: [], ...extra }; parts.push(p); return p; };
+  const add = (p, geo, mat) => p.meshes.push({ geo, mat });
+  const { depth: D, rho: R } = CAB;
+
+  /* 前障板：外缘超椭圆 → 平面 → 钻石切倒角 → 开孔内壁 */
+  const baffle = part('baffle', '前障板', '压铸铝 · 钻石切倒角', 3.2, { enclosure: true });
+  const bRing = [];
+  for (let k = 0; k <= 4; k++) bRing.push({ t: k / 4, r: 1.14, z: 0 });
+  add(baffle, sweep(bRing.length, SEG, (i, j) => {
+    const [ox, oy] = seOff(j, R), [cx, cy] = circ(j, 1.14), t = bRing[i].t;
+    return [ox + (cx - ox) * t, oy + (cy - oy) * t, 0];
+  }, COL.cab), MAT.cab);
+  add(baffle, sweep(3, SEG, (i, j) => { const r = [1.14, 1.1, 1.06][i], z = [0, -0.014, -0.05][i]; const [x, y] = circ(j, r); return [x, y, z]; }, COL.alu), MAT.alu);
+  add(baffle, sweep(3, SEG, (i, j) => { const r = [1.06, 1.035, 1.03][i], z = [-0.05, -0.085, -0.22][i]; const [x, y] = circ(j, r); return [x, y, z]; }, COL.cabIn), MAT.dark);
+  add(baffle, lathe([[0.032, -0.004], [0.032, 0.006], [0, 0.009]], COL.led, { c: [0, -1.33, 0], segs: 24 }), MAT.gloss);
+
+  /* 高音号角组件：铍球顶 + 铝号角 + 六片橘瓣相位塞 */
+  const horn = part('horn', '高音号角', '25 mm 铍球顶 · 铝号角', 2.75, { vib: 'tw' });
+  const hornProf = [];
+  for (let k = 0; k <= 8; k++) { const u = 1 - k / 8; hornProf.push([0.128 + 0.094 * Math.pow(u, 1.7), -0.70 + 0.048 * Math.pow(u, 0.75)]); }
+  add(horn, lathe(hornProf, COL.alu, { segs: 64 }), MAT.alu);
+  add(horn, lathe([[0.226, -0.75], [0.226, -0.66], [0.222, -0.652]], COL.alu, { segs: 64 }), MAT.alu);
+  const plugProf = [[0.034, -0.668], [0.031, -0.642], [0.024, -0.622], [0.013, -0.609], [0, -0.604]];
+  add(horn, lathe(plugProf, COL.plug, { segs: 32 }), MAT.plug);
+  const Rs = 0.19, b0 = Math.asin(0.125 / Rs);
+  const domeZ = (r) => -0.70 + Math.sqrt(Rs * Rs - r * r) - Rs * Math.cos(b0);
+  const fins = [];
+  for (let f = 0; f < 6; f++) {
+    const al = (f / 6) * TAU + Math.PI / 6;
+    fins.push(sweep(2, 6, (i, j) => {
+      const r = 0.03 + (0.094 * j) / 5;
+      const z = i === 0 ? domeZ(Math.min(r, 0.124)) + 0.004 : -0.608 - 0.045 * Math.pow((r - 0.03) / 0.094, 1.5);
+      return [r * Math.cos(al), YC + r * Math.sin(al), z];
+    }, COL.plug, { wrap: false }));
+  }
+  add(horn, merge(fins), MAT.plug);
+  horn.dome = { geo: lathe(Array.from({ length: 8 }, (_, k) => { const be = b0 * (1 - k / 7); return [Rs * Math.sin(be), -0.70 + Rs * Math.cos(be) - Rs * Math.cos(b0)]; }), COL.beryl, { segs: 48 }), mat: MAT.beryl };
+  horn.domeCoil = { geo: lathe([[0.128, -0.76], [0.128, -0.70]], COL.copper, { segs: 32 }), mat: MAT.copper };
+
+  /* 中音环锥 */
+  const mid = part('mid', '中音环锥', '80 mm 铝镁合金', 1.95, { vib: 'mid' });
+  add(mid, lathe(Array.from({ length: 7 }, (_, k) => { const p = (k / 6) * Math.PI; return [0.40 + 0.022 * Math.cos(p), -0.52 + 0.02 * Math.sin(p)]; }), COL.rubber, { segs: 64 }), MAT.rubber);
+  add(mid, lathe(Array.from({ length: 7 }, (_, k) => { const t = k / 6; return [0.378 - 0.156 * t, -0.52 - 0.135 * t + 0.012 * Math.sin(Math.PI * t)]; }), COL.alumag, { segs: 64 }), MAT.alumag);
+  add(mid, lathe([[0.225, -0.78], [0.225, -0.66]], COL.copper, { segs: 32 }), MAT.copper);
+
+  /* 低音盆：折环 + 编织锥盆 + 音圈 + 弹波 */
+  const woofer = part('woofer', '低音盆', '165 mm 玄武岩纤维', 0.95, { vib: 'woof' });
+  add(woofer, lathe(Array.from({ length: 9 }, (_, k) => { const p = (k / 8) * Math.PI; return [0.90 + 0.065 * Math.cos(p), -0.20 + 0.06 * Math.sin(p)]; }), COL.rubber, { segs: 72 }), MAT.rubber);
+  add(woofer, lathe(Array.from({ length: 13 }, (_, k) => { const t = k / 12; return [0.835 - 0.415 * t, -0.20 - 0.32 * t + 0.04 * Math.sin(Math.PI * t)]; }),
+    (i) => scaleC(COL.cone, i % 2 ? 1.22 : 0.9), { segs: 72 }), MAT.cone);
+  add(woofer, lathe([[0.41, -0.52], [0.41, -0.80]], COL.kapton, { segs: 48 }), MAT.kapton);
+  add(woofer, lathe([[0.418, -0.80], [0.418, -0.70]], COL.copper, { segs: 48 }), MAT.copper);
+  add(woofer, lathe(Array.from({ length: 23 }, (_, k) => { const r = 0.78 - (0.36 * k) / 22; return [r, -0.66 + 0.012 * Math.sin(((0.78 - r) / 0.36) * 7 * Math.PI)]; }), COL.fabric, { segs: 64 }), MAT.fabric);
+
+  /* 盆架与磁路 */
+  const motor = part('motor', '盆架与磁路', '铸铝盆架 · 铁氧体磁钢', 0);
+  add(motor, lathe([[1.0, -0.245], [0.86, -0.245]], COL.cast, { segs: 72 }), MAT.cast);
+  const spokes = [];
+  for (let k = 0; k < 6; k++) {
+    const al = (k / 6) * TAU + Math.PI / 6, ca = Math.cos(al), sa = Math.sin(al);
+    const p0 = [0.93 * ca, YC + 0.93 * sa, -0.27], p1 = [0.64 * ca, YC + 0.64 * sa, -0.98];
+    const U = norm3(sub(p1, p0)), V = [-sa, ca, 0], L = Math.hypot(...sub(p1, p0));
+    spokes.push(box([(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, (p0[2] + p1[2]) / 2], [L / 2, 0.045, 0.018], COL.cast, U, V));
+  }
+  add(motor, merge(spokes), MAT.steel);
+  add(motor, donut(0.70, 0.60, -1.0, -0.95, COL.cast), MAT.steel);
+  add(motor, donut(0.66, 0.25, -1.06, -1.0, COL.steel), MAT.steel);
+  add(motor, donut(0.63, 0.27, -1.32, -1.06, COL.ferrite), MAT.ferrite);
+  add(motor, donut(0.66, 0.11, -1.38, -1.32, COL.steel), MAT.steel);
+  add(motor, donut(0.24, 0.11, -1.38, -0.86, COL.steel), MAT.steel);
+
+  /* 压铸箱体外壳 */
+  const shell = part('shell', '箱体', '压铸铝 · 内衬阻尼棉', -1.9, { enclosure: true });
+  const sRings = [];
+  for (let k = 0; k <= 4; k++) { const p = (k / 4) * Math.PI / 2; sRings.push([R * (1 - Math.sin(p)), -D + R * (1 - Math.cos(p))]); }
+  for (let k = 1; k <= 5; k++) sRings.push([0, -D + R + ((D - 2 * R) * k) / 6]);
+  for (let k = 0; k <= 4; k++) { const p = (k / 4) * Math.PI / 2; sRings.push([R * (1 - Math.cos(p)), -R + R * Math.sin(p)]); }
+  add(shell, sweep(sRings.length, SEG, (i, j) => { const [x, y] = seOff(j, sRings[i][0]); return [x, y, sRings[i][1]]; }, COL.cab), MAT.cab);
+
+  /* 分频板 */
+  const xover = part('xover', '分频板', 'LR4 三路 · 24 dB/oct', -2.9);
+  const zb = -2.125;
+  add(xover, box([0, 0.1, -2.15], [0.85, 0.55, 0.025], COL.pcb), MAT.matte);
+  add(xover, merge([
+    donut(0.24, 0.1, zb, zb + 0.15, COL.copper, { c: [-0.52, 0.22, 0], segs: 40 }),
+    donut(0.17, 0.08, zb, zb + 0.13, COL.copper, { c: [-0.05, 0.25, 0], segs: 40 }),
+  ]), MAT.copper);
+  add(xover, donut(0.14, 0.05, zb, zb + 0.1, COL.ferrite, { c: [-0.45, -0.3, 0], segs: 32 }), MAT.ferrite);
+  const capProf = (r, L) => [[0, -L / 2], [r * 0.9, -L / 2], [r, -L / 2 + 0.02], [r, L / 2 - 0.02], [r * 0.9, L / 2], [0, L / 2]];
+  add(xover, merge([
+    lathe(capProf(0.08, 0.46), COL.capY, { axis: 'x', c: [0.45, 0.33, zb + 0.08], segs: 28 }),
+    lathe(capProf(0.07, 0.4), COL.capY, { axis: 'x', c: [0.45, 0.1, zb + 0.07], segs: 28 }),
+  ]), MAT.gloss);
+  add(xover, lathe(capProf(0.07, 0.34), COL.capB, { axis: 'x', c: [0.0, -0.22, zb + 0.07], segs: 28 }), MAT.gloss);
+  add(xover, merge([box([0.5, -0.12, zb + 0.045], [0.17, 0.045, 0.045], COL.ceramic), box([0.5, -0.32, zb + 0.045], [0.17, 0.045, 0.045], COL.ceramic)]), MAT.matte);
+
+  /* 背板功放：背板 + 倒相管 + 功放面板 + 旋钮 + XLR */
+  const back = part('back', '背板功放', '倒相管 · XLR 平衡输入', -3.4, { enclosure: true });
+  add(back, sweep(6, SEG, (i, j) => { const t = i / 5, [x, y] = seOff(j, R); return [x * t, y * t, -D]; }, COL.cab), MAT.cab);
+  add(back, lathe([[0.2, -2.38], [0.2, -2.47], [0.214, -2.525], [0.25, -2.542], [0.3, -2.537], [0.33, -2.505]], lin('#2a2c30'), { c: [0, -0.8, 0], segs: 48 }), MAT.dark);
+  add(back, lathe([[0, -2.385], [0.2, -2.385]], COL.black, { c: [0, -0.8, 0], segs: 32 }), MAT.matte);
+  add(back, box([0, 0.62, -2.515], [0.62, 0.42, 0.015], COL.plate), MAT.plate);
+  add(back, lathe([[0, -2.61], [0.085, -2.61], [0.092, -2.6], [0.092, -2.53]], COL.alu, { c: [0.34, 0.78, 0], segs: 36 }), MAT.alu);
+  add(back, donut(0.11, 0.075, -2.565, -2.53, COL.steel, { c: [-0.32, 0.78, 0], segs: 36 }), MAT.steel);
+  add(back, lathe([[0, -2.548], [0.075, -2.548]], COL.black, { c: [-0.32, 0.78, 0], segs: 24 }), MAT.matte);
+  add(back, box([0, 0.36, -2.54], [0.16, 0.08, 0.02], COL.black), MAT.matte);
+
+  // 包围盒 → 标注锚点与地面投影
+  for (const p of parts) {
+    const all = [...p.meshes, ...(p.dome ? [p.dome, p.domeCoil] : [])];
+    const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
+    for (const m of all) for (let k = 0; k < m.geo.pos.length; k += 3) for (let a = 0; a < 3; a++) { mn[a] = Math.min(mn[a], m.geo.pos[k + a]); mx[a] = Math.max(mx[a], m.geo.pos[k + a]); }
+    p.bb = { mn, mx, c: [(mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, (mn[2] + mx[2]) / 2] };
+  }
+  return parts;
+}
+const PARTS = buildParts();
+
+/* ============================================================
+   3. 分频频响模型：LR4 分频 + 倒相 4 阶高通 + 高音自然滚降（复数求和）
+   ============================================================ */
+const cmul = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
+const cdiv1 = (a) => { const d = a[0] * a[0] + a[1] * a[1]; return [a[0] / d, -a[1] / d]; };
+function sec(f, fc, q, hp) {          // 二阶节：s = j f/fc
+  const w = f / fc, s2 = [-w * w, 0], den = [1 - w * w, w / q];
+  const inv = cdiv1(den);
+  return hp ? cmul(s2, inv) : inv;
+}
+const SQ = Math.SQRT1_2;
+function lr4(f, fc, hp) { const b = sec(f, fc, SQ, hp); return cmul(b, b); }
+function drivers(f, f1, f2) {
+  const port = cmul(sec(f, 44, 0.5412, true), sec(f, 44, 1.3066, true));
+  const w = cmul(lr4(f, f1, false), port);
+  const m = cmul(lr4(f, f1, true), lr4(f, f2, false));
+  const t = cmul(lr4(f, f2, true), sec(f, 30000, SQ, false));
+  const s = [w[0] + m[0] + t[0], w[1] + m[1] + t[1]];
+  return { w, m, t, s };
+}
+const mag = (c) => Math.hypot(c[0], c[1]);
+const db = (c) => Math.max(-80, 20 * Math.log10(mag(c) + 1e-9));
+
+/* 对数滑块映射 */
+const logMap = (v, lo, hi) => lo * Math.pow(hi / lo, v / 1000);
+const logInv = (f, lo, hi) => Math.round((1000 * Math.log(f / lo)) / Math.log(hi / lo));
+const RANGE = { f1: [150, 700], f2: [1500, 6000], ft: [20, 20000] };
+const fmtHz = (f) => (f < 1000 ? `${Math.round(f)} Hz` : f < 10000 ? `${(f / 1000).toFixed(2)} kHz` : `${(f / 1000).toFixed(1)} kHz`);
+const fmtDb = (v) => (v <= -60 ? '< −60 dB' : `${v >= 0.05 ? '+' : v <= -0.05 ? '−' : '±'}${Math.abs(v).toFixed(1)} dB`);
+
+const S = {
+  ch: 0, f1: 380, f2: 2800, ft: 1000,
+  exp: 0, expT: 0, vib: false, sweep: false, wire: false,
+  yaw: CHAPTERS[0].yaw, pitch: CHAPTERS[0].pitch, dist: CHAPTERS[0].dist, t: [...CHAPTERS[0].t], bias: 0.5, xb: 0.5,
+  dYaw: 0, dPitch: 0, tdYaw: 0, tdPitch: 0, idle: 0, phase: 0, sweepT: 0, labelA: 0, detailA: 0,
+};
+
+/* ============================================================
+   4. 频响图：按容器像素重绘的 SVG（字号固定 12，永不缩放）
+   ============================================================ */
+const chartEl = $('chart');
+const NS = 'http://www.w3.org/2000/svg';
+function drawChart() {
+  const W = Math.max(200, chartEl.clientWidth), H = Math.max(120, chartEl.clientHeight);
+  const L = 34, Rt = 8, T = 18, B = 20, pw = W - L - Rt, ph = H - T - B;
+  const X = (f) => L + (Math.log10(f / 20) / 3) * pw;
+  const Y = (d) => T + ((6 - Math.max(-36, Math.min(6, d))) / 42) * ph;
+  let s = `<svg xmlns="${NS}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-size="12" font-family="var(--font-mono)">`;
+  for (const d of [0, -12, -24, -36]) s += `<line class="grid" x1="${L}" x2="${W - Rt}" y1="${Y(d)}" y2="${Y(d)}"/><text class="axis-t" x="${L - 5}" y="${Y(d) + 4}" text-anchor="end">${d === 0 ? '0' : '−' + Math.abs(d)}</text>`;
+  for (const f of [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000]) s += `<line class="grid" x1="${X(f)}" x2="${X(f)}" y1="${T}" y2="${T + ph}" opacity="0.6"/>`;
+  for (const [f, t] of [[20, '20'], [100, '100'], [1000, '1k'], [10000, '10k']]) s += `<text class="axis-t" x="${X(f)}" y="${H - 4}" text-anchor="${f === 20 ? 'start' : 'middle'}">${t}</text>`;
+  s += `<text class="axis-t" x="${W - Rt}" y="${H - 4}" text-anchor="end">Hz</text>`;
+  for (const [f, t] of [[S.f1, fmtHz(S.f1).replace(' Hz', '')], [S.f2, (S.f2 / 1000).toFixed(1) + 'k']]) {
+    s += `<line class="xo" x1="${X(f)}" x2="${X(f)}" y1="${T}" y2="${T + ph}"/><text class="xo-t" x="${X(f)}" y="${T - 5}" text-anchor="middle">${t}</text>`;
+  }
+  const n = Math.round(pw / 2.5), paths = { w: '', m: '', t: '', s: '' };
+  for (let i = 0; i <= n; i++) {
+    const f = 20 * Math.pow(1000, i / n), r = drivers(f, S.f1, S.f2), x = X(f).toFixed(1);
+    for (const k of ['w', 'm', 't', 's']) paths[k] += `${i ? 'L' : 'M'}${x} ${Y(db(r[k])).toFixed(1)}`;
+  }
+  s += `<path class="cw" d="${paths.w}" fill="none" stroke-width="1.6"/><path class="cm" d="${paths.m}" fill="none" stroke-width="1.6"/><path class="ct" d="${paths.t}" fill="none" stroke-width="1.6"/><path class="cs" d="${paths.s}" fill="none" stroke-width="2.4"/>`;
+  const r = drivers(S.ft, S.f1, S.f2), xc = X(S.ft);
+  s += `<line class="cur" x1="${xc}" x2="${xc}" y1="${T}" y2="${T + ph}"/>`;
+  for (const [k, c] of [['w', 'fw'], ['m', 'fm'], ['t', 'ft'], ['s', 'fs']]) { const d = db(r[k]); if (d > -36) s += `<circle class="${c}" cx="${xc}" cy="${Y(d)}" r="3.5"/>`; }
+  s += '</svg>';
+  chartEl.innerHTML = s;
+}
+function updateMetrics() {
+  // 合成波动（100 Hz–10 kHz）与 −3 dB 带宽
+  let lo = Infinity, hi = -Infinity, fLow = null, fHigh = null;
+  for (let i = 0; i <= 600; i++) {
+    const f = 20 * Math.pow(1000, i / 600), d = db(drivers(f, S.f1, S.f2).s);
+    if (f >= 100 && f <= 10000) { lo = Math.min(lo, d); hi = Math.max(hi, d); }
+    if (fLow === null && d >= -3) fLow = f;
+    if (d >= -3) fHigh = f;
+  }
+  for (let f = 20000; f <= 40000; f *= 1.01) { if (db(drivers(f, S.f1, S.f2).s) >= -3) fHigh = f; }
+  $('m-rip').textContent = `±${((hi - lo) / 2).toFixed(2)} dB`;
+  $('m-band').textContent = `${fmtHz(fLow || 20)} – ${fmtHz(fHigh || 20000)}`;
+  $('m-xo').textContent = `${fmtHz(S.f1)} · ${fmtHz(S.f2)}`;
+  $('f1-val').textContent = fmtHz(S.f1);
+  $('f2-val').textContent = fmtHz(S.f2);
+  updateTone();
+}
+function updateTone() {
+  const r = drivers(S.ft, S.f1, S.f2);
+  const v = { w: db(r.w), m: db(r.m), t: db(r.t), s: db(r.s) };
+  $('lv-w').textContent = fmtDb(v.w); $('lv-m').textContent = fmtDb(v.m); $('lv-t').textContent = fmtDb(v.t); $('lv-s').textContent = fmtDb(v.s);
+  const lead = v.w >= v.m && v.w >= v.t ? 'w' : v.m >= v.t ? 'm' : 't';
+  for (const k of ['w', 'm', 't']) $('lg-' + k).classList.toggle('lead', k === lead);
+  const leadName = { w: '低音主导', m: '中音主导', t: '高音主导' }[lead];
+  $('ft-val').textContent = fmtHz(S.ft);
+  $('ft-sl').setAttribute('aria-valuetext', `${fmtHz(S.ft)}，${leadName}`);
+  S.amp = { woof: mag(r.w), mid: mag(r.m), tw: mag(r.t) };
+  chartDirty = true;
+}
+let chartDirty = true;
+new ResizeObserver(() => { chartDirty = true; }).observe(chartEl);
+
+/* ============================================================
+   5. 交互：镜头、滑块、按钮、拖拽、滚轮、键盘
+   ============================================================ */
+const expSl = $('exp-sl'), f1Sl = $('f1-sl'), f2Sl = $('f2-sl'), ftSl = $('ft-sl');
+f1Sl.value = logInv(S.f1, ...RANGE.f1); f2Sl.value = logInv(S.f2, ...RANGE.f2); ftSl.value = logInv(S.ft, ...RANGE.ft);
+
+function setChapter(n) {
+  S.ch = (n + CHAPTERS.length) % CHAPTERS.length;
+  const c = CHAPTERS[S.ch];
+  setExplode(c.exp);
+  const k = Math.round(S.dYaw / TAU) * TAU; S.dYaw -= k; S.tdYaw = 0; S.tdPitch = 0; S.idle = 0;
+  $('ch-idx').textContent = c.idx; $('ch-title').textContent = c.title; $('ch-desc').textContent = c.desc;
+  document.querySelectorAll('.ch-btn, .dot').forEach((el) => {
+    const on = Number(el.dataset.ch) === S.ch;
+    el.classList.toggle('active', on);
+    if (on) el.setAttribute('aria-current', 'step'); else el.removeAttribute('aria-current');
+  });
+  if (c.micro && !S.vibTouched) setVib(true);
+  document.body.dataset.ch = String(S.ch);
+}
+function setExplode(e) { S.expT = e; expSl.value = Math.round(e * 100); $('exp-val').textContent = `${Math.round(e * 100)}%`; }
+function setVib(on) { S.vib = on; $('vib-btn').setAttribute('aria-pressed', String(on)); }
+function setSweep(on) { S.sweep = on; $('sweep-btn').setAttribute('aria-pressed', String(on)); if (on) { setVib(true); S.sweepT = Math.log(S.ft / 20) / Math.log(1000) * 7; } }
+
+document.querySelectorAll('.ch-btn, .dot').forEach((b) => b.addEventListener('click', () => setChapter(Number(b.dataset.ch))));
+expSl.addEventListener('input', () => setExplode(expSl.value / 100));
+f1Sl.addEventListener('input', () => { S.f1 = logMap(+f1Sl.value, ...RANGE.f1); updateMetrics(); });
+f2Sl.addEventListener('input', () => { S.f2 = logMap(+f2Sl.value, ...RANGE.f2); updateMetrics(); });
+ftSl.addEventListener('input', () => { S.ft = logMap(+ftSl.value, ...RANGE.ft); setSweep(false); updateTone(); });
+$('vib-btn').addEventListener('click', () => { S.vibTouched = true; setVib(!S.vib); if (!S.vib) setSweep(false); });
+$('sweep-btn').addEventListener('click', () => setSweep(!S.sweep));
+$('wire-btn').addEventListener('click', (e) => { S.wire = !S.wire; e.currentTarget.setAttribute('aria-pressed', String(S.wire)); });
+$('reset-btn').addEventListener('click', () => setChapter(S.ch));
+$('skin-btn').addEventListener('click', (e) => {
+  const next = document.documentElement.dataset.skin === 'light' ? 'dark' : 'light';
+  document.documentElement.dataset.skin = next;
+  e.currentTarget.textContent = next === 'light' ? '切暗室工业黑' : '切冷白展台';
+  e.currentTarget.setAttribute('aria-pressed', String(next === 'dark'));
+  readTheme(); chartDirty = true;
+});
+
+const stageEl = $('stage');
+let dragging = false, lx = 0, ly = 0;
+stageEl.addEventListener('pointerdown', (e) => { dragging = true; lx = e.clientX; ly = e.clientY; S.idle = 0; stageEl.setPointerCapture?.(e.pointerId); });
+stageEl.addEventListener('pointerup', () => { dragging = false; });
+stageEl.addEventListener('pointercancel', () => { dragging = false; });
+stageEl.addEventListener('pointermove', (e) => {
+  if (!dragging) return;
+  S.tdYaw -= (e.clientX - lx) * 0.008;
+  const base = S.pitch;
+  S.tdPitch = Math.max(-0.25 - base, Math.min(1.25 - base, S.tdPitch + (e.clientY - ly) * 0.006));
+  lx = e.clientX; ly = e.clientY; S.idle = 0;
+});
+let wheelLock = 0;
+window.addEventListener('wheel', (e) => {
+  if (mqMobile.matches || e.target.closest?.('.bench')) return;
+  const now = performance.now();
+  if (now - wheelLock < 700 || Math.abs(e.deltaY) < 16) return;
+  wheelLock = now; setChapter(S.ch + (e.deltaY > 0 ? 1 : -1));
+}, { passive: true });
+window.addEventListener('keydown', (e) => {
+  if (e.target.closest?.('input')) return;
+  if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); setChapter(S.ch + 1); }
+  if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); setChapter(S.ch - 1); }
+});
+
+/* ============================================================
+   6. WebGL 渲染：深度缓冲 + 逐像素三点影棚光 + 程序化环境反射 + ACES
+   ============================================================ */
+const glc = $('gl'), floorC = $('floor'), ovC = $('ov');
+const fctx = floorC.getContext('2d'), octx = ovC.getContext('2d');
+const gl = glc.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: true });
+
+const VS = `
+attribute vec3 aPos; attribute vec3 aNor; attribute vec3 aCol;
+uniform mat4 uView; uniform mat4 uProj; uniform mat3 uNM; uniform vec3 uOff;
+varying vec3 vN; varying vec3 vP; varying vec3 vC;
+void main() { vec4 v = uView * vec4(aPos + uOff, 1.0); vP = v.xyz; vN = uNM * aNor; vC = aCol; gl_Position = uProj * v; }`;
+const FS = `
+precision highp float;
+varying vec3 vN; varying vec3 vP; varying vec3 vC;
+uniform float uMetal; uniform float uRough; uniform float uDbl; uniform vec3 uBack;
+uniform vec3 uSky; uniform vec3 uGround; uniform vec3 uStrip; uniform float uEnvI;
+uniform vec3 uKeyD; uniform vec3 uKeyC; uniform vec3 uFillD; uniform vec3 uFillC; uniform vec3 uRimD; uniform vec3 uRimC;
+vec3 envMap(vec3 r, float ro) {
+  float h = r.y;
+  vec3 c = mix(uGround, uSky, smoothstep(-0.4, 0.5, h));
+  float w = 0.05 + ro * 0.45;
+  float s1 = (1.0 - smoothstep(0.0, w, abs(r.x + 0.5))) * smoothstep(-0.15, 0.25, h) * (1.0 - smoothstep(0.75, 0.97, h));
+  float s2 = (1.0 - smoothstep(0.0, w * 1.3, abs(r.x - 0.66))) * smoothstep(-0.05, 0.3, h) * 0.55;
+  float top = smoothstep(0.62 - ro * 0.25, 0.97, h) * 0.9;
+  return c + uStrip * (s1 + s2 + top) * (1.0 - ro * 0.55);
+}
+vec3 lit(vec3 n, vec3 V, vec3 L, vec3 lc, vec3 diff, vec3 F0, float shin) {
+  float nl = max(dot(n, L), 0.0);
+  vec3 H = normalize(L + V);
+  float sp = pow(max(dot(n, H), 0.0), shin) * (shin + 8.0) / 25.0;
+  return lc * nl * (diff + F0 * sp);
+}
+void main() {
+  vec3 n = normalize(vN); vec3 base = vC;
+  if (uDbl > 0.5 && !gl_FrontFacing) { n = -n; base = uBack; }
+  vec3 V = normalize(-vP);
+  float nv = clamp(dot(n, V), 0.0, 1.0);
+  vec3 F0 = mix(vec3(0.04), base, uMetal);
+  vec3 diff = base * (1.0 - uMetal);
+  float shin = exp2(mix(10.0, 2.5, uRough));
+  vec3 col = lit(n, V, uKeyD, uKeyC, diff, F0, shin) + lit(n, V, uFillD, uFillC, diff, F0, shin) + lit(n, V, uRimD, uRimC, diff, F0, shin);
+  col += diff * mix(uGround, uSky, n.y * 0.5 + 0.5) * uEnvI * 0.55;
+  vec3 F = F0 + (1.0 - F0) * pow(1.0 - nv, 5.0) * (1.0 - uRough * 0.75);
+  col += F * envMap(reflect(-V, n), uRough) * uEnvI;
+  col = col * (2.51 * col + 0.03) / (col * (2.43 * col + 0.59) + 0.14);
+  gl_FragColor = vec4(pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2)), 1.0);
+}`;
+const FS_LINE = `precision mediump float; uniform vec4 uLine; void main() { gl_FragColor = uLine; }`;
+
+let PROG = null, LPROG = null;
+function compile(vs, fs) {
+  const p = gl.createProgram();
+  for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    gl.attachShader(p, s);
+  }
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < n; i++) { const name = gl.getActiveUniform(p, i).name; u[name] = gl.getUniformLocation(p, name); }
+  return { p, u, a: { pos: gl.getAttribLocation(p, 'aPos'), nor: gl.getAttribLocation(p, 'aNor'), col: gl.getAttribLocation(p, 'aCol') } };
+}
+function upload(geo) {
+  const mk = (arr, T, target = gl.ARRAY_BUFFER) => { const b = gl.createBuffer(); gl.bindBuffer(target, b); gl.bufferData(target, new T(arr), gl.STATIC_DRAW); return b; };
+  return { pos: mk(geo.pos, Float32Array), nor: mk(geo.nor, Float32Array), col: mk(geo.col, Float32Array),
+    idx: mk(geo.idx, Uint16Array, gl.ELEMENT_ARRAY_BUFFER), n: geo.idx.length,
+    lin: mk(geo.lines, Uint16Array, gl.ELEMENT_ARRAY_BUFFER), nl: geo.lines.length };
+}
+let glOK = false;
+try {
+  if (!gl) throw new Error('no webgl');
+  PROG = compile(VS, FS); LPROG = compile(VS, FS_LINE);
+  for (const p of PARTS) {
+    for (const m of p.meshes) m.buf = upload(m.geo);
+    if (p.dome) { p.dome.buf = upload(p.dome.geo); p.domeCoil.buf = upload(p.domeCoil.geo); }
+  }
+  gl.enable(gl.DEPTH_TEST);
+  glOK = true;
+} catch (err) {
+  $('fallback').style.display = 'grid';
+  console.warn('WebGL 不可用：', err.message);
+}
+
+const THEMES = {
+  light: { sky: [0.95, 0.97, 1.0], ground: [0.27, 0.28, 0.3], strip: [1.5, 1.5, 1.5], env: 1.0,
+    key: [2.1, 2.05, 1.95], fill: [0.55, 0.58, 0.63], rim: [0.85, 0.88, 0.92] },
+  dark: { sky: [0.12, 0.122, 0.13], ground: [0.016, 0.016, 0.018], strip: [1.35, 1.33, 1.3], env: 1.0,
+    key: [2.6, 2.45, 2.25], fill: [0.24, 0.26, 0.3], rim: [1.5, 1.55, 1.65] },
+};
+const LIGHTS = { key: norm3([-0.55, 0.62, 0.56]), fill: norm3([0.75, 0.05, 0.6]), rim: norm3([0.42, 0.45, -0.78]) };
+let TH = {};
+function readTheme() {
+  const cs = getComputedStyle(document.documentElement);
+  const v = (n) => cs.getPropertyValue(n).trim();
+  TH = { skin: document.documentElement.dataset.skin, ink: v('--ink'), ink2: v('--ink2'), panel: v('--panel-solid'), line: v('--line-strong'), accent: v('--accent'), font: v('--font-sans') };
+}
+readTheme();
+
+/* 相机：轨道 + 偏心投影（主体落在右栏左侧的空白区中心） */
+let VIEW = new Float32Array(16), NM = new Float32Array(9), PROJ = new Float32Array(16);
+let CAM = { cx: 0, cy: 0, f: 1, W: 1, H: 1 };
+function lookAt(eye, tg) {
+  const f = norm3(sub(tg, eye)), s = norm3(cross(f, [0, 1, 0])), u = cross(s, f);
+  VIEW.set([s[0], u[0], -f[0], 0, s[1], u[1], -f[1], 0, s[2], u[2], -f[2], 0, -dot(s, eye), -dot(u, eye), dot(f, eye), 1]);
+  NM.set([s[0], u[0], -f[0], s[1], u[1], -f[1], s[2], u[2], -f[2]]);
+}
+function project(p) {
+  const m = VIEW, x = m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12], y = m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13], z = m[2] * p[0] + m[6] * p[1] + m[10] * p[2] + m[14];
+  if (-z < 0.05) return null;
+  return { x: CAM.cx + (CAM.f * x) / -z, y: CAM.cy - (CAM.f * y) / -z, d: -z };
+}
+function freeRect() {
+  const W = stageEl.clientWidth, H = stageEl.clientHeight;
+  if (mqMobile.matches) return { x: 0, y: 0, w: W, h: H, W, H };
+  const top = document.querySelector('.topbar').getBoundingClientRect().bottom;
+  const bot = document.querySelector('.foot').getBoundingClientRect().top;
+  const right = document.querySelector('.bench').getBoundingClientRect().left;
+  return { x: 0, y: top, w: Math.max(200, right - 8), h: Math.max(200, bot - top), W, H };
+}
+let DPR = 1, FR = null;
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  const W = stageEl.clientWidth, H = stageEl.clientHeight;
+  for (const c of [glc, floorC, ovC]) { c.width = Math.round(W * DPR); c.height = Math.round(H * DPR); }
+  FR = freeRect();
+}
+window.addEventListener('resize', resize);
+new ResizeObserver(resize).observe(stageEl);
+resize();
+
+/* ============================================================
+   7. 每帧：插值 → 相机 → 地面层 → 三维层 → 标注层
+   ============================================================ */
+const smooth = (cur, tgt, k) => cur + (tgt - cur) * k;
+const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+let last = performance.now();
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const c = CHAPTERS[S.ch];
+  const k = reduceMotion ? 1 : 1 - Math.exp(-dt * 3.2);
+  S.exp = smooth(S.exp, S.expT, reduceMotion ? 1 : 1 - Math.exp(-dt * 3.6));
+  // 非微距镜头：爆炸超出本镜预设时，相机自动后退，保证八层都在画内
+  const extra = c.micro ? 0 : Math.max(0, S.exp - c.exp) * 3.2;
+  S.yaw = smooth(S.yaw, c.yaw, k); S.pitch = smooth(S.pitch, c.pitch, k); S.dist = smooth(S.dist, c.dist + extra, k);
+  S.bias = smooth(S.bias, c.bias, k); S.xb = smooth(S.xb, c.xb || 0.5, k);
+  const tz = c.micro ? c.t[2] : c.t[2] + (-1.37 - c.t[2]) * Math.max(0, S.exp - c.exp);
+  S.t = [smooth(S.t[0], c.t[0], k), smooth(S.t[1], c.t[1], k), smooth(S.t[2], tz, k)];
+  if (!dragging) S.idle += dt;
+  if (c.spin && !dragging && S.idle > 2 && !reduceMotion) S.tdYaw += dt * 0.16;
+  S.dYaw = smooth(S.dYaw, S.tdYaw, reduceMotion ? 1 : 1 - Math.exp(-dt * 8));
+  S.dPitch = smooth(S.dPitch, S.tdPitch, reduceMotion ? 1 : 1 - Math.exp(-dt * 8));
+
+  // 扫频：7 秒从 20 Hz 扫到 20 kHz，再折返
+  if (S.sweep) {
+    S.sweepT = (S.sweepT + dt) % 14;
+    const u = S.sweepT < 7 ? S.sweepT / 7 : 2 - S.sweepT / 7;
+    S.ft = 20 * Math.pow(1000, u); ftSl.value = logInv(S.ft, ...RANGE.ft); updateTone();
+  }
+  if (chartDirty) { drawChart(); chartDirty = false; }
+
+  // 振动：可视频率 2.5–9.5 Hz，幅度 = 该单元在测试频率的增益 × 冲程随频率衰减
+  const lf = Math.log10(S.ft / 20) / 3;
+  S.phase += dt * TAU * (2.5 + 7 * lf);
+  const osc = Math.sin(S.phase);
+  const A = S.amp || { woof: 0, mid: 0, tw: 0 };
+  const vibOn = S.vib && !reduceMotion ? 1 : 0;
+  const ex = (gain, fref, max) => vibOn * gain * Math.max(0.12, Math.min(1, Math.pow(fref / S.ft, 0.7))) * max * osc;
+  const vib = { woof: ex(A.woof, 70, 0.05), mid: ex(A.mid, 500, 0.022), tw: ex(A.tw, 4000, 0.01) };
+  for (const p of PARTS) p.z = p.off * S.exp + (p.vib ? vib[p.vib] : 0);
+  for (const p of PARTS) p.zBody = p.off * S.exp;
+
+  // 相机
+  FR = FR || freeRect();
+  const W = FR.W, H = FR.H;
+  const yaw = S.yaw + S.dYaw, pitch = S.pitch + S.dPitch;
+  const eye = [S.t[0] + S.dist * Math.sin(yaw) * Math.cos(pitch), S.t[1] + S.dist * Math.sin(pitch), S.t[2] + S.dist * Math.cos(yaw) * Math.cos(pitch)];
+  lookAt(eye, S.t);
+  CAM = { W, H, cx: FR.x + FR.w * S.xb, cy: FR.y + FR.h * S.bias, f: mqMobile.matches ? Math.min(FR.h * 1.2, FR.w * 1.05) * 1.75 : Math.min(FR.h, FR.w * 0.78) * 1.55 };
+  const near = 0.05, far = 100;
+  PROJ.fill(0);
+  PROJ[0] = (2 * CAM.f) / W; PROJ[5] = (2 * CAM.f) / H;
+  PROJ[8] = -((2 * CAM.cx) / W - 1); PROJ[9] = -(1 - (2 * CAM.cy) / H);
+  PROJ[10] = -(far + near) / (far - near); PROJ[11] = -1; PROJ[14] = (-2 * far * near) / (far - near);
+
+  drawFloor(W, H);
+  if (glOK) drawGL();
+  drawOverlay(W, H, dt);
+}
+
+function drawFloor(W, H) {
+  const ctx = fctx;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  const dark = TH.skin === 'dark';
+  // 展台光池
+  const zMin = Math.min(...PARTS.map((p) => p.bb.mn[2] + p.zBody)), zMax = Math.max(...PARTS.map((p) => p.bb.mx[2] + p.zBody));
+  const zc = (zMin + zMax) / 2, zr = (zMax - zMin) / 2 + 2.2;
+  ellipseFill(ctx, [0, FLOOR, zc], 4.2, zr, [[0, dark ? 'rgba(255,255,255,0.055)' : 'rgba(255,255,255,0.75)'], [1, 'rgba(255,255,255,0)']]);
+  // 地面同心刻度环
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.strokeStyle = dark ? 'rgba(241,239,233,0.07)' : 'rgba(17,21,27,0.08)'; ctx.lineWidth = 1;
+  for (const rad of [3.0, 4.2]) {
+    ctx.beginPath(); let first = true;
+    for (let i = 0; i <= 96; i++) {
+      const a = (i / 96) * TAU, p = project([Math.cos(a) * rad, FLOOR, zc + Math.sin(a) * Math.max(rad, zr - 1)]);
+      if (!p) { first = true; continue; }
+      if (first) { ctx.moveTo(p.x, p.y); first = false; } else ctx.lineTo(p.x, p.y);
+    }
+    ctx.stroke();
+  }
+  // 各零件的软投影：落地件实，悬空件随高度变淡变散
+  for (const p of PARTS) {
+    const bb = p.bb, h = Math.max(0, bb.mn[1] - FLOOR), rx = (bb.mx[0] - bb.mn[0]) / 2, rz = Math.max(0.12, (bb.mx[2] - bb.mn[2]) / 2);
+    const spread = 1 + h * 0.45, a = (dark ? 0.55 : 0.26) / (1 + h * 1.6);
+    ellipseFill(ctx, [bb.c[0], FLOOR, bb.c[2] + p.zBody], rx * spread, rz * spread + h * 0.2, [[0, `rgba(10,12,16,${a})`], [0.55, `rgba(10,12,16,${a * 0.45})`], [1, 'rgba(10,12,16,0)']]);
+  }
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  // 同轴虚线：所有回转件的圆心都落在这条线上（被零件遮住，只在缝隙里露出）
+  const axA = Math.max(sstep(0.04, 0.35, S.exp), S.wire ? 0.6 : 0);
+  if (axA > 0.01) {
+    const a = project([0, YC, zMin - 0.5]), b = project([0, YC, zMax + 0.6]);
+    if (a && b) {
+      ctx.strokeStyle = dark ? `rgba(208,214,224,${0.55 * axA})` : `rgba(30,38,52,${0.5 * axA})`;
+      ctx.lineWidth = 1.2; ctx.setLineDash([5, 5]);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.setLineDash([]);
+    }
+  }
+}
+function ellipseFill(ctx, c3, rx, rz, stops) {
+  const c = project(c3), u = project([c3[0] + rx, c3[1], c3[2]]), v = project([c3[0], c3[1], c3[2] + rz]);
+  if (!c || !u || !v) return;
+  ctx.setTransform(DPR * (u.x - c.x), DPR * (u.y - c.y), DPR * (v.x - c.x), DPR * (v.y - c.y), DPR * c.x, DPR * c.y);
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+  for (const [o, col] of stops) g.addColorStop(o, col);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 1, 0, TAU); ctx.fill();
+}
+
+function bindMesh(prog, buf, withAttr) {
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf.pos); gl.enableVertexAttribArray(prog.a.pos); gl.vertexAttribPointer(prog.a.pos, 3, gl.FLOAT, false, 0, 0);
+  if (withAttr) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf.nor); gl.enableVertexAttribArray(prog.a.nor); gl.vertexAttribPointer(prog.a.nor, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf.col); gl.enableVertexAttribArray(prog.a.col); gl.vertexAttribPointer(prog.a.col, 3, gl.FLOAT, false, 0, 0);
+  }
+}
+function drawGL() {
+  gl.viewport(0, 0, glc.width, glc.height);
+  gl.clearColor(0, 0, 0, 0);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  const th = THEMES[TH.skin] || THEMES.light;
+  const P = PROG, u = P.u;
+  gl.useProgram(P.p);
+  gl.uniformMatrix4fv(u.uView, false, VIEW); gl.uniformMatrix4fv(u.uProj, false, PROJ); gl.uniformMatrix3fv(u.uNM, false, NM);
+  gl.uniform3fv(u.uSky, th.sky); gl.uniform3fv(u.uGround, th.ground); gl.uniform3fv(u.uStrip, th.strip); gl.uniform1f(u.uEnvI, th.env);
+  gl.uniform3fv(u.uKeyD, LIGHTS.key); gl.uniform3fv(u.uKeyC, th.key);
+  gl.uniform3fv(u.uFillD, LIGHTS.fill); gl.uniform3fv(u.uFillC, th.fill);
+  gl.uniform3fv(u.uRimD, LIGHTS.rim); gl.uniform3fv(u.uRimC, th.rim);
+  const drawSolid = (m, z) => {
+    gl.uniform3f(u.uOff, 0, 0, z);
+    gl.uniform1f(u.uMetal, m.mat.metal); gl.uniform1f(u.uRough, m.mat.rough); gl.uniform1f(u.uDbl, m.mat.dbl || 0);
+    gl.uniform3fv(u.uBack, m.mat.back || [0, 0, 0]);
+    bindMesh(P, m.buf, true);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.buf.idx);
+    gl.drawElements(gl.TRIANGLES, m.buf.n, gl.UNSIGNED_SHORT, 0);
+  };
+  for (const p of PARTS) {
+    if (S.wire && p.enclosure) continue;
+    for (const m of p.meshes) drawSolid(m, p.zBody + (p.vib === 'woof' || p.vib === 'mid' ? p.z - p.zBody : 0));
+    if (p.dome) { drawSolid(p.dome, p.z); drawSolid(p.domeCoil, p.z); }
+  }
+  // 箱体透视：外壳改为细线框，内部单元保持实体
+  if (S.wire) {
+    gl.useProgram(LPROG.p);
+    gl.uniformMatrix4fv(LPROG.u.uView, false, VIEW); gl.uniformMatrix4fv(LPROG.u.uProj, false, PROJ);
+    const dark = TH.skin === 'dark';
+    gl.uniform4fv(LPROG.u.uLine, dark ? [0.32, 0.32, 0.31, 0.32] : [0.03, 0.04, 0.05, 0.22]);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+    for (const p of PARTS) {
+      if (!p.enclosure) continue;
+      gl.uniform3f(LPROG.u.uOff, 0, 0, p.zBody);
+      for (const m of p.meshes) {
+        bindMesh(LPROG, m.buf, false);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.buf.lin);
+        gl.drawElements(gl.LINES, m.buf.nl, gl.UNSIGNED_SHORT, 0);
+      }
+    }
+    gl.depthMask(true); gl.disable(gl.BLEND);
+  }
+}
+
+/* 标注层：爆炸时八层零件名分两排落在样机上方；微距时引线标注 */
+const CALLOUTS = [
+  { part: 'horn', p: [0, YC, -0.604], name: '橘瓣相位塞', spec: () => '六片导流，护住 25 mm 铍球顶', dir: [-0.8, -1] },
+  { part: 'horn', p: [0.155, YC + 0.155, -0.653], name: '机加工铝号角', spec: () => '出口曲率接续中音环锥', dir: [1, -0.9] },
+  { part: 'mid', p: [-0.25, YC + 0.21, -0.565], name: '铝镁中音环锥', spec: () => `Ø80 mm · ${fmtHz(S.f1)}–${fmtHz(S.f2)}`, dir: [-1, 0.15] },
+  { part: 'woofer', p: [0.61, YC - 0.11, -0.326], name: '玄武岩纤维低音盆', spec: () => 'Ø165 mm · 线性冲程 ±6 mm', dir: [1, 0.35] },
+  { part: 'woofer', p: [0.69, YC + 0.58, -0.144], name: '丁基橡胶半卷折环', spec: () => '低音大冲程不失形', dir: [1, -0.5] },
+];
+function drawOverlay(W, H, dt) {
+  const ctx = octx;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  const c = CHAPTERS[S.ch];
+  const wantLabels = !c.micro && S.exp > 0.3 && S.dist > 7;
+  S.labelA = smooth(S.labelA, wantLabels ? sstep(0.3, 0.5, S.exp) : 0, reduceMotion ? 1 : 1 - Math.exp(-dt * 6));
+  const wantDetail = c.micro && S.exp < 0.15 && Math.abs(S.dist - c.dist) < 0.5;
+  S.detailA = smooth(S.detailA, wantDetail ? 1 : 0, reduceMotion ? 1 : 1 - Math.exp(-dt * 5));
+  const narrow = FR.w < 560;
+  if (S.labelA > 0.02) drawPartLabels(ctx, S.labelA, narrow);
+  if (S.detailA > 0.02) drawCallouts(ctx, S.detailA, narrow);
+}
+function labelBox(ctx, x, y, w, h) {
+  ctx.fillStyle = TH.panel; ctx.strokeStyle = TH.line; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, 3) : ctx.rect(x, y, w, h); ctx.fill(); ctx.stroke();
+}
+function drawPartLabels(ctx, alpha, narrow) {
+  ctx.globalAlpha = alpha;
+  const fName = `600 13px ${TH.font}`, fSpec = `400 12px ${TH.font}`;
+  const items = [];
+  for (const p of PARTS) {
+    const a = project([p.bb.c[0], p.bb.mx[1], p.bb.c[2] + p.zBody]);
+    if (!a) continue;
+    ctx.font = fName; const wn = ctx.measureText(p.name).width;
+    ctx.font = fSpec; const ws = narrow ? 0 : ctx.measureText(p.spec).width;
+    items.push({ p, x: a.x, y: a.y, w: Math.max(wn, ws) + 16, h: narrow ? 24 : 40 });
+  }
+  items.sort((a, b) => a.x - b.x);
+  const minY = Math.min(...items.map((i) => i.y));
+  const lh = items[0] ? items[0].h : 40;
+  const topLimit = FR.y + 8;
+  const tiers = [Math.max(topLimit + lh + 8 + lh, minY - 22), Math.max(topLimit + lh, minY - 22 - lh - 8)];
+  const lastR = [-1e9, -1e9], left0 = FR.x + 8, right0 = FR.x + FR.w - 8;
+  items.forEach((it, i) => {
+    const t = i % 2;
+    let lx = Math.max(it.x - it.w / 2, lastR[t] + 8, left0);
+    if (lx + it.w > right0) lx = right0 - it.w;
+    lastR[t] = lx + it.w;
+    it.lx = lx; it.ly = tiers[t] - it.h;
+  });
+  for (const t of [0, 1]) {   // 右端被夹回时，向左回推避免压叠
+    const g = items.filter((_, i) => i % 2 === t);
+    for (let i = g.length - 2; i >= 0; i--) g[i].lx = Math.max(left0, Math.min(g[i].lx, g[i + 1].lx - g[i].w - 8));
+  }
+  for (const it of items) {
+    const bx = Math.max(it.lx + 6, Math.min(it.lx + it.w - 6, it.x));
+    ctx.strokeStyle = TH.ink2; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(it.x, it.y - 3); ctx.lineTo(bx, it.ly + it.h); ctx.stroke();
+    ctx.fillStyle = TH.accent; ctx.beginPath(); ctx.arc(it.x, it.y - 3, 2.5, 0, TAU); ctx.fill();
+    labelBox(ctx, it.lx, it.ly, it.w, it.h);
+    ctx.fillStyle = TH.ink; ctx.font = fName; ctx.textBaseline = 'top'; ctx.fillText(it.p.name, it.lx + 8, it.ly + 5);
+    if (!narrow) { ctx.fillStyle = TH.ink2; ctx.font = fSpec; ctx.fillText(it.p.spec, it.lx + 8, it.ly + 22); }
+  }
+  ctx.globalAlpha = 1;
+}
+function drawCallouts(ctx, alpha, narrow) {
+  ctx.globalAlpha = alpha;
+  const fName = `600 13px ${TH.font}`, fSpec = `400 12px ${TH.font}`;
+  const left0 = FR.x + 8, right0 = FR.x + FR.w - 8, top0 = FR.y + 8, bot0 = FR.y + FR.h - 8;
+  const items = [];
+  for (const co of CALLOUTS) {
+    const part = PARTS.find((p) => p.key === co.part);
+    const a = project([co.p[0], co.p[1], co.p[2] + part.z]);
+    if (!a) continue;
+    const spec = co.spec();
+    ctx.font = fName; const wn = ctx.measureText(co.name).width;
+    ctx.font = fSpec; const ws = narrow ? 0 : ctx.measureText(spec).width;
+    const w = Math.max(wn, ws) + 16, h = narrow ? 24 : 40;
+    const d = norm3([co.dir[0], co.dir[1], 0]), L = narrow ? 48 : 96;
+    const ex = a.x + d[0] * L, ey = a.y + d[1] * L;
+    const right = d[0] >= 0;
+    let bx = right ? ex : ex - w;
+    bx = Math.max(left0, Math.min(right0 - w, bx));
+    items.push({ co, a, spec, w, h, right, bx, by: ey - h / 2 });
+  }
+  // 同侧标签按纵向排开，互不压叠
+  for (const side of [true, false]) {
+    const g = items.filter((i) => i.right === side).sort((p, q) => p.by - q.by);
+    for (let i = 1; i < g.length; i++) g[i].by = Math.max(g[i].by, g[i - 1].by + g[i - 1].h + 8);
+    for (let i = g.length - 1; i >= 0; i--) {
+      g[i].by = Math.min(g[i].by, (i < g.length - 1 ? g[i + 1].by - g[i].h - 8 : bot0 - g[i].h));
+      g[i].by = Math.max(top0, g[i].by);
+    }
+  }
+  for (const { co, a, spec, w, h, right, bx, by } of items) {
+    const jx = right ? bx : bx + w;
+    ctx.strokeStyle = TH.ink; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(jx, by + h / 2); ctx.stroke();
+    ctx.fillStyle = TH.accent; ctx.beginPath(); ctx.arc(a.x, a.y, 3, 0, TAU); ctx.fill();
+    ctx.strokeStyle = TH.panel; ctx.lineWidth = 1.5; ctx.stroke();
+    labelBox(ctx, bx, by, w, h);
+    ctx.fillStyle = TH.ink; ctx.font = fName; ctx.textBaseline = 'top'; ctx.fillText(co.name, bx + 8, by + 5);
+    if (!narrow) { ctx.fillStyle = TH.ink2; ctx.font = fSpec; ctx.fillText(spec, bx + 8, by + 22); }
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* 启动 */
+setChapter(0);
+updateMetrics();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

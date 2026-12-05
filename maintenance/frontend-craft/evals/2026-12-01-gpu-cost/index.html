@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<title>视觉大模型研发部 · 多云 GPU 集群算力成本与任务队列分析台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d4ed8'/%3E%3Crect x='7' y='7' width='18' height='18' rx='2' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3Cpath d='M12 12h8v8h-8z' fill='%23fff'/%3E%3C/svg%3E">
+<!--
+================ 《空间与分视图蓝图》+ 开头四项决定 ================
+1. 选定母本与反模式红线
+   - 母本：frontend-craft/examples/analytical-console（稳健精良档），空间原型 A「单焦主指标 + 规则联动控制台」。
+   - 拒绝：左蓝侧栏、4 张等宽白底 KPI 盒、常驻首屏大表格、成本饼图 + 云厂商卡片墙、默认暗色、霓虹外发光。
+2. 顶层视图与唯一主舞台（每屏主面板 ≤ 2）
+   - 总览态势：近 12 周周度消耗堆叠柱图（4 类成本可开关，月预算周均线 ¥29.9 万）＋ 需处置项目组侧栏。
+   - 团队对比：5 组子弹标尺对齐 80% 序时线，筛选状态 / 排序，单面板。
+   - 闲置算力调拨试算：左参数（2 滑块）× 右「账面实绩 vs 试算预测」，双面板。
+   - 账单明细：8 条真实流水，状态 × 项目组交叉筛选，单面板。
+   - 项目组抽屉：右侧 <dialog> 展开 4 类成本核定 / 已耗、GPU 资源、关联账单与月末预测。
+3. 锁定色卡、字族与素材边界
+   - 浅色默认 lab-crisp（冷白石板 + 深靛蓝），右上角切 warm-charcoal 哑光暗色；无衬线主导，数字一律等宽 tabular-nums。
+   - 不用任何摄影或装饰插画；画面只由真实账目、柱图、标尺构成。
+4. 内容的形状怎么决定版式
+   - 因为 4 类成本按周同时变化、且要对照月预算节奏，所以主舞台用堆叠柱 + 周均预算虚线，而不是 4 条互相缠绕的折线。
+   - 因为 5 个项目组预算差 4 倍（48 万 vs 12 万），所以对比用「消耗率」标尺对齐同一把 0–100% 刻度，金额作为行内辅助数字。
+   - 因为统计日 11.24 是本月第 24/30 天（序时 80%），恰与部门 80% 预警红线重合，所以全页只画一条红线，避免两条阈值互相干扰。
+   - 因为 RL 组 48 张 L20 推理卡空转 46%，而清洗组月末还要新租 32 张 L20，所以调拨试算把「谁的卡给谁」直接做成滑块，结果落到月末预测而非虚拟评分。
+   - 因为评测组 12 万中 7.6 万锁定 11.25–11.30 评测窗口，所以它 29.2% 的消耗率被标为「正常」，抽屉里写明扣除窗口后的序时口径。
+账目自洽：5 组预算合计 128.0、已耗 94.6；4 类成本 53.0 + 20.8 + 13.2 + 7.6 = 94.6（56 / 22 / 14 / 8%）；
+11.04–11.24 三周 82.6 + 11.01–11.03 的 12.0 = 94.6。全部汇总数字由脚本从同一数据块计算。
+====================================================================
+-->
+<style>
+/* lab-crisp 浅色默认 + warm-charcoal 哑光暗色；全 rem 6 阶字号 0.75 / 0.875 / 1 / 1.125 / 1.375 / 1.75 */
+:root {
+  --font:"Inter","Noto Sans SC","PingFang SC","Microsoft YaHei UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono","Cascadia Mono","Consolas","Noto Sans SC","PingFang SC","Microsoft YaHei UI",ui-monospace,monospace;
+  --ease:cubic-bezier(.22,1,.36,1);
+  color-scheme:light;
+  --bg:#f3f5f8; --sf:#fff; --sf2:#e9eef5; --ink:#0f172a; --ink2:#475569; --ink3:#526074;
+  --ln:rgba(15,23,42,.10); --ln2:rgba(15,23,42,.22);
+  --ac:#1d4ed8; --ac-i:#fff; --ac-s:#e6eefc;
+  --ok:#0f6b4e; --ok-s:#e3f5ee; --wn:#9a4b06; --wn-s:#fdf2e2; --dg:#b42318; --dg-s:#fdecea;
+  --c1:#1d4ed8; --c2:#0f6b4e; --c3:#b7791f; --c4:#64748b;
+  --sh:0 1px 2px rgba(15,23,42,.05),0 10px 24px -14px rgba(15,23,42,.10); --mask:rgba(15,23,42,.42);
+}
+[data-fc-theme="warm-charcoal"] {
+  color-scheme:dark;
+  --bg:#141517; --sf:#1c1e21; --sf2:#25282d; --ink:#eef0f4; --ink2:#a5adba; --ink3:#969fae;
+  --ln:rgba(238,240,244,.11); --ln2:rgba(238,240,244,.24);
+  --ac:#60a5fa; --ac-i:#0f172a; --ac-s:rgba(96,165,250,.16);
+  --ok:#4ec493; --ok-s:rgba(78,196,147,.15); --wn:#eab308; --wn-s:rgba(234,179,8,.15); --dg:#fca5a5; --dg-s:rgba(248,113,113,.16);
+  --c1:#60a5fa; --c2:#4ec493; --c3:#d4a24c; --c4:#8b95a5;
+  --sh:0 1px 2px rgba(0,0,0,.38),0 12px 28px -16px rgba(0,0,0,.56); --mask:rgba(0,0,0,.62);
+}
+*,*::before,*::after { box-sizing:border-box; }
+html { font-size:100%; background:var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased; }
+body { margin:0; min-height:100dvh; font:400 1rem/1.55 var(--font); background:var(--bg); color:var(--ink); }
+h1,h2,h3,p { margin:0; }
+button,input,select { font:inherit; color:inherit; }
+button,select { transition:background-color .16s var(--ease),border-color .16s var(--ease),color .16s var(--ease); }
+.fc-num { font-family:var(--mono); font-variant-numeric:tabular-nums; font-feature-settings:"tnum"; }
+:focus-visible { outline:2px solid var(--ac); outline-offset:2px; }
+
+.sb { display:flex; align-items:center; justify-content:space-between; gap:.75rem; flex-wrap:wrap; }
+.rw { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; }
+.gd { display:grid; }
+.wrap { max-width:82rem; margin:0 auto; }
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:.4rem; min-height:2.5rem; min-width:2.5rem; padding:.4rem .85rem; border-radius:.5rem; border:1px solid var(--ln2); background:var(--sf); color:var(--ink2); font-size:.875rem; font-weight:500; cursor:pointer; }
+.btn:hover { background:var(--sf2); color:var(--ink); }
+.btn.ink { color:var(--ink); }
+.btn.solid[aria-pressed="true"] { background:var(--ac); border-color:var(--ac); color:var(--ac-i); font-weight:600; }
+.btn.soft[aria-pressed="true"] { background:var(--ac-s); border-color:var(--ac); color:var(--ink); font-weight:600; }
+.btn.soft[aria-pressed="false"] .sw { opacity:.35; }
+.btn.pri { background:var(--ac); border-color:var(--ac); color:var(--ac-i); font-weight:600; }
+.btn.pri:hover { background:var(--ac); color:var(--ac-i); filter:brightness(1.08); }
+.sel { min-height:2.5rem; min-width:9rem; padding:.4rem .75rem; border-radius:.5rem; border:1px solid var(--ln2); background:var(--sf); color:var(--ink); font-size:.875rem; cursor:pointer; }
+.pill { display:inline-flex; align-items:center; gap:.3rem; padding:.2rem .6rem; border-radius:99px; font-size:.75rem; font-weight:600; line-height:1.4; white-space:nowrap; }
+.p-dg { background:var(--dg-s); color:var(--dg); } .p-wn { background:var(--wn-s); color:var(--wn); }
+.p-ok { background:var(--ok-s); color:var(--ok); } .p-ac { background:var(--ac-s); color:var(--ac); } .p-mu { background:var(--sf2); color:var(--ink2); }
+.sw { width:.65rem; height:.65rem; border-radius:2px; flex:0 0 auto; display:inline-block; }
+.t-xs { font-size:.75rem; color:var(--ink3); }
+.t-sm { font-size:.875rem; color:var(--ink2); }
+.t-md { font-size:1rem; font-weight:700; }
+.t-lg { font-size:1.125rem; font-weight:700; line-height:1.35; }
+.t-xl { font-size:1.75rem; font-weight:700; line-height:1.2; letter-spacing:-.02em; }
+.c-ac { color:var(--ac); } .c-dg { color:var(--dg); } .c-wn { color:var(--wn); } .c-ink { color:var(--ink); }
+
+/* 顶栏与 4 视图导航 */
+.hdr { background:var(--sf); border-bottom:1px solid var(--ln); position:sticky; top:0; z-index:20; }
+.hdr-in { padding:.9rem 1.5rem 0; }
+.brand { padding-bottom:.8rem; }
+.mark { width:2.25rem; height:2.25rem; border-radius:.5rem; background:var(--ac); color:var(--ac-i); display:grid; place-items:center; flex:0 0 auto; }
+.h1 { font-size:1.375rem; font-weight:700; line-height:1.3; letter-spacing:-.015em; }
+.cycle { display:inline-flex; align-items:center; gap:.45rem; min-height:2.5rem; padding:.35rem .8rem; border-radius:.5rem; background:var(--sf2); font-size:.875rem; color:var(--ink2); }
+.dot { width:.5rem; height:.5rem; border-radius:50%; background:var(--ok); flex:0 0 auto; }
+.nav { display:flex; align-items:stretch; gap:.25rem; border-top:1px solid var(--ln); flex-wrap:wrap; }
+.tab { position:relative; display:inline-flex; align-items:center; justify-content:center; gap:.45rem; min-height:2.75rem; min-width:2.5rem; padding:.6rem 1.1rem; border:0; background:transparent; color:var(--ink2); font-size:.875rem; font-weight:500; cursor:pointer; }
+.tab:hover { color:var(--ink); background:var(--sf2); }
+.tab[aria-selected="true"] { color:var(--ac); font-weight:700; }
+.tab[aria-selected="true"]::after { content:""; position:absolute; left:.75rem; right:.75rem; bottom:0; height:2.5px; border-radius:2px 2px 0 0; background:var(--ac); }
+.tbadge { min-width:1.35rem; padding:.05rem .4rem; border-radius:99px; background:var(--sf2); color:var(--ink2); font-size:.75rem; font-weight:600; text-align:center; }
+.tab[aria-selected="true"] .tbadge { background:var(--ac-s); color:var(--ac); }
+
+/* 主舞台与面板 */
+.main { padding:1.45rem 1.5rem 2.5rem; }
+.vp { display:grid; gap:1.3rem; }
+.vp[hidden] { display:none; }
+.panel { background:var(--sf); border:1px solid var(--ln); border-radius:.75rem; box-shadow:var(--sh); padding:1.25rem 1.45rem; min-width:0; }
+.phead { align-items:flex-start; margin-bottom:.95rem; }
+.subh { font-size:.875rem; font-weight:700; margin-bottom:.55rem; }
+.sep { height:1px; background:var(--ln); margin:.95rem 0; }
+
+/* 视图 1 */
+.mstrip { background:var(--sf); border:1px solid var(--ln); border-radius:.75rem; box-shadow:var(--sh); display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); }
+.mcell { padding:1.05rem 1.35rem; display:grid; gap:.25rem; align-content:start; }
+.mcell+.mcell { border-left:1px solid var(--ln); }
+.ov-grid { display:grid; grid-template-columns:minmax(0,1.85fr) minmax(18rem,1fr); gap:1.3rem; align-items:start; }
+.rd { min-height:2.5rem; padding:.45rem .85rem; border-radius:.5rem; background:var(--sf2); font-size:.875rem; color:var(--ink2); margin:.7rem 0 .45rem; }
+.chost { width:100%; min-height:18.75rem; }
+.recon { margin-top:.6rem; padding-top:.6rem; border-top:1px solid var(--ln); font-size:.75rem; color:var(--ink3); }
+.rbtn { width:100%; border:0; border-bottom:1px solid var(--ln); border-radius:.5rem; background:transparent; text-align:left; cursor:pointer; display:grid; color:inherit; }
+.rbtn:last-child { border-bottom:0; } .rbtn:hover { background:var(--sf2); }
+.al-row { min-height:3.25rem; padding:.65rem .75rem; gap:.25rem; }
+
+/* 视图 2 & 3 */
+.band { padding:.6rem .9rem; border-radius:.5rem; background:var(--sf2); font-size:.875rem; color:var(--ink2); margin:.85rem 0 .4rem; }
+.st-row { min-height:4.5rem; padding:.92rem .85rem; gap:.58rem; }
+.trk { position:relative; height:.75rem; border-radius:99px; background:var(--sf2); }
+.fil { height:100%; border-radius:99px; transition:width .3s var(--ease); max-width:100%; }
+.thr { position:absolute; top:-.25rem; bottom:-.25rem; width:2px; background:var(--dg); }
+.ghost { position:absolute; top:-.2rem; bottom:-.2rem; width:2px; background:var(--ink3); }
+.sim-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.35fr); gap:1.3rem; align-items:start; }
+.sbox { display:grid; gap:.4rem; padding:.9rem 0; border-bottom:1px solid var(--ln); }
+.sbox:first-of-type { padding-top:.15rem; } .sbox:last-of-type { border-bottom:0; }
+.rng { width:100%; height:2.5rem; min-height:2.5rem; accent-color:var(--ac); cursor:pointer; }
+.fact { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.4rem .9rem; padding:.7rem .85rem; border-radius:.5rem; background:var(--sf2); font-size:.875rem; color:var(--ink2); }
+.cmp { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; padding:.95rem 1rem; border-radius:.65rem; background:var(--sf2); margin-bottom:1.1rem; }
+.ccol { display:grid; gap:.2rem; align-content:start; }
+.ccol+.ccol { border-left:1px solid var(--ln2); padding-left:1rem; }
+.pj-row { display:grid; gap:.4rem; padding:.7rem 0; border-bottom:1px solid var(--ln); }
+.pj-row:last-child { border-bottom:0; }
+.strk { display:flex; height:.95rem; border-radius:.45rem; overflow:hidden; gap:2px; background:var(--sf2); }
+.sseg { height:100%; transition:width .28s var(--ease); }
+.sleg { display:flex; flex-wrap:wrap; gap:.45rem 1rem; margin-top:.55rem; font-size:.875rem; color:var(--ink2); }
+.verd { margin-top:1.05rem; padding:.85rem 1rem; border-radius:.6rem; border-left:3px solid var(--ac); background:var(--sf2); font-size:.875rem; line-height:1.65; }
+
+/* 视图 4：账单表 */
+.tbl { width:100%; border-collapse:collapse; font-size:.875rem; margin-top:.85rem; }
+.tbl th { text-align:left; padding:.7rem .65rem; border-bottom:1.5px solid var(--ln2); color:var(--ink2); font-weight:600; white-space:nowrap; }
+.tbl td { padding:.85rem .65rem; border-bottom:1px solid var(--ln); vertical-align:middle; }
+.tbl tbody tr:last-child td { border-bottom:0; }
+.r { text-align:right; }
+.ilnk { display:inline-flex; align-items:center; min-height:2.5rem; padding:.25rem .45rem; margin:-.25rem -.45rem; border:0; border-radius:.4rem; background:transparent; color:var(--ac); font-weight:600; font-size:.875rem; cursor:pointer; text-align:left; }
+.ilnk:hover { background:var(--ac-s); }
+
+/* 右侧抽屉 */
+dialog.drw { width:min(38rem,100vw); height:100dvh; max-height:100dvh; max-width:100vw; margin:0 0 0 auto; padding:0; border:0; border-left:1px solid var(--ln2); border-radius:.85rem 0 0 .85rem; background:var(--sf); color:var(--ink); box-shadow:var(--sh); overflow-y:auto; }
+dialog.drw[open] { animation:drwIn .32s var(--ease); }
+@keyframes drwIn { from { transform:translateX(2.5rem); opacity:.4; } to { transform:none; opacity:1; } }
+dialog.drw::backdrop { background:var(--mask); }
+.dlg-in { padding:1.35rem 1.45rem 1.6rem; display:grid; gap:1.1rem; }
+.dlg-hd { align-items:flex-start; padding-bottom:.85rem; border-bottom:1px solid var(--ln); flex-wrap:nowrap; }
+.dlg-kpi { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.75rem; padding:.85rem; border-radius:.6rem; background:var(--sf2); }
+.dlg-note { padding:.8rem .95rem; border-radius:.55rem; background:var(--sf2); font-size:.875rem; color:var(--ink2); line-height:1.65; }
+.ctbl { width:100%; border-collapse:collapse; font-size:.875rem; }
+.ctbl th,.ctbl td { padding:.55rem .45rem; border-bottom:1px solid var(--ln); text-align:left; }
+.ctbl th { color:var(--ink2); font-weight:600; }
+.ctbl th.r,.ctbl td.r { text-align:right; }
+.res { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6rem; }
+.res > div { padding:.7rem .85rem; border:1px solid var(--ln); border-radius:.55rem; display:grid; gap:.15rem; }
+.daud { padding:.55rem 0; border-bottom:1px solid var(--ln); font-size:.875rem; gap:.5rem; }
+.daud:last-child { border-bottom:0; }
+.ftr { padding:0 1.5rem 2.2rem; font-size:.75rem; color:var(--ink3); }
+
+@media (max-width:64rem) {
+  .ov-grid,.sim-grid { grid-template-columns:1fr; }
+  .mstrip { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .mcell:nth-child(3) { border-left:0; border-top:1px solid var(--ln); }
+  .mcell:nth-child(4) { border-top:1px solid var(--ln); }
+}
+@media (max-width:48rem) {
+  .hdr { position:static; }
+  .hdr-in { padding:.85rem 1rem 0; } .main { padding:1.15rem 1rem 2.2rem; } .ftr { padding:0 1rem 1.8rem; } .panel { padding:1.05rem 1rem; }
+  .nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0; } .tab { padding:.6rem .5rem; }
+  .cmp { grid-template-columns:1fr; } .ccol+.ccol { border-left:0; padding-left:0; border-top:1px solid var(--ln2); padding-top:.8rem; }
+  .tbl thead { display:none; } .tbl,.tbl tbody,.tbl tr,.tbl td { display:block; width:100%; }
+  .tbl tr { padding:.8rem 0; border-bottom:1px solid var(--ln2); } .tbl tr:last-child { border-bottom:0; }
+  .tbl td { display:flex; justify-content:space-between; align-items:baseline; gap:.75rem; padding:.28rem 0; border-bottom:0; text-align:right; }
+  .tbl td::before { content:attr(data-label); color:var(--ink2); font-weight:500; text-align:left; flex:0 0 auto; }
+  dialog.drw { width:100vw; border-radius:0; border-left:0; }
+  .dlg-in { padding:1.1rem 1rem 1.4rem; }
+}
+@media (max-width:34rem) {
+  .dlg-kpi,.mstrip,.res,.fact { grid-template-columns:1fr; }
+  .mcell+.mcell { border-left:0; border-top:1px solid var(--ln); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after { transition:none !important; animation:none !important; }
+}
+@media (forced-colors: active) {
+  .panel,.mstrip,.btn,.tab,.pill,.trk,.cmp,.rd,.band,.verd,.dlg-kpi,.dlg-note { border:1px solid CanvasText; }
+  .fil,.sseg,.thr,.ghost,.sw { forced-color-adjust:none; }
+  .tab[aria-selected="true"] { outline:2px solid Highlight; }
+}
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <div class="brand sb">
+      <div class="rw" style="gap:.75rem;flex-wrap:nowrap">
+        <div class="mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></div>
+        <div><h1 class="h1">多云 GPU 集群算力成本与任务队列分析台</h1><p class="t-sm">视觉大模型研发部 · 2026 Q4 算力预算 · 火山引擎 / 阿里云 / 腾讯云三云 536 张 GPU</p></div>
+      </div>
+      <div class="rw">
+        <span class="cycle"><span class="dot" aria-hidden="true"></span>统计口径：截至 11 月 24 日（本月第 <span class="fc-num">24/30</span> 天）</span>
+        <button type="button" class="btn ink" id="themeBtn" aria-pressed="false"><span aria-hidden="true">◐</span><span id="themeTxt">哑光暗色</span></button>
+      </div>
+    </div>
+    <nav class="nav" role="tablist" aria-label="分析台主视图切换">
+      <button type="button" class="tab" role="tab" id="t-overview" aria-selected="true" aria-controls="p-overview" data-v="overview">总览态势</button>
+      <button type="button" class="tab" role="tab" id="t-compare" aria-selected="false" aria-controls="p-compare" data-v="compare" tabindex="-1">团队对比 <span class="tbadge fc-num">5</span></button>
+      <button type="button" class="tab" role="tab" id="t-simulate" aria-selected="false" aria-controls="p-simulate" data-v="simulate" tabindex="-1">闲置算力调拨试算</button>
+      <button type="button" class="tab" role="tab" id="t-bills" aria-selected="false" aria-controls="p-bills" data-v="bills" tabindex="-1">账单明细 <span class="tbadge fc-num" id="billBadge">8</span></button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap main">
+  <!-- 视图 1：总览态势 -->
+  <section class="vp" id="p-overview" role="tabpanel" aria-labelledby="t-overview">
+    <div class="mstrip" aria-label="本月算力预算核心指标">
+      <div class="mcell"><span class="t-sm">11 月核定算力预算</span><strong class="t-xl fc-num" id="mBudget">—</strong><span class="t-xs" id="mBudgetSub">—</span></div>
+      <div class="mcell"><span class="t-sm">本月已消耗</span><strong class="t-xl c-ac fc-num" id="mSpent">—</strong><span class="t-xs" id="mSpentSub">—</span></div>
+      <div class="mcell"><span class="t-sm">综合消耗率</span><strong class="t-xl fc-num" id="mRate">—</strong><span class="t-xs" id="mRateSub">—</span></div>
+      <div class="mcell"><span class="t-sm">月末预测（不调拨）</span><strong class="t-xl c-dg fc-num" id="mProj">—</strong><span class="t-xs" id="mProjSub">—</span></div>
+    </div>
+    <div class="ov-grid">
+      <article class="panel">
+        <div class="phead sb">
+          <div><h2 class="t-lg">近 12 周算力周度消耗（09.02 – 11.24）</h2><p class="t-sm">按 4 类成本堆叠，红虚线为 11 月预算折算的周均额度</p></div>
+          <span class="pill p-dg fc-num" id="paceTag">周均额度 —</span>
+        </div>
+        <div class="rw" id="catBar" role="group" aria-label="按成本类别显示或隐藏"></div>
+        <div class="rd sb" id="readout" aria-live="polite"></div>
+        <div class="chost" id="chart"></div>
+        <p class="recon fc-num" id="recon"></p>
+      </article>
+      <aside class="panel">
+        <div class="phead"><div><h2 class="t-lg">需处置的项目组</h2><p class="t-sm">点击条目展开该组完整成本结构抽屉</p></div></div>
+        <div class="gd" id="alerts"></div>
+        <div class="sep"></div>
+        <h3 class="subh" id="ovCatTitle">本月 4 类成本构成</h3>
+        <div id="ovCat"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 视图 2：团队对比 -->
+  <section class="vp" id="p-compare" role="tabpanel" aria-labelledby="t-compare" hidden>
+    <article class="panel">
+      <div class="phead sb">
+        <div><h2 class="t-lg">5 个项目组本月消耗率对比</h2><p class="t-sm">色条为已耗 / 月预算，红竖线为 80% 序时与预警红线；点击任一行展开完整成本结构</p></div>
+        <span class="pill p-mu">点击行展开抽屉</span>
+      </div>
+      <div class="sb">
+        <div class="rw" id="stFlt" role="group" aria-label="按状态筛选项目组"></div>
+        <label class="rw t-sm" for="stSort"><span>排序方式</span>
+          <select class="sel" id="stSort"><option value="rate">消耗率由高到低</option><option value="budget">月预算由高到低</option><option value="over">月末超支额由高到低</option><option value="idle">GPU 空转率由高到低</option></select>
+        </label>
+      </div>
+      <div class="band sb"><span>刻度 0–100%，红线 80.0% = 11.24 序时进度 = 部门预警红线</span><span class="fc-num" id="cmpSum">—</span></div>
+      <div class="gd" id="stList"></div>
+    </article>
+  </section>
+
+  <!-- 视图 3：闲置算力调拨试算 -->
+  <section class="vp" id="p-simulate" role="tabpanel" aria-labelledby="t-simulate" hidden>
+    <div class="sim-grid">
+      <article class="panel">
+        <div class="phead sb"><div><h2 class="t-lg">调拨参数（11.25 – 11.30 剩余 6 天）</h2><p class="t-sm">只调剩余 6 天的卡位归属，试算不改写已入账金额</p></div><span class="pill p-ac">沙盘试算</span></div>
+        <div class="sbox">
+          <div class="sb"><label class="t-md" for="slN">强化学习对齐组空转 L20 → 数据清洗与标注组</label><strong class="t-lg c-ac fc-num" id="vN">0 张</strong></div>
+          <p class="t-sm">RL 组 48 张 L20 推理池空转率 46%（约 22 张）。调给清洗组做 VLM 预标注，可替代其计划新租的 32 张 L20；卡费按成本价内部结算。</p>
+          <input class="rng" type="range" id="slN" min="0" max="24" step="2" value="0" aria-describedby="slNHint">
+          <div class="sb t-xs fc-num"><span>0 张</span><span>12 张</span><span>24 张（上限）</span></div>
+          <p class="t-xs" id="slNHint">超过 22 张将挤占 RL 在线奖励模型评估服务。</p>
+        </div>
+        <div class="sbox">
+          <div class="sb"><label class="t-md" for="slC">视频生成组夜间空档 H20 承接评测窗口</label><strong class="t-lg c-ac fc-num" id="vC">0%</strong></div>
+          <p class="t-sm">视频组 128 张 H20 在 22:00–08:00 渲染队列空档。评测组 11.25–11.30 大版本评测原计划临时租 64 张 H20（¥ 7.6 万）；按 40% 成本价向视频组结算。</p>
+          <input class="rng" type="range" id="slC" min="0" max="60" step="5" value="0">
+          <div class="sb t-xs fc-num"><span>0%（全部外租）</span><span>30%</span><span>60%（夜间空档上限）</span></div>
+        </div>
+        <div class="fact fc-num" id="facts"></div>
+        <div class="sep"></div>
+        <div class="sb"><span class="t-sm" id="simHint">当前为账面基准态。</span><button type="button" class="btn ink" id="rstSim">恢复基准</button></div>
+      </article>
+      <article class="panel">
+        <div class="phead sb"><div><h2 class="t-lg">账面实绩与月末试算预测</h2><p class="t-sm">左列为已入账，右两列为 11.30 月末预测；下方标尺刻度 0–120%，竖线为 100% 月预算，灰线为不调拨基准</p></div><span class="pill p-ok" id="simPill">基准状态</span></div>
+        <div class="cmp">
+          <div class="ccol"><span class="t-xs" style="font-weight:700">账面实绩（截至 11.24）</span><strong class="t-xl fc-num" id="cA">—</strong><span class="t-sm fc-num" id="cAs">—</span></div>
+          <div class="ccol"><span class="t-xs" style="font-weight:700">月末预测 · 不调拨</span><strong class="t-xl fc-num" id="cB">—</strong><span class="t-sm fc-num" id="cBs">—</span></div>
+          <div class="ccol"><span class="t-xs" style="font-weight:700">月末预测 · 调拨后</span><strong class="t-xl fc-num" id="cS">—</strong><span class="t-sm fc-num" id="cSs">—</span></div>
+        </div>
+        <div class="gd" id="pjList"></div>
+        <div class="verd" id="simVerd"></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 视图 4：账单明细 -->
+  <section class="vp" id="p-bills" role="tabpanel" aria-labelledby="t-bills" hidden>
+    <article class="panel">
+      <div class="phead sb">
+        <div><h2 class="t-lg">11 月重点云账单流水</h2><p class="t-sm">按核对状态与项目组交叉检索；点击项目组名称展开成本结构抽屉</p></div>
+        <span class="t-sm fc-num" id="blSum">—</span>
+      </div>
+      <div class="sb">
+        <div class="rw" id="blFlt" role="group" aria-label="按核对状态筛选"></div>
+        <label class="rw t-sm" for="blSel"><span>项目组</span><select class="sel" id="blSel"></select></label>
+      </div>
+      <table class="tbl">
+        <thead><tr><th scope="col">账单号</th><th scope="col">入账日期</th><th scope="col">云厂商 · 区域</th><th scope="col">项目组</th><th scope="col">成本类别</th><th scope="col">资源与摘要</th><th scope="col" class="r">金额（万）</th><th scope="col">核对状态</th></tr></thead>
+        <tbody id="blBody"></tbody>
+      </table>
+    </article>
+  </section>
+</main>
+
+<footer class="wrap ftr sb">
+  <span>视觉大模型研发部 · 算力成本协同 · 示例演示数据</span>
+  <span class="fc-num">单位：人民币万元 · 预警红线 80.0%</span>
+</footer>
+
+<dialog class="drw" id="dlg" aria-labelledby="dlgT"><div class="dlg-in" id="dlgIn"></div></dialog>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+
+  /* === DATA BLOCK 1：预警线、月份进度、4 类成本与 5 个项目组（cats 为 [月预算, 已消耗]） === */
+  const WARN = 80.0, DAY = 24, DAYS = 30, LEFT = DAYS - DAY;
+  const L20_DAY = 0.00747;           // L20 每卡每天成本（万）：RL 组推理账单 8.6 万 ÷ 48 卡 ÷ 24 天
+  const CATS = [
+    { k:'train', n:'训练节点', c:'var(--c1)' },
+    { k:'infer', n:'推理服务', c:'var(--c2)' },
+    { k:'store', n:'高速存储', c:'var(--c3)' },
+    { k:'bw',    n:'跨区带宽', c:'var(--c4)' }
+  ];
+  const TEAMS = [
+    { id:'mm', name:'多模态预训练组', short:'多模态', lead:'沈亦舟', cloud:'火山引擎 · 华北 2',
+      res:'256 × H800 训练集群', util:91, idle:6, run:1.85, plan:0, planN:'',
+      b:48, a:42.2, st:'over', lbl:'超序时预警',
+      brief:'百亿参数图文混合预训练第 3 阶段提前开跑，训练节点已耗 89.4%。',
+      sum:'第 3 阶段图文交错数据续训从 12 月提前到 11.12 开跑，256 张 H800 满载，训练节点科目已耗 89.4%，按近 7 日日均 ¥1.85 万推算月末将超预算。需在下月额度中抵扣，或把非关键消融实验移至竞价实例。',
+      cats:{ train:[32,28.6], infer:[6,5.2], store:[7,6.0], bw:[3,2.4] } },
+    { id:'vg', name:'视频生成组', short:'视频生成', lead:'祁然', cloud:'阿里云 · 乌兰察布',
+      res:'128 × H20 训练与渲染', util:84, idle:16, run:1.02, plan:0, planN:'',
+      b:32, a:24.6, st:'normal', lbl:'正常',
+      brief:'视频扩散模型训练按周均匀列支，22:00–08:00 渲染队列有空档。',
+      sum:'视频扩散模型 1080p 阶段训练按周均匀列支，消耗率 76.9% 略低于序时。夜间 22:00–08:00 渲染队列空档约 40%，可对外承接评测类短任务。',
+      cats:{ train:[19,14.4], infer:[6.5,5.0], store:[4.5,3.4], bw:[2,1.8] } },
+    { id:'rl', name:'强化学习对齐组', short:'RL 对齐', lead:'温启航', cloud:'腾讯云 · 上海',
+      res:'64 × H800 训练 + 48 × L20 推理', util:54, idle:46, run:0.78, plan:0, planN:'',
+      b:22, a:18.9, st:'idle', lbl:'推理卡空转 · 需调拨',
+      brief:'48 张 L20 推理池空转率 46%，推理服务已耗 90.5%。',
+      sum:'奖励模型在线评估服务按峰值常驻 48 张 L20，实际只在 PPO 采样阶段满载，推理池空转率 46%（约 22 张），推理服务科目已耗 90.5%。建议把空转卡调拨给数据清洗与标注组。',
+      cats:{ train:[9,7.3], infer:[9.5,8.6], store:[2,1.6], bw:[1.5,1.4] } },
+    { id:'dc', name:'数据清洗与标注组', short:'清洗标注', lead:'孟书禾', cloud:'腾讯云 · 上海',
+      res:'16 × L20 预标注推理', util:38, idle:12, run:0.24, plan:32 * 6 * 0.00747, planN:'计划新租 32 张 L20 × 6 天做 VLM 预标注',
+      b:14, a:5.4, st:'lag', lbl:'显著滞后',
+      brief:'预标注扩容卡在新租 L20 审批，至今只在 16 张卡上单线运行。',
+      sum:'千万级视频片段 VLM 预标注原计划 11 月上旬扩容，因新租卡审批滞后至今只跑在 16 张 L20 上，消耗率较序时低 41.4 个百分点；月末仍计划新租 32 张 L20，可由 RL 组空转卡替代。',
+      cats:{ train:[3,1.0], infer:[4,1.6], store:[4.5,1.8], bw:[2.5,1.0] } },
+    { id:'ev', name:'评测基准组', short:'评测基准', lead:'程野', cloud:'阿里云 · 杭州',
+      res:'24 × H20 常驻评测', util:31, idle:22, run:0.14, plan:7.6, planN:'11.25–11.30 大版本评测窗口临时租 64 张 H20',
+      b:12, a:3.5, st:'normal', lbl:'正常（月末集中）',
+      brief:'7.6 万锁定月末评测窗口，扣除后按序时执行。',
+      sum:'月度预算 12.0 万中 7.6 万锁定 11.25–11.30 大版本评测窗口。扣除窗口后的日常额度 4.4 万已耗 3.5 万（79.5%），与 80% 序时一致，节奏正常。',
+      cats:{ train:[6.5,1.7], infer:[2.5,0.4], store:[1.5,0.4], bw:[1.5,1.0] } }
+  ];
+
+  /* === DATA BLOCK 2：近 12 周（7 天一期，截至 11.24）4 类成本周度消耗（万） === */
+  const WEEKS = ['09.02–09.08','09.09–09.15','09.16–09.22','09.23–09.29','09.30–10.06','10.07–10.13','10.14–10.20','10.21–10.27','10.28–11.03','11.04–11.10','11.11–11.17','11.18–11.24'];
+  const WK = {
+    train:[11.0,11.6,12.1,11.9, 9.8,12.8,13.5,14.0,15.2,15.0,15.5,15.9],
+    infer:[ 5.4, 5.4, 5.5, 5.4, 5.1, 5.6, 5.6, 5.8, 6.1, 5.9, 6.1, 6.2],
+    store:[ 3.3, 3.4, 3.5, 3.5, 3.2, 3.5, 3.6, 3.7, 3.9, 3.8, 3.9, 3.9],
+    bw:   [ 1.9, 2.0, 2.0, 2.0, 1.5, 2.0, 2.1, 2.1, 2.2, 2.1, 2.1, 2.2]
+  };
+  const NOV_HEAD = 12.0;   // 11.01–11.03 三天消耗（含在 10.28–11.03 一期内）
+
+  /* === DATA BLOCK 3：8 条 11 月重点云账单流水 === */
+  const BILLS = [
+    { id:'BL-2611-0412', d:'11-24', cloud:'火山引擎 · 华北 2', tid:'mm', cat:'训练节点', n:'256 × H800 预训练集群 11.18–11.24 周结', amt:9.86, st:'done',  lbl:'已入账' },
+    { id:'BL-2611-0407', d:'11-23', cloud:'腾讯云 · 上海',     tid:'rl', cat:'推理服务', n:'48 × L20 奖励模型推理池周结（空转 46%）', amt:2.51, st:'review', lbl:'待核对' },
+    { id:'BL-2611-0398', d:'11-22', cloud:'阿里云 · 乌兰察布', tid:'vg', cat:'训练节点', n:'128 × H20 视频扩散模型训练周结', amt:4.12, st:'done',  lbl:'已入账' },
+    { id:'BL-2611-0385', d:'11-21', cloud:'阿里云 · 华北 2',   tid:'mm', cat:'高速存储', n:'CPFS 并行文件系统扩容至 2.4 PB', amt:1.68, st:'done',  lbl:'已入账' },
+    { id:'BL-2611-0377', d:'11-20', cloud:'火山引擎 → 阿里云', tid:'vg', cat:'跨区带宽', n:'华北 2 → 乌兰察布 训练样本同步 186 TB，流量为周均 3.1 倍', amt:0.74, st:'flag', lbl:'异常待查' },
+    { id:'BL-2611-0362', d:'11-19', cloud:'腾讯云 · 上海',     tid:'dc', cat:'推理服务', n:'16 × L20 VLM 预标注推理周结', amt:0.84, st:'done',  lbl:'已入账' },
+    { id:'BL-2611-0350', d:'11-18', cloud:'阿里云 · 杭州',     tid:'ev', cat:'高速存储', n:'评测集 OSS 冷热分层迁移', amt:0.18, st:'review', lbl:'待核对' },
+    { id:'BL-2611-0341', d:'11-17', cloud:'腾讯云 · 上海',     tid:'rl', cat:'训练节点', n:'64 × H800 PPO 对齐训练周结', amt:2.08, st:'done',  lbl:'已入账' }
+  ];
+
+  /* === 派生汇总（全部由数据块计算，保证横纵自洽） === */
+  const r1 = (n) => Math.round(n * 10) / 10;
+  const f1 = (n) => Number(n).toFixed(1);
+  const f2 = (n) => Number(n).toFixed(2);
+  const pct = (a, b) => (a / b) * 100;
+  const TOT_B = r1(TEAMS.reduce((s,t) => s + t.b, 0));
+  const TOT_A = r1(TEAMS.reduce((s,t) => s + t.a, 0));
+  const CAT_A = CATS.reduce((o,c) => (o[c.k] = r1(TEAMS.reduce((s,t) => s + t.cats[c.k][1], 0)), o), {});
+  const WTOT = WEEKS.map((_,i) => r1(CATS.reduce((s,c) => s + WK[c.k][i], 0)));
+  const PACE = r1(TOT_B / DAYS * 7);
+  const RUN = r1(TEAMS.reduce((s,t) => s + t.run, 0) * 100) / 100;
+  const PLAN = TEAMS.reduce((s,t) => s + t.plan, 0);
+  const WARN_AMT = r1(TOT_B * WARN / 100);
+  const GPUS = 536;
+  const IDLE_RL = Math.round(48 * 0.46);
+
+  const S = { view:'overview', cats:new Set(CATS.map((c) => c.k)), sf:'all', ss:'rate', bf:'all', bt:'all', n:0, c:0 };
+  const byId = (id) => TEAMS.find((t) => t.id === id);
+  const stCol = (st) => st === 'over' ? 'var(--dg)' : st === 'idle' ? 'var(--wn)' : st === 'lag' ? 'var(--ink3)' : 'var(--ok)';
+  const pCls = (st) => (st === 'over' || st === 'flag') ? 'pill p-dg' : (st === 'idle' || st === 'lag' || st === 'review') ? 'pill p-wn' : 'pill p-ok';
+
+  /* 月末预测：已耗 + 日均 × 剩余天数 + 已排期支出 − 调拨效应（每组先四舍五入到 0.1 再求和） */
+  function project(n, c) {
+    const move = n * LEFT * L20_DAY, cover = (c / 100) * 7.6;
+    const delta = { mm:0, vg:-0.4 * cover, rl:-move, dc:0, ev:-0.6 * cover };
+    const out = {};
+    TEAMS.forEach((t) => { out[t.id] = r1(t.a + t.run * LEFT + t.plan + delta[t.id]); });
+    out.total = r1(TEAMS.reduce((s,t) => s + out[t.id], 0));
+    out.raw = move + cover;   // 未取整的节省额，仅用于越线日推算；展示一律用取整后的差额
+    return out;
+  }
+  function crossDay(save) {
+    const daily = RUN + (PLAN - save) / LEFT;
+    let cum = TOT_A;
+    for (let d = DAY + 1; d <= DAYS; d++) { cum += daily; if (cum >= WARN_AMT) return d; }
+    return 0;
+  }
+  const BASE = project(0, 0);
+
+  const fltBar = (el, items, cur, cb) => {
+    el.innerHTML = items.map(([k,t]) => `<button type="button" class="btn solid" data-k="${k}" aria-pressed="${cur === k}">${t}</button>`).join('');
+    el.querySelectorAll('button').forEach((b) => b.onclick = () => cb(b.dataset.k));
+  };
+  const stackBar = (el, mapObj, tot) => {
+    const segs = CATS.map((c) => ({ n:c.n, v:mapObj[c.k], c:c.c, p:pct(mapObj[c.k], tot || 1) }));
+    el.innerHTML = `<div class="strk" role="img" aria-label="${segs.map((s) => `${s.n} ${f1(s.p)}%`).join('，')}">${segs.map((s) => `<div class="sseg" style="width:${s.p.toFixed(2)}%;background:${s.c}" title="${s.n}：${f1(s.p)}%（¥ ${f1(s.v)} 万）"></div>`).join('')}</div>`
+      + `<div class="sleg">${segs.map((s) => `<span class="rw" style="gap:.38rem"><span class="sw" style="background:${s.c}"></span><span>${s.n}</span><strong class="fc-num c-ink">${f1(s.p)}%</strong><span class="fc-num">¥ ${f1(s.v)} 万</span></span>`).join('')}</div>`;
+  };
+
+  /* 周度堆叠柱图：ResizeObserver 按容器像素宽重绘，SVG 文字恒为 12px */
+  let offChart = null;
+  function drawBars(el, onHover) {
+    function paint() {
+      const cw = Math.round(el.clientWidth || 640);
+      if (cw < 10) return;
+      const W = Math.max(280, cw), mob = W < 540, H = 300, yMax = 35, n = WEEKS.length;
+      const p = { t:26, r:mob ? 8 : 16, b:34, l:mob ? 40 : 50 }, iw = W - p.l - p.r, ih = H - p.t - p.b;
+      const slot = iw / n, bw = Math.min(36, slot * .62);
+      const yAt = (v) => p.t + ih - (Math.max(0, Math.min(yMax, v)) / yMax) * ih;
+      const xC = (i) => p.l + slot * i + slot / 2;
+      let g = `<rect class="band" x="0" y="${p.t}" width="${slot}" height="${ih}" fill="var(--sf2)" visibility="hidden"/>`;
+      [0,10,20,30].forEach((v) => {
+        const y = yAt(v);
+        g += `<line x1="${p.l}" y1="${y}" x2="${W - p.r}" y2="${y}" stroke="var(--ln)"/><text x="${p.l - 8}" y="${y + 4}" text-anchor="end" font-size="12" fill="var(--ink2)">${v} 万</text>`;
+      });
+      const stp = mob ? 4 : 2;
+      WEEKS.forEach((w, i) => {
+        if ((n - 1 - i) % stp === 0) g += `<text x="${xC(i)}" y="${H - 10}" text-anchor="${i === n - 1 && mob ? 'end' : 'middle'}" font-size="12" fill="var(--ink2)">${w.slice(6)}</text>`;
+      });
+      let tops = '';
+      WEEKS.forEach((_, i) => {
+        let acc = 0;
+        CATS.forEach((c) => {
+          if (!S.cats.has(c.k)) return;
+          const v = WK[c.k][i], y0 = yAt(acc), y1 = yAt(acc + v);
+          g += `<rect x="${(xC(i) - bw / 2).toFixed(1)}" y="${y1.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0, y0 - y1 - 1).toFixed(1)}" fill="${c.c}" rx="1.5"/>`;
+          acc += v;
+        });
+        if (!mob || i === n - 1) tops += `<text x="${xC(i)}" y="${yAt(acc) - 6}" text-anchor="${mob ? 'end' : 'middle'}" font-size="12" font-weight="600" fill="var(--ink)" stroke="var(--sf)" stroke-width="4" stroke-linejoin="round" paint-order="stroke">${f1(acc)}</text>`;
+      });
+      const ty = yAt(PACE);
+      g += `<line x1="${p.l}" y1="${ty}" x2="${W - p.r}" y2="${ty}" stroke="var(--dg)" stroke-width="1.5" stroke-dasharray="5 4"/>`
+        + `<text x="${p.l + 6}" y="${ty - 8}" font-size="12" font-weight="600" fill="var(--dg)">周均额度 ${f1(PACE)} 万</text>` + tops;
+      el.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="近 12 周算力周度消耗堆叠柱图，最近一周 ${f1(WTOT[n - 1])} 万" style="display:block;max-width:100%;font-family:var(--mono)">${g}<rect class="ht" x="${p.l}" y="${p.t}" width="${iw}" height="${ih}" fill="transparent" style="cursor:crosshair"/></svg>`;
+      const ht = el.querySelector('.ht'), band = el.querySelector('.band');
+      const mv = (e) => {
+        const r = ht.getBoundingClientRect(), i = Math.max(0, Math.min(n - 1, Math.floor(((e.clientX - r.left) / Math.max(1, r.width)) * n)));
+        band.setAttribute('x', p.l + slot * i); band.setAttribute('visibility', 'visible'); onHover(i);
+      };
+      ht.onpointermove = mv; ht.onpointerdown = mv;
+      ht.onpointerleave = () => { band.setAttribute('visibility', 'hidden'); onHover(-1); };
+    }
+    paint();
+    if (typeof ResizeObserver !== 'undefined') { const ro = new ResizeObserver(paint); ro.observe(el); return () => ro.disconnect(); }
+    return () => {};
+  }
+
+  function readoutDefault() {
+    const i = WEEKS.length - 1;
+    return `<span>最近一期 ${WEEKS[i]}：<strong class="fc-num c-ink">¥ ${f1(WTOT[i])} 万</strong>，为周均额度的 <span class="fc-num">${f1(pct(WTOT[i], PACE))}%</span></span><span class="t-xs">移动指针或轻点柱体查看分项</span>`;
+  }
+
+  function renderOverview() {
+    $('mBudget').textContent = `¥ ${f1(TOT_B)} 万`;
+    $('mBudgetSub').textContent = `5 个项目组 · 三云 ${GPUS} 张 GPU`;
+    $('mSpent').textContent = `¥ ${f1(TOT_A)} 万`;
+    $('mSpentSub').textContent = `余额 ¥ ${f1(TOT_B - TOT_A)} 万 · 近 7 日日均 ¥ ${RUN.toFixed(2)} 万`;
+    const rate = pct(TOT_A, TOT_B);
+    $('mRate').textContent = `${f1(rate)}%`;
+    $('mRateSub').textContent = `距 ${f1(WARN)}% 预警红线余 ${f1(WARN - r1(rate))} 个百分点（¥ ${f1(WARN_AMT - TOT_A)} 万）`;
+    const cd = crossDay(0);
+    $('mProj').textContent = `${f1(pct(BASE.total, TOT_B))}%`;
+    $('mProjSub').textContent = `¥ ${f1(BASE.total)} 万，含排期 ¥ ${f1(PLAN)} 万；${cd ? `11.${cd} 越红线` : '本月不触线'}`;
+    $('paceTag').textContent = `周均额度 ¥ ${f1(PACE)} 万`;
+
+    const cb = $('catBar');
+    cb.innerHTML = CATS.map((c) => `<button type="button" class="btn soft" data-c="${c.k}" aria-pressed="${S.cats.has(c.k)}"><span class="sw" style="background:${c.c}"></span><span>${c.n}</span></button>`).join('');
+    cb.querySelectorAll('button').forEach((b) => b.onclick = () => {
+      const k = b.dataset.c; S.cats.has(k) && S.cats.size > 1 ? S.cats.delete(k) : S.cats.add(k); renderOverview();
+    });
+    const rd = $('readout');
+    rd.innerHTML = readoutDefault();
+    if (offChart) offChart();
+    offChart = drawBars($('chart'), (i) => {
+      if (i < 0) { rd.innerHTML = readoutDefault(); return; }
+      const on = CATS.filter((c) => S.cats.has(c.k)), sum = on.reduce((s,c) => s + WK[c.k][i], 0);
+      rd.innerHTML = `<strong class="fc-num c-ink">${WEEKS[i]} · ¥ ${f1(sum)} 万</strong><div class="rw">${on.map((c) => `<span class="rw" style="gap:.3rem"><span class="sw" style="background:${c.c}"></span>${c.n} <strong class="fc-num c-ink">${f1(WK[c.k][i])}</strong></span>`).join('')}</div>`;
+    });
+    const n = WEEKS.length, last3 = r1(WTOT[n - 1] + WTOT[n - 2] + WTOT[n - 3]);
+    $('recon').textContent = `11 月对账：11.04–11.24 三期 ¥ ${f1(last3)} 万 + 11.01–11.03 ¥ ${f1(NOV_HEAD)} 万 = ¥ ${f1(r1(last3 + NOV_HEAD))} 万（与本月已消耗一致）`;
+
+    const al = $('alerts');
+    al.innerHTML = TEAMS.filter((t) => t.st !== 'normal').map((t) => {
+      const rt = pct(t.a, t.b), d = rt - WARN;
+      return `<button type="button" class="rbtn al-row" data-o="${t.id}"><div class="sb"><span class="t-md">${t.name}</span><span class="${pCls(t.st)}">${t.lbl} · <span class="fc-num">${f1(rt)}%</span></span></div><span class="t-sm">${d >= 0 ? `高于序时 ${f1(d)} 个百分点` : `低于序时 ${f1(-d)} 个百分点`}。${t.brief}</span><span class="t-xs c-ac" style="font-weight:600">展开完整成本结构 →</span></button>`;
+    }).join('');
+    al.querySelectorAll('[data-o]').forEach((b) => b.onclick = () => openDlg(b.dataset.o));
+    $('ovCatTitle').textContent = `本月 4 类成本构成（¥ ${f1(TOT_A)} 万）`;
+    stackBar($('ovCat'), CAT_A, TOT_A);
+  }
+
+  function renderCompare() {
+    const cnt = (st) => TEAMS.filter((t) => t.st === st).length;
+    fltBar($('stFlt'), [['all',`全部 ${TEAMS.length}`],['over',`超序时 ${cnt('over')}`],['idle',`空转待调拨 ${cnt('idle')}`],['lag',`滞后 ${cnt('lag')}`],['normal',`正常 ${cnt('normal')}`]], S.sf, (k) => { S.sf = k; renderCompare(); });
+    $('cmpSum').textContent = `合计 ¥ ${f1(TOT_A)} 万 / ¥ ${f1(TOT_B)} 万（${f1(pct(TOT_A, TOT_B))}%）`;
+    const key = { rate:(t) => t.a / t.b, budget:(t) => t.b, over:(t) => BASE[t.id] - t.b, idle:(t) => t.idle };
+    const rows = TEAMS.filter((t) => S.sf === 'all' || t.st === S.sf).sort((x,y) => key[S.ss](y) - key[S.ss](x));
+    const el = $('stList');
+    el.innerHTML = !rows.length ? `<p class="t-sm" style="padding:1.5rem .85rem">当前筛选下没有项目组。</p>` : rows.map((t) => {
+      const rt = pct(t.a, t.b), c = stCol(t.st), pj = BASE[t.id], ov = pj - t.b;
+      return `<button type="button" class="rbtn st-row" data-o="${t.id}"><div class="sb"><div class="rw"><span class="t-md">${t.name}</span><span class="${pCls(t.st)}">${t.lbl}</span><span class="t-sm">${t.res} · ${t.cloud} · 负责人 ${t.lead}</span></div><div class="rw"><span class="t-sm fc-num">¥ ${f1(t.a)} / ${f1(t.b)} 万</span><strong class="t-lg fc-num" style="color:${c}">${f1(rt)}%</strong></div></div><div class="trk" aria-hidden="true"><div class="fil" style="width:${Math.min(100, rt).toFixed(1)}%;background:${c}"></div><span class="thr" style="left:${WARN}%"></span></div><div class="sb"><span class="t-sm">余额 <strong class="fc-num c-ink">¥ ${f1(t.b - t.a)} 万</strong> · GPU 利用率 <strong class="fc-num c-ink">${t.util}%</strong> · 空转率 <strong class="fc-num" style="color:${t.idle >= 30 ? 'var(--wn)' : 'var(--ink)'}">${t.idle}%</strong> · 月末预测 <strong class="fc-num" style="color:${ov > 0 ? 'var(--dg)' : 'var(--ink)'}">¥ ${f1(pj)} 万（${f1(pct(pj, t.b))}%）</strong></span><span class="t-sm c-ac" style="font-weight:600">完整成本结构 →</span></div></button>`;
+    }).join('');
+    el.querySelectorAll('[data-o]').forEach((b) => b.onclick = () => openDlg(b.dataset.o));
+  }
+
+  function renderSimulate() {
+    const { n, c } = S, P = project(n, c);
+    P.save = r1(BASE.total - P.total);
+    $('vN').textContent = `${n} 张`; $('vC').textContent = `${c}%`;
+    const hint = $('slNHint');
+    hint.textContent = n > IDLE_RL ? `已超过空转卡数 ${IDLE_RL} 张：多出的 ${n - IDLE_RL} 张会挤占 RL 在线奖励模型评估服务。` : `空转卡约 ${IDLE_RL} 张；超过后将挤占 RL 在线奖励模型评估服务。`;
+    hint.style.color = n > IDLE_RL ? 'var(--dg)' : '';
+    const move = n * LEFT * L20_DAY, cover = (c / 100) * 7.6;
+    $('facts').innerHTML = `<span>清洗组少租 L20：<strong class="c-ink">¥ ${f2(move)} 万</strong></span><span>RL 组卡费转出：<strong class="c-ink">−¥ ${f2(move)} 万</strong></span><span>评测组少租 H20：<strong class="c-ink">¥ ${f2(cover)} 万</strong></span><span>评测付视频组结算：<strong class="c-ink">¥ ${f2(cover * .4)} 万</strong></span>`;
+
+    const bRate = pct(BASE.total, TOT_B), sRate = pct(P.total, TOT_B);
+    const two = (a, b) => `<span style="display:block">${a}</span><span style="display:block">${b}</span>`;
+    $('cA').textContent = `${f1(pct(TOT_A, TOT_B))}%`; $('cAs').innerHTML = two(`已耗 ¥ ${f1(TOT_A)} 万`, `余额 ¥ ${f1(TOT_B - TOT_A)} 万`);
+    $('cB').textContent = `${f1(bRate)}%`; $('cBs').innerHTML = two(`预测 ¥ ${f1(BASE.total)} 万`, `余量 ¥ ${f1(TOT_B - BASE.total)} 万`);
+    const cs = $('cS'); cs.textContent = `${f1(sRate)}%`; cs.style.color = P.save > 0 ? 'var(--ok)' : '';
+    $('cSs').innerHTML = two(`预测 ¥ ${f1(P.total)} 万`, `节省 ¥ ${f1(P.save)} 万`);
+
+    const SCALE = 120;
+    $('pjList').innerHTML = TEAMS.map((t) => {
+      const bp = BASE[t.id], sp = P[t.id], r = pct(sp, t.b), ch = r1(sp - bp);
+      const col = r > 100 ? 'var(--dg)' : t.id === 'dc' && r < 70 ? 'var(--ink3)' : 'var(--ok)';
+      return `<div class="pj-row"><div class="sb"><span class="t-md">${t.name}</span><span class="t-sm fc-num">${ch ? `基准 ¥ ${f1(bp)} → ` : ''}<strong style="color:${col}">¥ ${f1(sp)} 万 · ${f1(r)}%</strong>${ch ? ` <span class="c-ac">（${f1(ch)}）</span>` : ''}</span></div><div class="trk" aria-hidden="true"><div class="fil" style="width:${Math.min(100, pct(r, SCALE)).toFixed(1)}%;background:${col}"></div><span class="ghost" style="left:${Math.min(99.5, pct(pct(bp, t.b), SCALE)).toFixed(1)}%"></span><span class="thr" style="left:${pct(100, SCALE).toFixed(2)}%"></span></div></div>`;
+    }).join('');
+
+    const pl = $('simPill'), bx = $('simVerd'), ht = $('simHint');
+    const cdB = crossDay(0), cdS = crossDay(P.raw), mmOver = r1(P.mm - byId('mm').b);
+    const overs = TEAMS.filter((t) => P[t.id] > t.b).map((t) => `${t.name} <strong class="fc-num">¥ ${f1(r1(P[t.id] - t.b))} 万</strong>`);
+    const overTxt = overs.length ? `仍超预算的项目组：${overs.join('、')}，需另行申请下月额度抵扣。` : '5 个项目组月末均在预算内。';
+    if (!n && !c) {
+      pl.className = 'pill p-ok'; pl.textContent = '基准状态'; bx.style.borderLeftColor = 'var(--ac)';
+      ht.textContent = '当前为账面基准态，拖动滑块试算调拨效果。';
+      bx.innerHTML = `<strong>基准说明：</strong>不调拨时月末预测 <strong class="fc-num">¥ ${f1(BASE.total)} 万（${f1(bRate)}%）</strong>，余量仅 <strong class="fc-num">¥ ${f1(TOT_B - BASE.total)} 万</strong>，${cdB ? `11.${cdB} 越过 80% 红线` : '本月不触线'}。多模态预训练组将超预算 <strong class="fc-num">¥ ${f1(mmOver)} 万</strong>，RL 对齐组超 <strong class="fc-num">¥ ${f1(r1(BASE.rl - byId('rl').b))} 万</strong>；空转的 L20 与夜间 H20 是本月唯一可挪的余量。`;
+      return;
+    }
+    ht.textContent = `已启用试算：调拨 L20 ${n} 张，夜间 H20 承接评测 ${c}%。`;
+    const warnN = n > IDLE_RL ? `调拨卡数超过空转量 ${n - IDLE_RL} 张，RL 在线评估将排队，建议回到 ${IDLE_RL} 张以内。` : '';
+    const [cls, txt, col] = sRate > 100 ? ['pill p-dg','仍超预算','var(--dg)'] : sRate >= 97 ? ['pill p-wn','余量偏紧','var(--wn)'] : ['pill p-ok','余量回升','var(--ok)'];
+    pl.className = cls; pl.textContent = txt; bx.style.borderLeftColor = col;
+    bx.innerHTML = `<strong>试算结论：</strong>月末预测降至 <strong class="fc-num">¥ ${f1(P.total)} 万（${f1(sRate)}%）</strong>，较不调拨节省 <strong class="fc-num">¥ ${f1(P.save)} 万</strong>，月末余量回到 <strong class="fc-num">¥ ${f1(TOT_B - P.total)} 万</strong>。80% 红线越线日 ${cdS ? `11.${cdS}` : '推迟至下月'}${cdS && cdS === cdB ? '（调拨无法避免越线，只能压低月末落点）' : ''}。${overTxt}${warnN}`;
+  }
+
+  function renderBills() {
+    const cnt = (st) => BILLS.filter((r) => r.st === st).length;
+    fltBar($('blFlt'), [['all',`全部 ${BILLS.length}`],['done',`已入账 ${cnt('done')}`],['review',`待核对 ${cnt('review')}`],['flag',`异常待查 ${cnt('flag')}`]], S.bf, (k) => { S.bf = k; renderBills(); });
+    const list = BILLS.filter((r) => (S.bf === 'all' || r.st === S.bf) && (S.bt === 'all' || r.tid === S.bt));
+    $('blSum').textContent = `当前筛选 ${list.length} 笔 · 合计 ¥ ${f2(list.reduce((s,r) => s + r.amt, 0))} 万`;
+    $('blBody').innerHTML = !list.length ? `<tr><td colspan="8" style="text-align:center;padding:1.8rem .5rem;color:var(--ink2)">当前筛选条件下没有账单，请切换项目组或状态。</td></tr>`
+      : list.map((r) => {
+        const t = byId(r.tid);
+        return `<tr><td data-label="账单号" class="fc-num">${r.id}</td><td data-label="入账日期" class="fc-num">${r.d}</td><td data-label="云厂商 · 区域">${r.cloud}</td><td data-label="项目组"><button type="button" class="ilnk" data-o="${t.id}">${t.name}</button></td><td data-label="成本类别">${r.cat}</td><td data-label="资源与摘要">${r.n}</td><td data-label="金额（万）" class="r fc-num"><strong>¥ ${f2(r.amt)}</strong></td><td data-label="核对状态"><span class="${pCls(r.st)}">${r.lbl}</span></td></tr>`;
+      }).join('');
+    $('blBody').querySelectorAll('[data-o]').forEach((b) => b.onclick = () => openDlg(b.dataset.o));
+  }
+
+  const dlg = $('dlg');
+  function openDlg(id) {
+    const t = byId(id); if (!t) return;
+    const rt = pct(t.a, t.b), bl = BILLS.filter((r) => r.tid === t.id), pj = BASE[t.id];
+    const catMap = CATS.reduce((o,c) => (o[c.k] = t.cats[c.k][1], o), {});
+    const canSim = t.id === 'rl' || t.id === 'dc' || t.id === 'vg' || t.id === 'ev';
+    $('dlgIn').innerHTML = `<div class="dlg-hd sb"><div><div class="rw"><h2 class="t-lg" id="dlgT">${t.name}</h2><span class="${pCls(t.st)}">${t.lbl}</span></div><p class="t-sm">${t.cloud} · 负责人 ${t.lead}</p></div><button type="button" class="btn ink" id="clsDlg">关闭</button></div>
+      <div class="dlg-kpi"><div><span class="t-xs">11 月预算</span><div class="t-lg fc-num">¥ ${f1(t.b)} 万</div><span class="t-xs fc-num">余额 ¥ ${f1(t.b - t.a)} 万</span></div><div><span class="t-xs">已消耗</span><div class="t-lg fc-num" style="color:${stCol(t.st)}">¥ ${f1(t.a)} 万</div><span class="t-xs fc-num">消耗率 ${f1(rt)}%</span></div><div><span class="t-xs">月末预测</span><div class="t-lg fc-num" style="color:${pj > t.b ? 'var(--dg)' : 'var(--ink)'}">¥ ${f1(pj)} 万</div><span class="t-xs fc-num">${f1(pct(pj, t.b))}% · ${pj > t.b ? `超 ¥ ${f1(r1(pj - t.b))} 万` : `余 ¥ ${f1(r1(t.b - pj))} 万`}</span></div></div>
+      <div class="dlg-note">${t.sum}</div>
+      <div><h3 class="subh">4 类成本构成（已耗 ¥ ${f1(t.a)} 万）</h3><div id="dlgBar"></div></div>
+      <div><h3 class="subh">4 类成本预算与已耗对照</h3><table class="ctbl"><thead><tr><th scope="col">成本类别</th><th scope="col" class="r">预算（万）</th><th scope="col" class="r">已耗（万）</th><th scope="col" class="r">消耗率</th></tr></thead><tbody>${CATS.map((c) => { const [b,a] = t.cats[c.k], cr = pct(a, b); return `<tr><td><span class="rw" style="gap:.38rem"><span class="sw" style="background:${c.c}"></span>${c.n}</span></td><td class="r fc-num">${f1(b)}</td><td class="r fc-num">${f1(a)}</td><td class="r fc-num" style="color:${cr > WARN ? 'var(--dg)' : 'var(--ink)'}"><strong>${f1(cr)}%</strong></td></tr>`; }).join('')}<tr><td><strong>合计</strong></td><td class="r fc-num"><strong>${f1(t.b)}</strong></td><td class="r fc-num"><strong>${f1(t.a)}</strong></td><td class="r fc-num"><strong>${f1(rt)}%</strong></td></tr></tbody></table></div>
+      <div><h3 class="subh">算力资源与月末推算</h3><div class="res"><div><span class="t-xs">资源</span><strong class="t-sm c-ink">${t.res}</strong></div><div><span class="t-xs">GPU 利用率 / 空转率</span><strong class="fc-num c-ink">${t.util}% / ${t.idle}%</strong></div><div><span class="t-xs">近 7 日日均消耗</span><strong class="fc-num c-ink">¥ ${t.run.toFixed(2)} 万</strong></div><div><span class="t-xs">已排期支出</span><strong class="t-sm c-ink">${t.plan ? `<span class="fc-num">¥ ${f1(t.plan)} 万</span> · ${t.planN}` : '无'}</strong></div></div></div>
+      <div><h3 class="subh">关联账单（${bl.length} 笔）</h3>${bl.length ? bl.map((r) => `<div class="daud sb"><div><strong class="fc-num">${r.id}</strong><span class="t-sm" style="margin-left:.5rem">${r.d} · ${r.cat}</span><div class="t-sm">${r.n}</div></div><div class="rw"><strong class="fc-num">¥ ${f2(r.amt)} 万</strong><span class="${pCls(r.st)}">${r.lbl}</span></div></div>`).join('') : '<p class="t-sm">本月暂无重点账单。</p>'}</div>
+      ${canSim ? `<div class="sb"><span class="t-sm">${t.id === 'rl' || t.id === 'dc' ? '该组涉及 L20 空转卡调拨' : '该组涉及夜间 H20 承接评测窗口'}</span><button type="button" class="btn pri" id="toSim">去调拨试算</button></div>` : ''}`;
+    stackBar($('dlgBar'), catMap, t.a);
+    $('clsDlg').onclick = () => dlg.close();
+    if (canSim) $('toSim').onclick = () => { dlg.close(); setView('simulate'); $('t-simulate').focus(); };
+    typeof dlg.showModal === 'function' ? dlg.showModal() : dlg.setAttribute('open', '');
+  }
+  dlg.onclick = (e) => { if (e.target === dlg) dlg.close(); };
+
+  const VIEWS = ['overview','compare','simulate','bills'];
+  const REN = { overview:renderOverview, compare:renderCompare, simulate:renderSimulate, bills:renderBills };
+  function setView(v) {
+    if (!VIEWS.includes(v)) v = 'overview'; S.view = v;
+    document.querySelectorAll('.tab').forEach((t) => { const on = t.dataset.v === v; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
+    VIEWS.forEach((k) => { $(`p-${k}`).hidden = k !== v; });
+    REN[v]();
+  }
+  const applyTheme = (dark) => {
+    document.documentElement.dataset.fcTheme = dark ? 'warm-charcoal' : 'lab-crisp';
+    $('themeBtn').setAttribute('aria-pressed', String(dark));
+    $('themeTxt').textContent = dark ? '冷白日间' : '哑光暗色';
+  };
+
+  $('themeBtn').onclick = () => applyTheme(document.documentElement.dataset.fcTheme !== 'warm-charcoal');
+  const tabs = [...document.querySelectorAll('.tab')];
+  tabs.forEach((t, i) => {
+    t.onclick = () => setView(t.dataset.v);
+    t.onkeydown = (e) => {
+      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return;
+      e.preventDefault(); const nx = tabs[(i + d + tabs.length) % tabs.length]; setView(nx.dataset.v); nx.focus();
+    };
+  });
+  $('stSort').onchange = (e) => { S.ss = e.target.value; renderCompare(); };
+  $('slN').oninput = (e) => { S.n = +e.target.value || 0; renderSimulate(); };
+  $('slC').oninput = (e) => { S.c = +e.target.value || 0; renderSimulate(); };
+  $('rstSim').onclick = () => { S.n = 0; S.c = 0; $('slN').value = '0'; $('slC').value = '0'; renderSimulate(); };
+  $('blSel').innerHTML = `<option value="all">全部 5 个项目组</option>` + TEAMS.map((t) => `<option value="${t.id}">${t.name}</option>`).join('');
+  $('blSel').onchange = (e) => { S.bt = e.target.value; renderBills(); };
+  $('billBadge').textContent = BILLS.length;
+
+  const q = new URLSearchParams(location.search);
+  const sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  applyTheme(q.get('theme') === 'dark' || (q.get('theme') !== 'light' && sysDark));
+  if (q.get('n')) { S.n = Math.max(0, Math.min(24, +q.get('n') || 0)); $('slN').value = S.n; }
+  if (q.get('c')) { S.c = Math.max(0, Math.min(60, +q.get('c') || 0)); $('slC').value = S.c; }
+  setView(q.get('view') || 'overview');
+  if (q.get('team')) openDlg(q.get('team'));
+})();
+</script>
+</body>
+</html>
