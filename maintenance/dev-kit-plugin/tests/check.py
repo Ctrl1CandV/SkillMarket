@@ -76,7 +76,7 @@ for name in sorted(found):
 # the Matt files keep their text apart from the listed edits
 tdd = (KIT / "tdd" / "SKILL.md").read_text(encoding="utf-8")
 ok("Call the Skill tool" not in tdd and "call the Skill tool" not in tdd, "tdd: still names the Claude Code Skill tool")
-ok("see the `dev-acceptance` skill" in tdd, "tdd: review stage not pointed at dev-acceptance")
+ok("Refactoring is not part of the loop" in tdd and "own step once the tests are green" in tdd, "tdd: refactor-step sentence changed")
 dit = (KIT / "codebase-design" / "DESIGN-IT-TWICE.md").read_text(encoding="utf-8")
 ok("## Scale it to the decision" in dit, "codebase-design: design-an-interface merge missing")
 
@@ -112,8 +112,12 @@ if plugin_readme.exists():
 ok(not (ROOT / "plugins" / "agent-parliament-plugin").exists(), "deprecated plugins/agent-parliament-plugin still present")
 
 for s in LINKED:
-    t = (ROOT / s / "SKILL.md").read_text(encoding="utf-8")
-    ok("docs/briefs/" in t and ("dev-kickoff" in t or "开工确认单" in t), f"{s}: no pointer to the kickoff brief")
+    found = list(ROOT.glob(f"{s}/SKILL.md")) + list(ROOT.glob(f"plugins/*/skills/{s}/SKILL.md"))
+    ok(len(found) == 1, f"{s}: SKILL.md not found")
+    if not found:
+        continue
+    t = found[0].read_text(encoding="utf-8")
+    ok("docs/briefs/" in t and "确认单" in t, f"{s}: no pointer to the kickoff brief")
 
 if errors:
     print("\n".join("FAIL " + e for e in errors))
