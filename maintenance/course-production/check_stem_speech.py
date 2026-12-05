@@ -5,7 +5,7 @@ from argparse import Namespace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-SKILL = Path(__file__).resolve().parents[2] / "course-production"
+SKILL = Path(__file__).resolve().parent / "skill"
 sys.path.insert(0, str(SKILL / "scripts"))
 from parse_lecture import parse
 from speak import speakify
@@ -38,7 +38,7 @@ class StemSpeechTest(unittest.TestCase):
                 self.assertEqual(speakify(source), expected)
 
     def test_quantity_passes_lesson_narration_lint(self):
-        sys.path.insert(0, str(SKILL.parent / "video-craft" / "kit"))
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "video-craft" / "kit"))
         from narrate import lint_cues
         source = "向上取正，物体此刻的加速度为−9.81 m/s²，负号表示加速度指向下方。"
         options = Namespace(style="lesson", language="zh")
