@@ -3,7 +3,7 @@
 先读 `maintenance/optimization/phase2-tasks/00-common.md`。
 
 - 可改范围：`presentation-craft/`、`maintenance/presentation-craft/`
-- 临时目录：`C:/Users/LiuYiJie/AppData/Local/Temp/claude/1fa692b690ee79a0/a33a1fb0-a876-424e-bfbe-731d9f1afc62/scratchpad/p2/pptx`
+- 临时目录：`<会话临时目录>/p2/pptx`
 - 报告：`maintenance/presentation-craft/reports/fix-2026-12-03.md`
 - 目标版本：0.4.2
 

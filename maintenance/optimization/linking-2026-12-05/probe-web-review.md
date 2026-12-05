@@ -13,7 +13,7 @@
 - 开发者留下的 README、brief、concept、tests 等一律没有采信，`.agents/` 和 `log/` 没有读。
 - 每项操作各跑一次，没有重复跑统计稳定性。
 
-临时脚本、截图和每站的 JSON 记录在 `C:/Users/LiuYiJie/AppData/Local/Temp/claude/s/968123078347/scratchpad/linkcheck/webreview/`。文件名前缀：`an-` astra-noskill，`as-` astra-skill，`nn-` neon-noskill，`ns-` neon-skill。车图对照图是 `*-bike-sheet.png`，整页截图是 `*-desk-full*.png` 和 `*-m-full*.png`。
+临时脚本、截图和每站的 JSON 记录在 `<会话临时目录>/linkcheck/webreview/`。文件名前缀：`an-` astra-noskill，`as-` astra-skill，`nn-` neon-noskill，`ns-` neon-skill。车图对照图是 `*-bike-sheet.png`，整页截图是 `*-desk-full*.png` 和 `*-m-full*.png`。
 
 四个站点共有的结果：都没有请求外网资源（操作）；页面脚本都没有异常（操作）；桌面 1440 宽和手机 390 宽下都没有横向溢出（操作，逐元素检查）。另外，有三个站（astra-skill 除外）的 console 各有一条 `404 (File not found)`，单独请求 `/favicon.ico` 在四个服务上都返回 404，页面自己的资源没有 4xx，所以推断这条报错就是缺 favicon。astra-skill 用 data: 形式的 favicon，console 干净。
 

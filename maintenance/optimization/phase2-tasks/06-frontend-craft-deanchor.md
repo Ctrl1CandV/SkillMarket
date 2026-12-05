@@ -4,7 +4,7 @@
 
 - 可改范围：`frontend-craft/`、`product-design/`、`maintenance/frontend-craft/`（只新增报告和存档，不改已有评测记录）
 - 不要读：`maintenance/frontend-craft/evals/`、`maintenance/frontend-craft/practice/`、`maintenance/product-design/` 下的评测与练习记录。里面有测评题目和结论，读了容易把它们写进技能。
-- 临时目录：`C:/Users/LiuYiJie/AppData/Local/Temp/claude/1fa692b690ee79a0/a33a1fb0-a876-424e-bfbe-731d9f1afc62/scratchpad/p2/fe`
+- 临时目录：`<会话临时目录>/p2/fe`
 - 报告：`maintenance/frontend-craft/reports/deanchor-2026-12-03.md`
 - 目标版本：frontend-craft 2.3.0，product-design 0.6.2
 

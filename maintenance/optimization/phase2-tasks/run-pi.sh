@@ -3,7 +3,7 @@
 # 网络中断（fetch failed / ECONNRESET）时自动续跑，最多 5 次；续跑时提示先检查已完成的部分。
 set -u
 REPO="D:/Program Project/SkillMarket"
-LOGDIR="C:/Users/LiuYiJie/AppData/Local/Temp/claude/1fa692b690ee79a0/a33a1fb0-a876-424e-bfbe-731d9f1afc62/scratchpad/p2/logs"
+LOGDIR="${LOGDIR:-./p2-logs}"
 mkdir -p "$LOGDIR"
 export HTTPS_PROXY=http://127.0.0.1:7897 HTTP_PROXY=http://127.0.0.1:7897
 export PYTHONUTF8=1

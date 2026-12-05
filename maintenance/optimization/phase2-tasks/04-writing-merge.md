@@ -5,7 +5,7 @@
 - 可改范围：`de-ai-flavor/`、`maintenance/de-ai-flavor/`、`maintenance/write-with-judgment/archive/`
 - 只读：`write-with-judgment/`（合并后由我删除，你不要删，也不要改）
 - 不要读：`maintenance/de-ai-flavor/evals/`、`maintenance/write-with-judgment/evals/`、两个 `reports/` 目录。里面是旧的测评题和测评结论，读了会把考题写进技能。
-- 临时目录：`C:/Users/LiuYiJie/AppData/Local/Temp/claude/1fa692b690ee79a0/a33a1fb0-a876-424e-bfbe-731d9f1afc62/scratchpad/p2/writing`
+- 临时目录：`<会话临时目录>/p2/writing`
 - 报告：`maintenance/de-ai-flavor/reports/merge-2026-12-03.md`
 - 合并后的技能：目录和 `name` 仍是 `de-ai-flavor`，版本 4.0.0
 

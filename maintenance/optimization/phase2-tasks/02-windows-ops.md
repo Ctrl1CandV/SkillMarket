@@ -3,7 +3,7 @@
 先读 `maintenance/optimization/phase2-tasks/00-common.md`。
 
 - 可改范围：`windows-ops/`、`maintenance/windows-ops/`
-- 临时目录：`C:/Users/LiuYiJie/AppData/Local/Temp/claude/1fa692b690ee79a0/a33a1fb0-a876-424e-bfbe-731d9f1afc62/scratchpad/p2/winops`
+- 临时目录：`<会话临时目录>/p2/winops`
 - 报告：`maintenance/windows-ops/evals/fix-2026-12-03.md`
 - 目标版本：0.2.1
 

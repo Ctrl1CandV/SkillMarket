@@ -4,7 +4,7 @@
 
 - 可改范围：`video-craft/`、`maintenance/video-craft/`（只新增报告和存档，不改已有评测记录）
 - 不要读：`maintenance/video-craft/` 下的评测、练习和日志记录；`D:/Program Project/VideoCraftLab/`。里面有测评题目和结论，读了容易把它们写进技能。
-- 临时目录：`C:/Users/LiuYiJie/AppData/Local/Temp/claude/1fa692b690ee79a0/a33a1fb0-a876-424e-bfbe-731d9f1afc62/scratchpad/p2/video`
+- 临时目录：`<会话临时目录>/p2/video`
 - 报告：`maintenance/video-craft/reports/deanchor-2026-12-03.md`
 - 目标版本：1.6.0
 

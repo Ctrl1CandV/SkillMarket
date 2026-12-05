@@ -10,7 +10,7 @@
   - `plugins/capability-kit-plugin/skills/gpu-borrow/`
   - `maintenance/capability-kit-plugin/`
 - 只读：`plugins/capability-kit-plugin/skills/docvision/`、`plugins/capability-kit-plugin/skills/imagecraft/`（另一份任务 05b 同时在改这两个目录，你不要动）；`maintenance/capability-kit-plugin/archive/google-ai-ultra-0.2.0/`（旧技能的原样存档，是你的主要素材）；`maintenance/google-ai-ultra/`（旧技能的维护记录，里面有哪些功能实测过）。
-- 临时目录：`C:/Users/LiuYiJie/AppData/Local/Temp/claude/1fa692b690ee79a0/a33a1fb0-a876-424e-bfbe-731d9f1afc62/scratchpad/p2/capkit-a`
+- 临时目录：`<会话临时目录>/p2/capkit-a`
 - 报告：`maintenance/capability-kit-plugin/reports/build-a-2026-12-03.md`
 
 ## 一、这个插件是什么

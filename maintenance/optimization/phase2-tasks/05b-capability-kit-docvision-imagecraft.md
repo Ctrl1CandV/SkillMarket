@@ -8,7 +8,7 @@
   - `maintenance/docvision/`、`maintenance/imagecraft/`（只改测试和待办，不改历史评测记录）
 - 只读：`plugins/capability-kit-plugin/skills/capability-route/`、`clipgen/`、`soundgen/`、`gpu-borrow/`（另一份任务 05a 同时在写）；`maintenance/capability-kit-plugin/archive/google-ai-ultra-0.2.0/`（旧 Google 技能的存档，里面有 Gemini 出图和分析的命令）。
 - 绝对不要读取、打印、复制或移动 `plugins/capability-kit-plugin/skills/docvision/.credentials.env`。它是真实凭据。测试一律用临时目录里的假文件。
-- 临时目录：`C:/Users/LiuYiJie/AppData/Local/Temp/claude/1fa692b690ee79a0/a33a1fb0-a876-424e-bfbe-731d9f1afc62/scratchpad/p2/capkit-b`
+- 临时目录：`<会话临时目录>/p2/capkit-b`
 - 报告：`maintenance/capability-kit-plugin/reports/build-b-2026-12-03.md`
 
 ## 背景

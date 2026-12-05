@@ -3,7 +3,7 @@
 先读 `maintenance/optimization/phase2-tasks/00-common.md`。
 
 - 可改范围：`plugins/grad-companion-plugin/`、`maintenance/grad-companion-plugin/`
-- 临时目录：`C:/Users/LiuYiJie/AppData/Local/Temp/claude/1fa692b690ee79a0/a33a1fb0-a876-424e-bfbe-731d9f1afc62/scratchpad/p2/grad`
+- 临时目录：`<会话临时目录>/p2/grad`
 - 报告：`maintenance/grad-companion-plugin/reports/fix-2026-12-03.md`
 - 目标版本：插件 0.6.0
 
