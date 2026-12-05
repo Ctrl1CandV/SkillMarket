@@ -6,7 +6,7 @@
 
 | 技能 | 版本 | 职责与触发时机 |
 |---|---|---|
-| [dev-kickoff](skills/dev-kickoff/SKILL.md) | 0.2.0 | 开工前查清事实、按决定树追问六个方面、对中大型/高风险项做轻量反例自查，产出 `docs/briefs/` 确认单；长任务提供短交接模板 |
+| [dev-kickoff](skills/dev-kickoff/SKILL.md) | 0.2.1 | 开工前查清事实、按决定树追问六个方面、对中大型/高风险项做轻量反例自查，产出 `docs/briefs/` 确认单；长任务提供短交接模板 |
 | [dev-acceptance](skills/dev-acceptance/SKILL.md) | 0.2.1 | 提交前开发者自测 → 独立审查者（干净上下文）逐条核对与真实运行验收 → 失败熔断/退回分流 → 单次完整提交与现场清理 |
 | [diagnose](skills/diagnose/SKILL.md) | 0.2.0 | 排错与阻塞诊断：先做出会变红的复现命令，缩小范围、提出可证伪猜想、逐变量验证并加回归锁；连续两次修复失败时强制切入 |
 | [code-reviewer](skills/code-reviewer/SKILL.md) | 0.3.0 | 审查 diff / PR 的正确性、安全、兼容性与可维护性，内置不可信数据边界与多语言参考 |

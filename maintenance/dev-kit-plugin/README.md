@@ -8,7 +8,7 @@
 
 | 技能 | 版本 | 作用 | 来源 |
 |---|---|---|---|
-| dev-kickoff | 0.2.0 | 开工追问，产出 `docs/briefs/` 确认单；含高风险不降级、中大型轻量反例自查与跨阶段短交接模板 | 新写；问法改编自 mattpocock/skills 的 grilling；吸收原 agent-parliament 高风险升级与 adversary 内核 |
+| dev-kickoff | 0.2.1 | 开工追问，产出 `docs/briefs/` 确认单；含高风险不降级、中大型轻量反例自查与跨阶段短交接模板 | 新写；问法改编自 mattpocock/skills 的 grilling；吸收原 agent-parliament 高风险升级与 adversary 内核 |
 | dev-acceptance | 0.2.1 | 开发者自测 → 独立审查者按确认单逐条验收（含不可信数据边界、证据层级与并行防卡死）→ 退回分流与熔断上限 → 提交 | 新写；吸收原 agent-parliament 熔断与证据过期规则 |
 | tdd | 0.1.2 | 先写测试，按约定的接缝逐个切片（按验证档位按需触发） | mattpocock/skills 原文，微调引用与档位触发边界 |
 | codebase-design | 0.1.0 | 深模块词汇、接口设计两遍 | mattpocock/skills 原文，并入 design-an-interface |
@@ -21,7 +21,9 @@ product-design、frontend-craft、imagecraft、presentation-craft、video-craft 
 
 0.3.1（2026-12-05）只修了三句说得不准的话，来自[技能与插件互相配合那一轮](../optimization/linking-2026-12-05/README.md)：`tdd` 原来写“重构属于审查阶段（见 dev-acceptance）”，而 `dev-acceptance` 里没有重构步骤，改成“重构在红绿循环之外另做”；`dev-acceptance` 原来把图像也指去了网页检查脚本，改成网页用前端检查、图对照要求看原图；插件 README 里“展示类技能会自动读取确认单”改成“有本次确认单时会先读它”。
 
-同一轮做了两次整项目实测（五页的图书馆读者网站，Astra 与 Neon 各一次，委托里点了 dev-kickoff 和 dev-acceptance，没有点设计技能）：两边都自己读了 `product-design` 和 `frontend-craft`，写了确认单和设计简报，走了前端技能的整套流程；收尾时都派了没参与开发的审查者，审查者在开发者自测全过之后各查出了真问题（Astra 一处阻塞项，Neon 三个 bug 加一处边界情况），修完复核后才提交。
+同一轮独立审查之后又改了两句：`dev-acceptance` 的描述原来以“……做完、提交之前使用”开头，一次单纯的“提交并推送”也会把它带出来，改成“要收尾验收时使用”，复测通过；`dev-kickoff` 0.2.1 在“交给谁”补了一句“哪一个没有装，那一部分就照确认单直接做”。
+
+同一轮做了两次整项目实测，用的是这次改动之前的版本（`dev-acceptance` 0.2.0、`tdd` 0.1.1、`frontend-craft` 3.1.0、`product-design` 0.7.1）（五页的图书馆读者网站，Astra 与 Neon 各一次，委托里点了 dev-kickoff 和 dev-acceptance，没有点设计技能）：两边都自己读了 `product-design` 和 `frontend-craft`，写了确认单和设计简报，走了前端技能的整套流程；收尾时都派了没参与开发的审查者，审查者在开发者自测全过之后各查出了真问题（Astra 一处阻塞项，Neon 三个 bug 加一处边界情况），修完复核后才提交。
 
 ## 用户确认的决定（三轮追问，2026-11-17）
 
