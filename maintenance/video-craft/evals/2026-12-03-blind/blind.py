@@ -1,5 +1,5 @@
 """把三臂成片打乱成盲评页。
-用法：python -X utf8 blind.py
+用法：python -X utf8 blind.py    （只比其中几臂时设环境变量 BLIND_ARMS=noskill,new）
 输出（都在 VideoCraftLab/evals/2026-12-03-blind/ 下）：
   blind/index.html、blind/<题目>-<X|Y|Z>.mp4   给评审看
   blind-key.json                               对应关系，评完再打开
@@ -7,6 +7,7 @@
 """
 import html
 import json
+import os
 from pathlib import Path
 import random
 import shutil
@@ -18,8 +19,8 @@ import run_blind as rb  # noqa: E402
 
 ROOT = rb.RUNS.parent
 OUT = ROOT / f"blind{rb.SFX}"
-ARMS = ["noskill", "old", "new"]
-LABELS = ["X", "Y", "Z"]
+ARMS = os.environ.get("BLIND_ARMS", "noskill,old,new").split(",")
+LABELS = ["X", "Y", "Z"][: len(ARMS)]
 
 
 def probe(mp4: Path) -> dict:
@@ -67,9 +68,10 @@ def main():
         '<!doctype html><meta charset="utf-8"><title>视频盲评 2026-12-03</title>'
         '<style>body{font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;margin:24px;background:#f4f4f2;color:#222}'
         'h2{margin:40px 0 4px}p.q{max-width:70em;color:#555;margin:0 0 12px}'
-        '.row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.cell{background:#fff;border:1px solid #ddd;padding:10px}'
+        f'.row{{display:grid;grid-template-columns:repeat({len(ARMS)},1fr);gap:16px}}'
+        '.cell{background:#fff;border:1px solid #ddd;padding:10px}'
         '.cell h3{margin:0 0 8px}video{width:100%;background:#000}</style>'
-        '<h1>视频盲评</h1><p class="q">每题三个版本，顺序已打乱。每题请选一个最好的和一个最差的，愿意的话写一句原因；'
+        f'<h1>视频盲评</h1><p class="q">每题 {len(ARMS)} 个版本，顺序已打乱。每题请选一个最好的和一个最差的，愿意的话写一句原因；'
         '也可以留意不同题目之间是不是长得像。</p>' + "".join(body)
     )
     (OUT / "index.html").write_text(page, encoding="utf-8")

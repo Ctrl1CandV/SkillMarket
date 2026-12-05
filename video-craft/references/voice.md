@@ -9,7 +9,7 @@
 | 想要一个用文字描述的新声音 | VoxCPM2（约 5 GB）的声音设计：`--design "…"`。更好的做法是用它做一张新声音卡，以后都用小模型克隆这张卡 |
 | 用户自己的录音 | 每句一个 WAV，交给 [worked-lesson/build_voice.py](../examples/worked-lesson/build_voice.py) 的 `--recordings`，或在 `audio.mjs` 里用 `--vo` |
 | 英文旁白 | 可用 VoxCPM1.5 和[英文声音卡](#英文旁白)，也可按需用 `soundgen` 生成语音。不清楚有哪些能力时看 `capability-route`。调用付费服务前先告知估算费用；取得 WAV 后用 `vo.mjs` 对齐。 |
-| 没有显卡或显卡正被占用 | 若已装 VoxCPM，可传 `--device cpu --takes 1` 在 CPU 上离线克隆声音卡（零显存占用，保住自然音色）；或传 `--engine edge` 走微软在线语音（默认中文 `teacher` 映射女声 `zh-CN-XiaoxiaoNeural`、`promo` 映射年轻男声 `zh-CN-YunxiNeural`、`story` 映射沉稳男声 `zh-CN-YunjianNeural`，英文用 `en-US-AriaNeural`，交付时说明） |
+| 显卡忙或不可用 | 按 `doctor.mjs` 的提示处理，见[工具包](kit.md#显卡忙或查不到时) |
 | 原创演唱 | 见下文[原创演唱](#原创演唱) |
 
 ## 安装 VoxCPM

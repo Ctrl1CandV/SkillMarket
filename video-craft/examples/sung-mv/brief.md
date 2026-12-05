@@ -1,6 +1,6 @@
 # 《纸鸟》· 原创中文歌曲 MV
 
-一张画着心的红纸被折成鸟，飞过街角，落在收信人手上。歌里出现两次“飞呀”。第一次拉远看它飞向哪里，第二次切近看见出发时印在翅膀上的邮戳。全片约 23 秒。工程为 1440×900、24 fps；随附的 MP4 预览为 864×540、24 fps。规格不作参照，交付按[母带规格](../../SKILL.md#交付前核对)核对。
+一张画着心的红纸被折成鸟，飞过街角，落在收信人手上。歌里出现两次“飞呀”。第一次拉远看它飞向哪里，第二次切近看见出发时印在翅膀上的邮戳。全片约 23 秒。工程为 1440×900、24 fps；随附的 MP4 预览为 864×540、24 fps。规格不作参照，交付按[母带规格](../../SKILL.md#5-交付)核对。
 
 [从成片解码的三格画面](frames.jpg) · [有声预览](preview.mp4) · [完整歌曲母带](song.ogg)
 
@@ -16,27 +16,24 @@
 | 12.00–16.80 秒 | 飞呀，飞呀 | 12.0 秒的“飞”在日轮前用小全景，14.40 秒再次唱“飞”时切到近景。此时看清折纸的邮戳，前后两句有了不同的意思。 |
 | 16.80–22.80 秒 | 飞进你掌心 | 手从画右伸入；19.20 秒唱到“心”时鸟落定。尾奏留纸翼缓缓收住，把投递动作做完。 |
 
-## 用它改自己的歌
+## 重新渲染
 
-- **先剪一个有声预告。** 在示例目录运行 `node excerpt.mjs 第二次飞呀 落在掌心 1 out/teaser.mp4`。它从随附全长预览剪取第二声“飞”到纸鸟落掌，再多留 1 秒，即母带 14.40–20.20 秒，保留同期演唱。参数是起点事件、终点事件、终点后多留的秒数、输出路径；可省略余量。中英文事件名都能用，按原片顺序依次为 `纸开始折起/fold`、`飞过旧街角/launch`、`第一次飞呀/hook`、`第二次飞呀/secondCall`、`手伸入画面/land`、`落在掌心/palm`。脚本从实际预览读取时长，按原帧率出片，需要 Node、FFmpeg 和同包的 ffprobe。[剪选段脚本](excerpt.mjs)
-- **先复现一段。** 从当前示例目录运行下列命令，输出已有副歌的 4.8 秒有声样片。查看两次“飞”各对哪一个景别，再决定换掉哪个镜头。完整输出时去掉 `--from 12 --to 16.8`。
+在本示例目录运行，输出副歌的 4.8 秒有声样片；完整输出时去掉 `--from 12 --to 16.8`。
 
-  ```sh
-  node ../../kit/render.mjs index.html video out/picture.mp4 --from 12 --to 16.8 --audio song.ogg --mux out/film.mp4
-  ```
+```sh
+node ../../kit/render.mjs index.html video out/picture.mp4 --from 12 --to 16.8 --audio song.ogg --mux out/film.mp4
+```
 
-- **已有演唱录音。** 把命令里的 `song.ogg` 换成自己的母带。按录音量出重复乐句和收尾的实际秒数，先改 [song.mjs 的 cues、duration 和 lines](song.mjs)。本例字幕由 `scene.js` 的 `caption()` 按整句出现；自己的歌有 SRT 时可以用 [已有字幕对时](../../references/timed-text.md)。旧歌的 100 BPM 只是这份示例的刻度。
-- **给自己的副歌做画面。** 找一件能从主歌带进副歌的东西。例如主歌有人系鞋带，第一声副歌可以看到跑道上的整个人，第二声切回跑鞋踩进雨水。对应本例，换 `print.js` 里的 `bird()` 和 `scene.js` 里的 `meadow()` 即可试这一段；既定歌的字、音高和音轨可直接沿用。
-- **重新写词作曲。** [song.mjs](song.mjs) 中每音的四项是字、开始拍、持续拍和 MIDI 音高，每句的 `pinyin` 按相同顺序填写不带声调的标准拼音。编配整体移调 −3 半音。下载并解压[绮萱 v2.7.0 的 OpenUtau ZIP](https://github.com/yqzhishen/qixuan-diffsinger/releases/tag/v2.7.0) 和 [OpenVPI 2025.02 的 .oudep 声码器](https://github.com/openvpi/vocoders/releases/tag/pc-nsf-hifigan-44.1k-hop512-128bin-2025.02)（后者为 ZIP 格式）。下面的前两个位置参数指向分别含 `dsconfig.yaml` 与 `vocoder.yaml` 的已解压目录。需要 Python、NumPy、PyYAML、ONNX Runtime、Node 与 FFmpeg。
+换成自己的演唱录音时，把 `song.ogg` 换成自己的母带，按录音改 [song.mjs](song.mjs) 的 `cues`、`duration` 和 `lines`。
 
-  ```sh
-  python sing.py path/to/Qixuan_v2.7.0_DiffSinger_OpenUtau path/to/vocoder out/vocal.wav
-  python make-song.py out/vocal.wav out/audio
-  node ../../kit/render.mjs index.html video out/picture.mp4 --audio out/audio/song.ogg --mux out/film.mp4
-  ```
+重新合成演唱时，[song.mjs](song.mjs) 里每个音的四项是字、开始拍、持续拍和 MIDI 音高，每句的 `pinyin` 按相同顺序填不带声调的拼音。前两个位置参数指向已解压的[绮萱 v2.7.0 OpenUtau 包](https://github.com/yqzhishen/qixuan-diffsinger/releases/tag/v2.7.0)和 [OpenVPI 2025.02 声码器](https://github.com/openvpi/vocoders/releases/tag/pc-nsf-hifigan-44.1k-hop512-128bin-2025.02)目录；第一条命令末尾加 `--line 3` 只唱副歌。
 
-  第一句和最后一句各留有闭口鼻音，拉长的是韵腹。初次重做可以在第一条命令末尾加 `--line 3` 只唱副歌，输出文件仍从影片第 0 秒对齐，便于直接与画面对照。检查歌声音头、连唱及尾音，再生成全曲。录好的其他演唱也可直接作为与影片对齐的 `vocal.wav` 送入混音。
+```sh
+python sing.py path/to/Qixuan_v2.7.0_DiffSinger_OpenUtau path/to/vocoder out/vocal.wav
+python make-song.py out/vocal.wav out/audio
+node ../../kit/render.mjs index.html video out/picture.mp4 --audio out/audio/song.ogg --mux out/film.mp4
+```
 
 ## 核对折纸轮廓与咬字
 
-把 5.7、15.8 和 20.2 秒的画面缩小对照，确认纸鸟换景后仍能认出。重做演唱时，按乐句把歌词和音符送入歌声模型，不用拉长单个朗读字。若某字的辅音占掉太多时值，试听后用 `onsetMs` 调整，把拖长的部分留给韵母。随附母带已含演唱；需要真人口型时另用相应的表演画面。
+把 5.7、15.8 和 20.2 秒的画面缩小对照，确认纸鸟换景后仍能认出。重做演唱时，按乐句把歌词和音符送入歌声模型，不用拉长单个朗读字。若某字的辅音占掉太多时值，试听后用 `onsetMs` 调整，把拖长的部分留给韵母。

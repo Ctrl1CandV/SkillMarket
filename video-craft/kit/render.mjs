@@ -1,8 +1,9 @@
 // render.mjs — drive a seekable page in headless Chromium.
 // usage:
-//   node render.mjs <page.html> stills <outdir> <t1> <t2> ... [--scale s] [--jpg] [--crop x,y,w,h]
+//   node render.mjs <page.html> stills <outdir> <t1> <t2> ... [--scale s] [--jpg] [--crop x,y,w,h] [--brief brief.md]
 //     one image per time: PNG at full size by default; --scale 0.5 --jpg gives ~150 KB 960 px previews to read;
 //     --crop x,y,w,h (page px) keeps a 1:1 region for checking fine detail without reading the whole frame
+//     with three or more full frames it also prints what to look for before the full render; --brief puts the film's idea above it
 //   node render.mjs <page.html> sheet <out.jpg> [--every 1] [--cols 8] [--w 220] [--from a] [--to b] [--times a,b,c] [--still 2]
 //   node render.mjs <page.html> strip <out.jpg> --at t1,t2 [--offsets -10,-4,-1,0,1,4,10] [--w 200]
 //   node render.mjs <page.html> video <out.webm|out.mp4> [--from a] [--to b] [--fps n] [--scale s] [--draft] [--crf n] [--shutter 16 [--angle 180]] [--audio track.webm] [--srt subs.srt] [--mux out-av.mp4]
@@ -13,6 +14,7 @@ import { resolve, dirname } from 'node:path';
 
 import { launch, FFMPEG, fileUrl } from './env.mjs';
 import { checkAudioStart } from './media.mjs';
+import { tryBrief } from './brief.mjs';
 
 const argv = process.argv.slice(2);
 const [pagePath, mode, target, ...rest] = argv;
@@ -121,6 +123,22 @@ if (mode === 'stills') {
     await page.screenshot({ path: name, type: jpg ? 'jpeg' : 'png', quality: jpg ? 85 : undefined, clip, animations: 'disabled' });
   }
   console.log('stills', positional.length, '→', target);
+  if (!crop && positional.length >= 3) {
+    const b = tryBrief(opt('brief'));
+    console.log(`
+== 看这几帧，先写批评，再改，然后才渲染整片 ==
+${b ? `一件事：${b.one}
+那一个画面：${b.picture}${b.beats ? `\n分段：${b.beats}` : ''}
+` : ''}
+1. “那一个画面”做出来了吗，是哪一帧？它是不是这几帧里最好看的一帧？
+2. 把字盖住：主体认得出吗，像真的吗，要看的变化看得见吗？
+3. 逐帧对着“分段”看：这一帧的画面和这一段要说的意思对得上吗？哪一帧是内容在迁就画法，换一种画法会说得更清楚？
+4. 这几帧是不是同一个版面只换了字？最平的是哪一帧，它还能怎么拍：换景别、换角度、让主体自己变形？
+5. 质感：光从哪里来，表面是什么材料，前后有没有层次？哪一帧像一页会动的幻灯片？
+6. 哪一帧最挤、最暗或最花？拿掉什么、放大什么，这一帧会更好看？颜色里谁占面积，谁只点一处？
+
+把回答写成“批评：”一段${opt('brief') ? '加进 ' + opt('brief') : '记进 brief.md'}，挑最弱的一帧重做（不是每帧都调一点；重做可以是拿掉东西），再导出一次放在一起看。新的不如旧的就退回去。`);
+  }
 } else if (mode === 'sheet') {
   const every = parseFloat(opt('every', '1'));
   const from = parseFloat(opt('from', '0')), to = parseFloat(opt('to', String(v.duration - 1 / v.fps)));

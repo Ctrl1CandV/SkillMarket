@@ -2,7 +2,7 @@
 
 这支 25.5 秒的小剧场软件广告，只卖一个观众能当场试的用处：演出提早，灯光、音响、入场都要重排。改一次开场时间，拿到能交给全组的同一张执行台本。片中使用的产品就是随附的 [倒场](product.html)，双击即可在浏览器操作和下载文本。
 
-工程为 1536×864、24 fps；随附的 [MP4 预览](preview.mp4) 为 960×540、24 fps。规格不作参照，交付按[母带规格](../../SKILL.md#交付前核对)核对。
+工程为 1536×864、24 fps；随附的 [MP4 预览](preview.mp4) 为 960×540、24 fps。规格不作参照，交付按[母带规格](../../SKILL.md#5-交付)核对。
 
 ![从编码成片提取的分镜与时间码](frames.jpg)
 
@@ -19,22 +19,7 @@
 
 结果特写左边给出同一组的旧时间和新时间，右侧保留上下文。核对自己的广告时，可以请不熟悉产品的人指出旧结果变成了什么。
 
-## 照着换一次
-
-把整份技能复制到工作目录，保留 `examples/` 与 `kit/` 的相对位置，在副本的 `examples/product-spot/` 中操作。原样出片可直接使用包内素材，跳到最后两条渲染命令。
-
-**收到“原定二十点二十，提前十分钟”时，只输入原开场和提前量。** 以下两条命令生成新广告输入，并在 [实际软件](product.html) 中重新填写、点击和下载。
-
-```text
-node retime.mjs 20:20 10 out/spot.json
-node capture.mjs out/spot.json
-```
-
-第一条根据 [原输入](spot.json) 算出 **20:20 → 20:10**，同时生成片名、变更前后画面文字和第一句旁白“今晚，开场提前十分钟。”两个小时就填 `120`。如果新开场落在前一天，脚本会显示对应时刻并提示当前广告支持的同日范围。输出路径应选一个新文件。
-
-第二条将三张状态图、控件位置和下载内容更新到工作副本的 `material/`。核对这一版应为 **19:10 灯光对位、19:30 音响联调、19:55 观众入场、20:10 正式开场**。具体结果可读 [proof.js](material/proof.js) 的 `exported`，随后画面直接从中取值。需要调整特写对象时，改新输入的 `copy.featureTask`（从零开始），再用同一文件重采。
-
-录好新台词并替换工作副本的 `voice/01.mp3`。也可以用本地 VoxCPM 重新生成：在 PowerShell 运行 `./voices.ps1 -CasePath ./out/spot.json -Scratch ./out/recordings`，它用 `promo` 声音卡生成六句，每句三遍取最好，先保存分句 WAV，再更新包内 MP3。跨平台可运行 `python ../../kit/narrate.py out/spot.json out/voice --voice promo --takes 3`，然后用 `--vo out/voice` 混音。没有显卡时加 `--engine edge --voice zh-CN-YunxiNeural` 改用微软在线声音。时长变化影响下一镜时，调整新输入中的 `voice[].at` 与 `shots`，再运行 `node capture.mjs out/spot.json`。
+## 重新渲染
 
 在本示例目录运行，环境设置见[工具说明](../../references/kit.md)：
 
@@ -43,9 +28,13 @@ node ../../kit/audio.mjs index.html score.html out/sound.webm --vo voice --wav o
 node ../../kit/render.mjs index.html video out/picture.mp4 --audio out/sound.wav --mux out/film.mp4
 ```
 
-两个与这支片有关的修改位置：
+换一组时间时，先重算输入，再在[实际软件](product.html)里重新填写、点击和下载，结果写进 `material/`：
 
-- 换软件时，在 [capture.mjs](capture.mjs) 中换掉页面、选择器和导出断言。先留下真实的原始输入与输出，确认按钮触发了什么，再决定哪些界面区域需要放大。屏幕内的指针按脚本录到的控件坐标重演，画面使用三个真实状态截图。
-- 换传播场景时，从 [scene.js](scene.js) 的 `opening` 与 `brand` 动手。例如换成印务软件，就可以让同一张印样从有问题的打样走到成品。画面若要展示五行以上，重新取景并复查字号与画面底边。
+```text
+node retime.mjs 20:20 10 out/spot.json      # 原开场、提前的分钟数、新输入的路径
+node capture.mjs out/spot.json
+```
 
-本例的六句旁白由本地 VoxCPM1.5 克隆 `promo` 声音卡整句生成，首尾留出辅音和气口，配乐和按钮声由 [score.js](score.js) 合成。看成片先试着读出音响的实际改动，再点开产品，用另一组数字独立复算一遍。
+第一句旁白跟着时间变，用 `python ../../kit/narrate.py out/spot.json out/voice --voice promo --takes 3` 重新生成，混音时把 `--vo voice` 换成 `--vo out/voice`。
+
+六句旁白由本地 VoxCPM1.5 克隆 `promo` 声音卡整句生成，配乐和按钮声由 [score.js](score.js) 合成。

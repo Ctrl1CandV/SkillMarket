@@ -49,6 +49,16 @@ Ubuntu/WSL 上 `sudo apt install ffmpeg` 就够了（22.04 的 4.4.2 自带 libx
 ffmpeg -i film-av.webm -c:v libx264 -crf 18 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart film.mp4
 ```
 
+## 显卡忙或查不到时
+
+`doctor.mjs` 会报告显卡状态并给出提示，照它的提示处理：
+
+- `gpu.state === "present_but_inaccessible"` 表示查不到，不等于没有显卡。请用户在普通终端运行 `nvidia-smi` 核实。
+- `gpu.busy === true`（占用 75% 以上）或 `!gpu.voxcpm15_safe`（空闲显存不足 4096 MiB）时，先向用户说明占用，再请用户选：用 `--device cpu --takes 1` 跑本地 VoxCPM1.5，用 `--engine edge` 配音，等待，或明确允许 `--force-gpu`。无人可问时走 `--device cpu --takes 1` 并在交付里说明。
+- 显卡忙时无头渲染设 `VC_SOFTWARE_GL=1`，加 `--draft` 只做构图预览；重度三维或 Cycles 母带等显卡空出来再渲染，不用软件渲染硬跑 1080p 三维。
+- 显卡忙时不在后台调起本机的生图（imagecraft、ComfyUI）；生图、配音和 Cycles 一个一个来。
+- `--engine edge` 的音色对应：`teacher` 用 `zh-CN-XiaoxiaoNeural`，`promo` 用 `zh-CN-YunxiNeural`，`story` 用 `zh-CN-YunjianNeural`，英文用 `en-US-AriaNeural`。
+
 ## 场景页的约定
 
 ```html
@@ -209,7 +219,7 @@ python <kit>/texgen.py assets/tex stone wood                            # 可选
 |---|---|---|
 | `cut.mjs` | `edit.json final.mp4` | 静帧、已有镜头和可选成品音轨，按剪辑单出 MP4 |
 | `captions.mjs` | `source.srt cues.mjs [--from a --to b] [--no-overlap] [--allow-draft]` | 把已核对的定时字幕转为场景模块；自动拦截未校对的 `*.draft.srt` 与 `(repeated, check by ear)` 占位词，MV 单槽字幕加 `--no-overlap` 拦截叠句，见[字幕示例](timed-text.md) |
-| `render.mjs` | `page stills <dir> t… [--scale 0.5] [--jpg] [--crop x,y,w,h]` / `sheet <jpg> [--every s] [--times a,b] [--cols n] [--w px] [--still s]` / `strip <jpg> --at t… [--offsets f…]` / `video <out.webm\|.mp4> [--draft] [--scale 0.5] [--fps n] [--crf n] [--shutter 16 [--angle 180]] [--from a --to b] [--audio track] [--srt subs.srt] [--mux out]` | `stills` 默认存 1080p PNG；给自己看图时加 `--scale 0.5 --jpg`（960 宽，一张几十 KB），查细节用 `--crop` 截 1:1 局部，不要成批读 1080p PNG（一张 1–2 MB，会撑爆模型的图片上限）；`--draft` 以 `960×540@15fps` 快渲预览（保持 `1920×1080` 场景坐标不变，严禁用于最终交付）；`--shutter k` 每帧拍 k 个子帧、取前 k·angle/360 个平均，得到只向后看的运动模糊（见[运动模糊](motion.md#快镜的运动模糊)），采集时间约乘 k；`--srt` 在合入 MP4 时封装 `mov_text` 可开关软字幕轨，只在用户要可开关字幕时用（抖音、B 站不显示它；讲题与科普的字幕用 `register({ captions: true })` 烧进画面） |
+| `render.mjs` | `page stills <dir> t… [--scale 0.5] [--jpg] [--crop x,y,w,h] [--brief brief.md]` / `sheet <jpg> [--every s] [--times a,b] [--cols n] [--w px] [--still s]` / `strip <jpg> --at t… [--offsets f…]` / `video <out.webm\|.mp4> [--draft] [--scale 0.5] [--fps n] [--crf n] [--shutter 16 [--angle 180]] [--from a --to b] [--audio track] [--srt subs.srt] [--mux out]` | `stills` 默认存 1080p PNG；给自己看图时加 `--scale 0.5 --jpg`（960 宽，一张几十 KB），查细节用 `--crop` 截 1:1 局部，不要成批读 1080p PNG（一张 1–2 MB，会撑爆模型的图片上限）；`--draft` 以 `960×540@15fps` 快渲预览（保持 `1920×1080` 场景坐标不变，严禁用于最终交付）；`--shutter k` 每帧拍 k 个子帧、取前 k·angle/360 个平均，得到只向后看的运动模糊（见[运动模糊](motion.md#快镜的运动模糊)），采集时间约乘 k；`--srt` 在合入 MP4 时封装 `mov_text` 可开关软字幕轨，只在用户要可开关字幕时用（抖音、B 站不显示它；讲题与科普的字幕用 `register({ captions: true })` 烧进画面） |
 | `audio.mjs` | `page score\|- out.webm [--vo dir] [--srt out.srt] [--stems] [--target -16] [--wav out.wav]` | `score` 传 `'-'` 时无需乐谱页，直接按场景 `meta.cues` 干声与 `meta.sfx`（支持 `uiClick`/`click`/`swipe`/`glass`/`epiano`/`tick`/`pop`/`pluck`/`chime`/`thud`/`whoosh`/`glide`）合成 `-16 LUFS` 音轨；`--srt` 导出对齐字幕文件 |
 | `mixcheck.mjs` | `page score out.png [--vo dir] [--from a --to b]` | 各轨瞬时响度曲线 + 事件线 |
 | `audiocheck.mjs` | `media page out.png [--from a --to b] [--scene-offset s]` | 从成片解码，画频谱、包络和事件线 |
@@ -227,7 +237,8 @@ python <kit>/texgen.py assets/tex stone wood                            # 可选
 | `cycles_render.py` | `blender -b --factory-startup --python cycles_render.py -- --scene dir --out frames [--samples 256] [--noise 0.01] [--frames a-b \| --still f1,f2] [--percent 100] [--blend out.blend]` | 在 Blender（5.2 LTS 实测）里重建场景，Cycles GPU 路径追踪 + 降噪，输出线性 `.hdr` 帧；1080p 每帧约 5 MB |
 | `texgen.py` | `out-dir [names…]` | 生成 2048² 可平铺 PBR 贴图（石材、拉丝、指纹污迹、木纹、墙灰、书页） |
 | `doctor.mjs` | — | 环境、显卡占用率与 kit Python/JS 脚本编译检查 |
-| `direction.mjs` | `[--exclude 03,11]` | 从[画面方向牌](look-deck.md)里随机抽牌，定美术的起点 |
+| `direction.mjs` | `<brief.md> [--own look-a.html] [--exclude 03,11]` | 先检查 `brief.md` 写全了、自己的那一版定妆帧 `look-a.html` 已经做好，再从[画面方向牌](look-deck.md)里适合这种用途的牌中随机抽一张，带一个主色起点，并把抽牌结果记进 `brief.md` |
+| `lookpick.mjs` | `<look-a.html> <look-b.html> [--at 秒] [--brief brief.md] [--out 目录]` | 把自己做的和照牌做的两版定妆帧取出来并排成一张图，打印选择时要回答的问题 |
 
 速度参考（软件渲染）：DOM 场景约每秒 10 帧；带 WebGL 天空的画布场景约每秒 6 帧。
 
