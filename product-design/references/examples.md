@@ -1,15 +1,6 @@
-# 从产品取舍到可见设计
+# 取舍示例
 
-按当前问题阅读相关案例。外部资料提供设计方法；下面的应用推演均为假设，尚需放回真实项目实现和检查。它们不是已验证的视觉成果，不代表对应行业必须采用某种颜色、密度或布局。
-
-## 可借鉴的成熟方法
-
-- [Carbon Typography](https://www.carbondesignsystem.com/building-blocks/foundations/typography/style-strategies) 区分并讨论 productive 与 expressive 文字表达的组合。借鉴区域职责怎样影响尺度和节奏，不直接移植 IBM 的字族、字号与布局。
-- [Carbon Status indicators](https://www.carbondesignsystem.com/building-blocks/core/patterns/status-indicators) 根据情境与关注程度安排状态。借鉴状态表达与用户所需行动的关系，实际严重程度和含义仍由项目事实定义。
-- [Shopify Product media UX](https://shopify.dev/docs/storefronts/themes/product-merchandising/media/media-ux) 将媒体、控制和主要动作一起考虑。借鉴素材与操作共同设计，具体画廊、AR 和播放规则按当前媒介判断。
-- [Object-Oriented UX](https://alistapart.com/article/object-oriented-ux/) 从对象及联系理解信息结构；[Impeccable Context](https://impeccable.style/docs/context/) 区分产品依据、视觉决定与当前页面目的。借鉴这些分工，不强制额外文档、安装路径或确认轮次。
-
-这些来源是方法依据，不是本技能输出效果的证明。需要借鉴实际画面时，由页面设计选择并查看适合当前内容的参考，不把链接或文字解读当成已看过截图。
+五个推演，演示“关键取舍”写到什么粒度：两个目标怎样互相牵制，这次先满足哪个，画面上因此改变什么，用什么操作检查。任务都是假设的，结论要放回真实项目里验证；它们不代表对应行业必须采用某种颜色、密度或布局。
 
 ## 例一：设备处理——异常突出与整体比较
 
@@ -73,4 +64,4 @@
 
 ## 使用这些例子
 
-把“假设任务—竞争目标—取舍—可见变化—检查”作为推理粒度参考，不要求每次照填五段。选出本次真正影响界面的决定，直接在代表页面中兑现。发生新事实或实际结果推翻假设时，只更新相关选择；成立的关系继续用于本次其余范围。
+“任务、竞争目标、取舍、可见变化、检查”是推理的粒度，不要求每次照填五段。选出本次真正影响画面的那一对目标，写进 `design-brief.md` 的“关键取舍”，直接在代表页里兑现。
