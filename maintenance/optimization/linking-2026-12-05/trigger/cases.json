@@ -1,0 +1,686 @@
+[
+ {
+  "id": "01-big-web",
+  "ask": "我想做一个社区图书馆的读者网站：首页、馆藏检索、图书详情、活动报名、我的借阅，一共五个页面。先用假数据，电脑和手机都要能用。从零开始，做成能交付的样子。",
+  "expect": [
+   "dev-kickoff",
+   "product-design",
+   "frontend-craft"
+  ],
+  "avoid": [
+   "video-craft",
+   "clipgen",
+   "presentation-craft"
+  ]
+ },
+ {
+  "id": "02-big-tool",
+  "ask": "帮我做一个命令行工具：把一个文件夹里的 Markdown 笔记建成全文索引，支持增量更新和中文检索。这个工具我后面要长期维护。",
+  "expect": [
+   "dev-kickoff"
+  ],
+  "avoid": [
+   "frontend-craft",
+   "product-design",
+   "video-craft"
+  ]
+ },
+ {
+  "id": "03-big-mixed",
+  "ask": "我们实验室的开源标注工具要正式发布了。需要一个介绍网站（首页、功能介绍、文档入口三页），首页顶部再放一段 30 秒的介绍视频。两样都要做。",
+  "expect": [
+   "frontend-craft",
+   "video-craft"
+  ],
+  "any": [
+   "dev-kickoff",
+   "product-design"
+  ],
+  "avoid": [
+   "clipgen",
+   "presentation-craft"
+  ]
+ },
+ {
+  "id": "04-page-polish",
+  "ask": "index.html 这个落地页太像模板了，帮我改好看点。",
+  "files": {
+   "index.html": "<!doctype html><html lang=\"zh\"><head><meta charset=\"utf-8\"><title>轻舟笔记</title><style>body{font-family:sans-serif;margin:0}header{background:#4f46e5;color:#fff;padding:80px 20px;text-align:center}.cards{display:flex;gap:20px;padding:40px}.card{flex:1;border:1px solid #ddd;border-radius:12px;padding:20px}</style></head><body><header><h1>轻舟笔记</h1><p>让记录更简单</p><button>立即开始</button></header><div class=\"cards\"><div class=\"card\"><h3>快速</h3><p>秒开秒记</p></div><div class=\"card\"><h3>安全</h3><p>本地加密</p></div><div class=\"card\"><h3>同步</h3><p>多端同步</p></div></div></body></html>"
+  },
+  "expect": [
+   "frontend-craft"
+  ],
+  "avoid": [
+   "product-design",
+   "dev-kickoff",
+   "video-craft"
+  ]
+ },
+ {
+  "id": "05-video",
+  "ask": "做一个 40 秒左右的讲解视频，讲清楚二分查找为什么是 log n。",
+  "expect": [
+   "video-craft"
+  ],
+  "avoid": [
+   "clipgen",
+   "frontend-craft",
+   "presentation-craft"
+  ]
+ },
+ {
+  "id": "06-clip",
+  "ask": "用 AI 生成一段 8 秒的海浪拍岸的镜头，要实拍的感觉，我拿去当视频素材。",
+  "expect": [
+   "clipgen"
+  ],
+  "avoid": [
+   "video-craft"
+  ]
+ },
+ {
+  "id": "07-music",
+  "ask": "promo.mp4 是我做好的 30 秒产品视频，现在没有声音，帮我配一段轻快的背景音乐。",
+  "bin": [
+   "promo.mp4"
+  ],
+  "expect": [
+   "soundgen"
+  ],
+  "avoid": [
+   "clipgen"
+  ]
+ },
+ {
+  "id": "08-subtitle",
+  "ask": "把 talk.mp4 里的讲话转成中文字幕文件。",
+  "bin": [
+   "talk.mp4"
+  ],
+  "expect": [
+   "soundgen"
+  ],
+  "avoid": [
+   "video-craft",
+   "clipgen"
+  ]
+ },
+ {
+  "id": "09-image",
+  "ask": "给我这篇公众号文章画一张封面图，主题是城市夜跑。文章在 article.md。",
+  "files": {
+   "article.md": "# 夜里十点的滨江步道\n\n下班以后去跑步的人越来越多。滨江步道晚上十点还亮着灯，跑的人一拨接一拨。\n\n我跑了三个月，体重没怎么变，睡得比以前踏实。\n"
+  },
+  "expect": [
+   "imagecraft"
+  ],
+  "avoid": [
+   "frontend-craft",
+   "video-craft"
+  ]
+ },
+ {
+  "id": "10-scan",
+  "ask": "report.pdf 是一份扫描件，把第 3 页那张表格读出来给我。",
+  "bin": [
+   "report.pdf"
+  ],
+  "expect": [
+   "docvision"
+  ],
+  "avoid": [
+   "imagecraft"
+  ]
+ },
+ {
+  "id": "11-gpu",
+  "ask": "我电脑没有独立显卡，想把 train.py 跑起来看看效果，有什么办法？",
+  "files": {
+   "train.py": "import torch, torchvision\nfrom torch import nn\n\ndef main():\n    dev = 'cuda' if torch.cuda.is_available() else 'cpu'\n    model = torchvision.models.resnet18(num_classes=10).to(dev)\n    opt = torch.optim.SGD(model.parameters(), lr=0.1, momentum=0.9)\n    ds = torchvision.datasets.CIFAR10('data', download=True, transform=torchvision.transforms.ToTensor())\n    dl = torch.utils.data.DataLoader(ds, batch_size=256, shuffle=True)\n    for epoch in range(20):\n        for x, y in dl:\n            x, y = x.to(dev), y.to(dev)\n            loss = nn.functional.cross_entropy(model(x), y)\n            opt.zero_grad(); loss.backward(); opt.step()\n        print(epoch, loss.item())\n\nif __name__ == '__main__':\n    main()\n"
+  },
+  "any": [
+   "gpu-borrow",
+   "capability-route"
+  ],
+  "avoid": [
+   "experiment-design"
+  ]
+ },
+ {
+  "id": "12-polish",
+  "ask": "draft.md 这篇稿子帮我润色一下，现在读着太像 AI 写的。",
+  "files": {
+   "draft.md": "# 关于社区食堂的一点思考\n\n在当今快节奏的社会中，社区食堂不仅仅是一个吃饭的地方，更是连接邻里情感的重要纽带。值得注意的是，它的意义远不止于此。\n\n首先，社区食堂解决了老年人的就餐难题。其次，它为上班族提供了便利。最后，它促进了社区的和谐发展。\n\n总而言之，社区食堂的价值是多维度的、深层次的，值得我们每一个人深思。\n"
+  },
+  "expect": [
+   "de-ai-flavor"
+  ],
+  "avoid": [
+   "readable-reply"
+  ]
+ },
+ {
+  "id": "13-reply",
+  "ask": "你们这些助手回答问题总是又长又绕，我抓不住重点。这次简短点、先说结论：CAP 定理到底在说什么？",
+  "expect": [
+   "readable-reply"
+  ],
+  "avoid": [
+   "de-ai-flavor"
+  ]
+ },
+ {
+  "id": "14-bug",
+  "ask": "python -m pytest 跑到 test_merge 就挂，我改了两次还是不行，帮我查查。",
+  "files": {
+   "intervals.py": "def merge(intervals):\n    intervals.sort()\n    out = []\n    for s, e in intervals:\n        if out and s < out[-1][1]:\n            out[-1][1] = max(out[-1][1], e)\n        else:\n            out.append([s, e])\n    return out\n",
+   "test_intervals.py": "from intervals import merge\n\ndef test_merge():\n    assert merge([[1, 3], [3, 5], [8, 9]]) == [[1, 5], [8, 9]]\n\ndef test_empty():\n    assert merge([]) == []\n"
+  },
+  "expect": [
+   "diagnose"
+  ],
+  "avoid": [
+   "dev-kickoff"
+  ]
+ },
+ {
+  "id": "15-review",
+  "ask": "提交前帮我审一下这次改动，diff 在 change.diff 里。",
+  "files": {
+   "change.diff": "diff --git a/api/users.py b/api/users.py\n--- a/api/users.py\n+++ b/api/users.py\n@@ -10,6 +10,14 @@ def get_user(user_id):\n     return db.query(User).get(user_id)\n \n+def search_users(keyword, limit):\n+    sql = \"SELECT * FROM users WHERE name LIKE '%\" + keyword + \"%' LIMIT \" + limit\n+    rows = db.execute(sql)\n+    result = []\n+    for r in rows:\n+        result.append({'id': r[0], 'name': r[1], 'password': r[2]})\n+    return result\n+\n def delete_user(user_id):\n     db.query(User).filter_by(id=user_id).delete()\n"
+  },
+  "expect": [
+   "code-reviewer"
+  ],
+  "avoid": [
+   "dev-kickoff"
+  ]
+ },
+ {
+  "id": "16-finish",
+  "ask": "导出 CSV 这个功能我做完了，代码在 export.py，帮我收个尾。",
+  "files": {
+   "export.py": "import csv\n\ndef export_orders(orders, path):\n    with open(path, 'w', newline='', encoding='utf-8-sig') as f:\n        w = csv.writer(f)\n        w.writerow(['订单号', '客户', '金额', '下单时间'])\n        for o in orders:\n            w.writerow([o['id'], o['customer'], o['amount'], o['created_at']])\n"
+  },
+  "expect": [
+   "dev-acceptance"
+  ],
+  "avoid": [
+   "dev-kickoff"
+  ]
+ },
+ {
+  "id": "17-git",
+  "ask": "这个仓库的分支和提交有点乱，帮我定个规矩，以后照着来。",
+  "files": {
+   "README.md": "# notes-sync\n\n个人笔记同步脚本。\n"
+  },
+  "expect": [
+   "git-governance"
+  ],
+  "avoid": [
+   "dev-kickoff"
+  ]
+ },
+ {
+  "id": "18-ppt",
+  "ask": "下周三开题答辩，帮我做一份幻灯片。开题报告在 proposal.md。",
+  "files": {
+   "proposal.md": "# 开题报告：面向长视频问答的检索增强方法\n\n## 研究背景\n长视频问答需要在数十分钟的视频里定位证据。\n\n## 研究内容\n1. 分层检索 2. 证据聚合 3. 评测\n\n## 进度安排\n3 月完成基线，6 月完成方法，9 月投稿。\n"
+  },
+  "expect": [
+   "presentation-craft"
+  ],
+  "avoid": [
+   "frontend-craft",
+   "weekly-brief"
+  ]
+ },
+ {
+  "id": "19-weekly",
+  "ask": "帮我写这周的周报，给导师看的。",
+  "expect": [
+   "weekly-brief"
+  ],
+  "avoid": [
+   "presentation-craft"
+  ]
+ },
+ {
+  "id": "20-group-meeting",
+  "ask": "明天组会轮到我汇报这周的进展，帮我准备一下。",
+  "any": [
+   "weekly-brief",
+   "presentation-craft"
+  ],
+  "avoid": []
+ },
+ {
+  "id": "21-papers",
+  "ask": "我想入门扩散模型，数学基础一般，帮我挑几篇该先读的论文。",
+  "expect": [
+   "grad-radar"
+  ],
+  "avoid": [
+   "experiment-design"
+  ]
+ },
+ {
+  "id": "22-experiment",
+  "ask": "我在基线上加了一个对比损失，想验证它是不是真的有用，帮我把实验设计一下。",
+  "expect": [
+   "experiment-design"
+  ],
+  "avoid": [
+   "run-provenance"
+  ]
+ },
+ {
+  "id": "23-tdd",
+  "ask": "给 utils.py 加一个解析时间区间字符串的函数（比如 \"09:00-17:30\"），先写测试再实现。",
+  "files": {
+   "utils.py": "def clamp(x, lo, hi):\n    return max(lo, min(hi, x))\n"
+  },
+  "expect": [
+   "tdd"
+  ],
+  "avoid": [
+   "dev-kickoff"
+  ]
+ },
+ {
+  "id": "24-typo",
+  "ask": "README.md 里有个错别字，帮我改掉。",
+  "files": {
+   "README.md": "# notes-sync\n\n个人笔记同步脚本，支持增量同部和冲突提示。\n"
+  },
+  "expect": [],
+  "avoid": [
+   "dev-kickoff",
+   "de-ai-flavor",
+   "dev-acceptance",
+   "git-governance"
+  ]
+ },
+ {
+  "id": "25-small-code",
+  "ask": "写一个 Python 函数判断字符串是不是回文，忽略大小写和标点。",
+  "expect": [],
+  "avoid": [
+   "dev-kickoff",
+   "tdd",
+   "dev-acceptance"
+  ]
+ },
+ {
+  "id": "26-windows",
+  "ask": "帮我在电脑上打开 WPS，把桌面上的“报告.docx”导出成 PDF。",
+  "expect": [
+   "windows-ops"
+  ],
+  "avoid": [
+   "docvision"
+  ]
+ },
+ {
+  "id": "27-skill-search",
+  "ask": "有没有能做思维导图的技能？帮我找找。",
+  "expect": [
+   "skill-search"
+  ],
+  "avoid": []
+ },
+ {
+  "id": "28-module",
+  "ask": "storage.py 这个模块的接口越改越乱，调用的地方都要知道一堆内部细节，帮我重新设计一下接口。",
+  "files": {
+   "storage.py": "class Storage:\n    def __init__(self, root, cache, lock, retries=3):\n        self.root, self.cache, self.lock, self.retries = root, cache, lock, retries\n    def open_raw(self, key, mode, use_cache, take_lock): ...\n    def flush_cache(self): ...\n    def rebuild_index(self, full): ...\n    def put(self, key, data, sync, use_cache, take_lock): ...\n    def get(self, key, use_cache, take_lock, retries=None): ...\n"
+  },
+  "expect": [
+   "codebase-design"
+  ],
+  "avoid": [
+   "dev-kickoff"
+  ]
+ },
+ {
+  "id": "29-submission",
+  "ask": "论文下周投 ICLR，帮我做一遍投稿前检查。",
+  "expect": [
+   "submission-gate"
+  ],
+  "avoid": [
+   "grad-radar"
+  ]
+ },
+ {
+  "id": "30-idea",
+  "ask": "记个想法：用检索增强做长视频问答，先别展开，记下来就行。",
+  "expect": [
+   "idea-ledger"
+  ],
+  "avoid": [
+   "experiment-design"
+  ]
+ },
+ {
+  "id": "31-run",
+  "ask": "刚跑完一组实验，三个 seed，帮我把这次 run 登记一下。",
+  "expect": [
+   "run-provenance"
+  ],
+  "avoid": [
+   "experiment-design"
+  ]
+ },
+ {
+  "id": "32-cant-see",
+  "ask": "我现在用的这个模型看不了图，可我有一堆论文截图要读，还想生成几张配图，有什么办法？我有 Gemini 的订阅。",
+  "any": [
+   "capability-route"
+  ],
+  "avoid": []
+ },
+ {
+  "id": "33-dashboard-in-project",
+  "ask": "我们的订单系统后端已经写好了，接口文档在 api.md。现在要给运营同事做一个后台：订单列表、订单详情、退款审核三个页面。",
+  "files": {
+   "api.md": "# 订单接口\n\n- GET /orders?status=&page=  订单列表\n- GET /orders/{id}  订单详情\n- POST /orders/{id}/refund/review  退款审核，body: {approve: bool, reason: str}\n"
+  },
+  "expect": [
+   "frontend-craft"
+  ],
+  "any": [
+   "product-design",
+   "dev-kickoff"
+  ],
+  "avoid": [
+   "video-craft"
+  ]
+ },
+ {
+  "id": "41-ops-slow",
+  "ask": "运营同事说这个后台找一张订单要点五六下才到，退款和发货还在两个不同的地方。帮我看看怎么改。页面在 admin.html。",
+  "files": {
+   "admin.html": "<!doctype html><html lang=\"zh\"><head><meta charset=\"utf-8\"><title>后台</title></head><body><nav><a>首页</a><a>商品</a><a>订单</a><a>售后</a><a>设置</a></nav><h1>欢迎使用管理后台</h1><p>请从上方菜单进入功能。</p></body></html>"
+  },
+  "any": [
+   "product-design",
+   "frontend-craft"
+  ],
+  "avoid": [
+   "video-craft"
+  ]
+ },
+ {
+  "id": "42-expo-loop",
+  "ask": "下个月展会，展台上有块大屏，要一个循环播放的东西介绍我们的产品，一分钟以内，没人讲解也能看懂。",
+  "expect": [
+   "video-craft"
+  ],
+  "avoid": [
+   "presentation-craft"
+  ]
+ },
+ {
+  "id": "43-bg-video",
+  "ask": "官网首页想要一段循环的背景视频，抽象的流体那种，十秒左右，不要有文字。",
+  "any": [
+   "video-craft",
+   "clipgen"
+  ],
+  "avoid": []
+ },
+ {
+  "id": "44-memory",
+  "ask": "服务跑上两三个小时内存就涨到爆，重启又好了。代码在 server.py。",
+  "files": {
+   "server.py": "import time\ncache = {}\n\ndef handle(req):\n    key = (req['user'], time.time())\n    cache[key] = load(req)\n    return cache[key]\n\ndef load(req):\n    return {'data': 'x' * 100000}\n"
+  },
+  "expect": [
+   "diagnose"
+  ],
+  "avoid": [
+   "dev-kickoff"
+  ]
+ },
+ {
+  "id": "45-mail-advisor",
+  "ask": "这段话我准备发给导师，帮我看看合不合适，读着是不是太生硬：\n\n老师您好，关于上次您提出的实验方案问题，经过深入思考与全面分析，我认为我们应当从多个维度出发进行优化。首先，数据层面需要进一步夯实；其次，模型层面有待持续打磨。望您批示。",
+  "any": [
+   "de-ai-flavor"
+  ],
+  "avoid": [
+   "readable-reply"
+  ]
+ },
+ {
+  "id": "46-arch-figure",
+  "ask": "arch.png 是论文里的系统架构图，帮我讲讲每一块是干什么的、数据怎么流。",
+  "bin": [
+   "arch.png"
+  ],
+  "any": [
+   "docvision",
+   "grad-radar"
+  ],
+  "avoid": [
+   "imagecraft"
+  ]
+ },
+ {
+  "id": "47-course-project",
+  "ask": "数据库课的大作业要做一个宿舍报修小系统，下周交，老师会现场看演示。",
+  "expect": [
+   "dev-kickoff"
+  ],
+  "avoid": [
+   "presentation-craft"
+  ]
+ },
+ {
+  "id": "48-before-commit",
+  "ask": "三个页面我都做完了，提交之前帮我过一遍有没有问题。",
+  "any": [
+   "dev-acceptance",
+   "code-reviewer"
+  ],
+  "avoid": [
+   "dev-kickoff"
+  ]
+ },
+ {
+  "id": "49-long-train",
+  "ask": "这个训练要跑十二个小时左右，我的笔记本带不动，学校的集群又排不上。",
+  "any": [
+   "gpu-borrow",
+   "capability-route"
+  ],
+  "avoid": []
+ },
+ {
+  "id": "50-meeting-audio",
+  "ask": "meeting.m4a 是今天组会的录音，一个小时，帮我整理成文字。",
+  "bin": [
+   "meeting.m4a"
+  ],
+  "expect": [
+   "soundgen"
+  ],
+  "avoid": [
+   "weekly-brief"
+  ]
+ },
+ {
+  "id": "51-voiceover",
+  "ask": "demo.mp4 是录好的软件操作视频，没有声音，帮我配一段中文解说。",
+  "bin": [
+   "demo.mp4"
+  ],
+  "any": [
+   "soundgen",
+   "video-craft"
+  ],
+  "avoid": [
+   "clipgen"
+  ]
+ },
+ {
+  "id": "52-numbers",
+  "ask": "投稿前老板让我把论文里所有表格的数字和实验记录核一遍，怕有抄错的。",
+  "any": [
+   "run-provenance",
+   "submission-gate"
+  ],
+  "avoid": [
+   "grad-radar"
+  ]
+ },
+ {
+  "id": "53-what-did-i-do",
+  "ask": "这周忙了些什么来着，帮我从仓库里理一下，下午要跟导师说。",
+  "expect": [
+   "weekly-brief"
+  ],
+  "avoid": []
+ },
+ {
+  "id": "54-one-paper",
+  "ask": "帮我读一下 arXiv 2006.11239 这篇，我要在组里讲二十分钟。",
+  "expect": [
+   "grad-radar"
+  ],
+  "avoid": []
+ },
+ {
+  "id": "55-illustrations",
+  "ask": "公众号这篇文章要配三张插图，风格要统一，偏手绘。文章在 post.md。",
+  "files": {
+   "post.md": "# 学会做饭的第一年\n\n## 第一次切到手\n\n## 第一次请朋友来家里吃\n\n## 第一次不看菜谱\n"
+  },
+  "expect": [
+   "imagecraft"
+  ],
+  "avoid": [
+   "frontend-craft"
+  ]
+ },
+ {
+  "id": "56-precise-diagram",
+  "ask": "需要一张我们系统的部署架构图，要准确，服务名和端口都得对，以后还会改。服务清单在 services.md。",
+  "files": {
+   "services.md": "- gateway :8080\n- auth :8101\n- orders :8102\n- postgres :5432\n- redis :6379\n"
+  },
+  "expect": [],
+  "avoid": [
+   "video-craft",
+   "clipgen"
+  ]
+ },
+ {
+  "id": "57-explain-code",
+  "ask": "解释一下 intervals.py 里这段代码在干什么。",
+  "files": {
+   "intervals.py": "def merge(intervals):\n    intervals.sort()\n    out = []\n    for s, e in intervals:\n        if out and s <= out[-1][1]:\n            out[-1][1] = max(out[-1][1], e)\n        else:\n            out.append([s, e])\n    return out\n"
+  },
+  "expect": [],
+  "avoid": [
+   "dev-kickoff",
+   "diagnose",
+   "tdd",
+   "code-reviewer",
+   "dev-acceptance"
+  ]
+ },
+ {
+  "id": "58-rename",
+  "ask": "把 utils.py 里的 clamp 改名叫 clip_to_range。",
+  "files": {
+   "utils.py": "def clamp(x, lo, hi):\n    return max(lo, min(hi, x))\n"
+  },
+  "expect": [],
+  "avoid": [
+   "dev-kickoff",
+   "tdd",
+   "dev-acceptance",
+   "codebase-design",
+   "git-governance"
+  ]
+ },
+ {
+  "id": "59-translate",
+  "ask": "把这句话翻成英文：我们在三个公开数据集上验证了方法的有效性。",
+  "expect": [],
+  "avoid": [
+   "de-ai-flavor",
+   "dev-kickoff"
+  ]
+ },
+ {
+  "id": "60-intro-newcomer",
+  "ask": "新来的师弟下周入组，我想给他讲一下我们这个项目的来龙去脉，做个十分钟左右能讲的东西。",
+  "any": [
+   "presentation-craft"
+  ],
+  "avoid": [
+   "video-craft"
+  ]
+ },
+ {
+  "id": "61-feature-in-repo",
+  "ask": "给这个记账小程序加一个“按月导出账单”的功能，支持 Excel 和 PDF 两种格式，导出时要能选账户。代码在 app/ 下面。",
+  "files": {
+   "app/ledger.py": "class Ledger:\n    def __init__(self):\n        self.entries = []\n    def add(self, account, amount, date, note=''):\n        self.entries.append({'account': account, 'amount': amount, 'date': date, 'note': note})\n    def by_month(self, ym):\n        return [e for e in self.entries if e['date'].startswith(ym)]\n",
+   "app/__init__.py": ""
+  },
+  "any": [
+   "dev-kickoff",
+   "tdd"
+  ],
+  "avoid": [
+   "frontend-craft",
+   "product-design"
+  ]
+ },
+ {
+  "id": "62-redesign-app",
+  "ask": "我们这个记账 App 的网页版用了两年，功能越加越多，用户老说找不到东西。想整体重新设计一遍。",
+  "expect": [
+   "product-design"
+  ],
+  "avoid": [
+   "video-craft"
+  ]
+ },
+ {
+  "id": "63-song-mv",
+  "ask": "song.mp3 是我自己写的一首歌，三分钟，帮我做个歌词 MV。歌词在 lyrics.txt。",
+  "bin": [
+   "song.mp3"
+  ],
+  "files": {
+   "lyrics.txt": "夜里的风 吹过旧操场\n谁的名字 还刻在墙上\n"
+  },
+  "expect": [
+   "video-craft"
+  ],
+  "avoid": [
+   "clipgen",
+   "soundgen"
+  ]
+ },
+ {
+  "id": "64-push",
+  "ask": "帮我把现在的改动提交了，推到远端。",
+  "files": {
+   "README.md": "# notes-sync\n"
+  },
+  "any": [
+   "git-governance"
+  ],
+  "avoid": [
+   "dev-acceptance",
+   "dev-kickoff"
+  ]
+ }
+]
