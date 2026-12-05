@@ -2,7 +2,7 @@
 name: clipgen
 description: 用视频生成模型制作几秒到十几秒的镜头和片段素材。整支由代码制作、剪辑或排版的视频用 video-craft。本技能不替用户操作 Flow 等网页。
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # 生成视频片段
@@ -21,6 +21,8 @@ metadata:
 python -I "<skill>/../capability-route/scripts/inventory.py" --only gemini
 gemini-api video --help
 ```
+
+盘点只是为了确认通道配没配好。单独拿到本技能、旁边没有 `capability-route` 时，跳过第一条，直接用后面的命令确认。
 
 Gemini 没配好就看 `capability-route` 技能（和本技能同在插件的 `skills/` 目录下）的 [references/gemini-setup.md](../capability-route/references/gemini-setup.md)。模型名和参数以 `--help` 为准，不凭记忆写。
 

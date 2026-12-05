@@ -2,7 +2,7 @@
 name: gpu-borrow
 description: 把本地 Python 脚本交给 Colab 的 GPU 跑训练、推理或实验。适合本机没有合适显卡、任务能在有限时间内完成的情况。不用于常驻服务，也不替用户在浏览器登录和授权。
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # 借 Colab GPU 跑脚本
@@ -21,6 +21,8 @@ metadata:
 python -I "<skill>/../capability-route/scripts/inventory.py" --only colab
 powershell -NoProfile -ExecutionPolicy Bypass -File "<skill>/scripts/colab.ps1" usage
 ```
+
+盘点只是为了确认通道配没配好。单独拿到本技能、旁边没有 `capability-route` 时，跳过第一条，直接用后面的命令确认。
 
 先装 [uv](https://docs.astral.sh/uv/)；这是 Colab 通道，不需要 Gemini key。若同时用 Gemini 生成媒体，另见 `capability-route` 技能（和本技能同在插件的 `skills/` 目录下）的 [references/gemini-setup.md](../capability-route/references/gemini-setup.md)。原生 Windows 走上面的包装命令；它用 `uvx` 运行固定版本，首次准备依赖时会联网。普通 Windows 凭据管理器放不下此 token，包装器改用当前用户的 DPAPI 加密文件。
 

@@ -2,7 +2,7 @@
 name: soundgen
 description: 需要生成配乐、合成旁白语音，或把音视频转成文本和字幕时使用。已有获准使用的音乐先复用。这里不做整片混音、音轨剪辑或本机语音模型安装。
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # 配乐、旁白和转写
@@ -25,6 +25,8 @@ gemini-api music --help
 gemini-api tts --help
 gemini-api transcribe --help
 ```
+
+盘点只是为了确认 Gemini 配没配好。复用现成的授权音乐，或用 video-craft 的本机语音时，不需要这一步；单独拿到本技能、旁边没有 `capability-route` 时，直接用后三条命令确认。
 
 Gemini 没配好就看 `capability-route` 技能（和本技能同在插件的 `skills/` 目录下）的 [references/gemini-setup.md](../capability-route/references/gemini-setup.md)。模型名和参数以 `--help` 为准，不凭记忆写。用本机旁白时直接到 video-craft 的 `references/voice.md`，此处不重复安装。
 
