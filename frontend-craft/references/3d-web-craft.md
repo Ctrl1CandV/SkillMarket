@@ -20,7 +20,7 @@
 3. PBR 材质和布光：
    - 使用 `PMREMGenerator` 搭配 `RoomEnvironment` 生成柔和建筑反射，配暖主光 + 冷轮廓光 + 弱补光与 `PCFSoftShadowMap` 软阴影；
    - 金属质感靠 `metalness`（0.8–0.94）、低 `roughness`（0.16–0.32）与程序化拉丝/波纹贴图（`CanvasTexture` 生成 `roughnessMap` / `bumpMap`）；
-   - 结合实体材质和环境光选择明暗。采用深色时按[深色模式指南](dark-mode-craft.md)核对主体、文字与控件的辨识度。
+   - 结合实体材质和环境光选择明暗。采用深色时核对主体、文字与控件的辨识度。
 4. **实机细节决定真假**：拉伸体（`ExtrudeGeometry`）务必开启倒角（`bevelEnabled: true`）并把曲线分段拉足（`curveSegments >= 48`），避免近景露多边形锯齿；有遮盖层的机械或产品，优先采用镂空或透明剖视让内部结构在第一屏可见。
 
 ## 3. 交付前必查的 5 个 3D 实机易错点

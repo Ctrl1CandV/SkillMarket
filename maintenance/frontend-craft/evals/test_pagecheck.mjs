@@ -26,12 +26,17 @@ ok(bad.text.includes('font sizes set in px'), 'px font sizes reported');
 ok(bad.text.includes('no color-scheme declared'), 'missing color-scheme reported');
 ok(/decorative English labels in a Chinese page: 3/.test(bad.text) && bad.text.includes('CAMPUS LIFE') && bad.text.includes('INSTRUMENT / 01') && bad.text.includes('WORKSPACE'), 'decorative English labels reported');
 ok(/-forced\.png/.test(bad.text), 'forced-colors screenshot offered');
-ok(/finding\(s\)/.test(bad.text) && /Open them/.test(bad.text), 'summary tells the reader to open the screenshots');
+ok(/finding\(s\)/.test(bad.text) && bad.text.includes('看图，先写批评') && /-s1\.png/.test(bad.text), 'summary lists the per-screen screenshots and the questions to answer while looking');
 
 // a page split into html + css, switching themes by script: its linked sheet must be read, and its dark look shown
 const linked = run(path.join(here, 'pagecheck/linked.html'));
 ok(/font sizes set in px/.test(linked.text) && /\.price/.test(linked.text), 'px font sizes in a linked stylesheet reported');
 ok(/-dark\.png/.test(linked.text), 'dark screenshot offered when only the meta says the page supports dark');
+
+// a page whose script is a module: it runs under the checker's file access, and is dead when double-clicked
+const mod = run(path.join(here, 'pagecheck/module.html'));
+ok(/opened straight from disk/.test(mod.text) && /type="module"/.test(mod.text), 'module script that is blocked when the file is opened from disk is reported');
+ok(!/opened straight from disk/.test(linked.text), 'a page with classic scripts is not reported as blocked from disk');
 
 // traps met on real pages: a label drawn above a dark bar, white text on a translucent dark fill, text inside a closed <details>
 const traps = run(path.join(here, 'pagecheck/traps.html'));
@@ -48,11 +53,6 @@ for (const v of good.views) for (const key of ['overlapping', 'small_text', 'lin
 ok(good.views.every(v => !v.scroll_x), 'no sideways scroll'); ok(/Nothing measurable found/.test(good.text), 'clean summary');
 for (const f of fs.readdirSync(out)) if (f.endsWith('-first.png')) ok(fs.statSync(path.join(out, f)).size > 2000, 'screenshot written');
 
-// dark-surface neon glow detector: catches colored outer glow, stays quiet on inset highlight & neutral dark shadow
-const neonFile = path.join(out, 'neon-dark.html');
-fs.writeFileSync(neonFile, '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><style>:root{color-scheme:dark}body{margin:24px;background:#0c0e16;color:#efece4;font:1rem/1.6 system-ui}.glow{padding:12px 20px;background:#161926;box-shadow:0 0 22px rgba(0,220,255,0.45);display:inline-block}.ok-dark{padding:12px 20px;background:#1d1d1a;box-shadow:inset 0 1px 1px rgba(255,255,255,0.14),0 18px 36px rgba(0,0,0,0.45);display:inline-block}</style></head><body><h1>暗色测试</h1><div class="glow">霓虹发光卡</div><div class="ok-dark">哑光暗色卡</div></body></html>');
-const neon = run(neonFile);
-ok(/colored neon glow on dark surface: 1/.test(neon.text) && neon.text.includes('div.glow') && !neon.text.includes('div.ok-dark'), 'dark neon glow reported without flagging matte dark shadow or inset highlight');
 
 // every starter that ships with the skill must be free of the hard errors
 const starters = path.join(root, 'frontend-craft/assets/starters');
