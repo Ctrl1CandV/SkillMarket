@@ -112,7 +112,7 @@
 
 ### frontend-design（本机完整入口）
 
-来源：`C:/Users/11487/.zcode/cli/plugins/cache/claude-plugins-official/frontend-design/0.0.0/skills/frontend-design/SKILL.md`。
+来源：`%USERPROFILE%/.zcode/cli/plugins/cache/claude-plugins-official/frontend-design/0.0.0/skills/frontend-design/SKILL.md`。
 
 - `:13,17–25` 把主体世界、字体人格、结构含义与完整执行联系起来。
 - `:31–35` 明确某些“反 AI”风格也已经成为模板；先比较布局，再审查计划是否可被任意同类项目套用。
@@ -120,7 +120,7 @@
 
 ### taste（本机节选）
 
-来源：`C:/Users/11487/.zcode/skills/taste/SKILL.md`。
+来源：`%USERPROFILE%/.zcode/skills/taste/SKILL.md`。
 
 - `:8` 明确不面向 dashboard、data table、multi-step UI；不能直接成为研究工作台的主方法。
 - `:17–39` 的 brief/参考识别有价值；`:165–181` 主要给拉丁字体方向，不能解决中文选字。
@@ -128,7 +128,7 @@
 
 ### impeccable（本机 4.3.1，不冒充历史报告的线上 4.5.0）
 
-来源根：`C:/Users/11487/.agents/skills/impeccable/`。
+来源根：`%USERPROFILE%/.agents/skills/impeccable/`。
 
 - `SKILL.md:25–38` 区分改版/精修与 Operate/Read 等任务；任务优先不等于没有审美。
 - `reference/new-work.md:43–55,63–71,119–137` 强化不同方向、具体首屏承诺、实际质量参考和独立结束评审。它还包含很重的抽签/命令/产物流程；本轮只读来源，没有执行这些命令，不建议整套搬入轻量技能。

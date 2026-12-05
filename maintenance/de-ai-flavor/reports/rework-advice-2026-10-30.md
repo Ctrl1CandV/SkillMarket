@@ -11,7 +11,7 @@
 - 泛化时去掉了唯一来自真实语料的范例。
 - 验证方式太弱。
 
-如果 write-with-judgment 按其建议退役，重做后的 de-ai-flavor 就是仓库里唯一的通用写作 Skill，应顺带吸收那边少数有用的内容（见 [write-with-judgment 改造建议](../../write-with-judgment/reports/rework-advice-2026-10-30.md)）。
+如果 write-with-judgment 按其建议退役，重做后的 de-ai-flavor 就是仓库里唯一的通用写作 Skill，应顺带吸收那边少数有用的内容（见 [write-with-judgment 改造建议](../../retired/write-with-judgment/reports/rework-advice-2026-10-30.md)）。
 
 ## 问题、原因与策略
 

@@ -25,7 +25,7 @@
 1. 先看 `sheet.jpg` 和 `shots.txt`，分出段落。
 2. 再按段落看 `keys/`。
 3. 快切段、转场、文字动画这些单帧看不清的地方，自己抽连续帧看运动。抽帧放 `<id>/extra/`，每支作品不超过 60 张，宽 640–960 px。
-   - ffmpeg 在 `C:/Users/LiuYiJie/AppData/Local/Microsoft/WinGet/Packages/` 下 Gyan.FFmpeg 的 `bin` 里，也可以直接用 `ffmpeg`（已在 PATH）。
+   - ffmpeg 在 `%USERPROFILE%/AppData/Local/Microsoft/WinGet/Packages/` 下 Gyan.FFmpeg 的 `bin` 里，也可以直接用 `ffmpeg`（已在 PATH）。
    - 例子：`ffmpeg -nostdin -v error -ss 12.0 -t 1.5 -i video.mp4 -vf "fps=8,scale=640:-2" extra/t12_%02d.jpg`。
    - 拼成一张图再看更省：`-vf "fps=8,scale=320:-2,tile=4x3"`。
 4. `breakdowns` 里的幕后文章（如 Art of the Title）可以用网页工具读，取制作事实（谁做的、用了什么手段）。引用原文不超过 15 个字，其余用自己的话转述。

@@ -53,7 +53,7 @@
 
 ## 证据从哪找
 
-- 仓库内：`maintenance/` 全部，尤其 `maintenance/optimization/phase1-assessment-2026-12-03.md`、`maintenance/optimization/HANDOFF.md`、`maintenance/craft-acceptance/2026-12-05/README.md`、各技能目录下的 `evals/` 和 `reports/`。
+- 仓库内：`maintenance/` 全部，尤其 `maintenance/optimization/phase1-assessment-2026-12-03.md`、`maintenance/optimization/HANDOFF.md`、`maintenance/optimization/craft-acceptance-2026-12-05/README.md`、各技能目录下的 `evals/` 和 `reports/`。
 - 仓库外的真实成品和运行日志（只读）：`D:/Program Project/VideoCraftLab/evals/2026-12-05-accept/runs/` 和 `runs-r2/`。每个子目录是一次真实任务，`task/` 是模型交付的网页或视频工程，`log/events*.jsonl` 是它一步步做了什么。这是最近一批强模型带技能和不带技能做同一件事的成品，可以直接看它们缺什么。
 - 技能之间现有的互相提及：自己搜一遍，看哪些已经连着、连得怎么样。
 

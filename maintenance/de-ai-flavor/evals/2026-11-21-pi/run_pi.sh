@@ -3,7 +3,7 @@
 # 所有组只开放 read 工具，技能按名称与描述自然触发（不加 /skill: 强制前缀）。
 # 用法：bash run_pi.sh [模型名，默认 deepseek/deepseek-flash] [标签，默认 deepseek-flash]
 set -u
-export PATH="/c/Users/11487/AppData/Roaming/npm:$PATH"
+export PATH="$HOME/AppData/Roaming/npm:$PATH"
 MODEL="${1:-deepseek/deepseek-flash}"
 TAG="${2:-deepseek-flash}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -11,7 +11,7 @@ ROOT="$(cd "$HERE/../../../.." && pwd)"
 OLD_SKILL="$ROOT/maintenance/de-ai-flavor/archive/2.1.0"
 NEW_SKILL="$ROOT/de-ai-flavor"
 EXTRACT="$ROOT/maintenance/readable-reply/evals/extract.py"
-PY="/c/Users/11487/.conda/envs/skillmarket/python.exe"
+PY="$HOME/.conda/envs/skillmarket/python.exe"
 [ -x "$PY" ] || PY="python3"
 RAW="$HERE/raw"
 mkdir -p "$RAW"

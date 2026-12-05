@@ -9,7 +9,7 @@
   - `plugins/capability-kit-plugin/skills/soundgen/`
   - `plugins/capability-kit-plugin/skills/gpu-borrow/`
   - `maintenance/capability-kit-plugin/`
-- 只读：`plugins/capability-kit-plugin/skills/docvision/`、`plugins/capability-kit-plugin/skills/imagecraft/`（另一份任务 05b 同时在改这两个目录，你不要动）；`maintenance/capability-kit-plugin/archive/google-ai-ultra-0.2.0/`（旧技能的原样存档，是你的主要素材）；`maintenance/google-ai-ultra/`（旧技能的维护记录，里面有哪些功能实测过）。
+- 只读：`plugins/capability-kit-plugin/skills/docvision/`、`plugins/capability-kit-plugin/skills/imagecraft/`（另一份任务 05b 同时在改这两个目录，你不要动）；`maintenance/capability-kit-plugin/archive/google-ai-ultra-0.2.0/`（旧技能的原样存档，是你的主要素材）；`maintenance/retired/google-ai-ultra/`（旧技能的维护记录，里面有哪些功能实测过）。
 - 临时目录：`<会话临时目录>/p2/capkit-a`
 - 报告：`maintenance/capability-kit-plugin/reports/build-a-2026-12-03.md`
 
@@ -133,7 +133,7 @@ plugins/capability-kit-plugin/
    - clipgen：用视频生成模型出几秒到十几秒的片段素材。整支用代码做的视频用 `video-craft`；不替用户操作 Flow 等网页。
    - soundgen：生成配乐、合成旁白语音、音视频转文字。
    - gpu-borrow：把本地脚本放到 Colab 的 GPU 上跑。
-2. 可选方案表：方案、适合什么、要准备什么、花费、实测到什么程度。“实测到什么程度”如实写，依据 `maintenance/google-ai-ultra/README.md` 和旧技能存档；已知没有实测的包括：`-i` 按参考图改图、图生视频、`--async`、2K 和 4K、指定视频时长、A100 和 H100、macOS 和 Linux。目前没有接入的方案（如本机视频模型）写一行“未接入”，不写操作步骤。
+2. 可选方案表：方案、适合什么、要准备什么、花费、实测到什么程度。“实测到什么程度”如实写，依据 `maintenance/retired/google-ai-ultra/README.md` 和旧技能存档；已知没有实测的包括：`-i` 按参考图改图、图生视频、`--async`、2K 和 4K、指定视频时长、A100 和 H100、macOS 和 Linux。目前没有接入的方案（如本机视频模型）写一行“未接入”，不写操作步骤。
 3. 用之前：跑 `inventory.py --only <分组>`；Gemini 没配好就看 `capability-route` 的 `references/gemini-setup.md`。
 4. 操作步骤和命令：来自旧 `SKILL.md` 第 3、4、5 节的对应部分。命令参数用本机的 `gemini-api <子命令> --help` 核对一遍，不一致的以帮助为准。保留“模型名和参数以 `--help` 为准，不凭记忆写”。
 5. 花钱前先问：旧第 6 节里属于本技能的条目，价格指向 `capability-route` 的 `references/pricing.md`。
@@ -158,4 +158,4 @@ gpu-borrow 保留旧第 3 节（首次登录由用户本人完成，要勾选全
 
 ## 六、报告
 
-`maintenance/capability-kit-plugin/reports/build-a-2026-12-03.md`：每个文件的来源（旧技能的哪一节、新写）；总表里哪些格子你核实过、依据是什么，哪些核实不了；`storage.md` 每一行的依据；脚本改动和测试结果；真实运行的输出；没做或拿不准的地方。同时写一份 `maintenance/capability-kit-plugin/README.md`，十行以内，说明这个目录放什么、旧的维护记录在 `maintenance/google-ai-ultra/`、`maintenance/docvision/`、`maintenance/imagecraft/`。
+`maintenance/capability-kit-plugin/reports/build-a-2026-12-03.md`：每个文件的来源（旧技能的哪一节、新写）；总表里哪些格子你核实过、依据是什么，哪些核实不了；`storage.md` 每一行的依据；脚本改动和测试结果；真实运行的输出；没做或拿不准的地方。同时写一份 `maintenance/capability-kit-plugin/README.md`，十行以内，说明这个目录放什么、旧的维护记录在 `maintenance/retired/google-ai-ultra/`、`maintenance/capability-kit-plugin/docvision/`、`maintenance/capability-kit-plugin/imagecraft/`。

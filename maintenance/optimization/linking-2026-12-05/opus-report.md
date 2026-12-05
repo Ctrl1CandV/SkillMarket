@@ -34,7 +34,7 @@
 
 **对方补得上的依据（偏弱）。**
 - `maintenance/video-craft/studio/JOURNAL.md:403-404`：`24-hybrid-mistleaf` 用了一首 Lyria 3.5 生成的配乐和两张生成底版，“用户确认对比纯代码版效果大幅提升”。这是开发者手工做的一支，配乐和底版的作用混在一起，分不开。
-- `plugins/capability-kit-plugin/skills/soundgen/SKILL.md:13`、`maintenance/google-ai-ultra/README.md:21`：Lyria 在 Windows 上跑通过，约 2.5 分钟、44.1 kHz 立体声。这只是技术上跑通，没有用户试听的结论。
+- `plugins/capability-kit-plugin/skills/soundgen/SKILL.md:13`、`maintenance/retired/google-ai-ultra/README.md:21`：Lyria 在 Windows 上跑通过，约 2.5 分钟、44.1 kHz 立体声。这只是技术上跑通，没有用户试听的结论。
 
 **收益多大。** 声音是成片里评审会直接评的部分（同一份记录第 9 行：“X 的声音有些机械”；第 10 行：“音乐节奏 Y 最好”）。在宣传类题材上，这是技能目前唯一明确“没有提供比模型自己更好的东西”的一块。如果验证成立，它挡住的是一整类问题：宣传片的配乐质感被代码合成器封顶。
 
@@ -56,7 +56,7 @@
 - `maintenance/grad-companion-plugin/TODO.md` 里“用真实长文验证 HTML 切片、图表核对和导读”一项至今没有勾。
 - `maintenance/grad-companion-plugin/reports/fix-2026-12-03.md:15`：0.6.0 删掉了对不存在的 `mineru`、`paper-reader` 的引用，改成泛称。现在能填这个位置的就是同仓库的 docvision。
 
-**对方补得上的依据。** `maintenance/docvision/evals/2026-11-12-real-run/README.md`：在真实的 15 页论文上，两次都是四题全对、页码全对，包括第 7 页表 1 的数值和第 3 页图 2 的连线。它还发现了 fast 档会抽出页面上看不见的文字，并补了警告。扫描页 OCR 与原图逐字一致。每个条件只跑了一次，但核对的正是 grad-radar 缺的那一步。
+**对方补得上的依据。** `maintenance/capability-kit-plugin/docvision/evals/2026-11-12-real-run/README.md`：在真实的 15 页论文上，两次都是四题全对、页码全对，包括第 7 页表 1 的数值和第 3 页图 2 的连线。它还发现了 fast 档会抽出页面上看不见的文字，并补了警告。扫描页 OCR 与原图逐字一致。每个条件只跑了一次，但核对的正是 grad-radar 缺的那一步。
 
 **收益多大。** 中等。它影响笔记里的数字和图是否被真正核对过，这正是 grad-radar 自己强调的东西。不过 `maintenance/optimization/HANDOFF.md:16` 记录用户近期很少用 grad-companion，实际受益要看用户什么时候重新用起来。
 

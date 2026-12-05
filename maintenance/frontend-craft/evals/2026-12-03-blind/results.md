@@ -91,4 +91,4 @@ frontend-craft 2.5.0：抽牌前先报这一页的用途（久读、反复操作
 
 同期的视频组（video-craft 2.0.0，舷窗讲解和早市宣传两题）评审没有看：`gpt-6.2-sol` 四支跑完，`gpt-6.2-astra` 跑完三支，第四支按评审要求中止。没有生成盲评页。
 
-**接下来：** 评审把样例模型改为 Gemini 4 Neon（High，经 `agy`）和 `gpt-6.2-astra`（xHigh，经 pi），组别减少，只选一到两个上限高、更复杂的题目做验收。见 [2026-12-05 验收组](../../../craft-acceptance/2026-12-05/README.md)。
+**接下来：** 评审把样例模型改为 Gemini 4 Neon（High，经 `agy`）和 `gpt-6.2-astra`（xHigh，经 pi），组别减少，只选一到两个上限高、更复杂的题目做验收。见 [2026-12-05 验收组](../../../optimization/craft-acceptance-2026-12-05/README.md)。

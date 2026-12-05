@@ -5,7 +5,7 @@
 - 可改范围：
   - `plugins/capability-kit-plugin/skills/docvision/`
   - `plugins/capability-kit-plugin/skills/imagecraft/`
-  - `maintenance/docvision/`、`maintenance/imagecraft/`（只改测试和待办，不改历史评测记录）
+  - `maintenance/capability-kit-plugin/docvision/`、`maintenance/capability-kit-plugin/imagecraft/`（只改测试和待办，不改历史评测记录）
 - 只读：`plugins/capability-kit-plugin/skills/capability-route/`、`clipgen/`、`soundgen/`、`gpu-borrow/`（另一份任务 05a 同时在写）；`maintenance/capability-kit-plugin/archive/google-ai-ultra-0.2.0/`（旧 Google 技能的存档，里面有 Gemini 出图和分析的命令）。
 - 绝对不要读取、打印、复制或移动 `plugins/capability-kit-plugin/skills/docvision/.credentials.env`。它是真实凭据。测试一律用临时目录里的假文件。
 - 临时目录：`<会话临时目录>/p2/capkit-b`
@@ -28,7 +28,7 @@
 
 ## 一、先修测试路径
 
-目录挪动后，`maintenance/docvision/evals/` 和 `maintenance/imagecraft/tests/` 里的测试找不到技能脚本了。先把路径改到新位置，跑通现有全部测试，把基线结果（通过数、失败数）记进报告，再做下面的改动。docvision 的测试里如果有用例会读取技能目录下的真实 `.credentials.env`，改成用临时文件。
+目录挪动后，`maintenance/capability-kit-plugin/docvision/evals/` 和 `maintenance/capability-kit-plugin/imagecraft/tests/` 里的测试找不到技能脚本了。先把路径改到新位置，跑通现有全部测试，把基线结果（通过数、失败数）记进报告，再做下面的改动。docvision 的测试里如果有用例会读取技能目录下的真实 `.credentials.env`，改成用临时文件。
 
 ## 二、docvision（版本改为 0.6.0）
 
@@ -56,8 +56,8 @@
 
 1. 把 Gemini 接成第三条云端出图通道。
    - 新增 `scripts/cloud_gemini.py`，只用标准库，行为向 `scripts/cloud_codex.py` 看齐但简单得多：读 `--prompt-file`，要求 `--approve-cloud`，输出目录必须是新的；调用本机的 `gemini-api image`（可执行文件路径可用 `--gemini-api` 或环境变量指定）；支持 `--aspect-ratio`、`--image-size`、可重复的 `--reference`（对应 `-i`）；把图片存为任务目录里的图片文件并写 `job.json`，字段沿用现有任务回执的风格（通道、提交时间、提示词的 SHA-256、输出文件的尺寸、字节数和 SHA-256、CLI 版本、CLI 返回的模型名，拿不到的写“未提供”）；`--dry-run` 透传给 CLI 的请求预览，不花钱；CLI 的退出码 1、2、3 分别转成清楚的说明，认证失败时指向 `capability-route` 的 `references/gemini-setup.md`。不读取、不打印 API key。
-   - 新增 `references/gemini-route.md`：什么时候用（没有合适的显卡也没有 GPT 订阅；要照片感的素材；要按参考图改图）；要准备什么（指向 `gemini-setup.md`）；命令；价格指向 `capability-route` 的 `references/pricing.md`；上传授权；实测到什么程度（文生图在旧技能里实测过，按参考图改图和 2K、4K 没有实测，依据 `maintenance/google-ai-ultra/README.md`）；拿到图后同样要打开看。
-   - 测试：仿照 `maintenance/imagecraft/tests/fake_codex.py` 写一个假的 `gemini-api`，覆盖成功、三种退出码、输出目录已存在、缺少授权参数、`--dry-run`。不调用真实服务。
+   - 新增 `references/gemini-route.md`：什么时候用（没有合适的显卡也没有 GPT 订阅；要照片感的素材；要按参考图改图）；要准备什么（指向 `gemini-setup.md`）；命令；价格指向 `capability-route` 的 `references/pricing.md`；上传授权；实测到什么程度（文生图在旧技能里实测过，按参考图改图和 2K、4K 没有实测，依据 `maintenance/retired/google-ai-ultra/README.md`）；拿到图后同样要打开看。
+   - 测试：仿照 `maintenance/capability-kit-plugin/imagecraft/tests/fake_codex.py` 写一个假的 `gemini-api`，覆盖成功、三种退出码、输出目录已存在、缺少授权参数、`--dry-run`。不调用真实服务。
 2. `SKILL.md` 调整，目标不超过 140 行：
    - “先选路径”的表改成从条件出发：第一列是情况（内容必须逐字精确或以后要反复改；无字素材和风格探索、本机显卡够；少量中文标题、本机显卡够；文字多的成品和结构图、有 GPT 订阅；没有显卡也没有 GPT 订阅、或要照片感和参考图改图、有 Gemini key），后面是用哪条路、代价。
    - “首次使用：先判断这台机器”一节（约 35–65 行）把显存分档表、ComfyUI 绑定步骤和权重说明移到 `references/deployment.md`，正文留下判断顺序和“各通道都用不了时先停下来说清楚”那一段（那段把“两条通道”改成包含 Gemini 的说法）。
@@ -70,7 +70,7 @@
    - 版本号写死在五处（`cloud_codex.py`、`download_models.py` 两处、`ic/client.py`、`ic/__init__.py`）。统一从 `ic/__init__.py` 取。
    - `cloud_codex.py`：检测到的 Codex CLI 版本不是文档里实测过的版本时，在回执里记下并向 stderr 输出一行提醒，不阻止运行。实测版本号放在一个常量里。
    - `SKILL.md` 约 89 行说“任何结果不明都先查原任务，不新开目录重交”，而预检失败（还没有向服务端提交）时任务目录实际已经不能再用。看代码确认实际行为，然后把文档写准确：预检失败没有提交任何东西，可以换新目录重试；已经提交过的才必须查原任务。
-6. 更新 `maintenance/imagecraft/README.md` 或待办：记下这轮改了什么，Gemini 通道还没有真实出图验证。
+6. 更新 `maintenance/capability-kit-plugin/imagecraft/README.md` 或待办：记下这轮改了什么，Gemini 通道还没有真实出图验证。
 
 不做：改 ComfyUI 工作流和模型清单；真实出图；联网下载权重。
 

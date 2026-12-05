@@ -2,7 +2,7 @@
 
 日期：2026-10-03；技能版本：1.0.0（仓库首次标记，安装来源未声明版本）；模型：new-provider/gpt-6-astra。
 
-收录自 `C:\Users\11487\.zcode\skills\readable-reply\SKILL.md`，来源 SHA256：`1ab0e22f1a8514e2380b0985bcf9423663141de9cdaaaccf70291c3e8e0c99ba`。来源目录只有 SKILL.md，没有 agents/openai.yaml，因此没有虚构或补造该文件。用户安装目录不修改。
+收录自 `%USERPROFILE%\.zcode\skills\readable-reply\SKILL.md`，来源 SHA256：`1ab0e22f1a8514e2380b0985bcf9423663141de9cdaaaccf70291c3e8e0c99ba`。来源目录只有 SKILL.md，没有 agents/openai.yaml，因此没有虚构或补造该文件。用户安装目录不修改。
 
 保留原技能 R1/R2/R3、前后对照、例外和自查结构。调整仅围绕对话与成品分工、去除机械字数/行数/表格数量门槛、保护事实和操作结构；删除无证据的模型训练归因与未附原始记录的量化断言。原论文示例保留但明确未核验，不再声称前后完整等价或引用已保留。
 

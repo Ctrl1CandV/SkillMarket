@@ -6,7 +6,7 @@
         "python",
         "-X",
         "utf8",
-        "C:\\Users\\LiuYiJie\\.codex\\skills\\.system\\skill-creator\\scripts\\quick_validate.py",
+        "%USERPROFILE%\\.codex\\skills\\.system\\skill-creator\\scripts\\quick_validate.py",
         "frontend-craft"
       ],
       "exit_code": 0,
@@ -18,7 +18,7 @@
         "python",
         "-X",
         "utf8",
-        "C:\\Users\\LiuYiJie\\.codex\\skills\\.system\\skill-creator\\scripts\\quick_validate.py",
+        "%USERPROFILE%\\.codex\\skills\\.system\\skill-creator\\scripts\\quick_validate.py",
         "product-design"
       ],
       "exit_code": 0,

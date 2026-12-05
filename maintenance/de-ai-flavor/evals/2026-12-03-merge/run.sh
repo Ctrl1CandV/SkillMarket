@@ -8,7 +8,7 @@ MODEL="$1"; TAG="$2"; PAR="${3:-4}"
 export HTTPS_PROXY=http://127.0.0.1:7897 HTTP_PROXY=http://127.0.0.1:7897
 OUT="$HERE/raw"; mkdir -p "$OUT"
 OLD_DAI="$REPO/maintenance/de-ai-flavor/archive/3.2.0"
-OLD_WWJ="$REPO/maintenance/write-with-judgment/archive/1.2.0"
+OLD_WWJ="$REPO/maintenance/retired/write-with-judgment/archive/1.2.0"
 NEW="$REPO/de-ai-flavor"
 one() {
   local p="$HERE/prompts/$1" arm="$2" name skill pre task out

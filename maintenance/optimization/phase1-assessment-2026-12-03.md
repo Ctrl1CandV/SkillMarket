@@ -46,9 +46,9 @@
 
 ### 4. 公开展示前要处理的私人信息
 
-- dev 分支维护记录里旧机用户名 `C:\Users\11487` 共约 64 处。
+- dev 分支维护记录里旧机用户名 `%USERPROFILE%` 共约 64 处。
 - `docvision/.credentials.env` 是真实凭据文件，已被忽略、未入库，但在技能目录内，按目录拷贝会带走。
-- 本地 `maintenance/.env`、`maintenance/docvision/.env` 未入库，同样注意。
+- 本地 `maintenance/.env`、`maintenance/capability-kit-plugin/docvision/.env` 未入库，同样注意。
 - `git-governance/SKILL.md:124` 写着“用户本人的几个仓库（如 SkillMarket）”。
 - `windows-ops/scripts/ai-dispatch.mjs:74,92,93`、`preflight.mjs:230,233` 写死 `D:\Program Files\...` 路径。
 - `thesis-cn` 描述里的“（重邮）”，`career-bridge` 里的具体公司与秋招年份。
@@ -177,7 +177,7 @@
 
 质量：结构干净，薄入口、官方 CLI 做事、脚本只补 Windows 的坑。4 个脚本语法通过，命令参数与本机 gemini-api 0.5.1 的 `--help` 一致。
 
-改名：仓库内 10 个文件 20 处，运行时零影响（环境变量、输出目录、安装目录都不含技能名）。候选：`google-ai-plans`（官方对 Pro/Ultra 的统称，推荐）、`gemini-media-colab`（按能力命名）、`google-ai-credits`（Colab 用的是计算单元，不准确）。还要改目录名、H1、dev 的 `maintenance/google-ai-ultra/`、各宿主已装副本。
+改名：仓库内 10 个文件 20 处，运行时零影响（环境变量、输出目录、安装目录都不含技能名）。候选：`google-ai-plans`（官方对 Pro/Ultra 的统称，推荐）、`gemini-media-colab`（按能力命名）、`google-ai-credits`（Colab 用的是计算单元，不准确）。还要改目录名、H1、dev 的 `maintenance/retired/google-ai-ultra/`、各宿主已装副本。
 
 小修（都是 S）：`pricing.md` 补 Pro 行（Pro 赠金额度待确认）；`doctor.py:32` 解码顺序（GBK 会被 utf-16-le 解成乱码）；`install_gemini_api.py:105-106` 无 checksums 时只警告仍安装，与“校验后解压”不符；`.env` 读取命令与 doctor 的写法不一致；写明 Python ≥3.12 与 doctor 首次会联网。
 
@@ -195,7 +195,7 @@
 
 方向：承认订阅路是主力，本机路降为可选；把 Gemini API 作为第三条通道接进选路表（现在正文完全没提）。
 
-展示素材现成：`maintenance/imagecraft/results/cloud-2026-11-12/` 的 cover-title、page-mock-a/b、RAG 流程图三路对照。
+展示素材现成：`maintenance/capability-kit-plugin/imagecraft/results/cloud-2026-11-12/` 的 cover-title、page-mock-a/b、RAG 流程图三路对照。
 
 ### de-ai-flavor 3.2.0 + write-with-judgment 1.2.0 —— 暂缓（合并并清理后展示）
 

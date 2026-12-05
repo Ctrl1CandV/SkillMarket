@@ -1,6 +1,6 @@
 # 评测
 
-本文汇总截至 Docvision 0.5.0 的评测；之后的版本没有重新做识别对照评测。`maintenance/docvision/evals/` 的回归命令适用于含维护测试的开发工作树。独立使用时可运行 `doctor`、用公开小样本执行 `convert` / `refine`，再实际看图并运行 `verify`。
+本文汇总截至 Docvision 0.5.0 的评测；之后的版本没有重新做识别对照评测。`maintenance/capability-kit-plugin/docvision/evals/` 的回归命令适用于含维护测试的开发工作树。独立使用时可运行 `doctor`、用公开小样本执行 `convert` / `refine`，再实际看图并运行 `verify`。
 
 目标不是给模型打一个“总分”，而是回答：**这份文档、这个任务，输出能不能用？** 评测要能复现、能定位失败页、能比较路线，不用“看起来不错”代替证据。
 
@@ -82,7 +82,7 @@
 
 这证明 core 可完成“文字层筛读 → 选页 → 看图精读 → 复用”流程，**不证明公式 OCR 精度提升**。本次没有在当前 8 GB 机器运行 MinerU 4 / PaddleOCR 3.7，也没有调用真实云端 API；本地和云端谁更准、更快仍需同图对照。fast 没有图块坐标，双栏顺序、公式和表格不能仅凭文字层确认；扫描件仍需 OCR 或实际查看页面图。
 
-开发仓库保存可核对的来源、SHA256、逐轮耗时与限制：`maintenance/docvision/evals/personal-workflow-0.4.0-2026-10-29.json`。修复与验证记录见 `maintenance/docvision/reports/personal-reading-upgrade-0.4.0-2026-10-29.md`；独立安装包不包含这些维护文件。
+开发仓库保存可核对的来源、SHA256、逐轮耗时与限制：`maintenance/capability-kit-plugin/docvision/evals/personal-workflow-0.4.0-2026-10-29.json`。修复与验证记录见 `maintenance/capability-kit-plugin/docvision/reports/personal-reading-upgrade-0.4.0-2026-10-29.md`；独立安装包不包含这些维护文件。
 
 ## 0.4.1 小规模真实 OCR 对照（2026-10-29）
 
@@ -101,13 +101,13 @@
 
 同次测试还修复了 MinerU 嵌套算法/图注被转成字典文本、表格题注在结构/按页输出中遗漏的问题；以保存的 raw 成员离线重解析核对，不新增模型调用。最终回归 210 项中 209 通过、1 权限跳过，另 5 项契约检查通过。
 
-本样本支持本地承担主要识别；API 首次公式裁图较快，但没有观察到精度优势。0.5.0 据此将 API 定位为疑难区域辅助纠错：先看原图，有疑点再显式取第二份转写，核对后保存校正。auto 不自动调用 API。当前小样本不覆盖所有论文或长文档，后续按真实错误页补充即可。详见开发仓库 `maintenance/docvision/reports/single-user-review-and-small-probe-2026-10-29.md` 与 `maintenance/docvision/evals/small-probe-2026-10-29.json`。
+本样本支持本地承担主要识别；API 首次公式裁图较快，但没有观察到精度优势。0.5.0 据此将 API 定位为疑难区域辅助纠错：先看原图，有疑点再显式取第二份转写，核对后保存校正。auto 不自动调用 API。当前小样本不覆盖所有论文或长文档，后续按真实错误页补充即可。详见开发仓库 `maintenance/capability-kit-plugin/docvision/reports/single-user-review-and-small-probe-2026-10-29.md` 与 `maintenance/capability-kit-plugin/docvision/evals/small-probe-2026-10-29.json`。
 
 ## 0.5.0 阅读维护验证（2026-10-29）
 
 四项维护能力已加入：追加人工/宿主校正与原稿视图、云任务 GET-only 恢复、同 SHA 源重绑/内部相对引用、候选环境单页验收后切换与快照回退。最终 265 项 unittest 中 264 通过、1 项 Windows 符号链接权限跳过；另 5 项契约检查通过，skill 元数据及 diff 检查通过。
 
-使用先前真实 MinerU 输出的副本，实际查看 Attention 表 2 裁图，仅校正表题的 newstest2014 拼写；原 OCR 保留，原文/输出整体移动后校正仍有效且能渲染。core 验收真实生成并提取/渲染一页 PDF；安装失败与回退用隔离模拟覆盖，未再次安装或下载模型。云任务中断恢复由模拟/localhost 服务验证，无新增真实 OCR/API 调用，不能把这些工程测试当成新的模型精度成绩。详见开发仓库 `maintenance/docvision/reports/personal-maintenance-0.5.0-2026-10-29.md`。
+使用先前真实 MinerU 输出的副本，实际查看 Attention 表 2 裁图，仅校正表题的 newstest2014 拼写；原 OCR 保留，原文/输出整体移动后校正仍有效且能渲染。core 验收真实生成并提取/渲染一页 PDF；安装失败与回退用隔离模拟覆盖，未再次安装或下载模型。云任务中断恢复由模拟/localhost 服务验证，无新增真实 OCR/API 调用，不能把这些工程测试当成新的模型精度成绩。详见开发仓库 `maintenance/capability-kit-plugin/docvision/reports/personal-maintenance-0.5.0-2026-10-29.md`。
 
 ## 真实任务验收
 
@@ -124,15 +124,15 @@
 
 ## 维护评测
 
-把每次真实任务的失败页、错误类型、引擎版本记录到 `maintenance/docvision/evals/`（dev 分支），不要放真实敏感原文。下一次升级后先重跑这些失败页，确认没有回归，再扩大样本。
+把每次真实任务的失败页、错误类型、引擎版本记录到 `maintenance/capability-kit-plugin/docvision/evals/`（dev 分支），不要放真实敏感原文。下一次升级后先重跑这些失败页，确认没有回归，再扩大样本。
 
 ## 0.2 混合精读回归
 
 ```text
-python maintenance/docvision/evals/check.py
-python -m unittest discover -s maintenance/docvision/evals -p "test_*.py"
+python maintenance/capability-kit-plugin/docvision/evals/check.py
+python -m unittest discover -s maintenance/capability-kit-plugin/docvision/evals -p "test_*.py"
 ```
 
 新增完整性/请求缓存、DPI、Paddle环境与资源、官方托管API契约、选区精读/授权/中断/并发与缓存身份测试。云API的mock不证明真实额度、账号可用性或识别质量。真实样本同时保留原图和两种模式结果；架构图额外核对模块与箭头，不能用OCR平均分代替。
 
-0.3 增加首次设备建议、跨项目固定目录、凭据隔离与显式上传同意的回归。开发仓库的 `maintenance/docvision/reports/release-0.3.0-2026-10-28.md` 记录本轮结果和未实测范围；安装包不包含维护报告。历史识别质量/性能数据仍保留，不能把环境与权限测试当作新的识别成绩。
+0.3 增加首次设备建议、跨项目固定目录、凭据隔离与显式上传同意的回归。开发仓库的 `maintenance/capability-kit-plugin/docvision/reports/release-0.3.0-2026-10-28.md` 记录本轮结果和未实测范围；安装包不包含维护报告。历史识别质量/性能数据仍保留，不能把环境与权限测试当作新的识别成绩。

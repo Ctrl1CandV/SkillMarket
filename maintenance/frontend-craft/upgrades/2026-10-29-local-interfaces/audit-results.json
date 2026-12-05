@@ -56,7 +56,7 @@
         "D:\\ProgramData\\anaconda3\\python.exe",
         "-X",
         "utf8",
-        "C:\\Users\\LiuYiJie\\.codex\\skills\\.system\\skill-creator\\scripts\\quick_validate.py",
+        "%USERPROFILE%\\.codex\\skills\\.system\\skill-creator\\scripts\\quick_validate.py",
         "D:\\Program Project\\SkillMarket\\maintenance\\frontend-craft\\upgrades\\2026-10-29-local-interfaces\\candidate\\frontend-craft"
       ],
       "passed": true,
@@ -69,7 +69,7 @@
         "D:\\ProgramData\\anaconda3\\python.exe",
         "-X",
         "utf8",
-        "C:\\Users\\LiuYiJie\\.codex\\skills\\.system\\skill-creator\\scripts\\quick_validate.py",
+        "%USERPROFILE%\\.codex\\skills\\.system\\skill-creator\\scripts\\quick_validate.py",
         "D:\\Program Project\\SkillMarket\\maintenance\\frontend-craft\\upgrades\\2026-10-29-local-interfaces\\candidate\\product-design"
       ],
       "passed": true,
@@ -82,7 +82,7 @@
         "D:\\ProgramData\\anaconda3\\python.exe",
         "-X",
         "utf8",
-        "C:\\Users\\LiuYiJie\\.codex\\skills\\.system\\skill-creator\\scripts\\quick_validate.py",
+        "%USERPROFILE%\\.codex\\skills\\.system\\skill-creator\\scripts\\quick_validate.py",
         "D:\\Program Project\\SkillMarket\\frontend-craft"
       ],
       "passed": true,
@@ -95,7 +95,7 @@
         "D:\\ProgramData\\anaconda3\\python.exe",
         "-X",
         "utf8",
-        "C:\\Users\\LiuYiJie\\.codex\\skills\\.system\\skill-creator\\scripts\\quick_validate.py",
+        "%USERPROFILE%\\.codex\\skills\\.system\\skill-creator\\scripts\\quick_validate.py",
         "D:\\Program Project\\SkillMarket\\product-design"
       ],
       "passed": true,

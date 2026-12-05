@@ -99,4 +99,4 @@ video-craft 1.8.0：抽牌前先报片子的用途（讲解与演示、宣传与
 
 舷窗讲解、早市宣传两题，不带技能和带 video-craft 2.0.0 各一次。`gpt-6.2-sol` 四支都正常收尾（`runs-v2sol/`）；`gpt-6.2-astra` 跑完三支，早市带技能那支按评审要求中止（`runs-v2astra/`）。评审没有看这一组，也没有生成盲评页。
 
-评审看完同期的网页盲评后认为这批题目上限不高，改用更复杂的题目和新的样例模型做验收，见 [2026-12-05 验收组](../../../craft-acceptance/2026-12-05/README.md) 和 [网页记录](../../../frontend-craft/evals/2026-12-03-blind/results.md) 文末。
+评审看完同期的网页盲评后认为这批题目上限不高，改用更复杂的题目和新的样例模型做验收，见 [2026-12-05 验收组](../../../optimization/craft-acceptance-2026-12-05/README.md) 和 [网页记录](../../../frontend-craft/evals/2026-12-03-blind/results.md) 文末。

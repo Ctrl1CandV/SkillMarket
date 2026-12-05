@@ -1,5 +1,7 @@
 # 技能优化计划与交接
 
+> 2026-12-05 注：这是 11-27 的交接文档，内容已过时，只作历史。现状见 [maintenance/README.md](../README.md)。
+
 更新：2026-11-27（完成 `video-craft 1.2.0` 宣传/MV 双档引擎、拆解 60fps 顶级宣发标杆并建立 `maintenance/video-craft/studio/` 长期研发工作区，准备迁往 **RTX 4060 Laptop 8G+24G** 新机长期开发——新机接手请先读本文与 **[4060 Laptop 迁移与长期研发手册](../video-craft/MIGRATION_4060_LAPTOP.md)**）。此前：2026-11-17 新增 dev-kit 0.2.0；2026-11-13 第三阶段收尾。接手时先读本文，再读对应技能的维护记录。
 
 ## 一、任务是什么
@@ -49,11 +51,11 @@
 |---|---|---|
 | readable-reply | `maintenance/readable-reply/evals/`（6 个问题 × 4 组） | `results-2026-11-11.md` |
 | de-ai-flavor | `maintenance/de-ai-flavor/evals/2026-11-21-pi/`、`2026-11-22-pi/`、`2026-11-22-pi-r3/` | `REPORT.md` |
-| write-with-judgment | `maintenance/write-with-judgment/evals/2026-11-21-pi/`、`2026-11-22-pi/`、`2026-11-22-pi-r3/` | `REPORT.md` |
+| write-with-judgment | `maintenance/retired/write-with-judgment/evals/2026-11-21-pi/`、`2026-11-22-pi/`、`2026-11-22-pi-r3/` | `REPORT.md` |
 | presentation-craft | `maintenance/presentation-craft/evals/progress-task/` | `evals/pi-run-2026-11-12/README.md` |
-| imagecraft | `maintenance/imagecraft/pi-tasks/` | `eval-pi-routing-2026-11-12.md`、`eval-local-2026-11-12.md`、`eval-cloud-2026-11-12.md` |
+| imagecraft | `maintenance/capability-kit-plugin/imagecraft/pi-tasks/` | `eval-pi-routing-2026-11-12.md`、`eval-local-2026-11-12.md`、`eval-cloud-2026-11-12.md` |
 | video-craft | `maintenance/video-craft/evals/2026-11-12-caffeine/` | 同目录 `README.md` |
-| docvision | `maintenance/docvision/evals/2026-11-12-real-run/` | 同目录 `README.md` |
+| docvision | `maintenance/capability-kit-plugin/docvision/evals/2026-11-12-real-run/` | 同目录 `README.md` |
 
 运行脚本是 bash 写的，Windows 上用 Git Bash。跑 pi 时不要加 `--no-tools`，否则模型读不到技能正文。
 
@@ -78,9 +80,9 @@
 | frontend-craft | 0.7.0 | 2026-11-18：参照 Google modern-web-guidance 修订。第 5 步改为动手前就定的实现清单（原生对话框与安全按钮 autofocus、表单说明放上方、离开才报错、本人信息的 autocomplete、color-scheme、rem 与最小高度、强制颜色轮廓）；改掉与指南冲突的三处（OKLCH 调明度、px 字号、固定高度），补上指南没有的三处（深色淡底和卡片底色混、颜色变量一个角色一个、出错样式只给文本框）；pagecheck 修好颜色解析和外部样式表漏读，加 320 宽度、文字间距、px 字号、color-scheme 检查和强制颜色、深色截图；样例改 rem、最小高度并补强制颜色轮廓。疫苗预约对照（deepseek-flash 各一次）：比 0.6.2 多了 rem、离开即报错、强制颜色规则；修订版拿到了加指南那组的细节，费用和不加时相近。modern-web-guidance 因此不发布，移入 maintenance。画面和版式没有变化。 |
 | product-design | 0.3.1 | 第 3 步加四个检验取舍的问题（信息在哪个时刻有用、数据多了少了排法还成不成立、先压缩再删、看板还是报告） | 没有单独实测，只随 frontend-craft 的任务一起跑过 |
 | video-craft | 1.2.0（dev 已入库，迁 4060 新机长期研发） | 2026-11-26 第一阶段（`1.1.3` 底座 + 课程与讲题轨）验收推送 `main`；2026-11-26~27 完成 `1.2.0` 宣传/MV 双档视效底座（第一档 `stage.js`+`draw.js`；第二档重装 3D PBR/HDR 泛光引擎 `stage3d.js` + 离线 Three.js r160 + `shader.js` `{ sdf: true }` 光线步进 + `blender_bridge.py` + `spectacle-3d.md`；共享阻尼混响与新乐器拟音 `sound.js`；字幕/镜头质检门禁，跑通零 GPU 6/6 单测）。同日拆解用户指定的 46s `60fps` OpenAI/Codex 顶级宣发标杆，确立「前三层底座 + 第 4 层 `studio/` 长期镜头招式试炼场」演进路线，建立 `maintenance/video-craft/studio/` 与 **[4060 Laptop 迁移手册](../video-craft/MIGRATION_4060_LAPTOP.md)** | 因旧台式机显卡被长期占用，后续 `studio/etudes/` 七大 60fps 标杆镜头招式打磨及 `1.2.0` 硬件 GPU 成片盲评迁往 **RTX 4060 Laptop（8G+24G）** 长期推进；成片验收前 `main` 保持在已验证的 `1.1.3` |
-| dev-kit（插件） | 0.3.0 | 2026-11-17 新建 0.2.0 替代 agent-parliament 并通过课程设计与方法技能实验验收。2026-12-01 迭代 0.3.0：定位为“人机协作的契约与验真层”，将 `agent-parliament-plugin` 正式归档至 `maintenance/agent-parliament-plugin/archive/plugin-final/` 并吸收其高风险不降级、轻量反例自查、失败熔断（2 次切 `diagnose` / 3 轮交用户）与路线退回、证据层级与过期失效；结合现代上下文工程补齐不可信数据边界（`code-reviewer` / `reviewer.md`）、跨阶段短交接模板（`handoff-template.md`）、并行防卡死与插件 `README.md` 极简全局规则短版；`tdd` 0.1.1 明确档位触发边界 | 0.3.0 新增机制（高风险升级、轻量反例自查、熔断与短交接、不可信数据边界）尚未跑真实/对抗实测；0.3.0 待同步安装到各宿主并按需合入全局规则短版。记录见 `maintenance/dev-kit-plugin/` |
+| dev-kit（插件） | 0.3.0 | 2026-11-17 新建 0.2.0 替代 agent-parliament 并通过课程设计与方法技能实验验收。2026-12-01 迭代 0.3.0：定位为“人机协作的契约与验真层”，将 `agent-parliament-plugin` 正式归档至 `maintenance/retired/agent-parliament-plugin/archive/plugin-final/` 并吸收其高风险不降级、轻量反例自查、失败熔断（2 次切 `diagnose` / 3 轮交用户）与路线退回、证据层级与过期失效；结合现代上下文工程补齐不可信数据边界（`code-reviewer` / `reviewer.md`）、跨阶段短交接模板（`handoff-template.md`）、并行防卡死与插件 `README.md` 极简全局规则短版；`tdd` 0.1.1 明确档位触发边界 | 0.3.0 新增机制（高风险升级、轻量反例自查、熔断与短交接、不可信数据边界）尚未跑真实/对抗实测；0.3.0 待同步安装到各宿主并按需合入全局规则短版。记录见 `maintenance/dev-kit-plugin/` |
 | windows-ops | 0.1.0 | 2026-11-18 新建。用户嫌截图式电脑操作慢、占屏幕，要求装用简单。路线顺序是命令行、COM（WPS/Office 文档后台读写）、agent-desktop 读界面结构（固定 1.3.1，默认不动鼠标）、截图；用户的确认规则写进技能。亲手试了资源管理器、设置、WPS、Excel、VS Code；pi + deepseek-flash 跑一次，四件事全对，2 分钟、0.025。见 `maintenance/windows-ops/` | Codex、ZCode、Claude Code 上没试；需要真正点界面的任务没让模型做过；“范围不清先问”没考察（pi 不能交互） |
-| modern-web-guidance | 不发布 | 2026-11-18 引入后做了疫苗预约四组对照：增量只有三处细节，费用高六成，这三处已写进 frontend-craft 第 5 步。技能文件移到 `maintenance/modern-web-guidance/skill/`，供优化前端时查规则；已从 Claude Code 和 Codex 删除 | — |
+| modern-web-guidance | 不发布 | 2026-11-18 引入后做了疫苗预约四组对照：增量只有三处细节，费用高六成，这三处已写进 frontend-craft 第 5 步。技能文件移到 `maintenance/retired/modern-web-guidance/skill/`，供优化前端时查规则；已从 Claude Code 和 Codex 删除 | — |
 
 ## 五、迁到 Windows 后先做什么
 
@@ -88,19 +90,19 @@
 
 1. ~~presentation-craft 补看真实画面~~（2026-11-12 完成，0.4.0，见 `maintenance/presentation-craft/evals/pi-run-2026-11-12/README.md`）。
 2. ~~video-craft~~（2026-11-12 完成一轮，0.3.0，见 `maintenance/video-craft/evals/2026-11-12-caffeine/README.md`）。
-3. ~~docvision~~（2026-11-12 完成一轮，0.5.2，见 `maintenance/docvision/evals/2026-11-12-real-run/README.md`）。
-4. ~~imagecraft 本机出图~~（2026-11-12 完成一轮，0.3.2，见 `maintenance/imagecraft/eval-local-2026-11-12.md`）。GPT 订阅出图 2026-11-12 补测（0.3.3，见 `maintenance/imagecraft/eval-cloud-2026-11-12.md`）。
+3. ~~docvision~~（2026-11-12 完成一轮，0.5.2，见 `maintenance/capability-kit-plugin/docvision/evals/2026-11-12-real-run/README.md`）。
+4. ~~imagecraft 本机出图~~（2026-11-12 完成一轮，0.3.2，见 `maintenance/capability-kit-plugin/imagecraft/eval-local-2026-11-12.md`）。GPT 订阅出图 2026-11-12 补测（0.3.3，见 `maintenance/capability-kit-plugin/imagecraft/eval-cloud-2026-11-12.md`）。
 5. ~~四个技能都补完后，进入第三阶段。~~ 2026-11-13 第三阶段收尾：frontend-craft 0.6.1、product-design 0.3.0 完成一轮；grad-companion 按用户决定不做；frontend-craft 第二批样例暂缓。
 
 各技能的自测（都不调用模型）：
 
 ```text
 python maintenance/de-ai-flavor/evals/check.py                             # 静态结构与对冲词间隔
-python maintenance/write-with-judgment/evals/check.py                      # 静态结构与对冲词间隔
+python maintenance/retired/write-with-judgment/evals/check.py                      # 静态结构与对冲词间隔
 python maintenance/presentation-craft/evals/check.py                      # 17 项
-python -B -m unittest discover -s maintenance/imagecraft/tests            # 99 项
-python -B -m unittest discover -s maintenance/docvision/evals -p "test_*.py"   # 276 项，Windows 上跳过 1 项
-python maintenance/docvision/evals/check.py                                # 5 项
+python -B -m unittest discover -s maintenance/capability-kit-plugin/imagecraft/tests            # 99 项
+python -B -m unittest discover -s maintenance/capability-kit-plugin/docvision/evals -p "test_*.py"   # 276 项，Windows 上跳过 1 项
+python maintenance/capability-kit-plugin/docvision/evals/check.py                                # 5 项
 node maintenance/frontend-craft/evals/check.mjs                            # 126 项，只做静态和模拟 DOM
 node maintenance/frontend-craft/evals/test_pagecheck.mjs                   # 85 项，要先设 FC_NODE_MODULES、FC_CHROME
 ```
@@ -109,8 +111,8 @@ node maintenance/frontend-craft/evals/test_pagecheck.mjs                   # 85 
 
 **Windows 本机（2026-11-12 摸底，用户同意后安装）：**
 
-- `python` 命令指向微软商店占位程序，不能用。上面的包和 pywin32（PowerPoint COM 渲染要用）装在 conda 环境 `skillmarket`（`C:\Users\11487\.conda\envs\skillmarket\python.exe`）。用户级 site-packages 里有别的包（easyocr、opencv 等）会混进同版本的 Python，跑自测和实测时设 `PYTHONNOUSERSITE=1`。conda 的默认频道配置里有失效的镜像 `pkgs/pro`，建环境时用 `--override-channels -c https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main`。
-- pi 实测：`PY_ENV_DIR=/c/Users/11487/.conda/envs/skillmarket bash maintenance/presentation-craft/evals/progress-task/run_pi.sh <输出目录>`，脚本会把该环境放到 PATH 最前并屏蔽用户级 site-packages。
+- `python` 命令指向微软商店占位程序，不能用。上面的包和 pywin32（PowerPoint COM 渲染要用）装在 conda 环境 `skillmarket`（`%USERPROFILE%\.conda\envs\skillmarket\python.exe`）。用户级 site-packages 里有别的包（easyocr、opencv 等）会混进同版本的 Python，跑自测和实测时设 `PYTHONNOUSERSITE=1`。conda 的默认频道配置里有失效的镜像 `pkgs/pro`，建环境时用 `--override-channels -c https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main`。
+- pi 实测：`PY_ENV_DIR=$HOME/.conda/envs/skillmarket bash maintenance/presentation-craft/evals/progress-task/run_pi.sh <输出目录>`，脚本会把该环境放到 PATH 最前并屏蔽用户级 site-packages。
 - video-craft：playwright-core 装在 `%LOCALAPPDATA%\video-craft-kit`，运行前设 `VC_NODE_MODULES` 指向它、`VC_CHROME` 指向本机 Chrome。全局 npm 缓存配在 `D:\Program Files\nodejs\node_cache`，普通权限写不进去，安装时加 `--cache <可写目录>`。
 - 已有：Node 24.19、pi 1.4.0、ffmpeg 8.1.1、Chrome 157、PowerPoint 16.0（无 LibreOffice）、WPS 12.1、RTX 4070 Ti SUPER 16 GB、微软雅黑等中文字体与 Noto Sans SC、ComfyUI 0.31（`D:\ComfyUI-H3`）、MinerU 和 PaddleOCR 各自的 conda 环境。
 - 四组自测在 Windows 上都通过；docvision 跳过 1 项（这台机器的用户不能建符号链接）。

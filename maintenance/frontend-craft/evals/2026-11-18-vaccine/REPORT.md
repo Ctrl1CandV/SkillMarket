@@ -109,7 +109,7 @@
 
 ### 决定
 
-- **modern-web-guidance 不发布**，技能文件移到 `maintenance/modern-web-guidance/skill/`，已从 Claude Code 和 Codex 的技能目录删除。理由：
+- **modern-web-guidance 不发布**，技能文件移到 `maintenance/retired/modern-web-guidance/skill/`，已从 Claude Code 和 Codex 的技能目录删除。理由：
   - 增量能用几行清单拿到；
   - 它的描述要求所有 HTML/CSS 任务都先执行，装上以后，视频、幻灯片之类的 HTML 任务也会去查。
 - **frontend-craft 0.7.0 按修订版发布**。它不增加每次任务的成本，换来 rem 字号、离开即报错、强制颜色、说明放上方、自动填充这些可测的改进，以及 pagecheck 的三处修正：color-mix 颜色、320 宽度、外部样式表。

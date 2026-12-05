@@ -14,7 +14,7 @@
 
 **为什么值得。** `grad-radar/scripts/arxiv_html.py:216,295,491–502`（在科研插件内）取图注，遇到 `NO_HTML` 不读 PDF。实际下游不是缺一个漂亮的摘要：`maintenance/grad-companion-plugin/reports/optimization-strategy-2026-10-04.md` §3 记录三个综述包均为 partial，表值按文字层转录、排布和脚注待核。后来的 `evals/real-survey-coverage-check.json` 在补来源 ID 后通过了清单检查，并没有重新看过所列的 17 项资产。宿主本来就能打开原页、辨清行列时，这里没有缺口。
 
-**对方能给什么。** `maintenance/docvision/evals/2026-11-12-real-run/README.md` 的 ForeseeDrive 两次任务均答对四题及页码。第 7 页的文字层竟混入另一页的表；新版警告后，执行者回到第 3、7 页的 OCR 和裁图，才分清实际可见内容。另一次真实扫描页转写经逐行对照。这里有用的是**版本、物理页、原图和上下文能一起回查**，不是“OCR 成功就可引用”；图意仍要由能看图的人或宿主判断。
+**对方能给什么。** `maintenance/capability-kit-plugin/docvision/evals/2026-11-12-real-run/README.md` 的 ForeseeDrive 两次任务均答对四题及页码。第 7 页的文字层竟混入另一页的表；新版警告后，执行者回到第 3、7 页的 OCR 和裁图，才分清实际可见内容。另一次真实扫描页转写经逐行对照。这里有用的是**版本、物理页、原图和上下文能一起回查**，不是“OCR 成功就可引用”；图意仍要由能看图的人或宿主判断。
 
 **最小改法与退路。** 在 `plugins/grad-companion-plugin/skills/grad-radar/references/reading-protocol.md` §6 的 PDF 降级段补 2–3 行即可：仅当有获准使用的同版 PDF、关键表头/箭头/公式用宿主还看不清时，将论文身份、待核问题和已知页/图号交给可用的 `docvision`；取回物理页、原页或局部图、相邻文字和仍未辨清处。radar 把**实际看到的内容**接回对应主张；使用外部解析器就沿用 `source.parser=external_parser` 和 `parser_name`，混合来源就近区分，不把整篇标成已核、更不改用户已读。精读包格式留在 docvision 的 `references/output-contract.md`，不把 `docvision-out/` 并进 `.grad/`。无 B 就用宿主看原页、请用户给清晰局部图，或交部分导读并点明哪条结论尚无依据；每日初筛不走此路。
 
@@ -22,9 +22,9 @@
 
 ### ② `dev-acceptance` → `imagecraft` 的看图验收，而不是它的生图功能｜1 档
 
-**为什么值得。** 接受独立验收的工程里可能交的是一张有技术含义的图。`plugins/dev-kit-plugin/skills/dev-acceptance/SKILL.md:33` 把“有页面或图像”一并指去前端检查脚本；页面不溢出，无法回答箭头从哪里出发。实物可对照 `maintenance/imagecraft/results/cloud-2026-11-12/rag-gpt-0.3.3.{jpg,prompt.txt,model-reply.md}`：要求从第四格「向量数据库」出发，实际竖线从第三格「片段向量化」出发，作者却写“10 条箭头的起终点和方向……都逐字正确”。图清楚、标签也对，拿去讲解仍会教错机制。这是制图自验的实错，不是说 dev-kit 曾经审过这张图。
+**为什么值得。** 接受独立验收的工程里可能交的是一张有技术含义的图。`plugins/dev-kit-plugin/skills/dev-acceptance/SKILL.md:33` 把“有页面或图像”一并指去前端检查脚本；页面不溢出，无法回答箭头从哪里出发。实物可对照 `maintenance/capability-kit-plugin/imagecraft/results/cloud-2026-11-12/rag-gpt-0.3.3.{jpg,prompt.txt,model-reply.md}`：要求从第四格「向量数据库」出发，实际竖线从第三格「片段向量化」出发，作者却写“10 条箭头的起终点和方向……都逐字正确”。图清楚、标签也对，拿去讲解仍会教错机制。这是制图自验的实错，不是说 dev-kit 曾经审过这张图。
 
-**对方能给什么。** `maintenance/imagecraft/eval-cloud-2026-11-12.md` 的 `review-diagram` 把同一张图当成同事的成品给别人核对，两次都指出这条错边。`imagecraft/references/task-briefs.md` 的“架构图 / 流程图”有现成的逐边核法。实证支持**独立地看原材料和成图**，不支持“再生成一张就会对”，也没有证明换到任何审查者都能发现。
+**对方能给什么。** `maintenance/capability-kit-plugin/imagecraft/eval-cloud-2026-11-12.md` 的 `review-diagram` 把同一张图当成同事的成品给别人核对，两次都指出这条错边。`imagecraft/references/task-briefs.md` 的“架构图 / 流程图”有现成的逐边核法。实证支持**独立地看原材料和成图**，不支持“再生成一张就会对”，也没有证明换到任何审查者都能发现。
 
 **最小改法与退路。** 将 dev-acceptance 第 2 步那一句限成“网页按需用前端检查”；在同技能 `references/reviewer.md` 第 2 项补 1 行：“成品含以标签、节点或连线传达事实的栅格图时，可参照 imagecraft 的成图验收，对照原材料核两端并报告错处。”不另派一个人，不新建验收文件，不让 imagecraft 反过来要求所有出图都走 dev-kit。无 B，审查者仍按原材料逐边查，在原报告报位置和后果；不能看图则请人确认或标未验证。最终取舍仍由该项目负责。
 
@@ -42,7 +42,7 @@
 
 | 候选 | 卡在哪一条 |
 |---|---|
-| 网页、视频、PPT → 一律 `dev-kickoff` + `dev-acceptance` | 缺口和成本均不成立。12 月 5 日首轮 Astra 两项带技能胜，Neon 两项不带明显胜；第二轮四项带技能全胜，评审说的是卖车的首屏、主体细节、转场和 3D，不是确认单。同轮已多用约 4–10 分钟；网页题的写法也改过，不能把跨轮差异归给某一环。见 `maintenance/craft-acceptance/2026-12-05/README.md` 两轮评审。 |
+| 网页、视频、PPT → 一律 `dev-kickoff` + `dev-acceptance` | 缺口和成本均不成立。12 月 5 日首轮 Astra 两项带技能胜，Neon 两项不带明显胜；第二轮四项带技能全胜，评审说的是卖车的首屏、主体细节、转场和 3D，不是确认单。同轮已多用约 4–10 分钟；网页题的写法也改过，不能把跨轮差异归给某一环。见 `maintenance/optimization/craft-acceptance-2026-12-05/README.md` 两轮评审。 |
 | `frontend-craft` → 每个配置器都加 `tdd` 或 `codebase-design` | R2 Astra 不带 dev-kit 就留下 `task/tests/flow.mjs` 和 `matrix.mjs`；日志实出 **576 种配置、576 张不同栅格图、0 个错误合计值**。矩阵能证变化和平账，不证每一根车架画对，更不能证美观；为这类演示强制先确认测试接口，不对症。 |
 | 用 `diagnose`、`code-reviewer` 或通用独审代替各媒介的最后检查 | R2 Neon 网页日志 step 123 是 `ALL FLOW CHECKS PASSED`，但用模块脚本，普通浏览器双击打开时交互失效，经本地服务则正常。修在 `frontend-craft/scripts/pagecheck.mjs` 的真实打开方式，已有专项回归；R2 用的是补丁前版本。工程侧确有能力：11 月 17 日图论审查另算了 192 组，方法试验 TDD 抓到三种变异，diagnose 找到分账截断；这支持**独立的已知答案和复现**，不是给每支片子引入开发流程。 |
 | 三个展示技能互用配色、方向牌、模板或审美打分 | Neon 首轮带技能片的 `task/out/sheet-2.jpg` 从起念到群体使用几乎都是同一绿底制图；R2 同名联系表从暗场切纸面、实体原型再到群体，仍能认出回声标志。用户对两轮的选择相反；这更支持按内容换画法，不支持把网页首屏、视频时间线和投影页做成同一套。 |
@@ -52,7 +52,7 @@
 | `video-craft` → 默认 `clipgen` / `soundgen`；`run-provenance` → `gpu-borrow` 自动开机 | 前者已有条件素材入口，12 月 5 日两轮都禁止生成服务，不是云端媒体的对照；clipgen 只实出过默认 720p 文生片，soundgen 实出过音乐和单人 TTS，双人、多语和转写不作保证。后者的职责是登记而不是执行；Colab 一次性 CPU/T4 冒烟不证明高端卡、多步任务、数据授权或预算。 |
 | `presentation-craft` → `windows-ops` 接管 Office 验动画；独审 → 默认用 `windows-ops` 向桌面 AI 派单 | 平台覆盖和许可不成立。PPT 技能自己已真实导出查看 32 页，没新验图片/图表动画放映；Windows 工具有隔离浏览器点击、表格读写和部分派单的实绩，但其使用记录把 COM 导 PDF 列作未记录，不能代替放映。另一个 AI 也不是免费、已授权且能看图的审查者。 |
 | 各技能缺工具 → `skill-search`；封存/收尾 → 自动 `git-governance` 提交 | 检索能找到候选不等于能完成任务，读论文的查询曾被飞书办公条目挤占。Git 的临时仓库用例证明了 ignore、暂存、历史等机制，却没有给日常写稿、录课或出图授予提交和清理权限；有独立的检索或 Git 任务时再用即可。 |
-| `experiment-design` / `run-provenance` → 给每次 craft 盲评建研究台账 | 阶段一确有样题回流、把检查通过当质量胜出的教训；但实验设计的独立复查只见一次合成设计回复，未证日常创作有此收益。可以借“同题配对、记录成本和失效样本”的维护方法，不生成科研 run、claim 或 support；`maintenance/skill-eval/PROPOSAL.md` 也只是立案。 |
+| `experiment-design` / `run-provenance` → 给每次 craft 盲评建研究台账 | 阶段一确有样题回流、把检查通过当质量胜出的教训；但实验设计的独立复查只见一次合成设计回复，未证日常创作有此收益。可以借“同题配对、记录成本和失效样本”的维护方法，不生成科研 run、claim 或 support；`maintenance/retired/skill-eval/PROPOSAL.md` 也只是立案。 |
 
 外部取证位置：以上两轮分别在 `D:/Program Project/VideoCraftLab/evals/2026-12-05-accept/{runs,runs-r2}/`。矩阵输出见 `runs-r2/web-astra-skill/log/events.jsonl:26171`；Neon 见 `runs-r2/web-neon-skill/log/events.jsonl` 的 step 123、129（后者清掉了临时自测脚本）及 `task/app.js`。首轮 `runs/video-neon-noskill/task/README.md` 已有独立时间轴、编曲和成片检查；R2 Astra 视频工程也区分解码检查与现场试听。这次核的是交付文件、源码、联系表和已有日志，没有重跑或把看静帧算作听过成片。相似度诊断关于首屏与楼层的观察可用；其“6/6 总选常规牌”已被验收记录按实际选牌更正为明显的 4/8，不作为增设评审的依据。
 
@@ -60,7 +60,7 @@
 
 | 现有方向、档位 | 判断与最小处置 |
 |---|---|
-| `course-production` → `video-craft`，**保留 3** | 最好的共用文件。`maintenance/course-production/AI讲解视频开发交接.md` 的起因是手抄讲稿容易把批注念出来；`check_video_cues.py:32–58` 直接用接收方 `read_cues`、`lint_cues` 验输出，并与不开开关的旧产物比较。只共享段号和台词；点击、笔迹、停顿仍归 `script.json`，纸面坐标不能搬到新场景，插段后旧声音须重新对字。已有 30.87 秒传感器样片走的是另一条滚动讲义路线，不是新 cue 接口已经证明学生学会。 |
+| `course-production` → `video-craft`，**保留 3** | 最好的共用文件。`maintenance/retired/course-production/AI讲解视频开发交接.md` 的起因是手抄讲稿容易把批注念出来；`check_video_cues.py:32–58` 直接用接收方 `read_cues`、`lint_cues` 验输出，并与不开开关的旧产物比较。只共享段号和台词；点击、笔迹、停顿仍归 `script.json`，纸面坐标不能搬到新场景，插段后旧声音须重新对字。已有 30.87 秒传感器样片走的是另一条滚动讲义路线，不是新 cue 接口已经证明学生学会。 |
 | `course-production` → PPT / 润色，**各留 1** | 把 `course-production/SKILL.md:15,22–24` 的相对兄弟路径当参考，不当安装前提。需要可编辑课件才借 PPT 工艺；需要校正声线才借有权使用的实讲片段。缺配套技能仍可独立解题、写讲稿和变式、用已有工具录讲义或做可编辑课件；旧 802 渲染器和私人音源都不是随包能力。用户指定成片时用可用录制/导出工具实际出片，不把交讲稿称作交视频。 |
 | `product-design` → `frontend-craft`，**保留 3，抹掉强制回跳** | `design-brief.md` 只交对象、使用时机和关系；命题与页面排法不用各定一遍。首轮 `runs/web-astra-skill/task/design-brief.md:6` 已替前端安排首屏/选配区；0.7.1 已明文收窄，但 `runs-r2/web-neon-skill/task/design-brief.md` 的“关键取舍”仍指定侧边/底部控制带和第二幕。即使这次作品获选，也不能据此把排法写成接口。产品侧第 5 步“交给”改成“有则用，没有按项目做代表页”；前端只在缺少跨页产品判断时提它，已有简报或只调一块则直接做。 |
 | `dev-kickoff` → 五个展示技能读 `docs/briefs/`，**保留条件式 3** | 这是已有文件的复用，不是每项展示都先生产确认单。图论 pi 实跑曾写了要用设计技能却一次没读；Codex 那次才有页面子代理真的读了。插件 README 的“自动读取”宜改成“有本次确认单时沿用”，全局短版别规定每次新功能必走首尾。尤其 `video-craft/SKILL.md:14`：确认了时长、受众不等于确认了外观；只有确有视觉约束才据此免抽牌。 |

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # de-ai-flavor 3.2.0 第三轮零剧透高压对照试跑：4 题 × 3 组（A 无技能；B 3.1.0；C 3.2.0）。
 set -u
-export PATH="/c/Users/11487/AppData/Roaming/npm:$PATH"
+export PATH="$HOME/AppData/Roaming/npm:$PATH"
 MODEL="${1:-deepseek/deepseek-flash}"
 TAG="${2:-deepseek-flash}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -9,7 +9,7 @@ ROOT="$(cd "$HERE/../../../.." && pwd)"
 OLD_SKILL="$ROOT/maintenance/de-ai-flavor/archive/3.1.0"
 NEW_SKILL="$ROOT/de-ai-flavor"
 EXTRACT="$ROOT/maintenance/readable-reply/evals/extract.py"
-PY="/c/Users/11487/.conda/envs/skillmarket/python.exe"
+PY="$HOME/.conda/envs/skillmarket/python.exe"
 [ -x "$PY" ] || PY="python3"
 RAW="$HERE/raw"
 mkdir -p "$RAW"

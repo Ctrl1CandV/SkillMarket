@@ -87,4 +87,4 @@ python "{SKILL_DIR}/scripts/docvision.py" verify ./_docvision/一页真实样本
 
 转换临时目录在输出 `.staging/`，精读临时文件在对应记录的 `work/`，完成或报错后清理；`DOCVISION_KEEP_TEMP=1` 保留诊断现场。页图、原始响应和精读记录是输出证据，保留在项目中。结束后可自行删除整个项目输出目录，用户级模型/环境不受影响。输出包含原文，放入共享仓库前也要忽略。
 
-凭据录入、权限和远程同意见 [远程接口](remote-apis.md)。开发实验只使用忽略的 `maintenance/docvision/.env` 并显式 `--env-file` 读取，任何分支都不上传密钥、模型或真实文档。
+凭据录入、权限和远程同意见 [远程接口](remote-apis.md)。开发实验只使用忽略的 `maintenance/capability-kit-plugin/docvision/.env` 并显式 `--env-file` 读取，任何分支都不上传密钥、模型或真实文档。

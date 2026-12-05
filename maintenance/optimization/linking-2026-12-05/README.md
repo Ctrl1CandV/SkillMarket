@@ -29,7 +29,7 @@
 | B3 | `video-craft`：确认单里已定的事照用；只有它把外观定死了才不抽牌 | 2.1.1 |
 | B1、B2、B7 | `tdd` 去掉指向 `dev-acceptance` 的“重构阶段”；dev-kit 的 README 把“会自动读取确认单”改成“有本次确认单时会先读它”；`dev-acceptance` 不再把图像指去网页检查脚本 | dev-kit 0.3.1 |
 | B6 | `clipgen`、`soundgen`、`gpu-borrow` 的盘点改成可跳过；`capability-route` 标出没实测的路线，看图那段只留在 `docvision` | 能力补位 0.1.1 |
-| （用户要求） | `course-production` 从根目录移到 `maintenance/course-production/skill/`，根 README 不再把它列为本仓库的技能；两个检查脚本改了路径后仍通过 | — |
+| （用户要求） | `course-production` 从根目录移到 `maintenance/retired/course-production/skill/`，根 README 不再把它列为本仓库的技能；两个检查脚本改了路径后仍通过 | — |
 
 | （独立审查后） | `dev-acceptance` 的描述把“提交之前使用”改成“要收尾验收时使用”；`dev-kickoff` 的“交给谁”补一句“哪一个没有装，那一部分就照确认单直接做”；`frontend-craft` 那句独立实测补半句“项目接着要走 `dev-acceptance` 的验收时并到那里做”，并把“委托原文”改成“用户最初的要求” | dev-kickoff 0.2.1；其余并入当天未发布的版本 |
 

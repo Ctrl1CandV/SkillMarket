@@ -15,7 +15,7 @@
 | diagnose | 0.2.0 | 先有会变红的复现命令，再找原因；承接连续两次修复失败的强制切入与路线失效退回 | 重写，骨架取自 Matt 的 diagnosing-bugs；吸收原 agent-parliament untangler 分流 |
 | code-reviewer | 0.3.0 | 代码质量审查，新增不可信数据边界 | 正文重写；规则、语言指南取自 alirezarezvani/claude-skills（打分脚本在 0.2.0 删除） |
 
-另在 [plugins/dev-kit-plugin/README.md](../../plugins/dev-kit-plugin/README.md) 附“极简全局规则短版”，对应“全局规则保持极短、具体工作流放进按需技能”的现代上下文工程做法；原 `agent-parliament-plugin` 已归档至 `maintenance/agent-parliament-plugin/archive/plugin-final/`。
+另在 [plugins/dev-kit-plugin/README.md](../../plugins/dev-kit-plugin/README.md) 附“极简全局规则短版”，对应“全局规则保持极短、具体工作流放进按需技能”的现代上下文工程做法；原 `agent-parliament-plugin` 已归档至 `maintenance/retired/agent-parliament-plugin/archive/plugin-final/`。
 
 product-design、frontend-craft、imagecraft、presentation-craft、video-craft 各加了一句“有确认单先读它”。
 
@@ -49,7 +49,7 @@ product-design、frontend-craft、imagecraft、presentation-craft、video-craft 
 ## 自检
 
 ```bash
-PYTHONNOUSERSITE=1 /c/Users/11487/.conda/envs/skillmarket/python.exe -I maintenance/dev-kit-plugin/tests/check.py
+PYTHONNOUSERSITE=1 $HOME/.conda/envs/skillmarket/python.exe -I maintenance/dev-kit-plugin/tests/check.py
 ```
 
 检查各技能的 frontmatter、名字与目录是否一致，文内相对链接，提到的技能名是否在仓库里，以及外来技能是否附有许可证。只查结构，不能证明技能好用。

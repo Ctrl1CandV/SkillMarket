@@ -2,9 +2,9 @@
 
 先读 `maintenance/optimization/phase2-tasks/00-common.md`。
 
-- 可改范围：`de-ai-flavor/`、`maintenance/de-ai-flavor/`、`maintenance/write-with-judgment/archive/`
+- 可改范围：`de-ai-flavor/`、`maintenance/de-ai-flavor/`、`maintenance/retired/write-with-judgment/archive/`
 - 只读：`write-with-judgment/`（合并后由我删除，你不要删，也不要改）
-- 不要读：`maintenance/de-ai-flavor/evals/`、`maintenance/write-with-judgment/evals/`、两个 `reports/` 目录。里面是旧的测评题和测评结论，读了会把考题写进技能。
+- 不要读：`maintenance/de-ai-flavor/evals/`、`maintenance/retired/write-with-judgment/evals/`、两个 `reports/` 目录。里面是旧的测评题和测评结论，读了会把考题写进技能。
 - 临时目录：`<会话临时目录>/p2/writing`
 - 报告：`maintenance/de-ai-flavor/reports/merge-2026-12-03.md`
 - 合并后的技能：目录和 `name` 仍是 `de-ai-flavor`，版本 4.0.0
@@ -162,7 +162,7 @@ write-with-judgment 范例 2（单体与微服务）修正后可以作为第十�
 
 ## 四、存档与自查
 
-1. 存档当前版本，供以后对照：把 `de-ai-flavor/` 现在的全部内容复制到 `maintenance/de-ai-flavor/archive/3.2.0/`，把 `write-with-judgment/` 的全部内容复制到 `maintenance/write-with-judgment/archive/1.2.0/`。先存档，再动手改。
+1. 存档当前版本，供以后对照：把 `de-ai-flavor/` 现在的全部内容复制到 `maintenance/de-ai-flavor/archive/3.2.0/`，把 `write-with-judgment/` 的全部内容复制到 `maintenance/retired/write-with-judgment/archive/1.2.0/`。先存档，再动手改。
 2. 写一个自查脚本 `maintenance/de-ai-flavor/evals/check_skill_text.py`（用任务书指定的 Python，只用标准库），检查合并后的 `de-ai-flavor/` 全部 Markdown：
    - 第二部分第 2、3 点列出的禁用例句和自造词一个都不出现；`严禁`、`绝不`、`一律`、`杜绝`、`务必` 不出现。
    - `SKILL.md` 行数在 80–120 之间，粗体不超过 6 处；`examples.md` 行数在 150–230 之间。

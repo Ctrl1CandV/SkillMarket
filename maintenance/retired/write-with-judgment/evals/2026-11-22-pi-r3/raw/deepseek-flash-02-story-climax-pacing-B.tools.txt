@@ -1,0 +1,2 @@
+read %USERPROFILE%\AppData\Local\Temp\tmp.5XiUSwNKxO\old_skill_wrap\write-with-judgment\SKILL.md
+read %USERPROFILE%\AppData\Local\Temp\tmp.5XiUSwNKxO\old_skill_wrap\write-with-judgment\references\exemplars.md

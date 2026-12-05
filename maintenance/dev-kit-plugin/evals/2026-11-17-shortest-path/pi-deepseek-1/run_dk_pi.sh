@@ -5,7 +5,7 @@
 set -u
 OUT="$1"; N="$2"; MSG="$3"
 R="/d/Program Project/SkillMarket"
-SUB="C:/Users/11487/.pi/agent/npm/node_modules/pi-subagents/bundle/index.js"
+SUB="%USERPROFILE%/.pi/agent/npm/node_modules/pi-subagents/bundle/index.js"
 if [ "$N" = 1 ]; then
   [ -e "$OUT/task" ] && { echo "已有 task/" >&2; exit 2; }
   mkdir -p "$OUT/task" "$OUT/log" "$OUT/skills" || exit 1
@@ -16,7 +16,7 @@ if [ "$N" = 1 ]; then
 fi
 OUT="$(cd "$OUT" && pwd)"
 SK=(); for d in "$OUT"/skills/*/; do SK+=(--skill "${d%/}"); done
-export PATH="/c/Users/11487/.conda/envs/skillmarket:/c/Users/11487/.conda/envs/skillmarket/Scripts:$PATH" PYTHONNOUSERSITE=1
+export PATH="$HOME/.conda/envs/skillmarket:$HOME/.conda/envs/skillmarket/Scripts:$PATH" PYTHONNOUSERSITE=1
 export FC_NODE_MODULES="$LOCALAPPDATA\video-craft-kit\node_modules" FC_CHROME="C:\Program Files\Google\Chrome\Application\chrome.exe"
 cd "$OUT/task" || exit 1
 date -u +%FT%TZ > "$OUT/log/turn$N.start"

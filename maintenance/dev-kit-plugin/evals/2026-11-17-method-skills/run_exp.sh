@@ -26,10 +26,10 @@ case "$X" in
 esac
 MSG="$MSG 我不在，有需要我决定的地方按你的推荐决定，并写明你的决定。"
 SK=(); for d in "$OUT"/skills/*/; do SK+=(--skill "${d%/}"); done
-export PATH="/c/Users/11487/.conda/envs/skillmarket:/c/Users/11487/.conda/envs/skillmarket/Scripts:$PATH" PYTHONNOUSERSITE=1
+export PATH="$HOME/.conda/envs/skillmarket:$HOME/.conda/envs/skillmarket/Scripts:$PATH" PYTHONNOUSERSITE=1
 cd "$T" || exit 1
 date -u +%FT%TZ > "$OUT/log/start.txt"
 timeout 3600 pi --mode json --session "$OUT/log/session.jsonl" \
-  --no-context-files --no-skills --no-extensions -e "C:/Users/11487/.pi/agent/npm/node_modules/pi-subagents/bundle/index.js" --no-mcp \
+  --no-context-files --no-skills --no-extensions -e "%USERPROFILE%/.pi/agent/npm/node_modules/pi-subagents/bundle/index.js" --no-mcp \
   "${SK[@]}" --model deepseek/deepseek-flash -- "$MSG" < /dev/null > "$OUT/log/run.jsonl" 2> "$OUT/log/run.err"
 echo "exit=$?" > "$OUT/log/exit.txt"; date -u +%FT%TZ > "$OUT/log/end.txt"

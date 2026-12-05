@@ -19,7 +19,7 @@
 - 分别执行 `git ls-remote <URL> HEAD refs/heads/main`，随后浅克隆，并以 `git log -1` 确认本地 HEAD。评估结束再次查询远端 HEAD，两个 SHA 均未变化。
 - grad-companion：<https://github.com/Ctrl1CandV/grad-companion-plugin/tree/55657c61e96908e7fff85bfe3991fa0f4d74c26e>；提交时间 `2026-09-11T22:56:52+08:00`。
 - agent-parliament：<https://github.com/Ctrl1CandV/agent-parliament-plugin/tree/3c893b9b8aa11be09df65f0208e1a96d1ab9b81e>；提交时间 `2026-07-18T12:53:41+08:00`。
-- 本次下载及测试区：`C:\Users\11487\AppData\Local\Temp\plugin-assessment-20261003\`。此处副本仅为评估用途，不代表已安装或已批准收录。
+- 本次下载及测试区：`%USERPROFILE%\AppData\Local\Temp\plugin-assessment-20261003\`。此处副本仅为评估用途，不代表已安装或已批准收录。
 - 收录文件通过 `git ls-files` 枚举、逐个 `git show HEAD:<path>` 写出并逐字节比较，共 **49 个受跟踪文件**。没有换行转换或源码修改；未包含 `.git`、`dist`、`__pycache__`、`.pyc`、测试生成数据或其他缓存。
 
 ## grad-companion-plugin

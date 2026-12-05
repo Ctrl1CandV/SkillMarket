@@ -2,7 +2,7 @@
 # de-ai-flavor 3.1.0 第二轮对照试跑：5 题 × 3 组（A 无技能；B 第一轮 3.0.0；C 第二轮 3.1.0）。
 # 所有组只开放 read 工具，技能按名称与描述自然触发（不加 /skill: 强制前缀）。
 set -u
-export PATH="/c/Users/11487/AppData/Roaming/npm:$PATH"
+export PATH="$HOME/AppData/Roaming/npm:$PATH"
 MODEL="${1:-deepseek/deepseek-flash}"
 TAG="${2:-deepseek-flash}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -10,7 +10,7 @@ ROOT="$(cd "$HERE/../../../.." && pwd)"
 OLD_SKILL="$ROOT/maintenance/de-ai-flavor/archive/3.0.0"
 NEW_SKILL="$ROOT/de-ai-flavor"
 EXTRACT="$ROOT/maintenance/readable-reply/evals/extract.py"
-PY="/c/Users/11487/.conda/envs/skillmarket/python.exe"
+PY="$HOME/.conda/envs/skillmarket/python.exe"
 [ -x "$PY" ] || PY="python3"
 RAW="$HERE/raw"
 mkdir -p "$RAW"

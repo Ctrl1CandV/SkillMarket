@@ -275,7 +275,7 @@ try {
   console.log('PASS [5/7]: Tier-2 stage3d.js (PBR + studioEnv + HDR Bloom + ACES) & shader.js { sdf: true } verified');
 
   // 5. shotlist.py vocal-onset recognition & returning-section identical-visual warning (CPU ffmpeg synthetic clip)
-  const pyExe = process.env.VC_PYTHON || 'C:\\Users\\11487\\.conda\\envs\\skillmarket\\python.exe';
+  const pyExe = process.env.VC_PYTHON || '%USERPROFILE%\\.conda\\envs\\skillmarket\\python.exe';
   const ffmpegExe = process.env.VC_FFMPEG || 'ffmpeg';
   const testMp4 = join(tmp, 'mv_test.mp4');
   const songJson = join(tmp, 'songmap.json');

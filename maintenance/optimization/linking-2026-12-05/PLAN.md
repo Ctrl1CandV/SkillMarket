@@ -64,7 +64,7 @@
 | B2 | `dev-kit` 的 README 写展示类技能“会自动读取确认单”；实测里一次没读、一次读了没用，之后没有重测 | 改成“有本次确认单时沿用”；下次 `dev-kit` 实测时顺带看这一条 |
 | B3 | `video-craft` 写：有 `docs/briefs/` 里的文件就不抽牌。确认了时长和受众不等于确认了外观，这会让开工确认单关掉技能自己的定妆帧比较 | 改成只有确认单里写了视觉要求时才不抽牌 |
 | B4 | 四次带技能的网页运行里有三次除了 `concept.md` 还多写了一份内容重复的 `design-brief.md`；第二轮 Neon 的简报仍在替页面安排版面 | `frontend-craft` 补半句：只有一页、又没有现成简报时不另写简报。`product-design` 第 5 步把“交给”改成“有则用”。原因可能有一部分在测试提示词点了 `product-design` 的路径，实施时用去掉提示的提示词跑一次确认 |
-| B5 | `course-production` 直接调用 `video-craft/kit/` 下的脚本，路径按仓库目录写死；`video-craft` 不在时这条路走不通 | 不做。用户说明它是给别人开发的技能，只放在 `maintenance/course-production/skill/`，不作为本仓库的技能发布 |
+| B5 | `course-production` 直接调用 `video-craft/kit/` 下的脚本，路径按仓库目录写死；`video-craft` 不在时这条路走不通 | 不做。用户说明它是给别人开发的技能，只放在 `maintenance/retired/course-production/skill/`，不作为本仓库的技能发布 |
 | B6 | 能力补位插件里，`clipgen`、`soundgen`、`gpu-borrow` 开头都要先跑 `capability-route` 的盘点脚本；路线表把没实测过的路线（双人语音、转写）和实测过的并列；“不能看图时借 Gemini 看裁图”在两个技能里各写了一遍 | 盘点改成可跳过（复用现成授权音乐时不必先查 Gemini）；路线表里标出“待验”；看图那一段只留一处 |
 | B7 | `dev-acceptance` 写“有页面或图像的……装了 frontend-craft 就用它的检查脚本”，把图像也指去了网页检查 | 限成“网页按需用前端检查” |
 

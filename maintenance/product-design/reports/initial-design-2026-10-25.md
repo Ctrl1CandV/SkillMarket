@@ -9,7 +9,7 @@
 - 运行新增为 [product-design](../../../product-design/SKILL.md) 主文件和 3 个按需参考；现有 [frontend-craft](../../../frontend-craft/SKILL.md) 只修改入口、visual-style 与 review。主文件分别为 76 行和 60 行。
 - 更新根索引及维护索引、计划和 frontend-craft 待办。未新增 Plugin、安装入口、宿主适配、脚本或模板生成器。
 - 用户导入文件原样移至本目录的 `implementation-guide-2026-10-25.md`，移动前后 SHA256 一致；它不在运行技能的读取链路中。
-- 本轮交付为 SkillMarket 工作区文件；没有同步 `C:\Users\LiuYiJie\.codex\skills` 安装副本，也没有进行 Git 提交或推送。后续整合 main 时仍只选运行资源和根索引，维护材料留在 dev。
+- 本轮交付为 SkillMarket 工作区文件；没有同步 `%USERPROFILE%\.codex\skills` 安装副本，也没有进行 Git 提交或推送。后续整合 main 时仍只选运行资源和根索引，维护材料留在 dev。
 
 ## 核心取舍
 

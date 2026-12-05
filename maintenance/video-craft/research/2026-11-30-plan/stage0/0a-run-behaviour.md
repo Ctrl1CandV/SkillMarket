@@ -14,7 +14,7 @@
 - **日志**：`VideoCraftLab/evals/` 下有 `session.jsonl` 的运行共 19 路：11-28 正式批 10 路、试跑 1 路（`runs_pilot`）、MV 无技能第一次失败 1 路（`runs_failed`）、1.4.0 复测 3 路、GPT 验证批 4 路。另有 7 路是环境失败，没有做任何工作：`ab-skill-1128-v140-no-balance` 3 路（DeepSeek 余额不足 402，各 4 秒），`ab-skill-1129-gpt-nokey` 4 路（`openai/` 前缀无 key，各 2 秒）。`ab-skill/_probe` 只有一支测试 mp4。`ab-skill-1128/salvage/mv-noskill` 是我代为渲染的无技能 MV，没有代理日志。
 - **补充**：11-09、11-11、11-26 三次评测的日志已不在本机（`%LOCALAPPDATA%\vc-eval\` 和 `~/.local/share/vc-eval/` 都没有了），只能用 `maintenance/video-craft/evals/` 里各份报告记下的数字，列在第二节表 3。
 - **用户评价**：来自 `studio/JOURNAL.md` 11-28、11-29 各条、`evals/ab-skill-1128/my-notes.md`、`evals/2026-11-26-stem-blind/REPORT.md`、`evals/2026-11-11-pi-gpt-summary.md`、`evals/2026-11-09-pi-deepseek-summary.md`。盲评密钥：11-28 冰 X=无技能、Y=技能；求和、MV、片头 X=技能；Tomo X=无技能。GPT 批冰 X=1.4.2（`ice-skill`）、Y=1.3.2（`ice-skill-old`），用户的 X/Y 盲选结果没有单独记下，只有一句“依旧全部不如之前的”。
-- **解析脚本**（临时目录，未入库）：`C:\Users\LiuYiJie\AppData\Local\Temp\claude\1fa692b690ee79a0\d3cbafe0-97d9-448c-b9d8-2ae402e98e1c\scratchpad\0a\analyze.py`（逐路统计，结果写在同目录 `runs.json`）、`copycheck.py`（成片代码和各示例的逐字重合）、`srcsize.py`（画面代码量）、`try1.py`（Python 渲染器那一路的改动计数）。
+- **解析脚本**（临时目录，未入库）：`%USERPROFILE%\AppData\Local\Temp\claude\1fa692b690ee79a0\d3cbafe0-97d9-448c-b9d8-2ae402e98e1c\scratchpad\0a\analyze.py`（逐路统计，结果写在同目录 `runs.json`）、`copycheck.py`（成片代码和各示例的逐字重合）、`srcsize.py`（画面代码量）、`try1.py`（Python 渲染器那一路的改动计数）。
 - **各列怎么数**：
   - 用时：`session.jsonl` 第一条到最后一条消息，续跑的运行含两段。
   - 看图：工具结果里返回的图片张数。图片尺寸和体积从 base64 解码得到。“宽 ≥1900” 指原尺寸 1080p 静帧，也包括少数 2000 宽的拼条。

@@ -88,7 +88,7 @@
 - **Python**：`D:/conda/envs/skillmarket/python.exe -X utf8 -I ...`。`-I` 防止从当前目录误加载同名模块。
 - **代理**：外网一律走 `http://127.0.0.1:7897`。有些会话注入的 `17894` 代理会让 TLS 握手失败。npm 要加 `--registry https://registry.npmmirror.com`。HF 用镜像 `hf-mirror.com`，已在用户级设置。
 - **显卡**：RTX 4060 Laptop，8 GB 显存。**显卡任务一律串行**，渲染、配音、转写不要同时跑。
-- **pi 代理**：`node C:\Users\LiuYiJie\.pi\agent\bin\pi-launcher.js`。它是评测和采集的执行框架。
+- **pi 代理**：`node %USERPROFILE%\.pi\agent\bin\pi-launcher.js`。它是评测和采集的执行框架。
   - **出样片、做评测主模型**：`openai-codex/gpt-6.1-sol`，**每次开跑前先问用户**，说清几路、哪几题。
   - **检索和采集**：只用 GPT sol 系列，`openai-codex/gpt-6.2-sol`，不用 DeepSeek。
   - **便宜的侧参考模型**：`qwen-token-plan-individual-cn/qwen3.8-flash`。`qwen-token-plan-cn/...` 会返回 403 未购买，不能用。DeepSeek 已停用，用户嫌贵，余额也用完了。
