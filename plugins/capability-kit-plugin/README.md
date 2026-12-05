@@ -1,4 +1,4 @@
-# capability-kit · 能力补位
+# capability-kit · 能力补位（0.1.1）
 
 模型或本机缺少读图、生图、音视频处理或 GPU 计算能力时，用这个插件选择一个能补上的通道。不需要为了用其中一项把所有通道装齐。先看 [capability-route](skills/capability-route/SKILL.md)；目标明确时直接进对应技能。
 
