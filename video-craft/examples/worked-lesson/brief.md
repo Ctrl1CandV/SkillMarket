@@ -17,39 +17,19 @@
 
 介绍工具时切到空秤与待称盘。解释排除时，让另外六枚一起变暗。借到别的课程里，检查观众听到结论时能不能指出被排除的对象。硬币和秤盘的画法见 [scene.js](scene.js) 的 `overhead`、`balance`、`weighing`。
 
-## 换一道练习
+## 运行
 
-**只换称量结果、提问或停顿，直接复制 [四格变体卡](variant.json)。** `example` 和 `practice` 各填两个现象，顺序都是第一称、第二称。每格原样选「左盘高」「右盘高」「两盘平」。`thinkingSeconds` 填独立思考秒数，`ask` 填新问题，其中 `{q_test}` 会变成实际观察。程序从现象算出编号并重写所有对应画面和语句。
+以下命令在当前示例目录执行，渲染工具及环境配置见 [工具接口](../../references/kit.md)。随附原片的 [逐句时序](timing.js) 和 [普通话旁白](voice.m4a)，原样渲染只需这一条。
 
-把新题交给能输出结构化数据的模型时，可直接供给[四字段 JSON Schema](variant.schema.json)，再给本题的要求。生成后先运行 `python build_voice.py --variant variant.json --print-script`。把 `weigh`、`found`、`reset`、`ask` 各读一次，对照这次想讲的四次称量。比如“轻币在盘外”在画面上应当对应“两盘一样高”。这一步能在重录前发现模型沿用了上一道题。
+```text
+node ../../kit/render.mjs index.html video out/picture.mp4 --audio voice.m4a --mux out/film.mp4
+```
 
-在这个示例目录放入改好的 `variant.json`，以下两步会重新配音并在另一目录生成可渲染的工作副本。第一步用本地 VoxCPM 克隆 `teacher` 声音卡（安装见[人声](../../references/voice.md)）；也可换成 `--recordings 录音目录` 使用自己的普通话录音，或在没有显卡时用 `--edge-voice zh-CN-XiaoxiaoNeural` 走微软在线声音。第二步的网页时间线与旁白均取自工作副本。
+换称量结果、提问或停顿时，改 [四格变体卡](variant.json)：`example` 和 `practice` 各填第一称、第二称的现象，每格选「左盘高」「右盘高」「两盘平」。然后重新配音，在另一目录生成工作副本再渲染；用自己的录音时把 `--voice teacher` 换成 `--recordings 录音目录`。
 
 ```text
 python build_voice.py --variant variant.json --voice teacher --out out/new-lesson
 node ../../kit/render.mjs out/new-lesson/index.html video out/new-lesson/picture.mp4 --audio out/new-lesson/voice.m4a --mux out/new-lesson/film.mp4
 ```
 
-如果要按币号出题或改其他句子，可以再打开整个素材表：
-
-打开 [lesson.json](lesson.json)。`example` 是示范题的轻币号，`practice` 是练习题的轻币号，`thinkingSeconds` 是问完后给观众独立判断的静默秒数。每题的输入都是一枚币的整数编号。给定天平现象时，按下表交点填写编号。
-
-第一称用 1、2、3 号对 4、5、6 号，7、8、9 号在盘外。第二称取候选组中号码最小的放左盘，第二小的放右盘，最大的一枚在盘外。
-
-| 第一称 ↓ / 第二称 → | 左盘高 | 右盘高 | 两盘平 |
-|---|---:|---:|---:|
-| 左盘高 | 1 | 2 | 3 |
-| 右盘高 | 4 | 5 | 6 |
-| 两盘平 | 7 | 8 | 9 |
-
-比如第一称两盘平、第二称左盘高，剩下的是 7、8、9，7 号所在的左盘更轻，故在相应题的字段填 7。保留 `cues` 里的占位符，程序会改写台词中的称量结果、编号与证明。需要换口吻时再改 `cues`。修改任何题号、句子或停顿后，先用上面的配音命令同时重出 `timing.js` 和 `voice.m4a`，再渲染影片。
-
-## 运行
-
-以下命令在当前示例目录执行，渲染工具及环境配置见 [工具接口](../../references/kit.md)。随附原片实用的 [逐句时序](timing.js) 和 [普通话旁白](voice.m4a)，原样渲染只需这一条。
-
-```text
-node ../../kit/render.mjs index.html video out/picture.mp4 --audio voice.m4a --mux out/film.mp4
-```
-
-本片旁白由本地 VoxCPM1.5 克隆 `kit/voices/teacher` 声音卡生成，每句生成三遍，按转写、停顿和长度留下最好的一遍。镜头按每一句的实际长度重新安排，没有拉长人声去填旧时间。重做配音时，先用 `python build_voice.py --print-script` 输出逐句台词，再执行 `python build_voice.py --voice teacher`。用真人录音时，每句保存为与左列同名的 WAV（例如 `ask.wav`），再执行 `python build_voice.py --recordings 录音目录`。没有显卡时可用 `--edge-voice zh-CN-XiaoxiaoNeural`，这会把台词发给微软，声音也更平。脚本按每句实际长度排时，练习后另留独立的静默段。模型可以从本片借“筛去一组 → 同法再判 → 换输入再练”的剪法，美术和题材可以重选。
+本片旁白由本地 VoxCPM1.5 克隆 `kit/voices/teacher` 声音卡生成，镜头按每一句的实际长度安排，练习后另留独立的静默段。可以从本片借“筛去一组 → 同法再判 → 换输入再练”的剪法，美术和题材重选。

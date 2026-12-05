@@ -122,14 +122,14 @@ function seek(t) {
   // artboard pose
   board.style.transform = `translate(${(p.cx - 600).toFixed(2)}px, ${(p.cy - 375).toFixed(2)}px) rotateX(${p.ax.toFixed(3)}deg) rotateZ(${p.az.toFixed(3)}deg) scale(${p.s.toFixed(5)})`;
   // the selected layer rises through the stack to sit on top: opaque dunes above it would otherwise hide the very
-  // layer the shot is about (01 verdict: never hide what the viewer is meant to read right now)
+  // layer the shot is about (never hide what the viewer is meant to read right now)
   const sunLift = (EXP.gap * 6 + 40) * seg(t, CUT ? T_EXP + 0.5 : T_EXP + 1.25, 0.95, ease.inOut) * clamp(ex * 1.2);
   const zs = layers.map((_, i) => i * p.gap + (i === SUN ? sunLift : 0));
   layers.forEach((el, i) => {
     el.style.transform = `translateZ(${zs[i].toFixed(2)}px)`;
     el.querySelector('.glass').style.opacity = (ex * (i === SUN ? 1 : 0.8)).toFixed(3);
     el.querySelector('.edge').style.opacity = ex.toFixed(3);
-    // depth of field around the selected layer (the 04 verdict): only layers we are not reading go soft
+    // depth of field around the selected layer: only layers we are not reading go soft
     const blur = clamp(Math.abs(zs[i] - zs[SUN]) * 0.02, 0, 3.6) * ex * seg(t, 4.2, 0.8);
     const glow = i === SUN ? ` drop-shadow(0 0 ${(46 * seg(t, 4.5, 0.7) * ex).toFixed(1)}px rgba(232,104,60,0.55))` : '';
     el.querySelector('.art').style.filter = (blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : '') + glow || 'none';

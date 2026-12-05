@@ -2,7 +2,7 @@
 name: capability-route
 description: 当前模型或本机读不了图或扫描件、出不了图、做不了视频、音乐、语音、转写，或没有显卡跑实验时，盘点外部资源并选择方案。用户问 Gemini 或 GPT 订阅能做什么、key 放哪、模型存哪时也用。已经明确要做哪一件事时，直接用对应技能。
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # 能力补位：先盘点，再选路线
@@ -20,11 +20,11 @@ metadata:
 | 生成图片 | 要不要逐字精确、以后能不能改；显存；订阅 | 要精确或反复改就用 HTML、SVG 或 TikZ；显卡合适时用本机 ComfyUI；文字多或结构图可用 GPT 订阅并逐项核对；没合适显卡也没 GPT 时，照片感素材或参考图编辑可选 Gemini | [imagecraft](../imagecraft/SKILL.md) |
 | 生成视频片段 | Gemini key 和可用赠金或预算 | 用 Gemini 视频模型；本机视频模型未接入 | [clipgen](../clipgen/SKILL.md) |
 | 配乐 | 有没有现成可用的授权音乐 | 有就用现成的；没有再用 Gemini 生成 | [soundgen](../soundgen/SKILL.md) |
-| 旁白、语音 | 语言、显卡，以及是否已装 video-craft 本机语音 | 中文旁白且本机已装，先用本机语音；英文、多语种、双人对话或没有显卡时可用 Gemini 语音 | [soundgen](../soundgen/SKILL.md) |
-| 音视频转文字、出字幕 | 能否上传 | 获准后用 Gemini 转写 | [soundgen](../soundgen/SKILL.md) |
+| 旁白、语音 | 语言、显卡，以及是否已装 video-craft 本机语音 | 中文旁白且本机已装，先用本机语音；英文、多语种、双人对话或没有显卡时可用 Gemini 语音（单人已实测，多语种和双人对话待验） | [soundgen](../soundgen/SKILL.md) |
+| 音视频转文字、出字幕 | 能否上传 | 获准后用 Gemini 转写（待验，没有端到端结果） | [soundgen](../soundgen/SKILL.md) |
 | 用显卡跑脚本、训练或推理 | Colab 计算单元余额；任务多长 | 用 Colab，先选能跑的较小显卡 | [gpu-borrow](../gpu-borrow/SKILL.md) |
 
-图表和架构图先用 `docvision` 技能（同在插件的 `skills/` 目录下）的精读包裁图。当前模型不能看图时，获准上传并确认预算后，先查 `gemini-api analyze --help`，再用 `gemini-api analyze -i <裁图> "列出轴、单位和图例，区分明确可见和推断"`，把结果存入项目 `.gemini-out/`。这是独立的 CLI 补位，不是 docvision 的 provider。核对原图的标签、连线和方向；当前模型不能核对时，请用户确认，不把候选当作事实。若目标是栅格成品，不要把代码画的替代图称作生图。
+图表和架构图先用 `docvision` 技能（同在插件的 `skills/` 目录下）的精读包裁图。当前模型不能看图时怎样借 Gemini 看裁图、怎样核对，见 docvision 的 [remote-apis.md](../docvision/references/remote-apis.md#可选gemini-看图)，这里不重复。若目标是栅格成品，不要把代码画的替代图称作生图。
 
 ## 通道一览
 

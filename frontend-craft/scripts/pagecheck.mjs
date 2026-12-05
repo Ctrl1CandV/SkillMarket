@@ -1,26 +1,30 @@
 #!/usr/bin/env node
 // pagecheck.mjs — open a page at several widths, save screenshots, and report the problems that can be measured.
 //
-//   node pagecheck.mjs <page.html | url> [--out <dir>] [--sizes 1440x900,1024x768,390x844,320x640] [--query "?tab=2"]
+//   node pagecheck.mjs <page.html | url> [--concept concept.md] [--out <dir>] [--sizes 1440x900,1024x768,390x844,320x640] [--query "?tab=2"]
 //
 // It finds: sideways scrolling and what causes it, script errors, values a script failed to compute (NaN, undefined)
 // in text, tooltips or sizes, text that is too small (also inside scaled SVG),
 // low contrast, clipped text, text drawn on top of other text, punctuation pushed to the start of a line,
 // text squeezed into one character per line, small touch targets, how many font sizes the page really uses,
 // text that spills out of its box when the reader widens text spacing (WCAG 1.4.12), font sizes set in px,
-// and a missing color-scheme. It also counts the colored hues in the first screen (to compare with what should carry color),
+// a page that only works with local file access switched on (dead when double-clicked), and a missing color-scheme. It also counts the colored hues in the first screen (to compare with what should carry color),
 // and saves a forced-colors screenshot, and a dark one when the page supports dark.
-// It cannot tell whether the page is good. A clean report means "nothing measurable is wrong": still open the screenshots.
+// At the first size it also saves the page one screen at a time (…-s1.png, …-s2.png, up to 8), scrolled the way a reader meets it.
+// It cannot tell whether the page is good. After the measured findings it prints the questions to answer while looking at
+// those screens; with --concept it puts the page's own idea and memory point above them.
 import fs from 'node:fs';
 import path from 'node:path';
 import { launch, open } from './env.mjs';
+import { tryConcept } from './concept.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => { const i = args.indexOf('--' + name); return i >= 0 ? args.splice(i, 2)[1] : fallback; };
 const sizes = opt('sizes', '1440x900,1024x768,390x844,320x640').split(',').map((s) => s.split('x').map(Number));
 const query = opt('query', '');
+const conceptFile = opt('concept', '');
 const input = args[0];
-if (!input) { console.error('usage: node pagecheck.mjs <page.html | url> [--out <dir>] [--sizes WxH,WxH] [--query "?a=1"]'); process.exit(2); }
+if (!input) { console.error('usage: node pagecheck.mjs <page.html | url> [--concept concept.md] [--out <dir>] [--sizes WxH,WxH] [--query "?a=1"]'); process.exit(2); }
 const stem = path.basename(input.replace(/[?#].*$/, ''), path.extname(input.replace(/[?#].*$/, ''))) || 'page';
 const outDir = path.resolve(opt('out', path.join(/^[a-z]+:\/\//i.test(input) ? '.' : path.dirname(input), '_pagecheck')));
 fs.mkdirSync(outDir, { recursive: true });
@@ -189,46 +193,7 @@ function pageLevel() {
       if (!seen.has(caps)) { seen.add(caps); eyebrows.push(caps.slice(0, 32)); }
     }
   }
-  // Colored neon outer box-shadow glows on dark surfaces (a hallmark of cheap AI-tech templates).
-  // Neutral dark shadows, inset specular highlights, and light-mode shadows stay quiet.
-  const neonGlows = [];
-  const cv2 = document.createElement('canvas'); cv2.width = cv2.height = 1; const cx2 = cv2.getContext('2d', { willReadFrequently: true });
-  const toRgba = (c) => { cx2.clearRect(0, 0, 1, 1); cx2.fillStyle = '#000'; cx2.fillStyle = c; cx2.fillRect(0, 0, 1, 1); const [r, g, b, a] = cx2.getImageData(0, 0, 1, 1).data; return [r, g, b, a / 255]; };
-  const relLum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
-  const darkSurface = (el) => {
-    for (let e = el; e && e.nodeType === 1; e = e.parentElement) {
-      const c = toRgba(getComputedStyle(e).backgroundColor);
-      if (c[3] > 0.75) return relLum(c) < 0.16;
-    }
-    const hc = toRgba(getComputedStyle(document.documentElement).backgroundColor);
-    return hc[3] > 0.75 && relLum(hc) < 0.16;
-  };
-  const neonSeen = new Set();
-  for (const el of document.body.querySelectorAll('*')) {
-    const cs = getComputedStyle(el);
-    if (!cs.boxShadow || cs.boxShadow === 'none' || cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity <= 0.05) continue;
-    const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue;
-    if (!darkSurface(el.parentElement || document.body) && !darkSurface(el)) continue;
-    const layers = cs.boxShadow.split(/,(?![^(]*\))/);
-    for (const layer of layers) {
-      if (/\binset\b/i.test(layer)) continue;
-      const cm = layer.match(/(?:rgba?|oklch|oklab|color)\([^)]+\)/i);
-      if (!cm) continue;
-      const nums = layer.replace(cm[0], '').match(/-?\d*\.?\d+px/g)?.map(parseFloat) || [];
-      const blur = nums[2] || 0, spread = nums[3] || 0;
-      if (blur < 10 && spread < 4) continue;
-      const [cr, cg, cb, ca] = toRgba(cm[0]);
-      const mx = Math.max(cr, cg, cb), mn = Math.min(cr, cg, cb), d = mx - mn, l = (mx + mn) / 510;
-      const sat = d === 0 ? 0 : d / 255 / (1 - Math.abs(2 * l - 1));
-      if (ca >= 0.18 && d >= 65 && sat >= 0.45) {
-        const tag = el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/)[0] : '');
-        const key = `${tag}:${cm[0]}`;
-        if (!neonSeen.has(key)) { neonSeen.add(key); neonGlows.push({ el: tag, color: cm[0], blur: Math.round(blur) }); }
-        break;
-      }
-    }
-  }
-  return { px_font_rules: px.length, px_font_examples: px.slice(0, 8), color_scheme: getComputedStyle(document.documentElement).colorScheme, color_scheme_meta: meta ? meta.content : null, english_eyebrows: eyebrows.slice(0, 12), english_eyebrows_count: eyebrows.length, neon_glows: neonGlows.slice(0, 8), neon_glows_count: neonGlows.length };
+  return { px_font_rules: px.length, px_font_examples: px.slice(0, 8), color_scheme: getComputedStyle(document.documentElement).colorScheme, color_scheme_meta: meta ? meta.content : null, english_eyebrows: eyebrows.slice(0, 12), english_eyebrows_count: eyebrows.length };
 }
 const SPACING = '* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; } p { margin-block-end: 2em !important; }';
 
@@ -240,6 +205,15 @@ for (const [width, height] of sizes) {
   await page.screenshot({ path: path.join(outDir, shots[0]) });
   await page.screenshot({ path: path.join(outDir, shots[1]), fullPage: true });
   const m = await page.evaluate(measure, mobile);
+  if (!report.screens) {   // one screen at a time, scrolled, so anything that appears on scroll is in the picture
+    report.screens = [];
+    const count = Math.min(8, Math.max(1, Math.ceil((m.page_height - height * 0.2) / height)));
+    for (let i = 0; i < count; i++) {
+      await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), i * height); await page.waitForTimeout(i ? 700 : 1200);
+      const shot = `${stem}-${width}-s${i + 1}.png`; await page.screenshot({ path: path.join(outDir, shot) }); report.screens.push(shot);
+    }
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  }
   if (!report.page_level) report.page_level = await page.evaluate(pageLevel);
   await page.addStyleTag({ content: SPACING }); await page.waitForTimeout(100);
   const spill = await page.evaluate(spacing);
@@ -284,9 +258,39 @@ for (const v of report.views) {
 const pl = report.page_level, pageLines = [];
 if (pl.px_font_rules) pageLines.push(`font sizes set in px: ${pl.px_font_rules} rule(s) — ${pl.px_font_examples.slice(0, 3).join('; ')}: use rem so the reader's own font-size setting applies`);
 if (pl.english_eyebrows_count) pageLines.push(`decorative English labels in a Chinese page: ${pl.english_eyebrows_count} — ${pl.english_eyebrows.slice(0, 4).map((s) => `"${s}"`).join(', ')}: they read as a template and tell the reader nothing; write the label in Chinese, drop it, or say why it stays`);
-if (pl.neon_glows_count) pageLines.push(`colored neon glow on dark surface: ${pl.neon_glows_count} — ${pl.neon_glows.slice(0, 3).map((g) => `${g.el} (${g.color}, blur ${g.blur}px)`).join('; ')}: reads as cheap AI tech template; switch to matte luminance steps or neutral dark shadow (see references/dark-mode-craft.md)`);
 if (pl.color_scheme === 'normal') pageLines.push('no color-scheme declared: form controls and scrollbars will not follow the page; declare color-scheme (light, or light dark with light-dark() colors) on :root and in a <meta>');
+// The checks above run with local file access switched on. A reader who double-clicks the file has it off:
+// module scripts and fetch() of sibling files are blocked there, and the page can be dead while every check passes.
+if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(input)) {
+  const plain = await launch({ plain: true });
+  const { page, context, errors } = await open(plain, input, { width: sizes[0][0], height: sizes[0][1], query });
+  await page.waitForTimeout(800);
+  const blocked = errors.filter((e) => /CORS|blocked|ERR_FAILED|ERR_FILE_NOT_FOUND|Failed to load|Failed to fetch/i.test(e));
+  await context.close(); await plain.close();
+  report.opened_from_disk = { blocked };
+  if (blocked.length) pageLines.push(`opened straight from disk (a double-click), ${blocked.length} script or file load(s) are blocked — ${blocked[0].slice(0, 140)}: <script type="module"> and fetch() of local files do not run from file://. Use classic scripts or inline them; if the page must be served over http, say so in the delivery note and give the command`);
+}
 if (pageLines.length) { console.log('== whole page =='); for (const line of pageLines) console.log('  ! ' + line); kinds += pageLines.length; }
 console.log(`Also look at: ${report.extra_screenshots.join(', ')} (forced colors${report.extra_screenshots.length > 1 ? ', dark' : ''}).`);
 console.log(kinds ? `${kinds} finding(s). Details: ${path.join(outDir, stem + '-check.json')}` : 'Nothing measurable found.');
-console.log(`Screenshots are in ${outDir}. Open them: this script cannot see layout, emphasis or taste.`);
+
+const first = report.views[0], c = tryConcept(conceptFile);
+console.log(`
+== 看图，先写批评，再改 ==
+截图在 ${outDir}。逐屏打开：${report.screens.join('、')}
+${c ? `
+主意：${c.idea}
+记忆点：${c.memory}${c.layout ? `
+排法：${c.layout}` : ''}
+` : ''}
+1. 第一屏：记忆点第一眼看到了吗，占了多大？是真做出来了，还是只摆了个样子？
+2. 核心对象：懂它的人会先看哪几处？这几处都在、比例对、经得起放大看吗？
+3. 整页是照写下的排法组织的，还是又回到了一节一节往下排？哪一屏最平，只是文字和方块？这一屏的内容还能怎么讲：一张图、一个能上手试的东西、一组摆在一起的真实数字？
+4. 哪一屏最挤、最重？这一屏里哪些东西可以拿掉、合并或者放小，把地方让给最要紧的那一项？
+5. 逐屏看画法和内容对不对得上：哪一屏是内容在迁就画法（为了统一的样子，把本来清楚的东西讲绕了、讲密了）？
+6. ${first.viewport.split('x')[0]} 宽下最大的字是正文的 ${first.largest_to_body} 倍，首屏有 ${first.first_screen_hues.length} 种色相。大小够不够拉开？颜色里谁占面积、谁只点一处，搭在一起舒服吗？
+7. 页面打开的那一下，有没有一处编排过的动效把视线带到记忆点上？
+8. 页面里有会算、会约、会提交的东西时：页面上写明的时间、区间、余量、名额，和实际能选的选项、算出来的数、生成的凭证对得上吗？挑两三处，拿着写明的那句话去点一遍；做完一步再回头改前面的选择，前后显示还一致吗？
+
+把回答写成“批评：”一段${conceptFile ? '加进 ' + conceptFile : ''}，从里面挑最弱的一处重做（不是每处都动一点），再跑一遍本脚本。重做可以是拿掉东西，不一定是加东西。新截图不如旧的就退回去。${c && c.drawn.length && !c.choice ? `
+提醒：${conceptFile} 里还没有“选择：”一行。抽了牌的页面要先用 compare.mjs 把自己的那一版和照牌的那一版比过。` : ''}`);

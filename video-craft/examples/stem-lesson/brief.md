@@ -10,7 +10,7 @@
 ## 快速运行
 
 ```bash
-# 1. 生成旁白与逐词时间戳（无显卡或显卡忙时加 --engine edge）
+# 1. 生成旁白与逐词时间戳（显卡忙或不可用时按 doctor.mjs 的提示处理）
 python ../../kit/narrate.py cues.json vo/ --voice teacher --takes 2
 
 # 2. 导出 -16 LUFS 纯净人声轨与字幕文件（画面里的字幕由 scene.js 的 captions: true 烧录，srt 留给平台另传）

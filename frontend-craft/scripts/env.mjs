@@ -23,10 +23,11 @@ if (!pw) {
 
 // A page opened as a local file cannot read its own linked stylesheets (Chrome treats each file as another origin),
 // so the checks that look at the CSS rules would skip them silently. This flag lets them read local files.
-export async function launch() {
+// plain: start without that flag, the way a reader's own browser opens a double-clicked file.
+export async function launch({ plain = false } = {}) {
   const tries = process.env.FC_CHROME ? [{ executablePath: process.env.FC_CHROME }] : [{}, { channel: 'chrome' }, { channel: 'msedge' }];
   let last;
-  for (const how of tries) { try { return await pw.chromium.launch({ headless: true, args: ['--allow-file-access-from-files'], ...how }); } catch (err) { last = err; } }
+  for (const how of tries) { try { return await pw.chromium.launch({ headless: true, args: plain ? [] : ['--allow-file-access-from-files'], ...how }); } catch (err) { last = err; } }
   console.error('frontend-craft scripts: no browser could be started. Set FC_CHROME to a Chrome or Chromium executable. (' + String(last && last.message).split('\n')[0] + ')');
   process.exit(2);
 }

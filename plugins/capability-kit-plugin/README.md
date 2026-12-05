@@ -19,12 +19,12 @@
 
 | 技能 | 版本 | 负责什么 |
 |---|---|---|
-| [capability-route](skills/capability-route/SKILL.md) | 0.1.0 | 通道盘点、路线选择、Gemini 安装与配置 |
+| [capability-route](skills/capability-route/SKILL.md) | 0.1.1 | 通道盘点、路线选择、Gemini 安装与配置 |
 | [docvision](skills/docvision/SKILL.md) | 0.6.0 | 读 PDF、扫描件、公式、表格和图 |
 | [imagecraft](skills/imagecraft/SKILL.md) | 0.4.0 | 选生图路线、出图和验收 |
-| [clipgen](skills/clipgen/SKILL.md) | 0.1.0 | 生成视频镜头 |
-| [soundgen](skills/soundgen/SKILL.md) | 0.1.0 | 音乐、语音、转写 |
-| [gpu-borrow](skills/gpu-borrow/SKILL.md) | 0.1.0 | 在 Colab CPU/GPU 上跑脚本 |
+| [clipgen](skills/clipgen/SKILL.md) | 0.1.1 | 生成视频镜头 |
+| [soundgen](skills/soundgen/SKILL.md) | 0.1.1 | 音乐、语音、转写 |
+| [gpu-borrow](skills/gpu-borrow/SKILL.md) | 0.1.1 | 在 Colab CPU/GPU 上跑脚本 |
 
 ## 要自己准备什么
 

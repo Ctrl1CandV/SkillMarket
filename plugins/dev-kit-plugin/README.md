@@ -1,4 +1,4 @@
-# dev-kit-plugin（0.3.0）
+# dev-kit-plugin（0.3.1）
 
 面向现代强模型与多宿主的轻量开发技能组，定位为**人机协作的契约与验真层**：管住开工和收尾两头，中间实现交给模型本身与按需加载的方法技能，不引入重型角色扮演或常驻编排流程。已完全替代并吸收归档的 `agent-parliament-plugin` 的核心防线。
 
@@ -6,14 +6,14 @@
 
 | 技能 | 版本 | 职责与触发时机 |
 |---|---|---|
-| [dev-kickoff](skills/dev-kickoff/SKILL.md) | 0.2.0 | 开工前查清事实、按决定树追问六个方面、对中大型/高风险项做轻量反例自查，产出 `docs/briefs/` 确认单；长任务提供短交接模板 |
-| [dev-acceptance](skills/dev-acceptance/SKILL.md) | 0.2.0 | 提交前开发者自测 → 独立审查者（干净上下文）逐条核对与真实运行验收 → 失败熔断/退回分流 → 单次完整提交与现场清理 |
+| [dev-kickoff](skills/dev-kickoff/SKILL.md) | 0.2.1 | 开工前查清事实、按决定树追问六个方面、对中大型/高风险项做轻量反例自查，产出 `docs/briefs/` 确认单；长任务提供短交接模板 |
+| [dev-acceptance](skills/dev-acceptance/SKILL.md) | 0.2.1 | 提交前开发者自测 → 独立审查者（干净上下文）逐条核对与真实运行验收 → 失败熔断/退回分流 → 单次完整提交与现场清理 |
 | [diagnose](skills/diagnose/SKILL.md) | 0.2.0 | 排错与阻塞诊断：先做出会变红的复现命令，缩小范围、提出可证伪猜想、逐变量验证并加回归锁；连续两次修复失败时强制切入 |
 | [code-reviewer](skills/code-reviewer/SKILL.md) | 0.3.0 | 审查 diff / PR 的正确性、安全、兼容性与可维护性，内置不可信数据边界与多语言参考 |
-| [tdd](skills/tdd/SKILL.md) | 0.1.1 | 核心逻辑与长期项目的红绿循环和接缝测试参考（按需触发） |
+| [tdd](skills/tdd/SKILL.md) | 0.1.2 | 核心逻辑与长期项目的红绿循环和接缝测试参考（按需触发） |
 | [codebase-design](skills/codebase-design/SKILL.md) | 0.1.0 | 深模块词汇、接口设计两遍与接缝选址参考（按需触发） |
 
-展示类技能（`product-design`、`frontend-craft`、`imagecraft`、`presentation-craft`、`video-craft`）会自动读取 `docs/briefs/` 确认单，不重复追问已定偏好。
+展示类技能（`product-design`、`frontend-craft`、`imagecraft`、`presentation-craft`、`video-craft`）在有本次的 `docs/briefs/` 确认单时会先读它，已定的事不重复问。
 
 ## 极简全局规则短版（Global Harness Rules）
 
