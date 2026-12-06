@@ -21,13 +21,13 @@
 
 ## 能力补位
 
-- [capability-kit](plugins/capability-kit-plugin/) 0.1.1（实验性）：当前模型或本机做不到一件事时，借外部订阅、API 和本机开源模型补上。
+- [capability-kit](plugins/capability-kit-plugin/) 0.2.0（实验性）：当前模型或本机做不到一件事时，借外部订阅、API 和本机开源模型补上。
   - capability-route：盘点手上有什么（Gemini 赠金、GPT 订阅、本机显卡、OCR 额度、Colab），按情况选方案；说明各类 key、登录、模型和产物存在哪。
   - docvision：读 PDF、扫描件和截图里的文字、公式、表格与图。
   - imagecraft：生成图片，本机 ComfyUI、GPT 订阅、Gemini 三条通道。
   - clipgen：用视频生成模型出片段素材。
   - soundgen：配乐、旁白语音、音视频转文字。
-  - gpu-borrow：把本地脚本放到 Colab 的 GPU 上跑。
+  - gpu-borrow：本机没有显卡、显存不够或只能降级时，把训练、推理、渲染和批处理放到 Colab 的 GPU 上跑，并查计算单元余额。
 - [windows-ops](windows-ops/SKILL.md) 0.2.1（实验性）：在 Windows 上不靠截图识别，直接在浏览器和桌面软件里点击和简单输入；也管理窗口、剪贴板和文档，并给其他 AI 命令行或客户端派任务。
 - [skill-search](skill-search/SKILL.md) 0.3.1（实验性）：需要找现成技能来用，或想参考别人同类技能的做法时，检索、读正文、核对来源后再推荐。
 

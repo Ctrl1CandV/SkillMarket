@@ -1,8 +1,8 @@
 ---
 name: capability-route
-description: 当前模型或本机读不了图或扫描件、出不了图、做不了视频、音乐、语音、转写，或没有显卡跑实验时，盘点外部资源并选择方案。用户问 Gemini 或 GPT 订阅能做什么、key 放哪、模型存哪时也用。已经明确要做哪一件事时，直接用对应技能。
+description: 当前模型或本机读不了图或扫描件、出不了图、做不了视频、音乐、语音、转写，或没有显卡、显存不够、只能降级才跑得动时，盘点外部资源并选择方案。用户问 Gemini、GPT 或 Colab 的订阅权益能做什么、赠金怎么领、key 从哪拿放哪、余额怎么查、模型存哪时也用。已经明确要做哪一件事时，直接用对应技能。
 metadata:
-  version: "0.1.1"
+  version: "0.2.0"
 ---
 
 # 能力补位：先盘点，再选路线
@@ -22,7 +22,7 @@ metadata:
 | 配乐 | 有没有现成可用的授权音乐 | 有就用现成的；没有再用 Gemini 生成 | [soundgen](../soundgen/SKILL.md) |
 | 旁白、语音 | 语言、显卡，以及是否已装 video-craft 本机语音 | 中文旁白且本机已装，先用本机语音；英文、多语种、双人对话或没有显卡时可用 Gemini 语音（单人已实测，多语种和双人对话待验） | [soundgen](../soundgen/SKILL.md) |
 | 音视频转文字、出字幕 | 能否上传 | 获准后用 Gemini 转写（待验，没有端到端结果） | [soundgen](../soundgen/SKILL.md) |
-| 用显卡跑脚本、训练或推理 | Colab 计算单元余额；任务多长 | 用 Colab，先选能跑的较小显卡 | [gpu-borrow](../gpu-borrow/SKILL.md) |
+| 要显卡、大显存或长时间算力：训练微调、开源模型推理、Blender 渲染、批量转写或超分、3D 重建、GPU 数据处理 | 本机显卡够不够、会不会只能降级；Colab 计算单元余额；任务多长 | 本机够用就本机跑；不够或只能降级时用 Colab，先选能跑的较小显卡 | [gpu-borrow](../gpu-borrow/SKILL.md) |
 
 图表和架构图先用 `docvision` 技能（同在插件的 `skills/` 目录下）的精读包裁图。当前模型不能看图时怎样借 Gemini 看裁图、怎样核对，见 docvision 的 [remote-apis.md](../docvision/references/remote-apis.md#可选gemini-看图)，这里不重复。若目标是栅格成品，不要把代码画的替代图称作生图。
 
@@ -36,7 +36,7 @@ metadata:
 | GPT 订阅 | 栅格图片、文字较多的图 | 官方 Codex CLI 与支持该能力的 ChatGPT 订阅 | `imagecraft` 的 [cloud-fallback.md](../imagecraft/references/cloud-fallback.md) | `--only gpt`；实际额度和图像能力需在出图前核对 |
 | 本机显卡 | ComfyUI 生图、本机 OCR | 合适的硬件、运行环境和各自的模型权重 | `imagecraft` 的 [deployment.md](../imagecraft/references/deployment.md)、`docvision` 的 [local-setup.md](../docvision/references/local-setup.md) | `--only local,imagecraft,docvision`；再单页或单图验收 |
 | PaddleOCR API | 公式、表格和转写的第二份 OCR 结果 | PaddleOCR 官方 token 与剩余免费额度 | `docvision` 的 [remote-apis.md](../docvision/references/remote-apis.md) | `--only docvision` 只查文件是否存在；额度看账号控制台 |
-| Colab | 用远端 GPU 跑本地脚本 | uv、用户登录和足够的计算单元 | `gpu-borrow` 的 [SKILL.md](../gpu-borrow/SKILL.md) | `--only colab`；登录后用 `colab usage` 看余额 |
+| Colab | 用远端 GPU 或 TPU 跑训练、推理、渲染和批处理 | uv、用户登录；计算单元来自 Google AI Pro 或 Ultra 订阅的每月额度，或单独购买 | `gpu-borrow` 的 [SKILL.md](../gpu-borrow/SKILL.md) | `--only colab`；登录后用 `colab usage` 看余额 |
 
 ## 共用规则
 
@@ -51,7 +51,7 @@ metadata:
 
 | 东西 | 常用位置 |
 |---|---|
-| key | Gemini 用系统钥匙串或项目 `.env`；PaddleOCR 用用户数据目录的 `docvision/credentials.env` |
+| key | Gemini 在 [AI Studio](https://aistudio.google.com/apikey) 创建，放系统钥匙串、用户环境变量 `GEMINI_API_KEY` 或项目 `.env`（步骤见 [gemini-setup.md](references/gemini-setup.md#3-用户本人领取赠金并配置-key)）；PaddleOCR 用用户数据目录的 `docvision/credentials.env` |
 | 登录 | GPT 由 Codex 管理；Windows Colab 由当前用户的加密钥匙串文件管理 |
 | 模型 | 生图在绑定的 ComfyUI 模型目录；OCR 在 docvision 用户数据目录或显式模型根 |
 | 产物 | 项目 `.imagecraft/`、`.gemini-out/`、`docvision-out/` 或明确指定的输出目录 |

@@ -1,4 +1,4 @@
-# capability-kit · 能力补位（0.1.1）
+# capability-kit · 能力补位（0.2.0）
 
 模型或本机缺少读图、生图、音视频处理或 GPU 计算能力时，用这个插件选择一个能补上的通道。不需要为了用其中一项把所有通道装齐。先看 [capability-route](skills/capability-route/SKILL.md)；目标明确时直接进对应技能。
 
@@ -13,24 +13,24 @@
 | 配乐 | 先用适合且有授权的曲目，没有再用 Gemini 生成。 |
 | 旁白、语音 | 中文旁白可先用已装的 video-craft 本机语音；英文、多语种、双人对话或无合适显卡可用 Gemini。 |
 | 音视频转写 | 获准上传后用 Gemini 生成文字或字幕。 |
-| 借显卡跑脚本 | 用 Colab，先查计算单元余额和任务时长，再选较小的可用 GPU。 |
+| 要显卡、大显存或长时间算力 | 本机没有、不够或只能降级时用 Colab：训练微调、开源模型推理、Blender 渲染、批量转写和超分、3D 重建等。先查计算单元余额和任务时长，再选能跑的较小 GPU。 |
 
 ## 技能
 
 | 技能 | 版本 | 负责什么 |
 |---|---|---|
-| [capability-route](skills/capability-route/SKILL.md) | 0.1.1 | 通道盘点、路线选择、Gemini 安装与配置 |
+| [capability-route](skills/capability-route/SKILL.md) | 0.2.0 | 通道盘点、路线选择、Gemini 赠金领取与 key 配置 |
 | [docvision](skills/docvision/SKILL.md) | 0.6.0 | 读 PDF、扫描件、公式、表格和图 |
 | [imagecraft](skills/imagecraft/SKILL.md) | 0.4.0 | 选生图路线、出图和验收 |
 | [clipgen](skills/clipgen/SKILL.md) | 0.1.1 | 生成视频镜头 |
 | [soundgen](skills/soundgen/SKILL.md) | 0.1.1 | 音乐、语音、转写 |
-| [gpu-borrow](skills/gpu-borrow/SKILL.md) | 0.1.1 | 在 Colab CPU/GPU 上跑脚本 |
+| [gpu-borrow](skills/gpu-borrow/SKILL.md) | 0.2.0 | 判断何时借卡，在 Colab GPU/TPU 上跑脚本，查余额 |
 
 ## 要自己准备什么
 
-- Gemini 通道需要用户自己创建并录入 API key。Google AI Pro 或 Ultra 主订阅可领取 Cloud 赠金；也可用单独结算。不配置不影响本机、GPT、PaddleOCR 或 Colab。见 [Gemini 安装与 key](skills/capability-route/references/gemini-setup.md)。
+- Gemini 通道需要用户自己在 AI Studio 创建并录入 API key。Google AI Pro 或 Ultra 主订阅每月有 $10–$100 的 Cloud 赠金，在 Google Developer Program 权益页领取；也可用单独结算。不配置不影响本机、GPT、PaddleOCR 或 Colab。见 [Gemini 安装与 key](skills/capability-route/references/gemini-setup.md)。
 - GPT 订阅出图由用户登录官方 Codex CLI；没有订阅或图像额度只影响这条路线，不影响本地出图。PaddleOCR 的免费额度需官方 token，不配置也能做本地阅读。
-- 有显卡可部署本机 ComfyUI 和 OCR 或使用已装的本机语音。没有合适显卡仍可读文字层、按设备试用轻量 OCR，或者在用户同意后走云端。Colab 另用自己的计算单元，登录、配额和账单独立于 Gemini。
+- 有显卡可部署本机 ComfyUI 和 OCR 或使用已装的本机语音。没有合适显卡仍可读文字层、按设备试用轻量 OCR，或者在用户同意后走云端。Colab 另用自己的计算单元（Google AI Pro 每月 200，Ultra 每月 1,000 或 2,000），登录、配额和账单独立于 Gemini。
 - 上传之前先说明发哪些内容；花钱或扣额度前报数量和估算。登录和账单由用户本人操作。
 
 ## 东西存在哪
