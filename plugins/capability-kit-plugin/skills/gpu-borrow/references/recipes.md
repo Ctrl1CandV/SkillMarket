@@ -1,6 +1,6 @@
 # 在 Colab 上能做什么：做法参考
 
-资料整理于 2026-12-06，来自各项目官方文档、Colab FAQ 和社区实测（出处附在每节末尾）。**这些做法都还没有在本插件实跑过**：第一次用时先拿最小样本（一帧、一段、一步）在小卡上试通，再放大。版本号、包名和显存需求变化很快，动手前看对应项目的 README。
+资料整理于 2026-12-06，来自各项目官方文档、Colab FAQ 和社区实测（出处附在每节末尾）。**除第一节 Blender 外，这些做法都还没有在本插件实跑过**：第一次用时先拿最小样本（一帧、一段、一步）在小卡上试通，再放大。版本号、包名和显存需求变化很快，动手前看对应项目的 README。
 
 通用写法：
 
@@ -12,16 +12,16 @@
 
 ## 一、Blender Cycles 渲染
 
-- **适合**：本机没有 NVIDIA 卡，或者要高采样、高分辨率、几百帧的成片渲染。video-craft 走 Cycles 的镜头可以在本机做好 `.blend`，再交给 Colab 渲染。
+- **适合**：本机没有 NVIDIA 卡，或者要高采样、高分辨率、几百帧的成片渲染。（本节是全文唯一在本插件实跑过的做法。）video-craft 走 Cycles 的镜头可以在本机做好 `.blend`，再交给 Colab 渲染。
 - **选卡**：T4、L4、G4 有光追核心，用 OptiX；A100、H100 没有光追核心，用 CUDA。一般场景 L4 就够，重场景、大纹理用 G4。
-- **准备**：本机先把外部资源打包进 `.blend`（File → External Data → Pack Resources），记下 Blender 版本。远端下载同一大版本的官方 Linux 包（`https://download.blender.org/release/` 下的 `linux-x64.tar.xz`），解压后直接运行。缺库时补装 `libxi6 libxkbcommon0 libsm6 libxxf86vm1 libxrender1 libgl1`，用 `ldd` 查还缺什么。
+- **准备**：本机先把外部资源打包进 `.blend`（File → External Data → Pack Resources），记下 Blender 版本。远端下载同一大版本的官方 Linux 包（`https://download.blender.org/release/` 下的 `linux-x64.tar.xz`），解压后直接运行。先用 `ldd` 查有没有缺的库；2026-12-06 在 Colab 默认镜像上跑 Blender 4.5.17 LTS 时一个都不缺，不用 `apt-get`。真缺时常见的是 `libxi6 libxkbcommon0 libsm6 libxxf86vm1 libxrender1 libgl1`。
 - **运行**：
 
   ```text
   blender -b /content/scene.blend -E CYCLES -o /content/out/frame_#### -s 1 -e 240 -a -- --cycles-device OPTIX
   ```
 
-  或在 `--python` 脚本里设 `prefs.compute_device_type = 'OPTIX'`、`get_devices()`、把 GPU 设备 `use = True`、`scene.cycles.device = 'GPU'`。
+  或在 `--python` 脚本里设 `prefs.compute_device_type = 'OPTIX'`、`get_devices()`，只把 `dev.type == 'OPTIX'` 的设备设为 `use = True`（同一张卡会同时列出 CUDA 和 OPTIX 两条），再设 `scene.cycles.device = 'GPU'`。2026-12-06 实测：L4、1280×720、128 采样、OptiX，一帧约 7 秒。
 - **坑**：先渲一帧核对设备确实是 GPU（日志里有设备名）、时间和画面，再渲整段；帧序列分批下载。用多个账号拼渲染农场违反条款。
 - 出处：<https://docs.blender.org/manual/en/latest/render/cycles/gpu_rendering.html>
 

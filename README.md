@@ -21,7 +21,7 @@
 
 ## 能力补位
 
-- [capability-kit](plugins/capability-kit-plugin/) 0.2.0（实验性）：当前模型或本机做不到一件事时，借外部订阅、API 和本机开源模型补上。
+- [capability-kit](plugins/capability-kit-plugin/) 0.2.1（实验性）：当前模型或本机做不到一件事时，借外部订阅、API 和本机开源模型补上。
   - capability-route：盘点手上有什么（Gemini 赠金、GPT 订阅、本机显卡、OCR 额度、Colab），按情况选方案；说明各类 key、登录、模型和产物存在哪。
   - docvision：读 PDF、扫描件和截图里的文字、公式、表格与图。
   - imagecraft：生成图片，本机 ComfyUI、GPT 订阅、Gemini 三条通道。

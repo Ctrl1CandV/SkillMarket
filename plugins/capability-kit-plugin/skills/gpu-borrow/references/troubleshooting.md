@@ -7,7 +7,8 @@
 - `run` 或 `exec` 在预热、下载权重、编译、渲染时报超时：`--timeout` 是“多久没有输出就判失败”，默认 30 秒。加大或设 `0`，或让脚本定期打印进度；同时自己估总时长和停止条件。
 - `colab drivemount` 报 HTTP 400：浏览器里授权的 Google 账号和 CLI 登录的账号不是同一个。挂载 Drive 由用户本人在终端完成。
 - 远端装包报缺 `libcudart.so.<版本>` 或 CUDA 不匹配：库的预编译版本和远端 CUDA 对不上。先 `nvidia-smi` 和 `python -c "import torch; print(torch.version.cuda)"` 看版本，再固定到匹配的包版本。
-- `sessions` 有 `[?]` 残留，`stop` 报 `Session not found`：可能是后端残留。如果余额在掉，请用户在 Colab 网页检查并释放对应实例；不要反复开新会话测试。
+- `sessions` 有 `[?]` 残留，`stop` 报 `Session not found`：可能是后端残留。如果余额在掉，先试 `colab stop -s <端点名>`（0.8.1 起支持按端点停机）；还停不掉，请用户在 Colab 网页的“代码执行程序 → 管理会话”里终止对应实例。不要反复开新会话测试。
 - `exec` 报 `Session not found`、404 或 401：后端已经回收了这台机器，本机记录会自动清理。`colab sessions` 核对后重新 `new`，从检查点续跑。
 - 内核卡住不返回：`colab restart-kernel -s <名字>` 保留机器只重置内核；还不行就 `stop` 后重开。
-- 原生 Windows 的 `ssh`、`repl`、`drivemount`、`auth`、`edit` 未做端到端验收。原生路径实在不可用时，可由用户在 WSL 安装官方 CLI，重新登录后从项目路径调用；WSL 备选路径未在这里验收。
+- 开机成功、连远端内核时报 `SSLEOFError` 或 `Max retries exceeded`：多半是本机代理。检查 `HTTPS_PROXY`、`HTTP_PROXY` 指向的代理是否可用，换成能用的代理或去掉后重试。机器一般已自动回收，先 `colab sessions` 确认。
+- 原生 Windows 的 `ssh`、`repl`、`drivemount`、`edit` 未做端到端验收。原生路径实在不可用时，可由用户在 WSL 安装官方 CLI，重新登录后从项目路径调用；WSL 备选路径未在这里验收。
