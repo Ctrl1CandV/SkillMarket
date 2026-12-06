@@ -11,7 +11,8 @@
 # such limit.
 #
 # Optional environment variables:
-#   COLAB_CLI_VERSION  google-colab-cli version to run (default: 0.8.0, tested)
+#   COLAB_CLI_VERSION  google-colab-cli version to run (default: 0.8.1, tested;
+#                      0.8.0 also passed a full CPU/T4/L4 run on 2026-12-06)
 #   COLAB_PYTHON       Python interpreter for uvx (default: let uv choose)
 
 $ErrorActionPreference = 'Stop'
@@ -19,7 +20,7 @@ $env:PYTHON_KEYRING_BACKEND = 'keyrings.alt.Windows.EncryptedKeyring'
 $env:PYTHONIOENCODING = 'utf-8'
 $env:NO_COLOR = '1'
 
-$version = if ($env:COLAB_CLI_VERSION) { $env:COLAB_CLI_VERSION } else { '0.8.0' }
+$version = if ($env:COLAB_CLI_VERSION) { $env:COLAB_CLI_VERSION } else { '0.8.1' }
 $uvx = Get-Command uvx -ErrorAction SilentlyContinue
 if (-not $uvx) {
     [Console]::Error.WriteLine('uvx not found. Install uv first: https://docs.astral.sh/uv/')

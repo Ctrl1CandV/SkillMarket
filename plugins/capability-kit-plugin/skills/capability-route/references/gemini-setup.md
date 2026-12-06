@@ -36,19 +36,19 @@ Windows 默认安装到 `%LOCALAPPDATA%\Programs\gemini-api` 并加入用户 PAT
 | Google AI Ultra 5x | $40 |
 | Google AI Ultra 20x | $100 |
 
-1. 用订阅的主账号打开 [Google Developer Program 权益页](https://me.developers.google.com/benefits)。没有开发者资料的先按提示建一个；加入之前的月份不补发。家庭组成员不能共享这项权益。
+1. 用订阅的主账号打开 [Google Developer Program 权益页](https://me.developers.google.com/benefits)。还没加入的账号会看到“构建未来”和 **加入计划**（Join the program）按钮，先点它加入 Google 开发者计划，加入后才出现赠金卡片；加入之前的月份不补发。家庭组成员不能共享这项权益。
 2. 在 Google Cloud 赠金卡片上选一个 Cloud 结算账号（没有就按提示新建并绑定付款方式），勾选 **Always use this billing account**，以后每月的赠金自动进这个账号。不勾就得每月回来手动领。页面给的是促销码而不是下拉框时，到 [Cloud 兑换页](https://console.cloud.google.com/billing/redeem) 粘贴兑换。
 3. 赠金按首次领取日每月发一次（不是自然月初），每笔 12 个月后过期。领取状态和已入账的赠金都在权益页看。
 
 ### 3.2 让 AI Studio 的项目用上这个结算账号
 
-1. 打开 [AI Studio 的项目页](https://aistudio.google.com/projects)，在要用的项目那一行点 **Set up billing**，关联上一步的结算账号。
+1. 打开 [AI Studio 的项目页](https://aistudio.google.com/projects)。列表只显示已导入的项目，看不到已有的 Google Cloud 项目时，先点右上角 **导入项目**（Import projects）。在要用的项目那一行，**结算层级**（Billing Tier）一列有设置结算的按钮（英文界面为 **Set up billing**，中文界面免费层级的项目可能显示为 **付款金额为必填项**，**状态** 列显示 **需要采取行动**），点它关联上一步的结算账号。
 2. 新账号默认是预付（Prepay），按页面要求先充值，最低 $5。预付账号要先有充值才能用促销赠金；用的时候先扣赠金、再扣充值。预付余额归零时，这个结算账号下的所有 key 都会报错，直到再充值。
-3. 余额、赠金和账单看 [AI Studio 结算页](https://aistudio.google.com/billing)，各 key 的用量看 [用量页](https://aistudio.google.com/usage)。
+3. 余额、赠金和账单看 [AI Studio 结算页](https://aistudio.google.com/billing)（中文界面标题“Gemini API 结算”，上面有“符合条件的 GCP 赠金”），各 key 的用量看 [用量页](https://aistudio.google.com/usage)（可按“所有 API 密钥”筛到单个 key）。速率限制和支出分别在侧栏的 [速率限制](https://aistudio.google.com/rate-limit) 与 [支出](https://aistudio.google.com/spend) 页。
 
 ### 3.3 创建 key
 
-在 [AI Studio 的 API Keys 页](https://aistudio.google.com/apikey) 点 **Create API key**，选上一步关联了结算的项目。2026-05-28 起新建的都是授权 key（绑定一个服务账号）。没加限制的旧式标准 key 会被服务端拒绝，以前建的 key 报 401 时在这里重新建一个。
+在 [AI Studio 的 API Keys 页](https://aistudio.google.com/api-keys)（旧地址 `/apikey` 会跳到这里）点 **创建 API 密钥**（Create API key），选上一步关联了结算的项目。2026-05-28 起新建的都是授权 key（绑定一个服务账号）。没加限制的旧式标准 key 会被服务端拒绝，以前建的 key 报 401 时在这里重新建一个。
 
 ### 3.4 key 放哪
 

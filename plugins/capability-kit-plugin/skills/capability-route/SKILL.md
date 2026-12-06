@@ -2,7 +2,7 @@
 name: capability-route
 description: 当前模型或本机读不了图或扫描件、出不了图、做不了视频、音乐、语音、转写，或没有显卡、显存不够、只能降级才跑得动时，盘点外部资源并选择方案。用户问 Gemini、GPT 或 Colab 的订阅权益能做什么、赠金怎么领、key 从哪拿放哪、余额怎么查、模型存哪时也用。已经明确要做哪一件事时，直接用对应技能。
 metadata:
-  version: "0.2.0"
+  version: "0.2.1"
 ---
 
 # 能力补位：先盘点，再选路线
@@ -51,7 +51,7 @@ metadata:
 
 | 东西 | 常用位置 |
 |---|---|
-| key | Gemini 在 [AI Studio](https://aistudio.google.com/apikey) 创建，放系统钥匙串、用户环境变量 `GEMINI_API_KEY` 或项目 `.env`（步骤见 [gemini-setup.md](references/gemini-setup.md#3-用户本人领取赠金并配置-key)）；PaddleOCR 用用户数据目录的 `docvision/credentials.env` |
+| key | Gemini 在 [AI Studio](https://aistudio.google.com/api-keys) 创建，放系统钥匙串、用户环境变量 `GEMINI_API_KEY` 或项目 `.env`（步骤见 [gemini-setup.md](references/gemini-setup.md#3-用户本人领取赠金并配置-key)）；PaddleOCR 用用户数据目录的 `docvision/credentials.env` |
 | 登录 | GPT 由 Codex 管理；Windows Colab 由当前用户的加密钥匙串文件管理 |
 | 模型 | 生图在绑定的 ComfyUI 模型目录；OCR 在 docvision 用户数据目录或显式模型根 |
 | 产物 | 项目 `.imagecraft/`、`.gemini-out/`、`docvision-out/` 或明确指定的输出目录 |

@@ -29,7 +29,7 @@ maintenance/
 | [skill-search](skill-search/) | 0.3.1 | [TODO](skill-search/TODO.md) | 实验性：没让模型完整跑过一次检索 |
 | [windows-ops](windows-ops/) | 0.2.1 | [12-03 修复与回归](windows-ops/evals/fix-2026-12-03.md) | 实验性：没有模型端到端任务 |
 | [dev-kit-plugin](dev-kit-plugin/) | 0.3.1 | [README](dev-kit-plugin/README.md)、[上游与本地改动](dev-kit-plugin/UPSTREAM.md) | 整项目实跑里独立审查查出过自测漏掉的缺陷（见互相配合一轮） |
-| [capability-kit-plugin](capability-kit-plugin/) | 0.2.0 | [0.2.0 说明](capability-kit-plugin/reports/0.2.0-notes-2026-12-06.md)；子技能 [docvision](capability-kit-plugin/docvision/TODO.md)、[imagecraft](capability-kit-plugin/imagecraft/README.md) | 实验性：新脚本只用假命令行测过 |
+| [capability-kit-plugin](capability-kit-plugin/) | 0.2.1 | [0.2.1 说明](capability-kit-plugin/reports/0.2.1-notes-2026-12-06.md)；子技能 [docvision](capability-kit-plugin/docvision/TODO.md)、[imagecraft](capability-kit-plugin/imagecraft/README.md) | 实验性：新脚本只用假命令行测过 |
 | [grad-companion-plugin](grad-companion-plugin/) | 0.6.0 | [12-03 修复](grad-companion-plugin/reports/fix-2026-12-03.md)；子技能 [experiment-design](grad-companion-plugin/experiment-design/TODO.md) | 回归通过，文风没动 |
 
 ## 跨技能的轮次

@@ -1,4 +1,4 @@
-# capability-kit · 能力补位（0.2.0）
+# capability-kit · 能力补位（0.2.1）
 
 模型或本机缺少读图、生图、音视频处理或 GPU 计算能力时，用这个插件选择一个能补上的通道。不需要为了用其中一项把所有通道装齐。先看 [capability-route](skills/capability-route/SKILL.md)；目标明确时直接进对应技能。
 
@@ -19,12 +19,12 @@
 
 | 技能 | 版本 | 负责什么 |
 |---|---|---|
-| [capability-route](skills/capability-route/SKILL.md) | 0.2.0 | 通道盘点、路线选择、Gemini 赠金领取与 key 配置 |
+| [capability-route](skills/capability-route/SKILL.md) | 0.2.1 | 通道盘点、路线选择、Gemini 赠金领取与 key 配置 |
 | [docvision](skills/docvision/SKILL.md) | 0.6.0 | 读 PDF、扫描件、公式、表格和图 |
 | [imagecraft](skills/imagecraft/SKILL.md) | 0.4.0 | 选生图路线、出图和验收 |
 | [clipgen](skills/clipgen/SKILL.md) | 0.1.1 | 生成视频镜头 |
 | [soundgen](skills/soundgen/SKILL.md) | 0.1.1 | 音乐、语音、转写 |
-| [gpu-borrow](skills/gpu-borrow/SKILL.md) | 0.2.0 | 判断何时借卡，在 Colab GPU/TPU 上跑脚本，查余额 |
+| [gpu-borrow](skills/gpu-borrow/SKILL.md) | 0.2.1 | 判断何时借卡，在 Colab GPU/TPU 上跑脚本，查余额 |
 
 ## 要自己准备什么
 
@@ -46,4 +46,4 @@
 
 ## 已验证的范围
 
-本机 OCR 和 PaddleOCR 关键区域复核有小样本记录；本机 ComfyUI 和官方 Codex 订阅出图有产物记录，仍要逐张核对文字和连线。Gemini 在原生 Windows 跑通过 1K 文生图、默认 720p 文生视频、音乐和单人 TTS；Colab 跑通过一次性 CPU 和 T4 作业。不要据此推断参考图编辑、图生视频、转写、可控视频时长、高分辨率或其他卡型已经通过端到端验证。
+本机 OCR 和 PaddleOCR 关键区域复核有小样本记录；本机 ComfyUI 和官方 Codex 订阅出图有产物记录，仍要逐张核对文字和连线。Gemini 在原生 Windows 跑通过 1K 文生图、默认 720p 文生视频、音乐和单人 TTS；Colab 跑通过一次性 CPU 和 T4 作业、T4 命名会话全流程和 L4 上的 Blender 渲染。不要据此推断参考图编辑、图生视频、转写、可控视频时长、高分辨率或其他卡型已经通过端到端验证。
