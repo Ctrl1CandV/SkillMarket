@@ -8,14 +8,14 @@ Google AI Pro 和 Ultra 都有每月 Google Cloud 赠金，额度随档位不同
 
 | 订阅 | 每月赠金 |
 |---|---|
-| Pro | 以 AI Studio 的结算页为准 |
+| Pro | $10 |
 | Ultra 5x（$99.99/月） | $40 |
 | Ultra 20x（$199.99/月） | $100 |
 
-- 每月发放，可以累积；每笔自发放起 12 个月有效。
-- 订阅主账号本人在 AI Studio 领取并绑定 Cloud 结算。预付要求以结算页为准，历史记录为至少 $5。
+- 按首次领取日每月发放，可以累积；每笔自发放起 12 个月有效。（2026-12-06 按 Google Developer Program 权益说明核对。）
+- 订阅主账号本人在 Google Developer Program 权益页领取，再在 AI Studio 给项目绑定 Cloud 结算；预付账号最低充值 $5。步骤见 [gemini-setup.md](gemini-setup.md#3-用户本人领取赠金并配置-key)。
 
-Colab 的 GPU 用的是另一套计算单元，不走上面的赠金。余额和当前消耗速率用 `colab usage` 查。
+Colab 的 GPU 用的是另一套计算单元，不走上面的赠金：Google AI Pro 每月 200，Ultra 每月 1,000 或 2,000（看档位），也可以单独买。余额和当前消耗速率用 `colab usage` 查，各卡的消耗速率与套餐见 `gpu-borrow` 的 [plans-and-balance.md](../../gpu-borrow/references/plans-and-balance.md)。
 
 ## 单价
 

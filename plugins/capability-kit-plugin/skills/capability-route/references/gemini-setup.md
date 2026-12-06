@@ -26,10 +26,47 @@ Windows 默认安装到 `%LOCALAPPDATA%\Programs\gemini-api` 并加入用户 PAT
 
 ## 3. 用户本人领取赠金并配置 key
 
-1. 用户打开 [Google AI Studio](https://aistudio.google.com)，这一步会联网。Google AI Pro 和 Ultra 主订阅都有每月 Google Cloud 赠金，额度不同。若使用赠金，按页面提示领取、绑定结算，预付要求以结算页为准；历史记录为至少 $5。详见 [pricing.md](pricing.md)。
-2. 用户在 AI Studio 创建 API key。不要把 key 发进聊天，也不要让助手替用户操作账单。
-3. 推荐在自己的终端运行 `gemini-api configure`，按提示录入 key。这是本机配置，CLI 在系统钥匙串可用时用它保存密钥。也可把 key 放在自己项目的 `.env` 里，将此文件加入项目的 `.gitignore`。文件中写 `GEMINI_API_KEY=<key>`；不要写到 `GOOGLE_API_KEY` 或 `GEMINI_ACCESS_TOKEN`。
-4. 重跑盘点。使用项目文件时，下面是 Git Bash 和 PowerShell 通用的读取命令；将最后的参数换成已获准的 CLI 调用。命令只给子进程设置变量，不输出 key，不把 key 放进命令行参数。
+下面每一步都由用户本人在浏览器或自己的终端完成，会联网。助手只负责讲清楚在哪、点什么；不要让用户把 key 发进聊天，助手也不替用户操作账单。规则核对于 2026-12-06，来源是 [Google Developer Program 权益说明](https://developers.google.com/profile/help/benefits)、[Gemini API key 文档](https://ai.google.dev/gemini-api/docs/api-key) 和 [Gemini API 结算文档](https://ai.google.dev/gemini-api/docs/billing)。
+
+### 3.1 领订阅赠金（不用赠金、直接自费的跳过）
+
+| 订阅 | 每月 Google Cloud 赠金 |
+|---|---|
+| Google AI Pro | $10 |
+| Google AI Ultra 5x | $40 |
+| Google AI Ultra 20x | $100 |
+
+1. 用订阅的主账号打开 [Google Developer Program 权益页](https://me.developers.google.com/benefits)。没有开发者资料的先按提示建一个；加入之前的月份不补发。家庭组成员不能共享这项权益。
+2. 在 Google Cloud 赠金卡片上选一个 Cloud 结算账号（没有就按提示新建并绑定付款方式），勾选 **Always use this billing account**，以后每月的赠金自动进这个账号。不勾就得每月回来手动领。页面给的是促销码而不是下拉框时，到 [Cloud 兑换页](https://console.cloud.google.com/billing/redeem) 粘贴兑换。
+3. 赠金按首次领取日每月发一次（不是自然月初），每笔 12 个月后过期。领取状态和已入账的赠金都在权益页看。
+
+### 3.2 让 AI Studio 的项目用上这个结算账号
+
+1. 打开 [AI Studio 的项目页](https://aistudio.google.com/projects)，在要用的项目那一行点 **Set up billing**，关联上一步的结算账号。
+2. 新账号默认是预付（Prepay），按页面要求先充值，最低 $5。预付账号要先有充值才能用促销赠金；用的时候先扣赠金、再扣充值。预付余额归零时，这个结算账号下的所有 key 都会报错，直到再充值。
+3. 余额、赠金和账单看 [AI Studio 结算页](https://aistudio.google.com/billing)，各 key 的用量看 [用量页](https://aistudio.google.com/usage)。
+
+### 3.3 创建 key
+
+在 [AI Studio 的 API Keys 页](https://aistudio.google.com/apikey) 点 **Create API key**，选上一步关联了结算的项目。2026-05-28 起新建的都是授权 key（绑定一个服务账号）。没加限制的旧式标准 key 会被服务端拒绝，以前建的 key 报 401 时在这里重新建一个。
+
+### 3.4 key 放哪
+
+任选一种，推荐按表中顺序：
+
+| 放法 | 怎么做 | 适合 |
+|---|---|---|
+| 系统钥匙串 | 用户在自己的终端运行 `gemini-api configure`，按提示粘贴 key | 本机长期用 CLI，推荐 |
+| 用户环境变量 `GEMINI_API_KEY` | Windows：开始菜单搜“编辑账户的环境变量”，在用户变量里新建 `GEMINI_API_KEY`；macOS/Linux：在 `~/.zshrc` 或 `~/.bashrc` 末尾加 `export GEMINI_API_KEY=<key>`。新开的终端才生效 | 既用 CLI，也用官方 SDK 写代码 |
+| 项目 `.env` | 文件里写 `GEMINI_API_KEY=<key>`，把 `.env` 加进项目的 `.gitignore`，用下面的读取脚本加载 | 只给某个项目用，或不同项目用不同 key |
+
+- CLI 只读 `GEMINI_API_KEY`，忽略 `GOOGLE_API_KEY`。官方 SDK 两个都读，两个同时存在时 `GOOGLE_API_KEY` 优先，所以不要再设一个值不同的 `GOOGLE_API_KEY`。key 也不要放进 `GEMINI_ACCESS_TOKEN`。
+- 不要用 `setx` 或直接在命令行里写 key，它会留在命令历史里。用上面的设置界面或编辑器。
+- 远端代码（例如 Colab 上的脚本）需要 key 时先问用户；能在本机调用就不要把 key 发到远端。
+
+### 3.5 确认
+
+重跑盘点。使用项目文件时，下面是 Git Bash 和 PowerShell 通用的读取命令；将最后的参数换成已获准的 CLI 调用。命令只给子进程设置变量，不输出 key，不把 key 放进命令行参数。
 
 ```text
 python -I "<skill>/scripts/gemini_env.py" .env -- generate "示例预览" --dry-run -o json
