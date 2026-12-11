@@ -14,6 +14,8 @@ export const TEMPLATE = `用途：
 （关掉页面后还记得的那一处，写明它在首屏的什么位置、占多大）
 排法：
 （内容怎样组织：哪几项同时看得见，哪一样一直留在视口里，哪几项合成一处。不是把要求里的几项照顺序往下排）
+借力：
+（可选；有高收益通用部件或展示微交互时先跑 ref.mjs catalog，最多列 1–4 处：部位 + source:name + 解决什么质感或工程短板）
 不做：
 （同类页面常有、这一页不要的两三样）`;
 
@@ -27,6 +29,7 @@ export function readConcept(file, uses = ['read', 'work', 'glance', 'show']) {
   const text = fs.readFileSync(file, 'utf8');
   const useRaw = field(text, '用途'), use = uses.find((u) => new RegExp(`^${u}\\b`).test(useRaw)) || '';
   const c = { use, who: field(text, '谁在什么时候看'), object: field(text, '核心对象'), idea: field(text, '主意'), memory: field(text, '记忆点'), layout: field(text, '排法'),
+    reuse: field(text, '借力'), reuseAudit: /^[\s>*-]*借力审查\s*[:：]/m.test(text),
     not: field(text, '不做'), choice: field(text, '选择'), critique: /^[\s>*-]*批评\s*[:：]/m.test(text),
     drawn: [...text.matchAll(/^抽牌：.*$/gm)].flatMap((m) => [...m[0].matchAll(/[AB]=(\d{2})/g)].map((x) => x[1])), problems: [] };
   if (!use) c.problems.push(`“用途：”要以这几个词之一开头：${uses.join('、')}。几种都沾边时，选读者花时间最多的那一种。`);
