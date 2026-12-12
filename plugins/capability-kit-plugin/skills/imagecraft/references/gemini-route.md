@@ -4,7 +4,9 @@
 
 ## 准备和授权
 
-安装、配置 API key 和检查认证，见 `capability-route` 技能（和本技能同在插件的 `skills/` 目录下）的 [references/gemini-setup.md](../../capability-route/references/gemini-setup.md)。脚本不读取密钥文件，不输出密钥。提示词和所选参考图会发给 Gemini；先告诉用户发什么、生成几张、预计花费，得到本次授权后再传 `--approve-cloud`。价格见 `capability-route` 技能（和本技能同在插件的 `skills/` 目录下）的 [references/pricing.md](../../capability-route/references/pricing.md)。
+安装、配置 API key 和检查认证，见 `capability-route` 技能（和本技能同在插件的 `skills/` 目录下）的 [references/gemini-setup.md](../../capability-route/references/gemini-setup.md)。脚本不把密钥写进回执。提示词和所选参考图会发给 Gemini；先告诉用户发什么、生成几张、预计花费，得到本次授权后再传 `--approve-cloud`。价格见 `capability-route` 技能（和本技能同在插件的 `skills/` 目录下）的 [references/pricing.md](../../capability-route/references/pricing.md)。
+
+使用默认 CLI 时，`cloud_gemini.py` 先看 `GEMINI_API_KEY` 环境变量，没有则通过同插件的 `capability-route` 读取用户级 `~/.config/gemini-api/.env`。文件不存在时保留 CLI 自身的凭据来源。传 `--key-index 2` 可明确指定全局 2 号，不回退。单独安装本技能或自定义 CLI 时不加载共享文件，不支持指定编号。
 
 ## 预览和提交
 

@@ -4,7 +4,7 @@
 
 | 东西 | 默认位置 | 能不能改位置 | 里面有没有秘密 | 怎么看状态（不显示内容） | 怎么清理或撤销 |
 |---|---|---|---|---|---|
-| Gemini API key | `gemini-api configure` 优先写系统钥匙串（Windows 凭据管理器）；CLI 也识别配置文件 `~/.config/gemini-api/config.yaml` 中的凭据，钥匙串不可用时可改用项目 `.env` 中的 `GEMINI_API_KEY` | 项目文件可显式指定；钥匙串由系统管理 | 有 | `inventory.py --only gemini`；检查项目文件时显式加 `--env-file` | 用户用官方 `gemini-api configure --clear api-key` 清除保存的 key，或删除项目赋值并清除环境变量；泄露时在 AI Studio 撤销或轮换 |
+| Gemini API key | `gemini-api configure` 优先写系统钥匙串；CLI 也识别 `~/.config/gemini-api/config.yaml`。插件的 `gemini_env.py` 默认读用户级 `~/.config/gemini-api/.env`（明文） | [可指定其他文件或编号](gemini-setup.md#34-key-放哪) | 有 | `inventory.py --only gemini`；指定项目文件加 `--env-file .env`，选编号加 `--key-index 2` | `gemini-api configure --clear api-key` 只清 CLI 保存的 key；另由用户删除文件中相应赋值、清除环境变量。泄露时在 AI Studio 撤销或轮换 |
 | `gemini-api` 程序 | Windows `%LOCALAPPDATA%\Programs\gemini-api`，安装器默认加入用户 PATH；macOS/Linux `~/.local/bin` | `--dest` 改目录，`--no-path` 不改 PATH | 程序文件不存 key | `inventory.py --only gemini` | 删除相应程序；若安装器曾添加专用 PATH 项，由用户移除该项 |
 | Colab 登录 token | 原生 Windows 包装器用当前用户 DPAPI 文件；盘点检查 `%LOCALAPPDATA%\Python Keyring\wincrypto_pass.cfg`（未核实本机该文件的实际落盘）；其他系统走官方系统钥匙串，记录位置未核实 | 包装器未提供改路径参数 | 有，Windows 文件受当前用户加密，可能还存其他条目 | `inventory.py --only colab` 看 scope 数量及是否有刷新 token；不显示 token | 用户在 [Google 账号授权管理](https://myaccount.google.com/permissions) 撤销 Colab 授权；若清理本地，按钥匙串条目清，不整文件删除其他凭据 |
 | Colab CLI | Windows 由 `uvx` 运行 `google-colab-cli==0.8.1`，工具包在 uv 缓存（`uv cache dir` 可查）；macOS/Linux 可经 `uv tool install` 安装 | Windows 可用 `UV_CACHE_DIR` 调整 uv 缓存，`COLAB_CLI_VERSION` 更换固定版本 | CLI 包不存登录 token | `inventory.py --only colab` 查 `uvx`；包装器 `version` 查实际运行版本，缓存不足时可能联网 | 用户用 `uv cache clean google-colab-cli` 清缓存；经 `uv tool install` 安装的用 `uv tool uninstall google-colab-cli` |

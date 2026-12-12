@@ -122,6 +122,35 @@ class GeminiTests(unittest.TestCase):
         path.write_bytes(bytes.fromhex("ffd8 ffe1 0006 11223344 ffc2 000b 08 0100 0200 01 011100 ffd9"))
         self.assertEqual(cloud.image_header(path), ("JPEG", 512, 256))
 
+    def test_shared_key_is_only_passed_to_default_image_cli(self):
+        first, second = 'AIza' + 'a' * 35, 'AQ.' + 'b' * 35
+        shared = self.root / '.config/gemini-api/.env'
+        shared.parent.mkdir(parents=True)
+        shared.write_text(f'GEMINI_API_KEY1={first}\nGEMINI_API_KEY2={second}')
+        exe = self.root / ('Programs/gemini-api/gemini-api.exe' if os.name == 'nt' else '.local/bin/gemini-api')
+        exe.parent.mkdir(parents=True)
+        exe.touch(mode=0o700)
+        args = ['--prompt-file', str(self.prompt_file), '--output', str(self.output), '--approve-cloud', '--dry-run']
+        with patch.object(Path, 'home', return_value=self.root), \
+                patch.dict(os.environ, {'LOCALAPPDATA': str(self.root), 'PATH': ''}, clear=True), \
+                patch.object(cloud.subprocess, 'run') as run, redirect_stdout(io.StringIO()) as out, \
+                redirect_stderr(io.StringIO()) as err:
+            run.return_value.returncode = 0
+            run.return_value.stdout = b'{}'
+            for options, expected in [([], first), (['--key-index', '2'], second)]:
+                self.assertEqual(cloud.main(args + options), 0)
+                self.assertEqual(run.call_args[0][0][0], str(exe))
+                self.assertEqual(run.call_args[1]['env']['GEMINI_API_KEY'], expected)
+                self.assertNotIn('GEMINI_API_KEY', os.environ)
+            run.reset_mock()
+            self.assertEqual(cloud.main(args + ['--key-index', '3']), 2)
+            self.assertEqual(cloud.main(args + ['--key-index', '2'], command=self.command), 2)
+            run.assert_not_called()
+            self.assertEqual(cloud.main(args, command=self.command), 0)
+            self.assertIsNone(run.call_args[1]['env'])
+            for value in (first, second):
+                self.assertNotIn(value, out.getvalue() + err.getvalue())
+
     def test_executable_override_precedes_environment_and_path(self):
         with patch.dict(os.environ, {"GEMINI_API": "env-gemini"}), patch.object(cloud.shutil, "which", return_value=sys.executable) as which:
             cloud.cli_command("explicit-gemini")

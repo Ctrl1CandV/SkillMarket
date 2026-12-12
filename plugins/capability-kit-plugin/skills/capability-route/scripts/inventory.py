@@ -19,7 +19,7 @@ GROUPS = ('local', 'gemini', 'colab', 'gpt', 'docvision', 'imagecraft')
 COLAB_SCOPES = 6
 # Load the shared parser without importing via PATH or writing a .pyc in the skill.
 _GEMINI = runpy.run_path(str(Path(__file__).with_name('gemini_env.py')))
-KEY, file_key, gemini_exe = (_GEMINI[name] for name in ('KEY', 'file_key', 'gemini_exe'))
+KEY, gemini_exe = _GEMINI['KEY'], _GEMINI['gemini_exe']
 VERSION = re.compile(r'(?<![\w.])v?(\d+\.\d+\.\d+)(?![\w.])')
 SETUP = 'capability-route/references/gemini-setup.md'
 COLAB = 'gpu-borrow/SKILL.md'
@@ -101,7 +101,7 @@ def gemini_credential():
     if source not in ('env', 'keyring', 'config', 'flag', 'unset'):
         return 'INFO', 'CLI 没有返回可识别的 API key 来源；请在自己的终端检查 whoami。'
     if source == 'unset':
-        return 'MISS', f'没有可用的 API key 来源；见 {SETUP}。'
+        return 'MISS', f'CLI 自身未配置 key；使用文件时看 env_file。见 {SETUP}。'
     if source == 'env' and not KEY.fullmatch(os.environ.get('GEMINI_API_KEY', '')):
         return 'MISS', f'环境变量不像 API key；见 {SETUP}。'
     return 'OK', '已配置 API key（只核对来源，未验证服务端）。'
@@ -119,18 +119,22 @@ def gemini_env():
     return 'INFO', '未设置；使用系统钥匙串时不需要。'
 
 
-def gemini_env_file(path):
-    if path is None:
-        return 'INFO', '未指定 --env-file，不检查项目凭据。'
-    if not path.is_file():
-        return 'MISS', f'文件不存在；见 {SETUP}。'
+def gemini_env_file(path, key_index=None):
+    source = '全局文件' if path is None else '指定文件'
     try:
-        file_key(path)
+        keys = _GEMINI['file_keys'](path or _GEMINI['global_file']())
+        selected = _GEMINI['select_index'](keys, key_index)
+    except FileNotFoundError:
+        if path is None and key_index is None:
+            return 'INFO', '未配置全局文件，不搜索项目 .env。'
+        return 'MISS', f'{source}不存在；见 {SETUP}。'
+    except OSError:
+        return 'MISS', f'{source}不可读；见 {SETUP}。'
     except UnicodeDecodeError:
-        return 'MISS', f'文件不是 UTF-8；见 {SETUP}。'
+        return 'MISS', f'{source}不是 UTF-8；见 {SETUP}。'
     except ValueError as exc:
-        return 'MISS', f'{exc}；见 {SETUP}。'
-    return 'OK', '格式像 API key，未加载到当前进程。'
+        return 'MISS', f'{source}：{exc}；见 {SETUP}。'
+    return 'OK', f'{source}有 {len(keys)} 项，选用 GEMINI_API_KEY{selected or ""}，未验证服务端。'
 
 
 def codex_exe():
@@ -381,7 +385,7 @@ def local_python():
     return 'INFO', f'当前解释器 {platform.python_version()}；PATH 无可确认的 Python，请使用解释器完整路径。'
 
 
-def probes(env_file):
+def probes(env_file, key_index=None):
     return {
         'local': {
             'os': lambda: ('INFO', f'{platform.system()} {platform.release()} {platform.machine()}'),
@@ -395,7 +399,7 @@ def probes(env_file):
             'cli': lambda: known_version(gemini_exe(), 'version', 'gemini-api', f'见 {SETUP}。'),
             'credential': gemini_credential,
             'environment': gemini_env,
-            'env_file': lambda: gemini_env_file(env_file),
+            'env_file': lambda: gemini_env_file(env_file, key_index),
         },
         'colab': {
             'uv': lambda: tool('uv', f'按 {COLAB} 安装 uv。'),
@@ -421,7 +425,7 @@ def probes(env_file):
     }
 
 
-def route_rows(groups):
+def route_rows(groups, require_file=False):
     def ok(group, item):
         return groups.get(group, {}).get(item, {}).get('status') == 'OK'
 
@@ -432,11 +436,12 @@ def route_rows(groups):
         return dict(id=id_, task=task, available=available, missing=missing)
 
     gemini_cli = ok('gemini', 'cli')
-    gemini = gemini_cli and (ok('gemini', 'credential') or ok('gemini', 'env_file'))
-    if gemini_cli and ok('gemini', 'credential'):
+    direct = not require_file and ok('gemini', 'credential')
+    gemini = gemini_cli and (direct or ok('gemini', 'env_file'))
+    if gemini_cli and direct:
         gemini_need = '仍需上传授权及预算'
     elif gemini:
-        gemini_need = '需用 gemini_env.py 加载项目 key，并确认上传与预算'
+        gemini_need = '需用 gemini_env.py 加载文件中的 key，并确认上传与预算'
     else:
         gemini_need = '需确认 CLI 与 API key'
     entry = ok('docvision', 'entry')
@@ -466,9 +471,9 @@ def route_rows(groups):
     ]
 
 
-def inventory(groups, env_file=None):
+def inventory(groups, env_file=None, key_index=None):
     report = {}
-    for group, checks in probes(env_file).items():
+    for group, checks in probes(env_file, key_index).items():
         if group not in groups:
             continue
         report[group] = {}
@@ -479,13 +484,15 @@ def inventory(groups, env_file=None):
                 # Exception messages can include paths, secrets, or subprocess output.
                 status, detail = 'INFO', f'探测未完成（{type(exc).__name__}）；其他检查继续。'
             report[group][id_] = dict(status=status, detail=detail)
-    return dict(schema='capability-kit.inventory/1', groups=report, routes=route_rows(report))
+    routes = route_rows(report, require_file=env_file is not None or key_index is not None)
+    return dict(schema='capability-kit.inventory/1', groups=report, routes=routes)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--only', help='comma-separated groups: ' + ', '.join(GROUPS))
-    parser.add_argument('--env-file', type=Path, help='explicit UTF-8 project file (not searched automatically)')
+    parser.add_argument('--env-file', type=Path, help='use this file instead of ~/.config/gemini-api/.env')
+    parser.add_argument('--key-index', type=int, help='check GEMINI_API_KEYn by positive number')
     parser.add_argument('--json', action='store_true', help='output capability-kit.inventory/1')
     args = parser.parse_args()
     only = [name.strip() for name in args.only.split(',')] if args.only is not None else GROUPS
@@ -493,7 +500,7 @@ def main():
     if unknown:
         parser.error('--only accepts: ' + ', '.join(GROUPS))
     sys.stdout.reconfigure(encoding='utf-8', errors='replace')
-    data = inventory(only, args.env_file)
+    data = inventory(only, args.env_file, args.key_index)
     if args.json:
         print(json.dumps(data, ensure_ascii=False, indent=2))
     else:

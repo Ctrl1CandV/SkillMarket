@@ -137,6 +137,106 @@ class InventoryTests(unittest.TestCase):
                 self.assertNotIn(FAKE_KEY, stderr.getvalue())
                 self.assertNotIn('GEMINI_API_KEY', self.env)
 
+    def test_global_file_across_projects_and_explicit_override(self):
+        other = 'AQ.' + 'b' * 35
+        path = self.file('.config/gemini-api/.env', f'GEMINI_API_KEY3={other}\nGEMINI_API_KEY1={FAKE_KEY}')
+        project = self.file('project/.env', f'GEMINI_API_KEY1={other}')
+        self.gemini('unset')
+        data = inv.inventory(['gemini'])
+        self.assertIn('GEMINI_API_KEY1', data['groups']['gemini']['env_file']['detail'])
+        self.assertIn('gemini_env.py', data['routes'][3]['available'][0])
+        for value in [FAKE_KEY, other]:
+            self.assertNotIn(value, str(data))
+        self.env['GEMINI_API_KEY3'] = 'not-for-child'
+        self.env['GEMINI_API_KEY'] = 'unchanged'
+        old_cwd = Path.cwd()
+        self.addCleanup(os.chdir, old_cwd)
+        for cwd, args, expected in [(self.root, [], FAKE_KEY), (project.parent, [], FAKE_KEY),
+                                    (self.root, ['--key-index', '3'], other),
+                                    (self.root, [str(project)], other)]:
+            os.chdir(cwd)
+            command = ['video', 'preview', '--dry-run']
+            with patch.object(sys, 'argv', ['gemini_env.py', *args, '--', *command]), \
+                    patch.object(env_runner, 'gemini_exe', return_value='mock'), \
+                    patch.object(env_runner.subprocess, 'call', return_value=3) as run:
+                self.assertEqual(env_runner.main(), 3)
+                run.assert_called_once()
+                self.assertEqual(run.call_args[0][0], ['mock', *command])
+                env = run.call_args[1]['env']
+                self.assertEqual(env['GEMINI_API_KEY'], expected)
+                self.assertNotIn('GEMINI_API_KEY3', env)
+                self.assertEqual(self.env['GEMINI_API_KEY'], 'unchanged')
+        path.unlink()
+        self.assertEqual(inv.gemini_env_file(None)[0], 'INFO')
+
+    def test_explicit_selection_never_falls_back_to_other_credentials(self):
+        self.file('.config/gemini-api/.env', f'GEMINI_API_KEY1={FAKE_KEY}')
+        for index in [0, -1, 2]:
+            self.gemini('keyring')
+            data = inv.inventory(['gemini'], key_index=index)
+            self.assertEqual(data['groups']['gemini']['env_file']['status'], 'MISS')
+            self.assertFalse(data['routes'][3]['available'])
+            args = ['gemini_env.py', '--key-index', str(index), '--', 'music', 'test']
+            with patch.object(sys, 'argv', args), patch.object(env_runner.subprocess, 'call') as run, \
+                    contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit):
+                env_runner.main()
+            run.assert_not_called()
+            self.assertNotIn(FAKE_KEY, err.getvalue())
+        self.gemini('keyring')
+        self.assertFalse(inv.inventory(['gemini'], self.root / 'missing')['routes'][3]['available'])
+
+    def test_import_adds_only_gemini_keys_and_preserves_existing_default(self):
+        other = 'AQ.' + 'b' * 35
+        source = self.file('project/.env', f'OTHER=private\nexport GEMINI_API_KEY1="{FAKE_KEY}"\nGEMINI_API_KEY2={other}')
+        before = source.read_bytes()
+        target = self.file('.config/gemini-api/.env', f'# keep\nGEMINI_API_KEY={other}')
+        target.chmod(0o600)
+        original = target.read_bytes()
+        with patch.object(sys, 'argv', ['gemini_env.py', '--import-from', str(source)]), \
+                patch.object(env_runner.subprocess, 'call') as run, contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(env_runner.main(), 0)
+            run.assert_not_called()
+        self.assertNotIn(FAKE_KEY, out.getvalue())
+        self.assertNotIn(other, out.getvalue())
+        self.assertTrue(target.read_bytes().startswith(original))
+        self.assertNotIn('private', target.read_text())
+        self.assertEqual(env_runner.key_environment(target, None)['GEMINI_API_KEY'], other)
+        self.assertEqual(env_runner.file_keys(target), {0: other, 1: FAKE_KEY, 2: other})
+        self.assertEqual(env_runner.import_keys(source), 0)
+        self.assertEqual(source.read_bytes(), before)
+        saved = target.read_bytes()
+        for bad in [f'GEMINI_API_KEY3={FAKE_KEY}\nGEMINI_API_KEY2={FAKE_KEY}',
+                    f'GEMINI_API_KEY3={FAKE_KEY}\nGEMINI_API_KEY3={other}', 'GEMINI_API_KEY1=bad']:
+            with self.assertRaises(ValueError):
+                env_runner.import_keys(self.file('invalid', bad))
+            self.assertEqual(target.read_bytes(), saved)
+
+    def test_first_import_does_not_require_an_existing_directory(self):
+        source = self.file('project/.env', f'GEMINI_API_KEY1={FAKE_KEY}')
+        self.assertEqual(env_runner.import_keys(source), 1)
+        target = self.root / '.config/gemini-api/.env'
+        self.assertEqual(env_runner.file_keys(target), {1: FAKE_KEY})
+        if os.name != 'nt':
+            self.assertEqual(target.stat().st_mode & 0o077, 0)
+
+    def test_import_into_existing_settings_and_reject_project_executable(self):
+        source = self.file('project/.env', f'GEMINI_API_KEY1={FAKE_KEY}')
+        target = self.file('.config/gemini-api/.env', '# existing settings\nOTHER=keep')
+        if os.name != 'nt':
+            target.chmod(0o644)
+            with self.assertRaises(ValueError):
+                env_runner.import_keys(source)
+        target.chmod(0o600)
+        self.assertEqual(env_runner.import_keys(source), 1)
+        self.assertIn('OTHER=keep', target.read_text())
+        self.assertEqual(env_runner.file_key(target), FAKE_KEY)
+        exe = self.file('project/gemini-api.exe' if os.name == 'nt' else 'project/gemini-api')
+        exe.chmod(0o700)
+        self.addCleanup(os.chdir, Path.cwd())
+        os.chdir(exe.parent)
+        with patch.object(os, 'get_exec_path', return_value=['.', str(exe.parent)]):
+            self.assertIsNone(env_runner.gemini_exe())
+
     def test_output_decoding(self):
         text = '权限未配置'
         for encoding, page in [('gbk', 'gbk'), ('utf-16', 'gbk'), ('utf-32', 'gbk'),

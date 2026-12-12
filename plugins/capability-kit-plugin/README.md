@@ -1,4 +1,4 @@
-# capability-kit · 能力补位（0.2.1）
+# capability-kit · 能力补位（0.2.2）
 
 模型或本机缺少读图、生图、音视频处理或 GPU 计算能力时，用这个插件选择一个能补上的通道。不需要为了用其中一项把所有通道装齐。先看 [capability-route](skills/capability-route/SKILL.md)；目标明确时直接进对应技能。
 
@@ -19,9 +19,9 @@
 
 | 技能 | 版本 | 负责什么 |
 |---|---|---|
-| [capability-route](skills/capability-route/SKILL.md) | 0.2.1 | 通道盘点、路线选择、Gemini 赠金领取与 key 配置 |
+| [capability-route](skills/capability-route/SKILL.md) | 0.2.2 | 通道盘点、路线选择、Gemini 赠金领取与跨项目多 key 配置 |
 | [docvision](skills/docvision/SKILL.md) | 0.6.0 | 读 PDF、扫描件、公式、表格和图 |
-| [imagecraft](skills/imagecraft/SKILL.md) | 0.4.0 | 选生图路线、出图和验收 |
+| [imagecraft](skills/imagecraft/SKILL.md) | 0.4.1 | 选生图路线、出图和验收 |
 | [clipgen](skills/clipgen/SKILL.md) | 0.1.1 | 生成视频镜头 |
 | [soundgen](skills/soundgen/SKILL.md) | 0.1.1 | 音乐、语音、转写 |
 | [gpu-borrow](skills/gpu-borrow/SKILL.md) | 0.2.1 | 判断何时借卡，在 Colab GPU/TPU 上跑脚本，查余额 |
@@ -37,7 +37,7 @@
 
 | 东西 | 常用位置 |
 |---|---|
-| Gemini key、PaddleOCR token | 系统钥匙串或项目 `.env`；PaddleOCR 的凭据在用户数据目录 |
+| Gemini key、PaddleOCR token | Gemini 可用系统钥匙串或用户级 `~/.config/gemini-api/.env`（[一次导入、按编号选择](skills/capability-route/references/gemini-setup.md#34-key-放哪)）；PaddleOCR 的凭据在用户数据目录 |
 | GPT 和 Colab 登录 | Codex 客户端自己的登录存储；Windows 下 Colab 为当前用户加密文件 |
 | 绑定与模型 | imagecraft 用户配置和 ComfyUI 的 `models/`；OCR 用 docvision 用户数据目录 |
 | 产物 | 项目 `.imagecraft/`、`.gemini-out/`、`docvision-out/`，或用户选定的目录 |

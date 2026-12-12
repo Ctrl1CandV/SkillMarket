@@ -26,6 +26,8 @@ gemini-api video --help
 
 Gemini 没配好就看 `capability-route` 技能（和本技能同在插件的 `skills/` 目录下）的 [references/gemini-setup.md](../capability-route/references/gemini-setup.md)。模型名和参数以 `--help` 为准，不凭记忆写。
 
+用全局 `.env` 时，把下文的 `gemini-api` 换成 `python -I "<skill>/../capability-route/scripts/gemini_env.py" --`。需要选编号时，在 `--` 前加 `--key-index 2`；恢复任务用原编号。
+
 ## 制作片段
 
 1. 写清主体、动作、镜头、画幅，以及要不要保留原生音轨。告知会发送的提示词和参考图，获得上传同意。

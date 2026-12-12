@@ -68,6 +68,8 @@ python "{SKILL_DIR}/scripts/docvision.py" refine <文档输出目录> --page 3 -
 gemini-api analyze -i "<image_path>" "列出图中的模块和箭头方向，区分看得见的关系与推断。"
 ```
 
+用插件全局 `.env` 时，将第二条的 `gemini-api` 换成 `python -I "{SKILL_DIR}/../capability-route/scripts/gemini_env.py" --`；需要指定编号时，在 `--` 前加 `--key-index 2`。
+
 块 ID 以实际输出为准；不传 `--block` 或 `--bbox` 可取整页。CLI 不受 Docvision 的 `--allow-remote` 管理，不用它来绕过用户的本地处理选择。此命令按 CLI 帮助接入，未和本地 OCR 做同样本对照。输出只是待核对的候选；用原图、图注与正文检查，不能因为来自云端就采信。
 
 ## 上传前检查清单
