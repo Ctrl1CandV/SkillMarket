@@ -9,7 +9,7 @@ python -I "<skill>/scripts/inventory.py" --only gemini
 python -I "<skill>/scripts/inventory.py" --only gemini --env-file .env
 ```
 
-第二条只在用户明确选了项目文件时用。`cli` 和 `credential` 为 `OK` 表示程序可执行且有本地 key 来源。若使用项目文件，`env_file` 为 `OK` 表示可经下面的读取脚本传给 CLI。两种检查均不验证服务端或账单。不要用 `gemini-api models` 测认证，它不带子命令时只打印离线目录。
+第一条默认检查用户级文件。第二条只在用户明确选了项目文件时用。`cli` 应为 `OK`。直接用 CLI 看 `credential`；通过插件加载文件则看 `env_file`，此时 `credential` 为 `MISS` 也可以用。两种检查均不验证服务端或账单。不要用 `gemini-api models` 测认证，它不带子命令时只打印离线目录。
 
 ## 2. 缺程序再安装（会联网）
 
@@ -26,7 +26,7 @@ Windows 默认安装到 `%LOCALAPPDATA%\Programs\gemini-api` 并加入用户 PAT
 
 ## 3. 用户本人领取赠金并配置 key
 
-下面每一步都由用户本人在浏览器或自己的终端完成，会联网。助手只负责讲清楚在哪、点什么；不要让用户把 key 发进聊天，助手也不替用户操作账单。规则核对于 2026-12-06，来源是 [Google Developer Program 权益说明](https://developers.google.com/profile/help/benefits)、[Gemini API key 文档](https://ai.google.dev/gemini-api/docs/api-key) 和 [Gemini API 结算文档](https://ai.google.dev/gemini-api/docs/billing)。
+下面的操作由用户本人在浏览器或自己的终端完成。领取、结算和创建 key 需要联网，文件导入和盘点不联网。助手只负责讲清楚在哪、点什么；不要让用户把 key 发进聊天，助手也不替用户操作账单。规则核对于 2026-12-06，来源是 [Google Developer Program 权益说明](https://developers.google.com/profile/help/benefits)、[Gemini API key 文档](https://ai.google.dev/gemini-api/docs/api-key) 和 [Gemini API 结算文档](https://ai.google.dev/gemini-api/docs/billing)。
 
 ### 3.1 领订阅赠金（不用赠金、直接自费的跳过）
 
@@ -58,7 +58,18 @@ Windows 默认安装到 `%LOCALAPPDATA%\Programs\gemini-api` 并加入用户 PAT
 |---|---|---|
 | 系统钥匙串 | 用户在自己的终端运行 `gemini-api configure`，按提示粘贴 key | 本机长期用 CLI，推荐 |
 | 用户环境变量 `GEMINI_API_KEY` | Windows：开始菜单搜“编辑账户的环境变量”，在用户变量里新建 `GEMINI_API_KEY`；macOS/Linux：在 `~/.zshrc` 或 `~/.bashrc` 末尾加 `export GEMINI_API_KEY=<key>`。新开的终端才生效 | 既用 CLI，也用官方 SDK 写代码 |
-| 项目 `.env` | 文件里写 `GEMINI_API_KEY=<key>`，把 `.env` 加进项目的 `.gitignore`，用下面的读取脚本加载 | 只给某个项目用，或不同项目用不同 key |
+| 用户级 `.env` | Windows 为 `%USERPROFILE%\.config\gemini-api\.env`，macOS/Linux 为 `~/.config/gemini-api/.env` | 同一系统用户的所有项目共用，支持多个 key |
+| 项目 `.env` | 加进项目的 `.gitignore`，用下面的读取脚本显式指定 | 项目单独用，不自动搜索 |
+
+**跨项目共用**：只需在用户级文件里配置一次。文件为明文，放在仅自己可读写的目录，不同步到仓库。Windows 检查目录的安全权限；macOS/Linux 已有文件若允许其他人访问，导入前先执行 `chmod 600 ~/.config/gemini-api/.env`。单个 key 用 `GEMINI_API_KEY`，多个按 `GEMINI_API_KEY1`、`GEMINI_API_KEY2`、`GEMINI_API_KEY3` 命名，每行 `变量名=值`。编号为不带前导零的正整数。不指定时优先用无编号项，否则取最小编号。显式指定的编号不存在就停止，不换号、不重试。
+
+已有项目文件时，用户本人在该项目目录执行一次：
+
+```text
+python -I "<skill>/scripts/gemini_env.py" --import-from .env
+```
+
+只追加缺少的 Gemini key，不迁移其他变量，不改源文件。同名同值跳过，同名不同值或格式校验失败则不写入，请自行检查。原来的无编号默认项会保留。导入后在任意项目重跑盘点即可，不用向助手粘贴文件内容。
 
 - CLI 只读 `GEMINI_API_KEY`，忽略 `GOOGLE_API_KEY`。官方 SDK 两个都读，两个同时存在时 `GOOGLE_API_KEY` 优先，所以不要再设一个值不同的 `GOOGLE_API_KEY`。key 也不要放进 `GEMINI_ACCESS_TOKEN`。
 - 不要用 `setx` 或直接在命令行里写 key，它会留在命令历史里。用上面的设置界面或编辑器。
@@ -66,9 +77,12 @@ Windows 默认安装到 `%LOCALAPPDATA%\Programs\gemini-api` 并加入用户 PAT
 
 ### 3.5 确认
 
-重跑盘点。使用项目文件时，下面是 Git Bash 和 PowerShell 通用的读取命令；将最后的参数换成已获准的 CLI 调用。命令只给子进程设置变量，不输出 key，不把 key 放进命令行参数。
+官方 CLI 本身不读这个 `.env`。用文件时，将示例中的 `gemini-api` 换成下面的读取脚本。它只给 CLI 子进程设置选中的 `GEMINI_API_KEY`，不修改父进程，不把值写进命令行。下面依次为全局默认、检查并使用全局 2 号、显式指定项目文件：
 
 ```text
+python -I "<skill>/scripts/gemini_env.py" -- generate "示例预览" --dry-run -o json
+python -I "<skill>/scripts/inventory.py" --only gemini --key-index 2
+python -I "<skill>/scripts/gemini_env.py" --key-index 2 -- generate "示例预览" --dry-run -o json
 python -I "<skill>/scripts/gemini_env.py" .env -- generate "示例预览" --dry-run -o json
 ```
 

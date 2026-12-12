@@ -30,6 +30,8 @@ gemini-api transcribe --help
 
 Gemini 没配好就看 `capability-route` 技能（和本技能同在插件的 `skills/` 目录下）的 [references/gemini-setup.md](../capability-route/references/gemini-setup.md)。模型名和参数以 `--help` 为准，不凭记忆写。用本机旁白时直接到 video-craft 的 `references/voice.md`，此处不重复安装。
 
+用全局 `.env` 时，把下文的 `gemini-api` 换成 `python -I "<skill>/../capability-route/scripts/gemini_env.py" --`。需要选编号时，在 `--` 前加 `--key-index 2`；上传和转写用同一编号。
+
 ## 制作配乐、语音或字幕
 
 1. 配乐写清情绪、乐器和节奏；只要纯音乐就写 `instrumental only`。`music` 没有专用的时长参数。若预算只允许单次请求，用 `--auto-continue=false`，不要自动继续。

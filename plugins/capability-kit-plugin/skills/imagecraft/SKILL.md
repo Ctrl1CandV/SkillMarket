@@ -2,7 +2,7 @@
 name: imagecraft
 description: 辅助型生图：为文章与汇报配图、前端页面方案比较、图标底图与无字素材、需要一张图才能继续讨论的任务出图；也为本身不能生图的模型补上出图、取回、核对与记录的链路。用户说“画一张”“生成图片”“配图”“出几版视觉稿”“做个封面/插画/背景”时使用。出图有三条通道：本机 ComfyUI（默认 FLUX.2 klein，短中文标题可选 Z-Image Turbo）、用户已有的 GPT 订阅，以及用户配置的 Gemini API。内容与数字必须精确、或以后还要反复修改的图改用 HTML/SVG/TikZ 原生绘制。首次使用先判断本机条件，产物与中间文件放项目 .imagecraft/ 便于清理。不用于数据图表绘制、可交互网页实现或照片修图。
 metadata:
-  version: "0.4.0"
+  version: "0.4.1"
 ---
 
 # Imagecraft：辅助生图
@@ -81,7 +81,7 @@ metadata:
 - 绑定配置：Windows `%LOCALAPPDATA%\imagecraft\config.json`；其他系统 `$XDG_STATE_HOME/imagecraft/config.json`，默认 `~/.local/state/imagecraft/config.json`。也可通过 `--config` 指定。
 - 模型权重：所绑定的 `ComfyUI/models/`，或 `configure --models-root` 指定的共享根。先确认其他任务不再使用，再删除。
 - GPT 订阅：登录归官方 Codex 管理；它还在 `$CODEX_HOME/generated_images/<线程>/`（默认 `~/.codex/generated_images/` 下）保存图片副本。删除项目产物不会删除客户端副本或历史。
-- Gemini key：交给 `gemini-api` 管理，优先用系统钥匙串；不存进本技能的配置或回执。
+- Gemini key：可交给 `gemini-api` 管理，或用插件共用的 `~/.config/gemini-api/.env`（[按编号选择](references/gemini-route.md)）；不存进本技能的配置或回执。
 - 项目 `.imagecraft/`：保存提示词、参考图、产物与验收记录。导出要保留的图后可以清理。
 
 总表见 `capability-route` 技能（和本技能同在插件的 `skills/` 目录下）的 [references/storage.md](../capability-route/references/storage.md)。

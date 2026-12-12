@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import shutil
 import struct
 import subprocess
@@ -31,6 +32,7 @@ def parser():
     p.add_argument("--output", type=Path, required=True, help="New job directory, relative to the project or absolute")
     p.add_argument("--approve-cloud", action="store_true", help="Required; confirms approval for this prompt and these references")
     p.add_argument("--gemini-api", help="Gemini CLI executable (default: GEMINI_API or gemini-api on PATH)")
+    p.add_argument("--key-index", type=int, help="Select GEMINI_API_KEYn from the shared capability-route file")
     p.add_argument("--aspect-ratio", help="Gemini image aspect ratio, e.g. 16:9")
     p.add_argument("--image-size", choices=("512", "1K", "2K", "4K"))
     p.add_argument("--reference", action="append", type=Path, default=[], help="Local reference image; repeat for each file")
@@ -45,9 +47,29 @@ def cli_command(value: str | None) -> list[str]:
     return [str(Path(executable).resolve())]
 
 
-def invoke(command, *, prompt=None, timeout=TIMEOUT_SECONDS):
+def request_cli(args, command):
+    # Never forward a shared key to a custom executable or a test double.
+    custom = command or args.gemini_api or os.environ.get("GEMINI_API")
+    helper = Path(__file__).resolve().parents[2] / "capability-route/scripts/gemini_env.py"
+    if not custom and helper.is_file() and (args.key_index is not None or not os.getenv("GEMINI_API_KEY")):
+        shared = runpy.run_path(str(helper))
+        path = shared["global_file"]()
+        if path.is_file() or args.key_index is not None:
+            exe = shared["gemini_exe"]()
+            if not exe:
+                raise Error(f"未找到默认 Gemini CLI。见 {SETUP}。")
+            try:
+                return [exe], shared["key_environment"](path, args.key_index)
+            except (ValueError, OSError):
+                raise Error(f"无法加载全局 Gemini key，请检查文件和编号。见 {SETUP}。") from None
+    if args.key_index is not None:
+        raise Error("--key-index 需要同插件的 capability-route 和默认 Gemini CLI，不支持自定义命令。")
+    return command or cli_command(args.gemini_api), None
+
+
+def invoke(command, *, prompt=None, timeout=TIMEOUT_SECONDS, env=None):
     # Binary stdin preserves the exact UTF-8 bytes hashed in the receipt on Windows too.
-    return subprocess.run(command, input=prompt, capture_output=True, timeout=timeout)
+    return subprocess.run(command, input=prompt, capture_output=True, timeout=timeout, env=env)
 
 
 def cli_version(command) -> str:
@@ -123,7 +145,7 @@ def run(args, command=None) -> int:
     references = [p.expanduser().resolve() for p in args.reference]
     if any(not reference.is_file() for reference in references):
         raise Error("--reference 只接受明确指定的本地文件。")
-    command = command or cli_command(args.gemini_api)
+    command, env = request_cli(args, command)
     target = root / "image.jpg"
     request = command + ["image", "--stdin", "--out", str(target), "--output-mime-type", "image/jpeg",
                          "--output-format", "json", "--auto-continue=false"]
@@ -135,7 +157,7 @@ def run(args, command=None) -> int:
         request += ["-i", str(reference)]
 
     if args.dry_run:
-        result = invoke(request + ["--dry-run"], prompt=prompt_bytes)
+        result = invoke(request + ["--dry-run"], prompt=prompt_bytes, env=env)
         if result.returncode == 0:
             # The official CLI redacts credentials in its preview. Never print raw stderr.
             print(result.stdout.decode("utf-8", "replace"), end="")
@@ -153,7 +175,7 @@ def run(args, command=None) -> int:
     atomic_json(receipt, job)
     code = 1
     try:
-        result = invoke(request, prompt=prompt_bytes)
+        result = invoke(request, prompt=prompt_bytes, env=env)
         job["cli_exit_code"] = result.returncode
         if result.returncode:
             code = result.returncode if result.returncode in CLI_ERRORS else 1

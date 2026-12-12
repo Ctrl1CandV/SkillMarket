@@ -2,7 +2,7 @@
 name: capability-route
 description: 当前模型或本机读不了图或扫描件、出不了图、做不了视频、音乐、语音、转写，或没有显卡、显存不够、只能降级才跑得动时，盘点外部资源并选择方案。用户问 Gemini、GPT 或 Colab 的订阅权益能做什么、赠金怎么领、key 从哪拿放哪、余额怎么查、模型存哪时也用。已经明确要做哪一件事时，直接用对应技能。
 metadata:
-  version: "0.2.1"
+  version: "0.2.2"
 ---
 
 # 能力补位：先盘点，再选路线
@@ -38,6 +38,8 @@ metadata:
 | PaddleOCR API | 公式、表格和转写的第二份 OCR 结果 | PaddleOCR 官方 token 与剩余免费额度 | `docvision` 的 [remote-apis.md](../docvision/references/remote-apis.md) | `--only docvision` 只查文件是否存在；额度看账号控制台 |
 | Colab | 用远端 GPU 或 TPU 跑训练、推理、渲染和批处理 | uv、用户登录；计算单元来自 Google AI Pro 或 Ultra 订阅的每月额度，或单独购买 | `gpu-borrow` 的 [SKILL.md](../gpu-borrow/SKILL.md) | `--only colab`；登录后用 `colab usage` 看余额 |
 
+用 Gemini 文件凭据时，盘点看 `env_file`，调用用 `python -I "<skill>/scripts/gemini_env.py" -- <gemini-api 参数>`。默认读当前用户的 `~/.config/gemini-api/.env`，不搜索项目。用户指定第 2 个 key 时，在 `--` 前加 `--key-index 2`；失败不自动换号重试。导入方法见 [Gemini 配置](references/gemini-setup.md#34-key-放哪)。
+
 ## 共用规则
 
 - 文件、裁图、提示词或脚本离开本机前，先说清发给谁、发哪些内容，再取得用户同意。配置了账号不等于授权上传。
@@ -51,7 +53,7 @@ metadata:
 
 | 东西 | 常用位置 |
 |---|---|
-| key | Gemini 在 [AI Studio](https://aistudio.google.com/api-keys) 创建，放系统钥匙串、用户环境变量 `GEMINI_API_KEY` 或项目 `.env`（步骤见 [gemini-setup.md](references/gemini-setup.md#3-用户本人领取赠金并配置-key)）；PaddleOCR 用用户数据目录的 `docvision/credentials.env` |
+| key | Gemini 在 [AI Studio](https://aistudio.google.com/api-keys) 创建，放系统钥匙串、用户环境变量 `GEMINI_API_KEY` 或 `~/.config/gemini-api/.env`（步骤见 [gemini-setup.md](references/gemini-setup.md#3-用户本人领取赠金并配置-key)）；PaddleOCR 用用户数据目录的 `docvision/credentials.env` |
 | 登录 | GPT 由 Codex 管理；Windows Colab 由当前用户的加密钥匙串文件管理 |
 | 模型 | 生图在绑定的 ComfyUI 模型目录；OCR 在 docvision 用户数据目录或显式模型根 |
 | 产物 | 项目 `.imagecraft/`、`.gemini-out/`、`docvision-out/` 或明确指定的输出目录 |
