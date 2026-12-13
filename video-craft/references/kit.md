@@ -152,6 +152,7 @@ seek(0);
 | `roundedSlab(w, h, d, {radius, bevel, segments})` | 生成多段平滑圆角与切面法线的三维实体（替代生硬直角 `BoxGeometry`） |
 | `instancedField(geo, mat, count, (i, obj, col, t, extra) => ...)` | 驱动成百上千枚三维实例随 `t` 与音乐 `kick`/`energy` 矩阵及颜色更新 |
 | `orbitCamera(camera, {target, radius, azimuth, elevation, roll, fov})` | 纯函数球面推拉、荷兰角倾斜与变焦相机控制 |
+| `loadGLB(url, {scale, fitSize, center, ground, aoIntensity, emissiveIntensity, envMapIntensity, materials})` | 异步载入 `.glb`/`.gltf`（如 `meshcraft` 导出的多部件/烘焙 AO/骨骼动画模型），支持用 `fitSize` 将任意单位（如 Sculta `mm` 转米后的 `0.09`）自动归一到目标场景尺寸、归中贴地、接好 `aoMap`、将带自发光的材质提亮至 HDR 泛光阈值，并支持按具名部件传 `materials: { 部件名: pbrMaterial(...) }`（用于给过完 Hullyeah AO 烘焙的玻璃或灯珠恢复透射/泛光），返回 `{root, parts, animations, mixer, update(t, clipIndex), gltf}`（`update(t)` 确定性驱动 `AnimationMixer.setTime(t)`） |
 
 ## scene3d.js（实时预览与 Cycles 母带）
 

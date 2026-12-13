@@ -859,3 +859,102 @@ export function orbitCamera(camera, {
     camera.updateProjectionMatrix();
   }
 }
+
+// Load a .glb/.gltf asset (e.g. from meshcraft: Sculta + Hullyeah + BoneDry) into stage3d.js.
+// Normalizes scale/fitSize/grounding, preserves named parts/groups for procedural animation, wires baked aoMap,
+// supports per-part `materials` overrides (restoring glass/emissive after Hullyeah AO baking),
+// boosts glTF-clamped emissive materials for Karis HDR bloom, and exposes deterministic `update(t)` via AnimationMixer.
+export async function loadGLB(url, {
+  scale = 1,
+  fitSize = null,
+  center = false,
+  ground = false,
+  castShadow = true,
+  receiveShadow = true,
+  aoIntensity = 1.0,
+  emissiveIntensity = 3.6,
+  envMapIntensity = null,
+  materials = null,
+} = {}) {
+  const gltf = await new GLTFLoader().loadAsync(url);
+  const raw = gltf.scene;
+  const root = new THREE.Group();
+  root.name = 'glb_root';
+  root.add(raw);
+
+  if (fitSize && fitSize > 0) {
+    raw.updateMatrixWorld(true);
+    const fitBox = new THREE.Box3().setFromObject(raw);
+    if (!fitBox.isEmpty()) {
+      const s = fitBox.getSize(new THREE.Vector3());
+      const maxDim = Math.max(s.x, s.y, s.z);
+      if (maxDim > 1e-6) raw.scale.multiplyScalar(fitSize / maxDim);
+    }
+  }
+  if (Array.isArray(scale)) raw.scale.multiply(new THREE.Vector3(scale[0], scale[1], scale[2]));
+  else if (scale !== 1) raw.scale.multiplyScalar(scale);
+
+  if (center || ground) {
+    raw.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(raw);
+    if (!box.isEmpty()) {
+      const c = box.getCenter(new THREE.Vector3());
+      if (center) {
+        raw.position.x -= c.x;
+        raw.position.z -= c.z;
+        if (!ground) raw.position.y -= c.y;
+      }
+      if (ground) raw.position.y -= box.min.y;
+    }
+  }
+
+  const parts = {};
+  raw.traverse((obj) => {
+    if (obj.name && !(obj.name in parts)) parts[obj.name] = obj;
+    if (!obj.isMesh) return;
+    obj.castShadow = castShadow;
+    obj.receiveShadow = receiveShadow;
+    if (materials) {
+      let cur = obj;
+      while (cur && cur !== raw) {
+        if (cur.name && materials[cur.name]) {
+          obj.material = materials[cur.name];
+          break;
+        }
+        cur = cur.parent;
+      }
+    }
+    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+    for (const m of mats) {
+      if (!m) continue;
+      if (m.aoMap && aoIntensity !== null) m.aoMapIntensity = aoIntensity;
+      if (m.emissive && (m.emissive.r > 1e-4 || m.emissive.g > 1e-4 || m.emissive.b > 1e-4) && emissiveIntensity !== null) {
+        m.emissiveIntensity = Math.max(m.emissiveIntensity ?? 1, emissiveIntensity);
+      }
+      if (envMapIntensity !== null && 'envMapIntensity' in m) m.envMapIntensity = envMapIntensity;
+    }
+  });
+
+  const animations = gltf.animations || [];
+  let mixer = null;
+  let actions = [];
+  if (animations.length) {
+    mixer = new THREE.AnimationMixer(raw);
+    actions = animations.map((clip) => mixer.clipAction(clip));
+  }
+  let activeIdx = -1;
+  function update(t, clipIndex = 0) {
+    if (!mixer || !actions.length) return;
+    const idx = Math.max(0, Math.min(actions.length - 1, clipIndex | 0));
+    if (idx !== activeIdx) {
+      for (let i = 0; i < actions.length; i++) {
+        if (i === idx) actions[i].reset().play();
+        else actions[i].stop();
+      }
+      activeIdx = idx;
+    }
+    mixer.setTime(Math.max(0, t));
+  }
+
+  return { root, scene: raw, parts, animations, mixer, update, gltf };
+}

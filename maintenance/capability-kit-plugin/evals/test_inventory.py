@@ -28,9 +28,14 @@ def load(name):
 inv = load('inventory')
 env_runner = load('gemini_env')
 installer = load('install_gemini_api')
+mesh_spec = importlib.util.spec_from_file_location(
+    'install_meshcraft', REPO / 'plugins/capability-kit-plugin/skills/meshcraft/scripts/install_meshcraft.py'
+)
+mesh_installer = importlib.util.module_from_spec(mesh_spec)
+mesh_spec.loader.exec_module(mesh_installer)
 FAKE_KEY = 'AIza' + 'a' * 35
 FAKE_REFRESH = 'test-refresh-value'
-ROUTES = ['read', 'figures', 'image', 'video', 'music', 'speech', 'transcribe', 'gpu']
+ROUTES = ['read', 'figures', 'image', 'mesh3d', 'video', 'music', 'speech', 'transcribe', 'gpu']
 
 
 class InventoryTests(unittest.TestCase):
@@ -77,6 +82,9 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(data['groups']['gpt']['login']['status'], 'MISS')
         self.assertEqual(data['groups']['docvision']['entry']['status'], 'MISS')
         self.assertEqual(data['groups']['imagecraft']['binding']['status'], 'MISS')
+        self.assertEqual(data['groups']['meshcraft']['sculta']['status'], 'MISS')
+        self.assertEqual(data['groups']['meshcraft']['hullyeah']['status'], 'MISS')
+        self.assertEqual(data['groups']['meshcraft']['bonedry']['status'], 'MISS')
         self.assertEqual([row['id'] for row in data['routes'] if row['available']], ['image'])
         for group in data['groups'].values():
             for probe in group.values():
@@ -101,7 +109,7 @@ class InventoryTests(unittest.TestCase):
         data = inv.inventory(['gemini'], file)
         self.assertEqual(data['groups']['gemini']['credential']['status'], 'MISS')
         self.assertEqual(data['groups']['gemini']['env_file']['status'], 'OK')
-        self.assertIn('gemini_env.py', data['routes'][3]['available'][0])
+        self.assertIn('gemini_env.py', data['routes'][4]['available'][0])
 
     def test_shared_env_rules_used_for_inventory_and_cli(self):
         alternate = 'AQ.' + 'b' * 35
@@ -144,7 +152,7 @@ class InventoryTests(unittest.TestCase):
         self.gemini('unset')
         data = inv.inventory(['gemini'])
         self.assertIn('GEMINI_API_KEY1', data['groups']['gemini']['env_file']['detail'])
-        self.assertIn('gemini_env.py', data['routes'][3]['available'][0])
+        self.assertIn('gemini_env.py', data['routes'][4]['available'][0])
         for value in [FAKE_KEY, other]:
             self.assertNotIn(value, str(data))
         self.env['GEMINI_API_KEY3'] = 'not-for-child'
@@ -175,7 +183,7 @@ class InventoryTests(unittest.TestCase):
             self.gemini('keyring')
             data = inv.inventory(['gemini'], key_index=index)
             self.assertEqual(data['groups']['gemini']['env_file']['status'], 'MISS')
-            self.assertFalse(data['routes'][3]['available'])
+            self.assertFalse(data['routes'][4]['available'])
             args = ['gemini_env.py', '--key-index', str(index), '--', 'music', 'test']
             with patch.object(sys, 'argv', args), patch.object(env_runner.subprocess, 'call') as run, \
                     contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit):
@@ -183,7 +191,7 @@ class InventoryTests(unittest.TestCase):
             run.assert_not_called()
             self.assertNotIn(FAKE_KEY, err.getvalue())
         self.gemini('keyring')
-        self.assertFalse(inv.inventory(['gemini'], self.root / 'missing')['routes'][3]['available'])
+        self.assertFalse(inv.inventory(['gemini'], self.root / 'missing')['routes'][4]['available'])
 
     def test_import_adds_only_gemini_keys_and_preserves_existing_default(self):
         other = 'AQ.' + 'b' * 35
@@ -299,7 +307,7 @@ class InventoryTests(unittest.TestCase):
             self.assertEqual(inv.main(), 0)
         data = json.loads(out.getvalue())
         self.assertEqual(list(data['groups']), ['gemini', 'colab'])
-        self.assertEqual(len(data['routes']), 8)
+        self.assertEqual(len(data['routes']), 9)
         self.assertNotIn(FAKE_KEY, str(data))
         with patch.object(sys, 'argv', ['inventory.py', '--only', 'missing']), \
                 contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as exc:
@@ -363,6 +371,28 @@ class InventoryTests(unittest.TestCase):
             self.assertEqual(inv.comfy_root()[0], 'OK')
         with patch.object(inv.platform, 'node', return_value='other-host'):
             self.assertEqual(inv.comfy_root()[0], 'MISS')
+
+    def test_meshcraft_probes_and_route(self):
+        inv.which.side_effect = {'npx.cmd': 'mock-npx.cmd'}.get
+        data = inv.inventory(['meshcraft'])
+        self.assertEqual(data['groups']['meshcraft']['sculta']['status'], 'INFO')
+        self.assertEqual(data['groups']['meshcraft']['hullyeah']['status'], 'MISS')
+        self.assertEqual(data['groups']['meshcraft']['bonedry']['status'], 'MISS')
+        mesh_route = next(r for r in data['routes'] if r['id'] == 'mesh3d')
+        self.assertEqual(len(mesh_route['available']), 1)
+        self.assertIn('Sculta', mesh_route['available'][0])
+
+        hy = self.file('local/Programs/meshcraft/hullyeah.exe')
+        bd = self.file('local/Programs/meshcraft/bonedry.exe')
+        self.command.side_effect = [(0, 'hullyeah 0.4.0'), (0, 'bonedry 0.2.0')]
+        data = inv.inventory(['meshcraft'])
+        self.assertEqual(data['groups']['meshcraft']['hullyeah'], {'status': 'OK', 'detail': '0.4.0'})
+        self.assertEqual(data['groups']['meshcraft']['bonedry'], {'status': 'OK', 'detail': '0.2.0'})
+        mesh_route = next(r for r in data['routes'] if r['id'] == 'mesh3d')
+        self.assertEqual(len(mesh_route['available']), 3)
+        self.assertEqual(mesh_route['missing'], [])
+        self.command.assert_any_call([str(hy), '--version'])
+        self.command.assert_any_call([str(bd), '--version'])
 
 
 class InstallerTests(unittest.TestCase):
@@ -433,6 +463,77 @@ class InstallerTests(unittest.TestCase):
         self.assertIsNone(result)
         self.assertEqual(calls[1:], [self.sum_url, self.archive_url])
         self.assertTrue((self.dest / 'gemini-api.exe').is_file())
+
+
+class MeshcraftInstallerTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.dest = Path(temp.name) / 'dir with spaces'
+        self.asset = 'hullyeah-v0.4.0-windows-x86_64.zip'
+        self.base = 'https://github.com/wrong-nebula/hullyeah/releases/download/v0.4.0'
+
+    def archive(self):
+        stream = io.BytesIO()
+        with zipfile.ZipFile(stream, 'w') as zf:
+            zf.writestr('hullyeah-mcp.exe', b'mcp-should-be-ignored')
+            zf.writestr('hullyeah.exe', b'real-cli-binary')
+        return stream.getvalue()
+
+    def run_mesh_install(self, sums_body, archive_bytes, extra=()):
+        calls = []
+
+        def fake_fetch(url):
+            calls.append(url)
+            self.assertNotIn('api.github.com', url)
+            if url.endswith('SHA256SUMS-native.txt') or url.endswith('SHA256SUMS.txt'):
+                if isinstance(sums_body, Exception):
+                    raise sums_body
+                return sums_body
+            if url == f'{self.base}/{self.asset}':
+                return archive_bytes
+            raise AssertionError(f'unexpected url: {url}')
+
+        cli = ['install_meshcraft.py', '--only', 'hullyeah', '--dest', str(self.dest), '--no-path', *extra]
+        with patch.object(sys, 'argv', cli), patch.object(mesh_installer, 'fetch', side_effect=fake_fetch), \
+                patch.object(mesh_installer.platform, 'system', return_value='Windows'), \
+                patch.object(mesh_installer.platform, 'machine', return_value='AMD64'), \
+                patch.object(mesh_installer.subprocess, 'run', return_value=subprocess.CompletedProcess(
+                    ['mock'], 0, stdout='hullyeah 0.4.0\n', stderr='')), \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            try:
+                mesh_installer.main()
+            except SystemExit as exc:
+                return exc.code, calls
+        return 0, calls
+
+    def test_meshcraft_installer_verifies_sha256_and_ignores_mcp_binary(self):
+        import hashlib
+        blob = self.archive()
+        digest = hashlib.sha256(blob).hexdigest()
+        sums = f'{digest}  {self.asset}\n'.encode('utf-8')
+        rc, calls = self.run_mesh_install(sums, blob)
+        self.assertEqual(rc, 0)
+        self.assertEqual(calls, [f'{self.base}/SHA256SUMS-native.txt', f'{self.base}/{self.asset}'])
+        installed = self.dest / 'hullyeah.exe'
+        self.assertEqual(installed.read_bytes(), b'real-cli-binary')
+        self.assertFalse((self.dest / 'hullyeah-mcp.exe').exists())
+
+    def test_meshcraft_installer_never_ignores_checksum_mismatch(self):
+        blob = self.archive()
+        bad_sums = f'{"0" * 64}  {self.asset}\n'.encode('utf-8')
+        rc, _ = self.run_mesh_install(bad_sums, blob, extra=('--allow-unverified',))
+        self.assertIn('mismatched SHA-256', str(rc))
+        self.assertFalse(self.dest.exists())
+
+    def test_meshcraft_installer_stops_on_missing_checksums_unless_opted_out(self):
+        blob = self.archive()
+        rc, _ = self.run_mesh_install(OSError('offline'), blob)
+        self.assertIn('could not download', str(rc))
+        self.assertFalse(self.dest.exists())
+        rc, _ = self.run_mesh_install(OSError('offline'), blob, extra=('--allow-unverified',))
+        self.assertEqual(rc, 0)
+        self.assertTrue((self.dest / 'hullyeah.exe').is_file())
 
 
 if __name__ == '__main__':

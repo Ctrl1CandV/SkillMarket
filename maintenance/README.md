@@ -21,7 +21,7 @@ maintenance/
 |---|---|---|---|
 | [frontend-craft](frontend-craft/) | 3.2.0 | [3.2.0 说明](frontend-craft/reports/frontend-craft-3.2.0-notes-2026-12-05.md) | 两轮用户盲评，第二轮带技能的一版四行全胜（见 12-05 验收） |
 | [product-design](product-design/) | 0.7.2 | [0.7.2 说明](product-design/reports/0.7.2-notes-2026-12-05.md) | 和 frontend-craft 一起验收 |
-| [video-craft](video-craft/) | 2.1.1 | [2.1.1 说明](video-craft/reports/2.1.1-notes.md)；长期记录 [JOURNAL](video-craft/studio/JOURNAL.md) | 同上 |
+| [video-craft](video-craft/) | 2.1.2 | [2.1.2 说明](video-craft/reports/2.1.2-notes.md)；长期记录 [JOURNAL](video-craft/studio/JOURNAL.md) | 新增 `stage3d.js` 的 `loadGLB(fitSize)` 衔接轻量 3D 资产 |
 | [presentation-craft](presentation-craft/) | 0.4.2 | [12-03 小修](presentation-craft/reports/fix-2026-12-03.md) | 暂停维护 |
 | [de-ai-flavor](de-ai-flavor/) | 4.0.0 | [合并说明](de-ai-flavor/reports/merge-2026-12-03.md) | 合并后只有模型评审的对照 |
 | [readable-reply](readable-reply/) | 2.0.1 | [啰嗦程度对照](readable-reply/evals/results-2026-11-11.md) | 2.0.1 是文字小修（见第一阶段评估） |
@@ -29,7 +29,7 @@ maintenance/
 | [skill-search](skill-search/) | 0.3.1 | [TODO](skill-search/TODO.md) | 实验性：没让模型完整跑过一次检索 |
 | [windows-ops](windows-ops/) | 0.2.1 | [12-03 修复与回归](windows-ops/evals/fix-2026-12-03.md) | 实验性：没有模型端到端任务 |
 | [dev-kit-plugin](dev-kit-plugin/) | 0.3.1 | [README](dev-kit-plugin/README.md)、[上游与本地改动](dev-kit-plugin/UPSTREAM.md) | 整项目实跑里独立审查查出过自测漏掉的缺陷（见互相配合一轮） |
-| [capability-kit-plugin](capability-kit-plugin/) | 0.2.2 | [0.2.2 说明](capability-kit-plugin/reports/0.2.2-notes-2026-12-12.md)；子技能 [docvision](capability-kit-plugin/docvision/TODO.md)、[imagecraft](capability-kit-plugin/imagecraft/README.md) | 实验性：跨项目多 key 用模拟凭据和官方 CLI 离线预览验证 |
+| [capability-kit-plugin](capability-kit-plugin/) | 0.2.3 | [0.2.3 说明](capability-kit-plugin/reports/0.2.3-notes-2026-12-13.md)；子技能 [docvision](capability-kit-plugin/docvision/TODO.md)、[imagecraft](capability-kit-plugin/imagecraft/README.md) | 实验性：新增纯 Rust 轻量 3D 技能 `meshcraft 0.1.0`，已完成 7 轮实测与 26 项离线单测 |
 | [grad-companion-plugin](grad-companion-plugin/) | 0.6.0 | [12-03 修复](grad-companion-plugin/reports/fix-2026-12-03.md)；子技能 [experiment-design](grad-companion-plugin/experiment-design/TODO.md) | 回归通过，文风没动 |
 
 ## 跨技能的轮次

@@ -1,5 +1,6 @@
 __pycache__/
 .imagecraft/
+.meshcraft/
 *.py[cod]
 node_modules/
 .venv/
