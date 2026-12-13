@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 SKILLS = Path(__file__).resolve().parents[2]
-GROUPS = ('local', 'gemini', 'colab', 'gpt', 'docvision', 'imagecraft')
+GROUPS = ('local', 'gemini', 'colab', 'gpt', 'docvision', 'imagecraft', 'meshcraft')
 COLAB_SCOPES = 6
 # Load the shared parser without importing via PATH or writing a .pyc in the skill.
 _GEMINI = runpy.run_path(str(Path(__file__).with_name('gemini_env.py')))
@@ -27,6 +27,7 @@ GPT = 'imagecraft/references/cloud-fallback.md'
 DV = 'docvision/references/local-setup.md'
 PADDLE = 'docvision/references/remote-apis.md'
 IC = 'imagecraft/references/deployment.md'
+MC = 'meshcraft/SKILL.md'
 
 
 def decode_output(raw, code_page=None):
@@ -379,6 +380,28 @@ def tool(name, hint):
     return ('OK', '在 PATH 中。') if which(name) else ('MISS', f'找不到 {name}；{hint}')
 
 
+def meshcraft_dir():
+    return app_local() / 'Programs/meshcraft' if windows() else Path.home() / '.local/bin'
+
+
+def meshcraft_exe(name):
+    binary = f'{name}.exe' if windows() else name
+    local = meshcraft_dir() / binary
+    if local.is_file():
+        return str(local)
+    return (which(binary) if windows() else None) or which(name)
+
+
+def sculta_probe():
+    exe = (which('sculta-3d.cmd') or which('sculta-3d.exe') or which('sculta.exe') if windows() else None) or which('sculta-3d') or which('sculta')
+    if exe:
+        return known_version(exe, '--version', 'sculta-3d', f'见 {MC}。')
+    npx = (which('npx.cmd') if windows() else None) or which('npx')
+    if npx:
+        return 'INFO', f'未全局安装；npx 可用，首次运行 npx -y sculta-3d 会拉取约 0.8 MB WASM；见 {MC}。'
+    return 'MISS', f'找不到 sculta-3d 或 npx；见 {MC}。'
+
+
 def local_python():
     if python_on_path():
         return 'OK', f'当前解释器 {platform.python_version()}；PATH 中有非商店占位项。'
@@ -422,6 +445,11 @@ def probes(env_file, key_index=None):
             'binding': lambda: present(ic_config(), False, '配置文件存在。', IC),
             'comfy_root': comfy_root,
         },
+        'meshcraft': {
+            'sculta': sculta_probe,
+            'hullyeah': lambda: known_version(meshcraft_exe('hullyeah'), '--version', 'hullyeah', f'见 {MC} 按需安装。'),
+            'bonedry': lambda: known_version(meshcraft_exe('bonedry'), '--version', 'bonedry', f'见 {MC} 按需安装。'),
+        },
     }
 
 
@@ -451,6 +479,11 @@ def route_rows(groups, require_file=False):
     comfy = ok('imagecraft', 'comfy_root')
     gpt = ok('gpt', 'cli') and ok('gpt', 'login')
     colab = ok('colab', 'uvx') and ok('colab', 'token')
+    sculta_item = groups.get('meshcraft', {}).get('sculta', {})
+    sculta_direct = sculta_item.get('status') == 'OK'
+    sculta_npx = sculta_item.get('status') == 'INFO' and 'npx 可用' in sculta_item.get('detail', '')
+    hullyeah = ok('meshcraft', 'hullyeah')
+    bonedry = ok('meshcraft', 'bonedry')
     return [
         route('read', '读 PDF、扫描件和截图', [
             ('数字 PDF 文字层', core, '仅数字版' if core else '需确认 docvision core'),
@@ -463,6 +496,11 @@ def route_rows(groups, require_file=False):
             ('本机 ComfyUI', comfy, '需确认显存、权重和服务' if comfy else '需确认绑定、显卡和权重'),
             ('GPT 订阅', gpt, '需核对额度及上传授权' if gpt else '需确认 ChatGPT 登录'),
             ('Gemini 图片', gemini, gemini_need)]),
+        route('mesh3d', '轻量 3D 建模、烘焙与动画', [
+            ('Sculta 建模', sculta_direct or sculta_npx,
+             '已全局就绪' if sculta_direct else ('首次 npx -y sculta-3d 会拉取约 0.8 MB WASM' if sculta_npx else '需确认 Node/npx 或全局 sculta-3d')),
+            ('Hullyeah 展 UV 与烘焙 AO', hullyeah, '' if hullyeah else '按 meshcraft/SKILL.md 按需安装'),
+            ('BoneDry 骨骼与机构动画', bonedry, '' if bonedry else '按 meshcraft/SKILL.md 按需安装')]),
         route('video', '生成视频片段', [('Gemini 视频', gemini, gemini_need), ('本机视频模型', False, '未接入')]),
         route('music', '配乐', [('已有授权音乐', False, '需确认素材和许可'), ('Gemini 音乐', gemini, gemini_need)]),
         route('speech', '旁白和语音', [('video-craft 本机语音', False, '需确认已部署'), ('Gemini 语音', gemini, gemini_need)]),

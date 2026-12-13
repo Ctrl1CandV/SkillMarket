@@ -6,7 +6,7 @@
 
 - [frontend-craft](frontend-craft/SKILL.md) 3.3.0：设计、改版或精修网页与界面。先把这一页的主意写下来，把核心对象单独做到位，再做两版首屏（自己的一版和随机抽一个形式方向的一版）看截图选更好的，做完整页后看图批评并升级一轮。带 16 张形式方向牌、开源部件秒级查源与复查机制（`ref.mjs` + `reuse.md`）、6 个可借的局部做法和页面检查脚本。
 - [product-design](product-design/SKILL.md) 0.7.2：新建产品、整体重设计或调整核心流程前，理清用户任务和核心对象，定下体验命题和关键取舍，写成一页设计简报交给 frontend-craft 落地。
-- [video-craft](video-craft/SKILL.md) 2.1.1：用代码做能直接发布的视频，包括讲题与课程、科普与数据故事、软件演示与产品宣传、MV 和短片。先写下片子赖以成立的那一个画面，再做两版定妆帧（自己的一版和随机抽一个画面方向的一版）看图选更好的。带公式变形、三维场景、旁白与配乐合成，以及版面、镜头和混音的自动检查。
+- [video-craft](video-craft/SKILL.md) 2.1.2：用代码做能直接发布的视频，包括讲题与课程、科普与数据故事、软件演示与产品宣传、MV 和短片。先写下片子赖以成立的那一个画面，再做两版定妆帧（自己的一版和随机抽一个画面方向的一版）看图选更好的。带公式变形、三维场景（支持 `loadGLB` 直连 `meshcraft` 轻量 3D 资产与 Cycles 母带）、旁白与配乐合成，以及版面、镜头和混音的自动检查。
 - [presentation-craft](presentation-craft/SKILL.md) 0.4.2（暂停维护）：论文组会、实验进展、答辩这类现场汇报的幻灯片。提供 12 组配色与构图提示、图表选型和样张，生成可编辑的 PPTX，并检查实际导出的页面。
 
 ## 写文字
@@ -21,10 +21,11 @@
 
 ## 能力补位
 
-- [capability-kit](plugins/capability-kit-plugin/) 0.2.2（实验性）：当前模型或本机做不到一件事时，借外部订阅、API 和本机开源模型补上。
-  - capability-route：盘点手上有什么（Gemini 赠金、GPT 订阅、本机显卡、OCR 额度、Colab），按情况选方案；Gemini key 可在用户目录配置一次，跨项目按编号选择。
+- [capability-kit](plugins/capability-kit-plugin/) 0.2.3（实验性）：当前模型或本机做不到一件事时，借外部订阅、API、本机开源模型和纯 Rust 轻量引擎补上。
+  - capability-route：盘点手上有什么（Gemini 赠金、GPT 订阅、本机显卡、OCR 额度、Colab、Rust 轻量 3D），按情况选方案；Gemini key 可在用户目录配置一次，跨项目按编号选择。
   - docvision：读 PDF、扫描件和截图里的文字、公式、表格与图。
   - imagecraft：生成图片，本机 ComfyUI、GPT 订阅、Gemini 三条通道。
+  - meshcraft：用纯 Rust 无头三件套（Sculta + Hullyeah + BoneDry）快速完成 3D 建模、自动展 UV 烘焙 AO、3D/2D 机构与骨骼动画、工程三视图与 CAD 导出。
   - clipgen：用视频生成模型出片段素材。
   - soundgen：配乐、旁白语音、音视频转文字。
   - gpu-borrow：本机没有显卡、显存不够或只能降级时，把训练、推理、渲染和批处理放到 Colab 的 GPU 上跑，并查计算单元余额。

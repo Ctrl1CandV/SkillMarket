@@ -11,8 +11,8 @@
 
 | 路线 | 适用场景 | 核心武器与优势 |
 |---|---|---|
-| **路线 A · 内建零安装 3D PBR + HDR 泛光 + SDF 光线步进（默认主力）** | 风格化、图形化的三维：千枚三维阵列声画共振 MV、液态金属/虹彩流体奇观、抽象材质与概念揭晓、结构拆解演示、多镜头快节奏宣传；以及所有三维镜头的构图、机位和节奏预览。画面卖点是“像真的”时走路线 B | 直接使用随包内建的 **`kit/stage3d.js`**（Three.js r160 `MeshPhysicalMaterial` 金属/清漆/玻璃透射/薄膜虹彩 + 程序化摄影棚柔光箱 `studioEnv` + 5 级 Karis 防闪烁 HDR 泛光 + `ACESFilmic` 色调映射 + 边缘微色散）与 **`kit/shader.js` `{ sdf: true }`**。**无需安装外部大型软件**，天然兼容 `seek(t)`、`--draft` 秒级快渲、`songmap` 逐帧重音驱动与 2D 锐利排版合成 |
-| **路线 B · Cycles 路径追踪母带（本机 `blender.available === true`）** | 镜头靠照片级真实打动人：产品主视觉特写（金属、玻璃、镜头模组）、透明与液体（水杯、饮料、香水瓶）、光穿过百叶、窗或玻璃落进室内；用户提供了 `.blend` / 高精度 CAD 资产；需要次表面散射、刚体与流体解算 | 用 **`kit/scene3d.js`** 写一份场景模块：路线 A 实时预览定好构图与节奏，**`scene2blend.mjs` + `cycles_render.py`** 渲出线性帧，`cyclesPlates` 接回同一条后期与 2D 排版，见[第五节](#五要照片级真实就用-cycles-出母带)。直接写 `bpy` 脚本的 MV 摄影棚可导入 **`kit/blender_bridge.py`**（自动兼容 Blender 3.6 / 4.2+ / 5.0 的 EEVEE 与 Cycles、AgX 色彩管理、Principled BSDF 节点改名及 `songmap.json` 拍点采样），经 `blender --background --python ...` 渲出纯净无字三维底片，再交由网页或 `cut.mjs` 合成 2D 标题与歌词字幕 |
+| **路线 A · 内建零安装 3D PBR + HDR 泛光 + SDF 光线步进（默认主力）** | 风格化、图形化的三维：千枚三维阵列声画共振 MV、液态金属/虹彩流体奇观、抽象材质与概念揭晓、硬件结构拆解与风格化微缩世界（房屋/船只/森林）、多镜头快节奏宣传；以及所有三维镜头的构图、机位和节奏预览。画面卖点是“像真的”时走路线 B | 直接使用随包内建的 **`kit/stage3d.js`**（Three.js r160 `MeshPhysicalMaterial` 金属/清漆/玻璃透射/薄膜虹彩 + 程序化摄影棚柔光箱 `studioEnv` + 5 级 Karis 防闪烁 HDR 泛光 + `ACESFilmic` 色调映射 + 边缘微色散）与 **`kit/shader.js` `{ sdf: true }`**。遇到需要布尔开孔、多段 CNC 倒角、滚花、渐开线齿轮、实例化场景或骨骼机构动画的资产时，可用 `capability-kit` 的 **`meshcraft`**（纯 Rust Sculta + Hullyeah 烘焙 AO + BoneDry）秒级导出多节点 `.glb`，直接用 `stage3d.js` 的 **`loadGLB()`** 载入驱动。**无需安装 1 GB Blender**，天然兼容 `seek(t)`、`--draft` 秒级快渲、`songmap` 逐帧重音驱动与 2D 锐利排版合成 |
+| **路线 B · Cycles 路径追踪母带（本机 `blender.available === true` 或 `gpu-borrow` Colab L4）** | 镜头靠照片级真实打动人：产品主视觉特写（金属、玻璃、镜头模组）、透明与液体（水杯、饮料、香水瓶）、光穿过百叶、窗或玻璃落进室内；用户提供了 `.blend` / 高精度 CAD 资产（也支持导入 `meshcraft` 建好的 `.glb` 进 Cycles 光追）；需要次表面散射、刚体与流体解算 | 用 **`kit/scene3d.js`** 写一份场景模块：路线 A 实时预览定好构图与节奏，**`scene2blend.mjs` + `cycles_render.py`** 渲出线性帧，`cyclesPlates` 接回同一条后期与 2D 排版，见[第五节](#五要照片级真实就用-cycles-出母带)。直接写 `bpy` 脚本的 MV 摄影棚可导入 **`kit/blender_bridge.py`**（自动兼容 Blender 3.6 / 4.2+ / 5.0 的 EEVEE 与 Cycles、AgX 色彩管理、Principled BSDF 节点改名及 `songmap.json` 拍点采样），经 `blender --background --python ...` 渲出纯净无字三维底片，再交由网页或 `cut.mjs` 合成 2D 标题与歌词字幕 |
 
 > 显卡忙或不可用时按 `doctor.mjs` 的提示处理，见[工具包](kit.md#显卡忙或查不到时)。
 
@@ -109,6 +109,30 @@ function seek(t) {
 }
 register({ duration: 10, fps: 30, width: W, height: H, seek });
 seek(0);
+```
+
+### 载入外部 / `meshcraft` 导出的多部件 `.glb`（`loadGLB`）
+
+需要精密 CNC 机身、渐开线齿轮或实例化风格化微缩世界时，用 `meshcraft`（Sculta + Hullyeah 烘焙 AO + BoneDry 动画）生成 `.glb` 后，直接用 `loadGLB()` 接入 `stage3d.js`：
+
+```js
+import { loadGLB, pbrMaterial } from '<kit>/stage3d.js';
+
+const asset = await loadGLB('./.meshcraft/hero_baked.glb', {
+  fitSize: 2.8, center: true, ground: true, aoIntensity: 1.0,
+  // 过完 Hullyeah AO 烘焙后，玻璃与发光件按具名节点单独恢复透射/泛光：
+  materials: {
+    glass_front: pbrMaterial('crystal', { color: '#b8e0ff', transmission: 0.92, ior: 1.56 }),
+    red_index: pbrMaterial('emissive', { color: '#ff3b30', emissiveIntensity: 3.6 }),
+  },
+});
+stage.scene.add(asset.root);
+
+// seek(t) 里可按具名节点拆解/旋转，也可确定性驱动 BoneDry 导出的 glTF 骨骼/机构动画：
+// asset.parts.focus_ring.rotation.y = t * 1.2;
+// asset.update(t % 4.0); // 内部调用 AnimationMixer.setTime(...)
+// 含大量 inst() 实例的微缩世界直接载入原生 .glb 并开启 createStage3D(..., { ao: { radius, intensity } })；
+// BoneDry 2D 骨骼动画请导出 .spritesheet.png + .atlas.json 在 2D Canvas 按 duration_s 取帧（勿用 .anim.svg）。
 ```
 
 ---
