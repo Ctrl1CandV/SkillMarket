@@ -18,6 +18,7 @@
 
 - [dev-kit](plugins/dev-kit-plugin/) 0.3.1：开工前把需求问清并写成确认单（dev-kickoff），做完后自测并交给没参与开发的审查者逐条验收（dev-acceptance）；中间按需用 tdd、codebase-design、diagnose、code-reviewer。
 - [git-governance](git-governance/SKILL.md) 1.1.1：按项目现状选择 Git 工作流，管理分支、文件入库、提交、同步与清理；提交前列出每个路径的去向。
+- [runner-team](runner-team/SKILL.md) 0.1.0：用 Runner 搭建、接手并推进多模型常驻团队。先盘点项目与 Runner 现状，显式选定并记录每个角色的运行时、模型与思考强度，写角色提示词和小队约定，建 crew、开 mission，再交给使用者并解除搭建会话的关联；附首轮复盘与模板。
 
 ## 能力补位
 
