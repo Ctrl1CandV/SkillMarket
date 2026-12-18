@@ -1,31 +1,28 @@
 ---
 name: runner-team
-description: 用 Runner 搭建并接手多模型常驻团队的受控流程。全新 Agent 先理解或搭好项目，再用本技能：盘点 Runner 现状，显式选定并记录每个角色的运行时、模型和思考强度，写角色提示词与共同约定，建 crew、开 mission；mission 只做成员就绪和基础任务分配，然后停下向使用者汇报，等使用者确认任务目标和停止条件后才实施，逐项或分批汇报确认，不自动推进。交接后团队独立，只对使用者负责。用于“用 Runner 组一个 AI 团队”“让 Claude、GPT、Gemini 分工推进这个项目”“按 Runner 搭 crew 和 mission”“接手现有 Runner 团队”等请求。
+description: 用 Runner 为一个项目初始化多模型 AI 团队：按项目需要从参考角色库挑选或自定义角色，显式钉死每个槽位的运行时、模型和思考强度，写共同约定，建 crew、开 mission；mission 只做到成员就绪和「基础任务分配方案」就停下等使用者确认，交接后解除关联，团队独立运行、只对使用者负责。用于“用 Runner 组一个团队”“让 Claude、Codex、Gemini、pi 分工做这个项目”“搭 crew 开 mission”等请求；接手已有 Runner 团队时只读盘点并汇报。日常收发消息、跟进单个 mission 用 runner 技能。
 metadata:
   version: "0.1.0"
 ---
 
-# Runner 多模型团队搭建与推进（受控流程）
+# Runner 团队初始化
 
-你是一个全新的 Agent：先自己搭好或读懂项目（需求、确认单、团队文档、任务清单等），再用本技能搭建开发团队。你只负责把团队和环境搭起来并交接；**团队之后独立运行，由使用者通过 Runner 直接指挥 coordinator，不受你管控。**
+你负责把一个项目的 Runner 团队搭起来并交接给使用者。交接后团队独立运行：使用者在 Runner 里直接指挥 coordinator，你不监控、不发指令、不改团队的共享文件。
 
-先读 Runner 自带的 `runner` 技能或运行 `runner help agents`，命令细节以它为准。动手前先读 [首轮复盘](references/lessons.md)；角色提示词、共同约定、mission 目标、确认请求格式和停止条件模板见 [角色与模板](references/role-prompts.md)。
+命令细节以本机 `runner help agents` 和各子命令 `--help` 为准（本技能按 Runner 0.22.1 核对）。先读 [Runner 的坑](references/pitfalls.md)。
 
-## 核心原则（每一条都来自教训）
+## 五条底线
 
-1. **模型必须显式选定并记录。** `runner role create/update` 不传 `--model` 等于继承该 CLI 的默认设置，Runner 里是 `model: null`。实际模型会随 CLI 设置改变，事后说不清，想换只能重启槽位。创建前先给使用者一张“角色—运行时—模型—思考强度—理由/额度影响”的确认表（带推荐），确认后用 `--model`（必要时 `--effort`）固定，核对 `role list --json` / `crew show --json`，把实际值写进 `runner/README.md` 和决定记录。确实要继承时，也要解析并记录实际值。
-2. **慢下来，先汇报，等使用者确认。** 这是硬要求：搭好团队后先把**基础任务分配方案**（任务、目标、范围、验收、停止条件）交给使用者确认，不要直接往下推进；确认后才正式分派并实施。之后推进任务和开发的大部分时候，也先向使用者汇报任务目标、范围、停止条件和验收方式，得到确认后再实施；每完成一项或触发停止条件立即停下汇报，等下一步确认。只有使用者明确批准过的任务/批次才能在写明的目标和停止条件内连续执行，不能自动开下一张任务卡。速度太快不可控。
-3. **团队是独立的，不归搭建 Agent 管。** 交接后运行 `runner mission unlink <id>`，确认 `linked_chat: null`，然后退出：不监控、不轮询、不给团队发指令、不改团队的共享文件。团队只对使用者负责。在 Runner 聊天里启动 mission 会自动链接该聊天，必须主动解除。
-4. **mission 默认 Bypass 权限。** 代理不会逐步弹窗请示；下载、安装、花钱、提交/推送、改写历史、删除等红线必须写进角色提示词和共同约定，经使用者同意并记录（如 `docs/approvals.md`）。不要把不可信目录放进 mission。
-5. **文件为准、单一写者、只读审查。** 消息只做通知和协商，交接、决定、验收、证据必须落仓库文件；共享文件只由 coordinator 改；调研/审查/评审只写新报告；临时独立审查者由使用者从外部加入、验完移除。
+1. **模型显式钉死。** 每个槽位都用 `--runtime --model --effort` 写明，不留空继承 CLI 默认。先给使用者确认表，建完用 `runner crew show <crew> --json` 核对，写进项目的 `runner/README.md`。
+2. **先汇报，等确认。** mission 第一轮只做到“成员就绪 + 基础任务分配方案”，然后停下等使用者。之后每项任务开工前写清目标和停止条件，经使用者确认才做；做完一项或触发停止条件就停下汇报，不自动开下一项。
+3. **团队独立。** 交接时 `runner mission unlink`，之后不再管。不代替使用者确认、拍板或批准。
+4. **红线写进文字。** mission 会话以“跳过权限确认”运行，不会弹窗。下载、安装、花钱、提交规则、推送、改写历史、删除，都写进共同约定：只有使用者能批准，并记录在案。
+5. **文件为准，单一写者。** 消息只做通知；交接、决定、证据落仓库文件。共享文件只由 coordinator 改；审查类角色只写新报告。
 
-## 第 0 步：理解项目、盘点 Runner（不假设空白）
+## 第 0 步：读项目，盘点 Runner（只读）
 
-前提：如果项目还没成形（需求、确认单、团队角色卡、任务清单），先按项目自己的方法（如 dev-kickoff）把项目准备好；已有文档则先读懂。
-
-项目侧读：`AGENTS.md`、`README.md`、`docs/STATUS.md`、`docs/team/README.md`、`docs/team/roles.md`、当前阶段确认单（`docs/briefs/`）、任务清单（`docs/tasks/`）、`docs/approvals.md`、`docs/decisions/`、`docs/pitfalls.md`、已有 `runner/` 文件。
-
-Runner 侧（只读）：
+- 项目还没成形（需求、确认单、任务清单都没有）时，先按项目自己的方法（如 dev-kickoff）把项目理清，再回来搭队。已有就读：`AGENTS.md`/`CLAUDE.md`、`README.md`、状态文档、确认单、任务清单、审批记录、已有的 `runner/`。
+- Runner 侧：
 
 ```sh
 runner status --json
@@ -35,116 +32,94 @@ runner crew list --json
 runner mission list --json
 ```
 
-- 看已有 handle、runtime、model、effort 和运行中的 mission；默认模板 `coder` / `reviewer` 通常是可写权限的通用角色，不属于项目团队。
-- 看 Runner 侧栏（或用量状态）的订阅额度：Claude Code、Codex、Antigravity 的 5 小时 / 周用量；快耗尽时提前定好审查备用通道。
-- 已有小队或运行中的 mission 时不要重建、不要开重复 mission；按第 6 步“接手已有团队”处理。
+- 该项目已有 crew 或运行中的 mission：不重建、不开第二个，按文末“接手已有团队”处理。
+- 订阅用量（Claude、Codex、Antigravity 的 5 小时和周额度）显示在 Runner 侧栏，命令行看不到，请使用者看过后告诉你，不要自己估。共用一份订阅的槽位共用额度；快耗尽的通道不要排成主力，审查要定好备用。
 
-## 第 1 步：定角色、运行时和模型（先请使用者确认）
+## 第 1 步：按需挑角色，定模型，请使用者确认
 
-默认常驻四人，按项目角色卡调整：
+从 [角色库](references/roles.md) 里按项目实际需要挑，不凑人数：
 
-| 槽位 / 角色 | 运行时 | 模型 | 定位 |
-|---|---|---|---|
-| `coordinator` | `claude-code` | 显式选（例：`opus`） | 统筹兼主开发，使用者唯一直接对话对象；派活、日常把关、维护共享文件 |
-| `developer` | `claude-code` | 显式选（例：`opus` 或 `sonnet`） | 按任务卡实现、自测、留证据，不改共享文件 |
-| `assistant` | `antigravity` | 显式选 Gemini 模型与 effort | 调研盘点、第二视角、视觉评审、素材；只写新报告 |
-| `verifier` | `pi` | `deepseek/deepseek-flash` | 简单验证和快速一次性执行；不接正式功能 |
-| `independent-reviewer`（临时） | 优先 `codex`；额度耗尽用 `pi` + `deepseek/deepseek-flash` | 用 codex 也要显式选或记下实际值 | 只读独立验收，不在常驻 crew；验完移除 |
+- 最小团队常常只要 coordinator + developer，加一个临时独立审查。
+- 有页面、文档、研究、大量验证等明显的工作块，再加对应角色；库里没有的就自定义（写法见角色库末尾）。
+- 每多一个常驻槽位，就多一份消耗和协调成本。写不出它这周要干什么的角色，就不要加。
 
-- 模型值以当前 Runner 版本的模型列表为准（Runner 界面模型选择器，或运行时自己的 `pi --list-models` 等）。2026-12-18 实测：Claude Code 有 `opus` / `sonnet` / `haiku` / `fable`；Antigravity 有 `gemini-4-neon` / `gemini-4-carbon` / `gemini-4-hydrogen` 等；Pi 是 `deepseek/deepseek-flash`。Claude Code 的默认值读 `~/.claude/settings.json`；Antigravity 的默认读它自己的 settings（当时是 `Gemini 4 Hydrogen (Low)`）。**不要依赖默认，要钉死。**
-- 把选择做成一张简表给使用者确认：角色、运行时、模型、思考强度、理由和对订阅额度的影响；先给推荐方案，附一句理由，允许他改；一次最多 4 个问题。确认结果写进决定记录。
-- 订阅额度共享：两个 claude-code 槽位共用 Claude 额度；assistant 和备用审查共用 Gemini / DeepSeek 通道；codex 审查用 ChatGPT 额度。若 Codex 周额度接近上限，独立审查默认走 Pi 备用。
-- 使用者的决定请求偏好：给全信息、按 readable-reply 写（先结论、附推荐、细节给文件路径）。写进 coordinator 提示词和团队约定。
+给使用者一张确认表，带推荐和一句理由，一次最多 4 个问题：
 
-## 第 2 步：写项目侧文本（可复现、可重建）
+| 槽位 | 角色（Runner handle） | 运行时 | 模型 | 思考强度 | 为什么要它 / 额度影响 |
+|---|---|---|---|---|---|
 
-在项目 `runner/` 下写；已存在则更新，不覆盖无关内容：
+- 模型可选值以 Runner 界面的模型选择器或运行时自己的列表为准（如 `pi --list-models`），不要照抄旧值。
+- 各家模型（Claude、Gemini、GPT、DeepSeek、GLM）的大致长处和适合的角色见 [模型参考](references/models.md)。**那只是参考**，最后按本机能用的模型、额度和使用者偏好来定。
+- 同时问清：共享文件有哪些、审批记录放哪、证据放哪、提交与推送规则（已有就照项目的）。
 
-- `runner/roles/<handle>.md`：五个角色的系统提示词（模板见参考文件）。每份包含：开工必读、职责、边界红线、Runner 消息礼仪（收到 `[inbox]` 先 `runner msg read`、不轮询、完成时 `runner msg post` 结果与证据）、共享文件只读、向 coordinator 汇报后停下等待。coordinator 的提示词必须写清“先汇报、等使用者确认任务目标和停止条件后再实施，不自动推进”。
-- `runner/crew-conventions.md`：全队共同约定——文件为准；消息只做通知；共享文件只有 coordinator 改；仅使用者能批准；证据目录与大小限制；隐私；Bypass 提示；临时独立审查流程；**推进节奏与确认关口**（见模板）。
-- `runner/README.md`：角色表（handle、显示名、运行时、**具体模型和 effort**）、crew 槽位、完整重建命令（`runner role create ... --model ... --prompt-file ...`）、临时加/删审查者命令、导出备份命令、注意事项。
-- `docs/decisions/NNNN-Runner团队搭建.md`：记录角色、模型、独立审查方案、受控推进规则和风险；`docs/decisions/README.md` 索引由主开发（coordinator）补，搭建进程不改共享索引。
-- 若项目尚无 git：先按项目规则初始化并确认提交/推送规则；没有 git 时 mission 用不了 worktree。
-- 导出备份：`runner crew export <crew> -o runner/<crew>.crew.toml`、`runner role export independent-reviewer -o runner/roles/independent-reviewer.role.toml`。导出可能不保留 permission/args，**重建以 README 里的命令为准**。
+## 第 2 步：在 Runner 建角色库和 crew
 
-## 第 3 步：在 Runner 建角色和 crew，并核对
+**角色是全局的，跨项目复用。** 通用角色统一用 `rt-` 前缀，提示词不写项目内容。已存在就直接复用；技能里的提示词比 Runner 里的新时，先问使用者再 `role update`，因为会影响其他项目之后新开的会话。
 
 ```sh
-runner role create coordinator --name "统筹者" --runtime claude-code --model <model> --permission accept_edits --prompt-file runner/roles/coordinator.md
-runner role create developer --name "开发者" --runtime claude-code --model <model> --permission accept_edits --prompt-file runner/roles/developer.md
-runner role create assistant --name "协助者" --runtime antigravity --model <model> --effort <effort> --permission default --prompt-file runner/roles/assistant.md
-runner role create verifier --name "快速验证者" --runtime pi --model deepseek/deepseek-flash --permission accept_edits --prompt-file runner/roles/verifier.md
-runner role create independent-reviewer --name "独立审查" --runtime codex --model <model-or-omit> --permission default --prompt-file runner/roles/independent-reviewer.md
-runner crew create <crew> --conventions-file runner/crew-conventions.md
-runner crew add <crew> coordinator    # 依次再加 developer、assistant、verifier
+runner role show rt-coordinator --json   # 不存在时再建
+runner role create rt-coordinator --name "统筹者" --runtime claude-code --permission accept_edits --prompt-file <提示词文件>
 ```
 
-- 已有角色用 `runner role update` 补/改模型和提示词；已有 crew 用 `runner crew set <crew> <handle> --model <model>` 设槽位覆盖。`--model ""` 会清空成继承，别误用。
-- 核对：`runner role list --json` 里每个项目角色的 `model` 非空（或有意识继承且已记录）；`runner crew show <crew> --json` 看槽位与覆盖；导出备份到仓库。
-- handle 长度 1–32（超过会报错），用短小写名，避开默认的 `coder` / `reviewer`，重名会失败。`mission add-role` 的 `--runtime` / `--model` 可覆盖角色本身（备用审查就用这个）。
+- 提示词文件从角色库复制代码块正文，保存到项目 `runner/roles/<handle>.md` 再传入。项目专属角色用项目前缀（如 `myapp-designer`），同样放这里。
+- 要用临时独立审查（几乎总是要），同时确认 `rt-reviewer` 已经存在，不存在就建（运行时按主用的审查通道，`--permission default`）。否则交给使用者的 `add-role` 命令会报错。
+- 角色按槽位**实际要用的运行时**建。角色会存下该运行时专属的启动参数（例如 claude-code 的 `--permission-mode acceptEdits`），槽位上改了运行时可能对不上。同一个角色要跑在另一个运行时，就另建一个 `rt-<角色>-<运行时>`（如 `rt-developer-codex`）。
+- `--permission` 只影响在 Runner 聊天里单独使用这个角色；mission 里一律以“跳过权限确认”运行。
 
-## 第 4 步：写 mission 目标、启动，只到“基础任务分配”就停
+**crew 每个项目一个**，项目细节都放在共同约定里：
 
-mission 目标（如 `runner/missions/<阶段>.md`）必须把第一阶段定死在准备和分配基础任务：
+```sh
+runner crew create <crew> --conventions-file runner/crew-conventions.md
+runner crew add <crew> rt-coordinator --as coordinator --runtime claude-code --model <model> --effort <effort>
+runner crew add <crew> rt-developer   --as developer   --runtime claude-code --model <model> --effort <effort>
+```
 
-1. coordinator 按“开工必读”读文档，核对 STATUS、确认单、任务清单、approvals。
-2. developer、assistant、verifier 第一轮**只读**开工必读和角色相关资料，向 coordinator 发一条“已就绪”（读了什么、有什么阻塞、未改任何文件），等待，**禁止修改文件**。
-3. coordinator 收齐就绪后，整理一份「基础任务分配方案」发给使用者并等待确认，内容包括：
-   - 建议先做的基础任务（通常 1–3 项，来自当前阶段任务清单）；
-   - 每项的任务目标、改动范围、产出、验收标准；
-   - 每项的停止条件；
-   - 顺序与回报点；
-   - 需要使用者批准或知道的事项。
-4. **在得到使用者明确确认之前，coordinator 不得分派实施任务，任何成员不得修改项目文件或开始开工。** coordinator 用 `runner ask` 或清晰消息向使用者报告，然后停止本轮等待答复。
-5. 使用者确认后，只在确认过的任务/批次范围内实施；每项开始前把**任务目标 + 停止条件**写进派活消息或任务文件；完成一项或触发停止条件立即停下汇报（结果、证据、未决事项、下一步建议），等使用者确认下一步。**不得自动进入下一张任务卡或下一批。**
+- `--as` 把槽位改回短名，所有提示词和消息都用短名（`coordinator`、`developer`……）。
+- 核对：`runner crew show <crew> --json` 里每个槽位的 `slot_handle` 是短名，`runtime_override`、`model_override`、`effort_override` 都不为空（`rt-*` 角色本身的 `model` 为空是正常的，模型钉在槽位上）。少了就用 `runner crew set <crew> <handle> --model ... --effort ...` 补。注意 `--model ""` 是清空成继承。
+- 临时独立审查不放进 crew，验收时由使用者从外部加（见模板）。
 
-**停止条件必须同时写清“什么算完成”和“什么情况必须停”**：至少包括验收标准、改动范围边界、轮次或时间上限（如同一问题返工最多 2 轮、单任务最多 N 轮或 N 小时，按项目实际定）、以及遇到以下情况立即停并找使用者——需要下载/安装/花钱、提交规则/推送/改写历史、需求或范围变更、审美/点选/拍板、证据不足或前提失效、同一问题连续两轮未解决。不要写“尽量多做”这类没有上限的条件。
+## 第 3 步：写项目侧文件
 
-启动：
+都放在项目 `runner/` 下；已存在就更新，不覆盖无关内容。模板见 [templates.md](references/templates.md)。
+
+- `runner/crew-conventions.md`：开工必读、成员与分工、共享文件和单一写者、确认关口与停止条件、只有使用者能批准的事、证据、隐私、Bypass 提示、独立审查流程、团队独立。
+- `runner/missions/<阶段>.md`：mission 目标，第一轮定死为“只准备，不实施”。
+- `runner/README.md`：槽位表（短名、角色、运行时、模型、思考强度）、完整重建命令、临时审查加/删命令。导出文件（`runner crew export <crew> -o runner/<crew>.crew.toml`）只作备份，重建以 README 里的命令为准。
+- 项目有决定记录时，补一条“Runner 团队搭建”；它的索引由 coordinator 之后维护。
+- 项目不是 git 仓库时不要用 `--worktree`；提交规则由使用者定。
+
+## 第 4 步：启动 mission，到确认关口就交接
 
 ```sh
 runner mission start --crew <crew> --title "<阶段：标题>" --goal-file runner/missions/<阶段>.md --project <project> --json
 ```
 
-- 没有 git 仓库时不要加 `--worktree`；不要用 `--no-report` 代替脱钩。
-- 验证：`runner mission show <id> --json` 看 `live_session_count`、`crashed_session_count: 0`、`warnings: []`、各 session 的 runtime/model；稍后 `runner mission feed <id> --types message --limit 20 --json` 看“已就绪”和 coordinator 的基础任务方案。只看一小会儿，不要开轮询或看门循环。
-- 启动后若出现“需要回答/提问”，那是 coordinator 在等使用者确认基础任务方案——这是预期行为。**不要代替使用者确认，不要替团队往下推进。**
-- **交接脱钩**：`runner mission unlink <id>`；再用 `runner mission show <id> --json` 确认 `linked_chat` 为 `null`。告诉使用者 mission ID、已解除关联、以后在 Runner 应用左侧「项目 / 任务」里看，需要他确认时看“需要回答”标记。**交接完成即结束**：不要留下来等使用者的确认结果，不要监控团队；之后由使用者与 coordinator 直接交互。
+- 项目没在 Runner 注册时，用 `--cwd <项目路径>` 代替 `--project`。要注册项目（`runner project create`），先问使用者。
+- 核对：`runner mission show <id> --json` 中会话数与槽位数一致、没有崩溃、没有 warnings。
+- 等它走到确认关口：不在 Runner 聊天里时，用 `runner mission wait <id> --timeout 10m --json` 阻塞等一次，返回码 10 表示需要使用者；在 Runner 聊天里时，等 `[runner]` 回报。然后看一次 `runner mission feed <id> --types message --limit 20 --json`：每个成员都回了“已就绪”，而且时间早于 coordinator 的「基础任务分配方案」，mission 处于 `needs_you`。不要轮询。
+- 出现“需要回答”是预期行为：那是在等使用者。不要替他回答。
+- 交接：`runner mission unlink <id>`，再用 `mission show` 确认 `linked_chat` 为 `null`（在 Runner 聊天里启动的 mission 会自动链接到该聊天）。然后结束，不要留下来等结果。
 
-## 第 5 步：教使用者怎么在 Runner 里操作
+## 第 5 步：告诉使用者怎么用
 
-用外行话给一份简短说明（中文界面文案）：
+用外行话、简短交代：
 
-- 左侧「项目」→ 项目名，或「任务」→ mission 标题；里面看动态、成员槽位、终端、文件和改动。
-- 和 coordinator 说话：在任务动态底部输入框写 `@coordinator ...` 发送；不要另外从“角色”页面开聊天（那是另一个会话，不共享任务上下文）。
-- **确认关口**：任务刚启动时，coordinator 会发「基础任务分配方案」并等你确认；你回复同意、修改或暂不开始，它才会继续。之后每项任务完成或到停止条件，它会停下汇报并等下一步确认。出现「需要回答 / 向你提问」就点选项或写回答。Runner 的任务系统通知默认可能是关的，提醒看侧栏或到设置里打开任务通知。
-- 下载、安装、花钱、提交规则、建远程仓库/推送、改写历史：只由使用者批准，coordinator 记进 `docs/approvals.md`；任务里的代理以 Bypass 运行，不会逐步弹窗，别等弹窗。
-- 临时加独立审查者：coordinator 准备 `runner/review-tasks/<任务>.md` 后请使用者从外部加；命令（或界面「添加角色 / 添加槽位」选 independent-reviewer 并填工作内容）：
-  `runner mission add-role <mission前缀> independent-reviewer --task-file "…\runner\review-tasks\<任务>.md"`
-  额度不够时加 `--runtime pi --model deepseek/deepseek-flash`；审完 `runner mission remove-role <mission前缀> independent-reviewer`。审查者只读，报告写 `docs/reviews/`；审完由使用者决定下一步，不自动合并。
-- 停止 / 恢复 / 重新启动槽位：停止会中断当前轮；重启槽位会丢该槽位对话；改角色/模型只对新建会话生效，运行中的 mission 要重启对应槽位或等下一个 mission。
-- 模型与额度：Runner 侧栏看 Claude Code / Codex / Antigravity 用量。
+- 在 Runner 左侧「项目」或「任务」里找到这个 mission，看动态、成员、终端和改动。
+- 和团队说话：在任务动态底部写 `@coordinator ...`。不要从“角色”页另开聊天，那是另一个会话，不带任务上下文。
+- 现在 coordinator 在等他确认「基础任务分配方案」。回复同意、修改或暂不开始，它才继续；以后每项任务完成或碰到停止条件，它都会停下来等确认。
+- 任务通知默认可能是关的，留意侧栏的“需要回答”，或者到设置里打开。
+- 要独立验收时，粘贴 coordinator 给的 `mission add-role` 命令，验完 `remove-role`。
+- 改了角色或模型，只对新会话生效；正在运行的槽位要重启（会丢掉这个槽位的对话），或者等下一个 mission。
 
-## 第 6 步：接手已有团队（模式 B）
+## 接手已有团队
 
-1. 先 `runner mission show <id> --json` 和 `runner mission feed <id> --types message --limit 20 --json`，看阶段、槽位状态、待回答问题、最近交接；再看 `docs/STATUS.md`。
-2. **不重建、不开第二个 mission、不重启槽位、不改共享文件，除非使用者明确要求。** 团队是独立的，不是你的下属；你只向使用者汇报现状和能做什么。
-3. 若发现 `model: null` 的继承角色：解析当前实际模型并告诉使用者，给推荐模型表，经他确认后再用 `runner role update` / `crew set` 固定；说明运行中的 mission 要等下一个 mission 或重启槽位才生效（重启丢对话），是否现在改由使用者定。
-4. 使用者让你协助推进时：优先把意见发给使用者，由他在 Runner 里回答 coordinator；未经他指示不直接操作任务。他让你介入时，也只在任务目标和停止条件明确、经他确认的范围内动作，做完汇报并停。
-5. 如果这个 mission 是你刚启动的且尚未脱钩：按第 4 步 `unlink` 并确认；之后的独立运行不再需要你盯。
+只读：`runner mission show <id> --json`、`runner mission feed <id> --types message --limit 20 --json`、项目状态文档。向使用者汇报阶段、槽位状态、待回答的问题，以及有没有空模型的槽位。不重建、不开第二个 mission、不重启槽位、不改共享文件、不给团队发消息，除非使用者明确要求，并且写清目标和停止条件。如果要补钉模型，先给推荐表，经确认后再用 `crew set`，并说明生效时机。
 
-## 第 7 步：交付前检查
+## 交付前检查
 
-- [ ] 全新 Agent 已先理解或搭好项目；盘点过 Runner 现状；没有重建已有团队。
-- [ ] 每个角色 runtime、model、effort 都显式选定、经使用者确认、在 Runner 里核对，并写进 `runner/README.md` 与决定记录；没有意外的 `model: null`。
-- [ ] 已看订阅用量并定好独立审查默认/备用（如 Codex 额度不足 → Pi + DeepSeek Flash）。
-- [ ] 角色提示词和共同约定含“先汇报等确认、任务目标与停止条件、逐项汇报停下、不自动推进”；只读角色只写新报告；共享文件单一写者。
-- [ ] mission 目标把第一阶段定在“成员就绪 + 基础任务分配方案 + 等使用者确认”；未确认前不得实施；每项任务有停止条件。
-- [ ] 启动验证通过；没有轮询或看门。
-- [ ] 已 `runner mission unlink <id>` 且 `linked_chat: null`；已告诉使用者怎么在 Runner 里操作与确认；团队独立运行，不再受搭建进程管控。
-- [ ] 没有代替使用者批准任何下载、安装或花费；没写密钥或个人信息。
-
-## 参考
-
-- [首轮复盘与补充教训](references/lessons.md)
-- [角色提示词、共同约定、mission 目标、确认格式与停止条件模板](references/role-prompts.md)
+- [ ] 角色按需挑选，每个常驻槽位都说得出用处；使用者确认过槽位表。
+- [ ] `crew show --json`：每个槽位都是短名，三个 `*_override` 都不为空；也写进了 `runner/README.md`。
+- [ ] 共同约定里有：确认关口、停止条件、只有使用者能批准的事、单一写者、Bypass 提示、团队独立。
+- [ ] mission 第一轮停在「基础任务分配方案」；没有代替使用者确认任何事。
+- [ ] 已 unlink，`linked_chat: null`；已向使用者交代操作方法；没有留下来监控。
+- [ ] 没改其他项目的 crew 和 mission；没把密钥或个人信息写进文件。

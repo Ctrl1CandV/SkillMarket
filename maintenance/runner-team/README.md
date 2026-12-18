@@ -1,32 +1,32 @@
-# runner-team（草稿 0.1.0，dev 分支）
+# runner-team 维护记录
 
-## 来源
+## 版本
 
-- 2026-12-18 Atelier3D 第 0 阶段首次 Runner 团队搭建（复盘见 `runner-team/references/lessons.md`）。
-- 按使用者反馈修订：初始模型必须显式选定并记录；团队独立于搭建会话；搭好团队并分配完基础任务后停下汇报；大部分推进和开发先汇报、等使用者确定任务目标和停止条件后再实施。
+- **0.1.0（2026-12-18）**：按[确认单](brief-2026-12-18.md)重写草稿。变成参考角色库、按需挑选；通用角色加 `rt-` 前缀跨项目复用，槽位用 `--as` 改回短名，项目细节进 crew 共同约定；模型钉在槽位上；"接手已有团队"压成短节。另加主流模型参考页（使用者要求，标明仅供参考）。
 
 ## 文件
 
-- [SKILL.md](../../runner-team/SKILL.md)
-- [references/role-prompts.md](../../runner-team/references/role-prompts.md)
-- [references/lessons.md](../../runner-team/references/lessons.md)
+- 技能：[SKILL.md](../../runner-team/SKILL.md)、[roles.md](../../runner-team/references/roles.md)、[templates.md](../../runner-team/references/templates.md)、[pitfalls.md](../../runner-team/references/pitfalls.md)、[models.md](../../runner-team/references/models.md)
+- 来源：[Atelier3D 首轮复盘](lessons-2026-12-18-atelier3d.md)、[草稿版角色模板](role-prompts-draft-0.1.0.md)（只作历史）
 
-## 待 Claude 进一步开发
+## 2026-12-18 样例实跑（到确认关口）
 
-1. 按新流程真的跑一遍：全新 Agent 用技能搭队 → 只分配基础任务并停下 → 等使用者确认 → 确认目标与停止条件后实施；记录摩擦和漏项。
-2. 把角色提示词和 mission 目标模板按实际 Runner 版本核对一遍（`--model` / `--effort` 可用值、`role update`、`crew set`、`mission add-role --runtime/--model`），必要时补命令行校验。
-3. 给使用者的操作说明是否够外行；确认关口和停止条件的说法是否太长或重复，可压缩。
-4. 评估要不要把“确认请求”和“停止条件”单独拆一份参考页，还是保持现在合并的版本。
-5. 确认通过后，再由主开发把 `runner-team/` 和 README 条目并入 main 并同步到各宿主。
+- 环境：Runner 0.22.1。临时项目 `tally`（scratchpad，3 个文档，非 git，未注册 Runner 项目，用 `--cwd`）。
+- crew `rt-trial` 三个槽位：`coordinator`=rt-coordinator/claude-code/sonnet/low，`developer`=rt-developer/claude-code/haiku/low，`verifier`=rt-verifier/pi/deepseek-flash/low。`crew show` 中三个 `*_override` 都不为空，`slot_handle` 都是短名。
+- 槽位核对的输出没有单独保存；`wait1.json` 里 sessions 的 runtime/model/effort 与上面一致，可作旁证。
+- 结果：mission 启动后约 30 秒进入 `needs_you`。verifier 和 developer 用短名 `coordinator` 收发消息正常，都只读、报了"已就绪"、没改文件（前后 sha256 一致）；coordinator 用 `runner ask` 发出「基础任务分配方案」（只推荐 T1，写了停止条件和需要批准的事），没有给成员派过活。`linked_chat` 从启动起就是 `null`（从 Claude Code 终端启动，不是 Runner 聊天）。
+- 问题：coordinator 在 developer 报"已就绪"之前 2 秒就提交了方案，没有等齐所有人。已在 coordinator 提示词和 mission 模板里加上"缺谁就结束本轮等它"，并写进 pitfalls。改后的提示词没有重跑验证。
+- 清理：unlink → stop → archive mission `01MA4KJMKTW225681KQYK1CYV4`，删除 crew `rt-trial`；`rt-coordinator`、`rt-developer`、`rt-verifier` 留作角色库（rt-coordinator 已更新为新提示词）。
+- Atelier3D 的角色和 crew 前后 JSON 一致。它的 mission 在实跑期间多了一个 `independent-reviewer` 会话，查 feed 是使用者在 12:56:47 自己加的（Codex），与实跑无关。
+- 搭建者用 `runner mission wait <id> --timeout 8m` 等到关口，返回码 10（needs you），和帮助里写的一致；耗时约 30 秒。
 
-## 自审记录（2026-12-18）
+## 独立审查（2026-12-18，未参与开发的子代理）
 
-对照使用者要求的流程逐条核对：
+- A1–A8 通过（A3 只有旁证）。阻塞 1 条：模板要用 `rt-reviewer`，搭队步骤却没让建它，已补。建议 7 条已改：等待关口的方法（`mission wait`，返回码 10）、coordinator 是否兼做开发由共同约定写明、未注册项目用 `--cwd`、换运行时就另建角色、额度请使用者看侧栏、示例前缀改成 `myapp-`、models.md 去掉两处过度断言；另更正了 A6 的记录。
 
-- 全新 Agent 先搭好/理解项目 → SKILL.md 开头和“第 0 步”写明，未懂项目先用项目自己的 kickoff 方法。
-- 用技能搭建团队 → 第 1–3 步；模型显式选定并经使用者确认写在核心原则第一条和第 1 步。
-- 分配完基础任务，不直接往下推进 → 第 4 步把 mission 第一阶段定死在“成员就绪 + 基础任务分配方案 + 停下等使用者确认”；coordinator 提示词、crew 共同约定、mission 目标模板都加了确认关口。
-- 推进任务和开发先汇报等确定，确定目标和停止条件后再实施 → coordinator 提示词“推进节奏与确认关口”，共同约定第 4 条，任务目标/停止条件模板，确认请求模板，每项任务汇报后停下。
-- 团队独立，不受搭建 Agent 管控 → 核心原则第 3 条、第 4 步脱钩、第 6 步接手只读不控制、共同约定第 10 条、复盘教训 3。
-- 经验教训写进技能 → `references/lessons.md` 已含模型未选、速度过快、团队独立、配额、Bypass、add-role person-only、通知默认关闭、仅 dev 分支维护等；SKILL.md 开头列核心原则并引用复盘。
-- 已知限制：新版流程还没在 Runner 里实跑过；`dev` 分支的草稿不会同步到各宿主，等 Claude 评审后再决定并入 main。
+## 待办
+
+1. 真实项目里跑完一次"确认 → 实施一项 → 停下汇报"，验证实施阶段的关口。
+2. 验证改后的 coordinator 提示词确实会等齐所有人的"已就绪"。
+3. 临时审查 `mission add-role ... rt-reviewer --handle reviewer` 还没实跑；`rt-reviewer` 角色尚未在 Runner 建，第一次真实使用时按技能建。
+4. 槽位改运行时后，角色里的运行时专属参数是否会出问题，未验证。
