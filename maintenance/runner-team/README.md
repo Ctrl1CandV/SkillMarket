@@ -2,12 +2,13 @@
 
 ## 版本
 
+- **0.3.0（2026-12-20）**：按[确认单](brief-2026-12-20.md)，依据 Atelier3D 的实际运行数据更新。一批一个 mission、批末换班（使用者只批准一次）、接班核对、派活门槛和不发收条、按工作线定人数（默认不带 verifier）、assistant 改成顾问、新增只服务使用者的 `rt-secretary`、批末四问复盘、开工必读约 30 KB 上限、探索 / 产品分类、“搭好但不启动”和“升级已有团队”，新增 `references/lifecycle.md` 和 `scripts/team_stats.py`，重写模型页。只改技能：Runner 里的角色、crew、mission 和各项目都没动，由使用者通知各团队自行优化。没有实跑。
 - **0.2.0（2026-12-18）**：按[确认单 b](brief-2026-12-18-b.md)加入技能协作和减少人类介入。项目没理清时 dev-kickoff 是硬前置，搭队问题并进同一轮；新增“阶段/角色 → 技能”表，每个角色写明该用的技能；推进改成按批（批内连续、批末开决策窗口），加待决清单、常设授权；审查按批，加删命令并进决策窗口。没有重新实跑。Runner 里的 rt-coordinator、rt-developer、rt-verifier 已同步为新提示词。
 - **0.1.0（2026-12-18）**：按[确认单](brief-2026-12-18.md)重写草稿。变成参考角色库、按需挑选；通用角色加 `rt-` 前缀跨项目复用，槽位用 `--as` 改回短名，项目细节进 crew 共同约定；模型钉在槽位上；"接手已有团队"压成短节。另加主流模型参考页（使用者要求，标明仅供参考）。
 
 ## 文件
 
-- 技能：[SKILL.md](../../runner-team/SKILL.md)、[roles.md](../../runner-team/references/roles.md)、[templates.md](../../runner-team/references/templates.md)、[pitfalls.md](../../runner-team/references/pitfalls.md)、[models.md](../../runner-team/references/models.md)
+- 技能：[SKILL.md](../../runner-team/SKILL.md)、[roles.md](../../runner-team/references/roles.md)、[templates.md](../../runner-team/references/templates.md)、[pitfalls.md](../../runner-team/references/pitfalls.md)、[models.md](../../runner-team/references/models.md)、[lifecycle.md](../../runner-team/references/lifecycle.md)、[team_stats.py](../../runner-team/scripts/team_stats.py)
 - 来源：[Atelier3D 首轮复盘](lessons-2026-12-18-atelier3d.md)、[草稿版角色模板](role-prompts-draft-0.1.0.md)（只作历史）
 
 ## 2026-12-18 样例实跑（到确认关口）
@@ -29,8 +30,33 @@
 
 - B1、B2、B4、B5、B6 通过，B3 轻度不通过（表里缺 tester、verifier 两行），已补。阻塞 1 条：第一批的审查任务文件与“批准前谁都不改文件”冲突，已改为放行 coordinator 在 `runner/` 下写方案、审查任务和待决清单。建议 9 条已改：命令用绝对路径；独立审查只用 Runner 里的 reviewer、批内复审最多 2 轮；搭队时一起建备用审查角色；单项碰到停止条件就挂起，整批卡住才开窗；红线里的“删除”限定为使用者数据，提交归常设授权或决策窗口；审查者以“开始审查”消息为准，开工前先确认它在成员里；第 0 步先做 Runner 盘点，kickoff 确认后回到搭队；常设授权写明范围和有效期，窗口里列出本批用过哪些；窗口写进文件，用 `ask --choices`。
 
+## 0.3.0 的依据和取舍
+
+- 来源是 Atelier3D 仓库里的 `docs/team/2026-12-20-runner-team技能更新交接.md`。它附的数据脚本重跑后数字一致。
+- 与交接不同的地方：
+  - 换班不让使用者批准两次，批准随启动命令一起给；
+  - 接班核对只考 coordinator，只在第一次换班和换阶段做，由新 coordinator 对答案文件自查，不设“10 题对 9 题”的门槛；
+  - 顾问可以接必须用它那家模型能力的整块活；
+  - 模型页不抄跑分，Sonnet 5.5 的说法按官方提示指南改成“默认 `high`，写得清楚的任务可从 `medium` 试起”；
+  - 不写“采纳率低于两成就换模型”。
+- 交接短单和复盘没有各建一个文件：短单并进下一批的 mission 目标，复盘并进决策窗口，少让成员多读文件。
+- `team_stats.py` 由交接附的 `团队数据.py` 改写：时段可以不填，用本机时区，读取失败时给出原因。对 Atelier3D 的 mission 运行，两个时段的忙闲、并行度和消息数与原脚本一致；对已归档的 mission 也能用。
+
+## 独立审查（0.3.0，2026-12-20，未参与开发的子代理，两轮）
+
+- 第一轮：D1、D8、D10 不通过，其余通过。阻塞 5 条，已改：
+  - 换班后没人落实使用者批准的合并和决定 → 目标文件加「先落实上个窗口」；
+  - 只改约定文件不生效 → 换班命令加 `crew update`；
+  - 统筹者可能一直等顾问的“已就绪” → 写明不用等；
+  - 第 0 步会擅自启动搭好的团队 → 使用者说可以才启动；
+  - 旧提示词配新模板会冲突 → 不更新就另建项目前缀的角色。
+- 第二轮：5 条都已解决，D8、D10 通过。新增阻塞 1 条（D1）：“报错就恢复旧任务”可能让新旧两个 mission 同时跑。改成前一行失败后面就不执行，并分两种情况写恢复办法。这处修改没有再请审查者看，用假的 `runner` 命令实测了 5 种情况（都成功，以及四条命令分别失败），失败后都不再往下执行。
+- 统计脚本按建议改了：停止或重新拉起时结束上一段“忙”；超过 30 分钟没有状态更新的忙段单独提示；参数写错有明确报错。合成的“忙时停掉、10 小时后恢复”从误算 620 分钟变成 20 分钟。
+
 ## 待办
 
+- （0.3.0）真实项目里验证：新 coordinator 只靠文件能否接住；一批一个 mission 的开工阅读花费是否划算；换班命令整段粘贴是否顺利；停止再恢复后是否真的换了 CLI 版本、会不会带上新提示词；mission 里的 coordinator 能不能自己开下一个 mission。
+- （0.3.0）`rt-assistant`、`rt-secretary` 还没在 Runner 建过，提示词没实跑。
 0. （0.2.0）在真实项目里验证：批次推进、决策窗口的格式与频率、审查者先空闲再开工、常设授权是否被越界使用。
 1. 真实项目里跑完一次"确认 → 实施一项 → 停下汇报"，验证实施阶段的关口。
 2. 验证改后的 coordinator 提示词确实会等齐所有人的"已就绪"。
