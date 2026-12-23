@@ -2,6 +2,7 @@
 
 ## 版本
 
+- **0.5.0（2026-12-23）**：按[确认单](brief-2026-12-23.md)重写。方向和 0.4.0 相反：从“流程管住开发者”改成“开发者是主体，统筹者当二把手”，依据是使用者的构想和 Atelier3D 批次 5 的放手对照。角色收成六个：取消 `rt-assistant`（并入审查者的第二视角）和 `rt-verifier`（改成一次性的 `rt-quick`），调研者常驻、范围扩大到一切大量采集和筛选信息的事，设计、测试、撰稿不再单设提示词。按目标推进取代按批推进，目标卡取代任务表，删掉分段交件、固定时长、压缩次数换会话等没有依据的规定。换班从 200 行手填模板改成可测试的 `scripts/shift_team.py`；`team_stats.py` 加统筹者发话频率，去掉“一人独忙”和压缩次数的告警。`lifecycle.md` 换成 `running.md`。文档从 94.7 KB 减到约 41 KB。只改技能，没动 Runner 里的角色、crew、任务和各项目。
 - **0.4.0（2026-12-22）**：按[确认单](brief-2026-12-22.md)，基于 Atelier3D 第 0 阶段至批次 4 全周期一手证据、2025–2026 多智能体论文/工程指引、Carbon 两轮方案审查与使用者两项架构拍板完成大更新。复盘与生命周期彻底解耦（L0 原地续跑 / L1 单槽 `session restart` 刷新 / L2 单 OS 换班脚本，双轨批末快检 + 2–3 批内部消化深度复盘 + 5 项条件清扫 + 按需 `已证实/待证实` 手艺手册排毒）；`rt-assistant` 重设为按需选配、开发者直连的跨模型结对协作者（`<顾问handle>` 参数化、1 问 1 答禁回礼、只回实际发信人不重复报统筹者、worktree 绝对路径、日常不写 `advice/`）；持久 crew 精简至 2–4 核心槽位、保持 10 个 `rt-*` 兼容名并补跨边界 3 条硬停止线、coordinator 扩批谏言/禁伪约束/探索前置 2 原则、探索轻量必审、`【审查降级】` 回切追踪与 4 条主观/视觉可选附加包；重写公共尾注为分段 End Turn + 风险前置三要素 + 物理刹车 + 广播税控制；`team_stats.py` 升级三档 `--strict-startup` 预算门控（30/4/35 KB）、单人独忙占比、僵尸槽位、长忙段全闭合、跨批在岗过滤、悬空 `pending_asks` 与 Windows 路径回退。经 GPT-6.3-Astra 3+1 轮独立只读审查闭环；只改技能，未动 Runner 实时对象与各项目。
 - **0.3.0（2026-12-20）**：按[确认单](brief-2026-12-20.md)，依据 Atelier3D 的实际运行数据更新。一批一个 mission、批末换班（使用者只批准一次）、接班核对、派活门槛和不发收条、按工作线定人数（默认不带 verifier）、assistant 改成顾问、新增只服务使用者的 `rt-secretary`、批末四问复盘、开工必读约 30 KB 上限、探索 / 产品分类、“搭好但不启动”和“升级已有团队”，新增 `references/lifecycle.md` 和 `scripts/team_stats.py`，重写模型页。只改技能：Runner 里的角色、crew、mission 和各项目都没动，由使用者通知各团队自行优化。没有实跑。
 - **0.2.0（2026-12-18）**：按[确认单 b](brief-2026-12-18-b.md)加入技能协作和减少人类介入。项目没理清时 dev-kickoff 是硬前置，搭队问题并进同一轮；新增“阶段/角色 → 技能”表，每个角色写明该用的技能；推进改成按批（批内连续、批末开决策窗口），加待决清单、常设授权；审查按批，加删命令并进决策窗口。没有重新实跑。Runner 里的 rt-coordinator、rt-developer、rt-verifier 已同步为新提示词。
@@ -9,7 +10,7 @@
 
 ## 文件
 
-- 技能：[SKILL.md](../../runner-team/SKILL.md)、[roles.md](../../runner-team/references/roles.md)、[templates.md](../../runner-team/references/templates.md)、[pitfalls.md](../../runner-team/references/pitfalls.md)、[models.md](../../runner-team/references/models.md)、[lifecycle.md](../../runner-team/references/lifecycle.md)、[team_stats.py](../../runner-team/scripts/team_stats.py)
+- 技能：[SKILL.md](../../runner-team/SKILL.md)、[roles.md](../../runner-team/references/roles.md)、[templates.md](../../runner-team/references/templates.md)、[pitfalls.md](../../runner-team/references/pitfalls.md)、[models.md](../../runner-team/references/models.md)、[running.md](../../runner-team/references/running.md)、[team_stats.py](../../runner-team/scripts/team_stats.py)、[shift_team.py](../../runner-team/scripts/shift_team.py)
 - 来源：[Atelier3D 首轮复盘](lessons-2026-12-18-atelier3d.md)、[草稿版角色模板](role-prompts-draft-0.1.0.md)（只作历史）
 
 ## 2026-12-18 样例实跑（到确认关口）
@@ -63,12 +64,33 @@
 - **第 3 轮（关闭 3 项，仅余 1 项 P2）**：`E1–E9`、`E11–E12` 及 `E13` 可观察范围全部通过，`SKILL.md` 实测 15,091 B（14.74 KB）、`links 12 bad 0`；检出 `team_stats.py` 的 `busy_intervals()` 未与 `slot_presence_intervals()` 共享 `removed` 过滤，合成卸载后延迟 `busy` 会产生虚假忙时与长忙告警。按 `dev-acceptance` 3 轮熔断交使用者拍板。
 - **第 4 轮（使用者授权选项 A 定向复核 `E10`）**：补齐 `busy_intervals()` 的 `removed` 过滤并增加 2 组回归；独立复核验证卸载期活跃 0、重入岗无新 `busy` 为 0m、重入岗后新 `busy` 准确计入 5.0m，且未破坏任何既有回归；最终意见“E10 通过，P2-1 关闭，可以提交”。
 
+## 0.5.0 的测试（2026-12-23）
+
+- **统筹者对照**：同样 10 个场景、同一段项目背景，旧版提示词和约定跑 1 次，新版跑 2 次（Opus、Sonnet 各 1 次）。旧版把步骤和“两轮没进展就停”写进任务，开发者两小时没消息就准备四种介入话术，接口写法替两人定，使用者不在就停下等。新版只写目标、标杆和底线，不出声，让当事人直接谈，提前请调研者备料。每种只跑一两次，只能看方向；Sonnet 那次使用者不在时没有定下一个目标。
+- **陌生会话试搭**：只读技能，给一个记账小工具写全套文件，不启动。没有写死步骤，红线齐全；提出 21 条意见，要紧的都改了，见确认单第九节。改后没有重搭。
+- **调研者实跑**：`deepseek-flash` 做一次本机论文检索选型。给出推荐、备选和淘汰项，在本机验证过关键说法，17 个链接都打得开。
+- **机动手**：成功 0、模型名写错 1、超时 124；带空格和中文的路径、Bash 和 PowerShell 都通。实测发现标准输入没关时 pi 会一直等，已写进用法和坑。
+- **`shift_team.py`**：假 runner 32 例全过，包括每一步失败、停旧失败、起来后又崩溃、填错旧任务、同目录有别的任务、团队成员自己跑。对真实 crew 只跑过 `--check`，没有真的换过班。
+- **`team_stats.py`**：同一份数据上，忙闲、并行度和消息数与 0.4.0 一致。
+- 前后比对 Runner 的角色、crew 和项目列表，没有变化。
+
+## 独立审查（0.5.0，2026-12-23，未参与修改的子代理，两轮）
+
+- 第一轮：F7 不通过，其余通过或基本通过。必须修 3 条，已改：
+  - 叫机动手的路径没加引号，路径带空格时 pi 不报错，红线悄悄失效；
+  - 换班脚本第一次看到全员在线就报成功，漏掉起来后马上崩溃的；
+  - 停掉的任务 `status` 仍写着 `running`，脚本却拿它判断，停旧失败时也没给恢复命令。
+- 建议里采纳了 11 条，包括去掉三处超出证据的说法（47 分钟漏写了前面的底子、“只有第一行实测过”、“难活用 `high`”不是官方建议）。
+- 第二轮：3 条都已修好，没有新的阻塞，可以发布。另用虚拟时钟随机打了 2 万次换班脚本，没有误报，也不会死循环。三条小建议已改（试叫改成抄约定原文、注明按命令行写、秘书的模型说法统一），这三处改后没再送审。
+- 已知的少见误拦：项目没在 Runner 注册、旧任务又开在别的目录时，换班脚本会说“不属于这个项目”；先手动停掉旧任务，再把 `old_mission` 留空。
+
 ## 待办
 
-- （0.4.0）真实项目里验证：L0 原地续跑跨批覆盖旧 `Mission goal` 的遵循度；mission 内 coordinator 自调 `mission rename`、`session restart`、`session stop` 是否被 Runner 拒绝；开发者直连结对 `assistant` 的实际触发率与降噪效果；单 OS 换班脚本在真实 Runner（及原生 Linux/macOS）上实跑；真实 Runner 是否会在 `role_removed` 后发出延迟 `session_status`。
-- （0.3.0）真实项目里验证：新 coordinator 只靠文件能否接住；`stop + resume` 对 Codex / Antigravity / pi 是否同样换 CLI 版本、以及恢复后是否带上新提示词或模型（Claude Code 空闲会话 `stop + resume` 已于 2026-12-20 实测可切版本并保留对话）。
-- （0.3.0）`rt-secretary` 与新版 `rt-assistant` 提示词在 Runner 实跑验证。
-0. （0.2.0）在真实项目里验证：决策窗口的格式与频率、常设授权是否被越界使用。
-1. 真实项目里跑完一次"确认 → 实施一项 → 停下汇报"，验证实施阶段的关口。
-2. 验证改后的 coordinator 提示词确实会等齐所有人的"已就绪"。
-3. 槽位改运行时后，角色里的运行时专属参数是否会出问题，未验证。
+在真实项目里验证，由使用者安排的团队反馈，不主动去跑：
+
+- 新统筹者提示词放手几天后会不会又管回去；`team_stats.py` 的“每小时几条消息”够不够提醒。
+- `shift_team.py` 真的换一次班。
+- 调研者常驻后闲不闲，机动手叫得顺不顺。
+- 审查者“叫到才动 + `session restart`”省了多少 GPT 额度。
+- Kimi、Grok、GLM 当开发者时，一次给多大的目标合适。
+- 统筹者和开发者用 `medium` 和 `high` 差多少。

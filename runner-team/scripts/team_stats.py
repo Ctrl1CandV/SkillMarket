@@ -1,14 +1,16 @@
-"""只读：体检 Runner mission 的忙闲、并行度、僵尸槽位、消息膨胀、异常状态与首轮必读体积，可选数 Claude Code 压缩次数。
+"""只读：看一个 Runner mission 的忙闲、并行度、统筹者发话频率、闲置槽位、消息长短、异常状态与开工必读体积。
 
 用法：
-  python -I team_stats.py [<mission id>] [--span 起 止 标签]... [--log 名字=会话记录.jsonl]...
+  python -I team_stats.py [<mission id>] [--span 起 止 标签]... [--lead 统筹者短名]
+                          [--log 名字=会话记录.jsonl]...
                           [--startup-files 文件1 文件2 ...] [--strict-startup]
                           [--cache 导出.json] [--from-cache 离线事件.json]
 
---span           本机时间，写成 2026-12-21T17:53；不写就统计整个 mission，并在多窗口时给出分段提示。
---log            Claude Code 的会话记录，用来数上下文压缩次数、程序版本和 token。
---startup-files  核对首轮全口径上下文体积（非任务必读 <= 30 KB，单份活任务 <= 4 KB，总计 <= 35 KB）。可不传 mission 单独运行。
---strict-startup 与 --startup-files 同用：缺文件或任一预算超标时以非零退出码（2）中止，适合换班脚本起飞前门控。
+--span           本机时间，写成 2026-12-21T17:53；不写就统计整个 mission，并按提问时刻给出分段提示。
+--lead           统筹者的短名，默认 coordinator，用来算他每小时给成员发几条消息。
+--log            Claude Code 的会话记录，用来数上下文压缩次数、程序版本和 token。只是参考，换不换会话看表现。
+--startup-files  量开工必读有多大（合计 <= 30 KB，tasks 目录下的目标卡每张 <= 3 KB）。可不传 mission 单独运行。
+--strict-startup 与 --startup-files 同用：缺文件或超标时退出码为 2。
 --cache          把导出的事件存到这个文件（放仓库外）。
 --from-cache     直接读取先前导出或离线保存的事件 JSON（不连 Runner；若未按时间正序自动重排）。
 
@@ -26,13 +28,11 @@ import sys
 
 PAGE = 500
 LONG_GAP = dt.timedelta(minutes=30)
-BASE_STARTUP_LIMIT_BYTES = 30 * 1024
-STARTUP_LIMIT_BYTES = 35 * 1024
-TASK_LIMIT_BYTES = 4 * 1024
-SINGLE_AGENT_WARN_RATIO = 0.65
-MIN_ACTIVE_MIN_FOR_WARN = 30.0
-ZOMBIE_MIN_MINUTES = 5.0
-ZOMBIE_MIN_RATIO = 0.05
+STARTUP_LIMIT_BYTES = 30 * 1024
+TASK_LIMIT_BYTES = 3 * 1024
+MIN_ACTIVE_MIN_FOR_HINT = 30.0
+IDLE_MIN_MINUTES = 5.0
+IDLE_MIN_RATIO = 0.05
 MSG_BLOAT_MEDIAN_CHARS = 600
 SYSTEM_ACTORS = {"human", "runner", "router", "system", "全体", None, ""}
 
@@ -132,41 +132,21 @@ def is_task_file(path):
 
 
 def print_startup_check(paths):
-    print("== 首轮全口径上下文体积检查")
-    total, base_total, missing, oversized_tasks = 0, 0, [], []
+    print("== 开工必读有多大")
+    total, warns = 0, []
     for path in paths:
         if not os.path.isfile(path):
-            missing.append(path)
+            warns.append(f"缺文件 {path}")
             print(f"  [缺失] {path}")
             continue
         size = os.path.getsize(path)
         total += size
-        tag = ""
-        if is_task_file(path):
-            if size > TASK_LIMIT_BYTES:
-                oversized_tasks.append((path, size))
-                tag = f"  【告警：活任务超 {TASK_LIMIT_BYTES // 1024} KB】"
-        else:
-            base_total += size
-        print(f"  {size / 1024:6.2f} KB ({size:6d} B)  {path}{tag}")
-    status = "通过"
-    warns = []
-    if missing:
-        warns.append(f"有 {len(missing)} 份文件缺失")
-    if base_total > BASE_STARTUP_LIMIT_BYTES:
-        warns.append(
-            f"非任务必读合计 {base_total / 1024:.1f} KB 超出 {BASE_STARTUP_LIMIT_BYTES // 1024} KB 上限"
-        )
-    if oversized_tasks:
-        warns.append(f"{len(oversized_tasks)} 份活任务文件超出 {TASK_LIMIT_BYTES // 1024} KB 上限")
+        if is_task_file(path) and size > TASK_LIMIT_BYTES:
+            warns.append(f"目标卡超过 {TASK_LIMIT_BYTES // 1024} KB：{path}")
+        print(f"  {size / 1024:6.2f} KB ({size:6d} B)  {path}")
     if total > STARTUP_LIMIT_BYTES:
-        warns.append(f"总计 {total / 1024:.1f} KB 超出 {STARTUP_LIMIT_BYTES // 1024} KB 红线，请覆写精简或归档")
-    if warns:
-        status = "【告警】" + "；".join(warns)
-    print(
-        f"  非任务必读：{base_total / 1024:.2f} KB（上限 {BASE_STARTUP_LIMIT_BYTES // 1024} KB）；"
-        f"合计：{total / 1024:.2f} KB（{total} B / 上限 {STARTUP_LIMIT_BYTES // 1024} KB）→ {status}"
-    )
+        warns.append(f"合计超过 {STARTUP_LIMIT_BYTES // 1024} KB，能删就删")
+    print(f"  合计 {total / 1024:.2f} KB（{total} B）→ {'；'.join(warns) if warns else '通过'}")
     return not warns
 
 
@@ -310,6 +290,20 @@ def compute_span_stats(busy, presence, start, end):
     return per_slot, hist, active_min, single_ratio, in_span
 
 
+def print_lead_messages(events, lead, start, end):
+    """统筹者给成员发话的频率。放手时应该很低；每小时十几条，多半是在替人定做法。"""
+    hours, count, per_member = (end - start).total_seconds() / 3600, 0, collections.Counter()
+    for e in events:
+        if e.get("kind") != "message" or e.get("from") != lead or not start <= local_time(e["ts"]) <= end:
+            continue
+        members = [to for to in recipients(e) if to == "全体" or to not in SYSTEM_ACTORS]
+        count += bool(members)
+        per_member.update(members)
+    if count:
+        rate = f"，每小时 {count / hours:.1f} 条" if hours >= 0.5 else ""
+        print(f"  {lead} 给成员发话 {count} 条{rate}：" + "，".join(f"{who} {n}" for who, n in per_member.most_common()))
+
+
 def print_span(busy, presence, start, end, label):
     total_min = (end - start).total_seconds() / 60
     per_slot, hist, active_min, single_ratio, in_span = compute_span_stats(busy, presence, start, end)
@@ -320,18 +314,15 @@ def print_span(busy, presence, start, end, label):
             print(f"  {who}: 忙 {minutes:.1f} 分钟（占活跃 {ratio:.1f}%）")
     print("  同时在忙的人数 → 分钟:", {k: round(v) for k, v in sorted(hist.items())})
     if active_min > 0:
-        warn = ""
-        if active_min >= MIN_ACTIVE_MIN_FOR_WARN and single_ratio > SINGLE_AGENT_WARN_RATIO:
-            warn = f"  【告警：单人独忙超 {int(SINGLE_AGENT_WARN_RATIO * 100)}%，疑似假并行或单线瓶颈】"
-        print(f"  单人独忙占活跃时间：{single_ratio * 100:.1f}%{warn}")
-    if active_min >= MIN_ACTIVE_MIN_FOR_WARN:
-        zombies = [
-            f"{who}({m:.1f}m / {m / active_min * 100:.1f}%)"
+        print(f"  只有一个人在忙的时间：{single_ratio * 100:.1f}%")
+    if active_min >= MIN_ACTIVE_MIN_FOR_HINT:
+        idle = [
+            f"{who}（{m:.1f} 分钟，{m / active_min * 100:.1f}%）"
             for who, m in sorted(per_slot.items(), key=lambda x: x[1])
-            if m < ZOMBIE_MIN_MINUTES or (m / active_min) < ZOMBIE_MIN_RATIO
+            if m < IDLE_MIN_MINUTES or (m / active_min) < IDLE_MIN_RATIO
         ]
-        if zombies:
-            print("  【提示：低占比/僵尸槽位（<5m 或 <5%）】" + "、".join(zombies))
+        if idle:
+            print("  几乎没用上的槽位（审查者闲着正常；其他人想想该多用，还是该撤）：" + "、".join(idle))
 
 
 def print_auto_segments(events, busy, presence, first, last):
@@ -347,12 +338,12 @@ def print_auto_segments(events, busy, presence, first, last):
     if len(merged) < 1 or (last - first).total_seconds() < 7200:
         return
     bounds = [first] + merged + [last]
-    print("\n== 跨批/多窗口参考分段（未传 --span，按 ask_human 自动切分，可据此传 --span 精查）")
+    print("\n== 参考分段（按向使用者提问的时刻切开，要细看就把起止传给 --span）")
     for idx, (a, b) in enumerate(zip(bounds, bounds[1:]), 1):
         _, _, act, sr, _ = compute_span_stats(busy, presence, a, b)
         print(
             f"  第 {idx} 段：{a:%Y-%m-%dT%H:%M} .. {b:%Y-%m-%dT%H:%M}"
-            f"（跨度 {(b - a).total_seconds() / 60:.0f}m，活跃 {act:.0f}m，单人独忙 {sr * 100:.0f}%）"
+            f"（跨度 {(b - a).total_seconds() / 60:.0f}m，活跃 {act:.0f}m，一人忙 {sr * 100:.0f}%）"
         )
 
 
@@ -368,9 +359,9 @@ def print_messages(events):
         med = statistics.median(sizes)
         notes = []
         if med > MSG_BLOAT_MEDIAN_CHARS and who not in SYSTEM_ACTORS:
-            notes.append(f"【提示：中位超 {MSG_BLOAT_MEDIAN_CHARS} 字，建议写文件+发短摘要】")
+            notes.append(f"（偏长，长内容可以写进文件）")
         if to == "全体" and who not in SYSTEM_ACTORS and len(sizes) >= 3:
-            notes.append("【提示：无 --to 广播会唤醒全部空闲槽位】")
+            notes.append("（群发会唤醒所有人）")
         suffix = (" " + " ".join(notes)) if notes else ""
         print(f"  {who} → {to}: {len(sizes)} 条，字数中位 {med:.0f}，合计 {sum(sizes)}{suffix}")
     signals = collections.Counter(e.get("type") for e in events if e.get("kind") == "signal")
@@ -393,7 +384,7 @@ def print_show_health(show_data):
     if abnormal:
         print("  【告警：非 running 槽位】" + "、".join(abnormal))
     if pending:
-        print(f"  【提示：悬空待答提问 {len(pending)} 条】（终端直聊不会自动熄灯，可点掉或 runner mission answer 收口）")
+        print(f"  【提示：有 {len(pending)} 条提问还挂着】（使用者在终端答过的不会自动消掉，点掉就行）")
         for ask in pending[:5]:
             qid = ask.get("question_id", "?")
             ts = ask.get("ts", "")[:19]
@@ -418,10 +409,9 @@ def print_log(name, path):
                 for k, v in (m.get("usage") or {}).items():
                     if isinstance(v, int):
                         usage[k] += v
-    warn = "  【提示：压缩 >= 2 次，可考虑单槽刷新】" if compactions >= 2 else ""
     print(
         f"\n== {name}：上下文压缩 {compactions} 次；程序版本 {list(versions)}；"
-        f"输出 {usage['output_tokens'] / 1e6:.2f}M，读缓存 {usage['cache_read_input_tokens'] / 1e6:.0f}M{warn}"
+        f"输出 {usage['output_tokens'] / 1e6:.2f}M，读缓存 {usage['cache_read_input_tokens'] / 1e6:.0f}M"
     )
 
 
@@ -434,6 +424,7 @@ def main():
     p.add_argument("mission", nargs="?")
     p.add_argument("--span", nargs=3, action="append", default=[], metavar=("起", "止", "标签"))
     p.add_argument("--log", action="append", default=[], metavar="名字=路径")
+    p.add_argument("--lead", default="coordinator", metavar="短名")
     p.add_argument("--startup-files", nargs="+", default=[], metavar="路径")
     p.add_argument("--strict-startup", action="store_true")
     p.add_argument("--cache")
@@ -494,11 +485,12 @@ def main():
         target_spans = spans or [(first, last, "整个 mission")]
         for start, end, label in target_spans:
             print_span(busy, presence, start, end, label)
+            print_lead_messages(events, args.lead, start, end)
         if not spans:
             print_auto_segments(events, busy, presence, first, last)
         shown = [(who, a, b) for who, a, b in gaps if any(a < end and b > start for start, end, _ in target_spans)]
         if shown:
-            print("\n== 可疑的长忙段（中间超过 30 分钟没有状态更新，可能后台命令没关或卡在长回合）")
+            print("\n== 超过 30 分钟没有状态更新的长时段（埋头做很正常；同时也没有产出，再看是不是卡住或后台命令没关）")
             for who, a, b in shown:
                 print(f"  {who}: {a:%m-%d %H:%M} 到 {b:%m-%d %H:%M}（{(b - a).total_seconds() / 60:.0f} 分钟）")
         print_messages(events)

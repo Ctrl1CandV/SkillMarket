@@ -1,28 +1,37 @@
-# Runner 与多模型协作的坑（按 Runner 0.22.1 实测）
+# Runner 的坑（按 0.22.1 实测）
 
-## Runner 控制面与 CLI 坑
+## 搭队和配置
 
-- **不传 `--model` 就是继承。** 存成 `model: null` 随 CLI 自身默认漂移，每个槽位都要显式写明。`--model ""` 是清空，改单字段时只传该参数。
-- **角色是全局的，handle 不能改名（长 1–32）。** 通用角色用 `rt-` 前缀，槽位用 `--as` 改短名；跨运行时另建 `rt-<角色>-<运行时>`，避免运行时专属参数（如 `--permission-mode`）冲突。
-- **自带 `coder` / `reviewer` 模板不是只读的。** `reviewer` 带 `--sandbox workspace-write`，不要拿来当独立审查。
-- **mission 会话默认“跳过权限确认”。** 不会弹窗，安全边界靠提示词与共同约定守；勿把不可信目录设为工作目录。
-- **`mission add-role` / `remove-role` 仅使用者可用。** 成员不能自己加减人；写成完整单行命令或收进单 OS 脚本交给使用者。
-- **在 Runner 聊天里启动 mission 会自动链接该聊天。** `--no-report` 仍会链接，交接必须 `runner mission unlink <id>` 并核对 `linked_chat: null`。
-- **只改文件不生效。** 改 `crew-conventions.md` 须跑 `runner crew update`，改提示词须 `role update`，改模型须 `crew set`，且只对之后新开的会话生效。`role export`/`crew export` 丢部分参数，重建以 `runner/README.md` 为准。
-- **`runner session list` 只列直聊，不列 mission 内部槽位。** 单槽急停或重启前，必须从 `runner mission show <id> --json` 的 `sessions` 里按 handle 取会话 ID。
-- **不带 `--to` 的 `runner msg post` 是全员广播，会唤醒全部空闲槽位。** 高频发进展或把临时 `reviewer` 留在跨批 mission 里都会反复唤醒空转槽位白耗额度：使用者在终端直聊时直接终端回复，批末及时 `remove-role` 卸下临时审查者，动态短进展仅限重大里程碑。
-- **多行换班命令手贴易倒序，脚本第 4 步失败 `exit 1` 会跳过验活。** 终端直接粘贴多行 `if (!$LASTEXITCODE)` 曾发生行序反转；脚本里 `mission start` 拿到 `$m` 后若后续 `add-role` 失败直接退出，会导致新 mission 无审查裸奔且重跑脚本开出双任务。统一用单 OS 脚本，拿到 `$m` 后对 `add-role` 软捕获并强制跑 `mission show --json` 验活，明确提示禁止重跑整份脚本。
-- **终端直接回答消不掉 `pending_asks` 状态灯。** 纯 `runner msg post` 无法关闭待答问题；优先点选卡片，或用原生 `runner mission answer <id> <qid> <choice> --note "..."` 收口。
-- **shell 双引号会吃掉反引号。** `runner msg post "..."` 里带未转义反引号会被 PowerShell/bash 解析为空导致重发；长内容写仓库文件，消息发短摘要且禁用未转义反引号。`runner ask` 只放一句话和文件绝对路径，`--task-file` 写绝对路径。
-- **任务通知默认可能关闭；非 git 仓库不用 `--worktree`。** 留意侧栏“需要回答”；同一订阅下多槽位共用 5 小时和周额度，开批前请使用者看侧栏用量。
+- **不写 `--model` 就跟着命令行工具的默认走，会悄悄变。** 每个槽位都写明运行时、模型、强度。`--model ""` 是清空。
+- **角色是全局的，建好后不能改名。** 改提示词会影响别的项目以后的新会话。
+- **角色按运行时建。** 换运行时就另建一个，免得参数冲突；`crew add` 里的 `--runtime` 写角色自己的那个。自带的 `reviewer` 模板能写文件，别拿来当独立审查者。
+- **只改文件不生效。** 约定要 `runner crew update <crew> --conventions-file`，提示词要 `runner role update`，模型要 `runner crew set`；都只对之后新开的会话有效。
+- **同一个角色开多个槽位会认错身份**，前提是提示词里写死了短名。提示词不写短名，派活时写清给谁。
+- 任务里的会话都跳过权限确认，不会弹窗；建角色时的 `--permission` 只影响单独聊天，可以不写。不要把不可信的目录当工作目录。
 
-## 多智能体协作实踩坑
+## 任务和成员
 
-- **写范围隔离变成“跨边界硬绕死循环”。** 下游为守“不改上游目录”用奇技淫巧硬绕上游硬缺口（如显示端/公共模块缺核心能力），连外部标杆放进去都会坏，还把绕路 hack 当“已证实规律”写进手册。明确 ≤ 30 行薄适配 vs 3 条硬停止上报线，禁本地硬绕。
-- **同角色多开且提示词写死 handle 导致串名抢活。** 共享角色提示词写死“你是打杂（helper）”，多开槽位认错身份、拒收发给自己的消息并抢做他人活造成重复执行。所有通用角色提示词禁写死 handle，任务文件首行明写槽位，派活开头显式 `@<exact_handle>`。
-- **单回合串跑撞上回合末 `[inbox]` 投递导致暂停失效。** Runner 只在回合结束后送达新消息；让成员“整份任务全做完只汇报一次”或单轮串派多个大步骤，会造出数小时不可中断黑盒、连发两次暂停全被跳过。必须按编号子任务/每轮出图分段交件 End Turn；紧急急停用 `runner session stop <session>` 物理刹停。
-- **单批把便宜辅助塞进持久 `crew` 制造僵尸槽位与核对过载。** 多加槽位不等于更快，并行上限取决于任务可拆性与 coordinator 核对带宽，而非模型单价。持久 crew 只放 2–4 个主干槽位，临时辅助与审查一律单批挂载。
-- **凭旧印象长期降级通道。** 前几批因限额把审查或顾问降级后，后续未核查额度恢复，导致强模型长期闲置。降级必挂 `【审查降级】` 标，下批前必核查回切。
-- **追加式任务文件撑爆上下文（> 60 KB）。** 必读预算若漏算 Runner 自动注入的 `crew-conventions`、`mission goal` 和批内不断追加的活任务文件，首轮上下文很快失控。全口径控 ≤ 35 KB，活任务文件实行“顶部覆写 + 底部单行索引”控 ≤ 4 KB。
-- **相对进步幻觉与报喜包装。** 派活者逐轮微调易被“比上一轮好”和卫生指标全绿麻醉，成员汇报报喜不报忧，甚至探索免审把错误基线哈希和 AI 自封过关写进主分支。交件前置最大差距、探索批末轻量必审、按需配跨家族结对 `assistant` 盲扫外部标杆。
-- **coordinator 抢跑与发收条。** 初始化缺谁就结束本轮等它，核对 feed 时确认就绪消息早于方案；“收到”“先待命”都会唤醒会话重读上下文，一律不发。等消息结束本轮，不轮询。
+- **`mission add-role` 和 `remove-role` 只有使用者能跑。** 所以常用的角色一开始就放进 crew，少让他动手。
+- **移除过的短名，在同一个任务里不能再用。** 只能换新名字，如 `reviewer-2`。想要一个全新的会话，用 `session restart`，不用移除再加。
+- **统筹者自己能跑**（已实测）：`runner session restart / stop / resume`、`runner crew update / set / export`、`runner role create / update`。`session restart` 在 Claude、Antigravity、Codex 的会话上都成功过。
+- `runner session list` 只列单独聊天。成员的会话 ID 在 `runner mission show <任务> --json` 的 `sessions` 里。
+- **成员卡在长回合里要急停**：`runner session stop <会话 ID>`，发消息说清新方向，再 `runner session resume <会话 ID>`，对话还在。
+- **Claude 会话被转进后台后，`resume` 会报崩溃。** 先 `claude agents --json --all` 找到它，`claude stop <短 ID>`，再 `runner session resume`。这时别用 `session restart`，会丢掉整段对话。
+- 不带 `--to` 的消息会唤醒所有人，每个人都要重读一遍上下文。
+
+## 和使用者之间
+
+- `runner ask` 退出码 0 只表示问题发出去了，答案从收件箱来。使用者在终端直接回答也算数，但侧栏的提问不会自动消掉，请他点掉。
+- 任务通知可能是关着的，提醒他留意侧栏的“需要回答”。
+- 订阅额度命令行看不到，请他看侧栏。
+- 在 Runner 聊天里开任务会自动关联这个聊天，交接时要 `runner mission unlink`。
+- 任务外面用 `runner msg post --mission <任务> --to <短名>` 发的消息，会显示成使用者本人说的。没有他的明确要求不要用。
+
+## Windows 和命令行
+
+- PowerShell 里的 `python` 可能是应用商店的占位程序，退出码 9009。给使用者的命令写 Python 的绝对路径。
+- PowerShell 里 `@文件` 要加引号，否则报错。以带引号的程序路径开头的命令，前面加 `&`。
+- `pi -p` 会先读完标准输入，输入没关就一直等。Bash 里结尾加 `< /dev/null`，PowerShell 里开头加 `$null |`。
+- 双引号里的反引号会被命令行吃掉。长内容写进文件，消息里给路径；`--task-file` 写绝对路径。
+- 多行命令粘贴到终端可能乱序。给使用者的只给一行。
+- 不是 Git 仓库就不能用 `--worktree`。
