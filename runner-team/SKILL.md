@@ -1,47 +1,30 @@
 ---
 name: runner-team
-description: 用 Runner 为一个项目初始化多模型 AI 团队：项目没理清先用 dev-kickoff 问清，按能并行的工作线从参考角色库挑核心主干建精简 crew（临时与辅助槽位按批挂载），显式钉死运行时、模型与思考强度。按批推进，复盘与生命周期解耦：默认原地续跑不断手感，按需单槽刷新或整队换班；支持按需选配开发者直连的跨模型结对顾问与周期深度复盘。交接后解除关联，团队独立运行。用于“用 Runner 组一个团队”“让 Claude、Codex、Gemini、pi 分工做这个项目”“搭 crew 开 mission”“先搭好团队，不要启动”“升级已有的 Runner 团队”等请求；只接手已有团队时只读盘点并汇报。日常收发消息、跟进单个 mission 用 runner 技能。
+description: 用 Runner 为一个项目搭建多模型 AI 团队：使用者给终点，统筹者找路和配资源，开发者对完整成果负全责，调研者负责大量采集和筛选信息，审查者在并入主线前把关并给红方看法，短活交给用完就销毁的机动手。项目没理清先用 dev-kickoff 问清；每个槽位钉死运行时、模型和思考强度；团队先汇报，使用者下令才开工；按目标推进，不写死做法。附整队换班和体检脚本。用于“用 Runner 组一个团队”“让 Claude、Codex、Gemini、pi 分工做这个项目”“搭 crew 开 mission”“先搭好团队，不要启动”“整队换班”“升级已有的 Runner 团队”等请求；只接手已有团队时只读盘点并汇报。日常收发消息、跟进单个 mission 用 runner 技能。
 metadata:
-  version: "0.4.0"
+  version: "0.5.0"
 ---
 
-# Runner 团队初始化
+# 用 Runner 搭一个团队
 
-你负责把项目的 Runner 团队搭起来并交接给使用者。交接后团队独立运行：使用者在 Runner 里直接指挥 coordinator，你不监控、不发指令、不改团队的共享文件。
+你把团队搭好，交给使用者，然后退出。之后他直接指挥统筹者，你不监控、不发指令、不改团队的文件。
 
-命令细节以本机 `runner help agents` 和各子命令 `--help` 为准（本技能按 Runner 0.22.1 核对）。先读 [Runner 的坑](references/pitfalls.md)。
+现在的模型都很强，搭队是为了让他们发挥出来，不是把他们管住。写任何一条规则、提示词或目标之前，先问：它给了方向和底线，还是在替人定做法？后一种不写。
 
-## 七条底线
+命令以本机 `runner help agents` 和 `--help` 为准，本技能按 Runner 0.22.1 核对。动手前先读 [Runner 的坑](references/pitfalls.md)。
 
-1. **模型显式钉死。** 每个槽位都用 `--runtime --model --effort` 写明，不留空继承 CLI 默认。建完用 `runner crew show <crew> --json` 核对，写进 `runner/README.md`。
-2. **按批推进，复盘与重启解耦。** 团队刚成立或刚重组时**先初始化汇报、不开工**，等使用者下正式开工命令。之后批内连续做，批末开一次决策窗口并做小复盘；**默认原地续跑**（不断手感），仅在单槽上下文退化时单槽刷新，在改共同约定/多角色提示词/队形重组/大阶段清零时整队换班。每 2–3 批、换阶段、连续 2 批无进展或叫停时，团队内部先消化做深度复盘。没批准的批次不开工。
-3. **少打扰，攒成决策窗口。** 不卡进度的事记进待决清单；只在批次结束、阶段关口或整批卡住时开窗。红线、前提失效，以及批中大幅扩批/未验叠楼/难度倒挂的风险谏言，当场沟通。不带 `--to` 的消息会广播唤醒全部空闲槽位，须克制使用。
-4. **能不派就不派，分段交件不发收条。** 几条命令能做完的自己做；派出去的活要独立成块，按编号子任务或每轮出图分段交件并结束回合，防止长回合无法中断。绝不发“收到”“先待命”等收条。
-5. **红线写进文字。** mission 会话以“跳过权限确认”运行，不会弹窗。红线：推送、花钱、改写历史、删除使用者数据（含分支、仓库外和没入库的文件），碰到当场问；常设授权外的提交和下载安装也要批准。批准记录在案。
-6. **文件为准、单一写者、不硬绕不自封。** 共享文件只由 coordinator 改；成员遇到上游/共享模块硬缺口时**严禁本地畸形硬绕**，必须上报。交件前置最大差距与风险，禁止 AI 自封主观过关；探索类批末也要轻量审基线、数字和许可。
-7. **团队独立。** 交接时 `runner mission unlink`，之后不再管。不代替使用者确认、拍板或批准。
+## 不能少的几条
 
-## 技能协作
+1. **开发者是主体，统筹者是二把手。** 开发者拿到目标、标杆和底线，做法自己定；统筹者找路、配资源，不逐轮把关。对所有模型都放手，只是一次给多大的目标不同。
+2. **模型钉死。** 每个槽位都写明运行时、模型和思考强度，不继承默认值。
+3. **先汇报，后开工。** 团队刚成立或刚重组，先向使用者汇报，等他下正式开工命令。
+4. **红线当场问。** 花钱、下载安装、推送、改写历史、删除使用者的数据，以及项目自己定的。会话不会弹窗拦人，所以能做成工具检查的就做成工具；不用问的事也一条条写明，让人放心去做。
+5. **审美、红线、换阶段、改终点由使用者定**，谁都不代他说。其余的团队自己定。
+6. **以仓库文件为准，写得越少越好。** 团队约定、提示词和目标卡都只留必要的。
 
-本技能只管搭队、边界和推进机制；其余交给对应技能。原则：**装了就用，没装照确认单做**；提示词里只写技能名，不复述正文。
+## 第 0 步：看清现状
 
-| 环节 | 用什么 |
-|---|---|
-| 项目没理清（硬前置） | dev-kickoff（见第 0 步） |
-| 搭队、操作 Runner、周期运转 | runner（命令细节）、本技能角色库/模板/[长期运转](references/lifecycle.md) |
-| 提交、分支、推送规则 | git-governance |
-| 决策窗口、短进展、汇报 | readable-reply |
-| 自检、独立验收与排错熔断 | dev-acceptance（独立审查只交 Runner 里的 reviewer）、diagnose（连修 2 轮不过切排错换路） |
-| 谁碰到就谁用 | skill-search（查社区技能与现成方案）、docvision（读 PDF/扫描件）、capability-route（缺看图/生图/GPU） |
-
-各角色关联技能见 [角色库](references/roles.md) 总表。搭队前核对目标运行时实际装了哪些技能，确认装了再写进共同约定。
-
-## 第 0 步：先盘点 Runner，再把项目理清
-
-先做 Runner 只读盘点：该项目已有 crew 或运行中的 mission，按文末“接手已有团队”处理，不再往下走。crew 搭好但没启动的：使用者说可以启动才照项目 `START.md` 做；要升级走 [长期运转](references/lifecycle.md) 第四节；都没说就只读汇报。
-
-- **硬前置**：项目没有经使用者确认的确认单，或范围与验收未定，先用 `dev-kickoff` 问清。搭队要问的事并进 kickoff 最后一圈（见第 1 步），结论写入确认单「团队与协作」。确认后回到第 2 步搭队，自己不动手实现。已有确认单时读它与 `AGENTS.md`/`CLAUDE.md`、`README.md`、状态文档、审批记录及已有 `runner/`，只补问团队的事。
-- 只读盘点：
+先只读盘点，已经有这个项目的 crew 或任务，转到文末“已有团队”：
 
 ```sh
 runner status --json
@@ -51,100 +34,91 @@ runner crew list --json
 runner mission list --json
 ```
 
-- 订阅用量显示在 Runner 侧栏，命令行看不到；第 1 步请使用者告知，不要自己估。
+要用的 `rt-` 角色已经有同名的，用 `runner role show <角色> --json` 和[角色库](references/roles.md)比较。不一样的记下来，第 1 步一起问能不能更新：角色跨项目共用，改了会影响别的项目以后的新会话。
 
-## 第 1 步：一轮问完搭队的事
+再看项目清不清楚。没有使用者确认过的确认单，或者说不清终点和怎么算好，先用 `dev-kickoff` 问清，搭队的问题并进它的最后一轮。已经有了，就读它和 `AGENTS.md`、`README.md`、状态文件，只补问团队的事和还差的那几处。
 
-从 [角色库](references/roles.md) 按需挑角色。**人数看有几条不重叠且能同时推进的工作线**，并守住**持久主干极简原则**：
+## 第 1 步：一轮问完
 
-- **持久 crew（2–4 人）**：只放跨多批常驻核心槽位——`coordinator` + 主力工作线（加第二个开发者须改动范围不重叠且各有一批活）。
-- **单批按需挂载（不进持久 crew）**：`reviewer`（每批一次）、`verifier`（批量验证/批准后下载核哈希）、`researcher`（纯只读调研，单批并行数受 coordinator 核对带宽约束，一般 ≤ 1–2 个）。因 `add-role`/`remove-role` 仅限使用者执行（`person only`），首次初始化、常规跨批轮换与整队换班均在窗口给出单行命令或换班脚本交使用者执行，批末卸载。
-- **`assistant` 按需选配**：需求明确、靠客观单测验收的纯工程项目**不设**；高探索、视觉审美或复杂设计线才配跨模型家族 `assistant`，且允许开发者直连对碰。
-- **`secretary`**：只服务使用者，由他随时临时加入，不进 crew。
+每项附上推荐，让使用者回“全部按推荐”就能过：
 
-把下面 6 项攒成**一轮**问完，每项附推荐，使用者回“全部按推荐”就能过：
+1. **槽位表**：短名、角色、运行时 / 模型 / 强度、负责什么、为什么要他。
+   - 常见的队形是一位统筹者、一到两位开发者、一位调研者、一位审查者，角色见[角色库](references/roles.md)，模型见[模型参考](references/models.md)。
+   - 开发者有几位，看有几条互不重叠、能同时推进的线。
+   - 调研者和审查者闲着几乎不花额度，默认都配上。很小的项目可以减，减掉的写明活归谁；碰到安全、资金、隐私和数据迁移的，审查者不能减。
+2. **开发者要什么才能看见、试到自己的成品**：开窗口、浏览器、模拟器、测试数据、端口、显卡。看不见自己做的东西，放手就无从谈起。
+3. **不用再问的事**和**红线**，写明范围；提交、并入和推送的规则，项目没有就按 `git-governance` 推荐；还不是 Git 仓库的，推荐先建一个本地的。
+4. **哪些文件不能给模型读。** 成员都是联网的模型，读到就等于传出去。有真实账目、病历、客户资料这类，先准备脱敏样例。
+5. **调研者、机动手和秘书用哪个便宜模型**，列几个可选的，由使用者按价格定。要看图就先拿一张图实测。
+6. 各家还剩多少额度（命令行看不到，请他看侧栏）；现在启动，还是搭好先不启动。
 
-1. 槽位表（注明“持久 crew”还是“单批挂载”）：
+晚点定也不影响的事，记进 `runner/pending.md`。
 
-| 槽位 | 归属（持久/单批） | 角色（handle） | 运行时 | 模型 | 强度 | 关联技能 | 为什么要它 / 额度影响 |
-|---|---|---|---|---|---|---|---|
+## 第 2 步：写项目侧的文件
 
-2. 共享文件、审批记录、证据、审查报告、待决清单（默认 `runner/pending.md`）路径；是否需要长周期经验手册（`docs/craft/`、`runner/ops-notes.md`，轻量项目默认不建）。
-3. 是否含视觉、造型、UI、视频或主观体验交付物（决定是否勾入 [templates.md](references/templates.md) 的 4 条主观体验可选附加包）。
-4. 提交与推送规则（项目已有照项目的；没有按 `git-governance` 推荐）。
-5. **常设授权**：可不再逐次请示的事（写明范围与有效期，红线不能进）。每个决策窗口列出本批用过哪些。
-6. 现在启动还是搭好先不启动；当前订阅用量；独立审查主通道与备用通道（备用换运行时须另建如 `rt-reviewer-pi`）。
+照[模板](references/templates.md)写，放在项目的 `runner/` 下。已有的文件只更新，不覆盖无关内容。
 
-- 默认推荐：统筹 Claude Opus，独立审查 Codex 的 GPT，审查者/顾问与主力开发者**跨模型家族**。按任务与额度调整并写理由；pi 等低价角色模型列可选项请使用者定。可选模型名以 Runner 界面或运行时列表（如 `pi --list-models`）为准，[模型参考](references/models.md) 仅供起点。晚点定不影响的事进待决清单。
+- `crew-conventions.md` 团队约定，会注入每个成员的会话。
+- `missions/<阶段>.md` 第一个任务的目标，只要求汇报，不开工。
+- `roles/<角色>.md` 从角色库复制的提示词，含 `rt-quick.md`。
+- `pending.md` 待决清单，`README.md` 槽位表和重建命令。
+- `tasks/` 留给统筹者放目标卡，你不代写。
+- 确认单里补上「团队与协作」一节。项目没有状态文件和批准记录，就各建一个小的：`docs/STATUS.md`、`docs/approvals.md`。
 
-## 第 2 步：在 Runner 建角色库和精简 crew
+## 第 3 步：建角色和 crew
 
-**角色是全局的，跨项目复用。** 通用角色用 `rt-` 前缀，提示词不写项目内容、**不写死具体槽位 handle**。已存在就和角色库核对：一致则复用；不一致在第 1 步问使用者能否 `role update`（影响其他项目之后的新会话），不更新就用项目前缀另建（如 `myapp-coordinator`），**不要拿旧提示词配新模板**。
-
-```sh
-runner role show rt-coordinator --json   # 不存在再建
-runner role create rt-coordinator --name "统筹者" --runtime claude-code --permission accept_edits --prompt-file <提示词文件>
-```
-
-- 提示词从角色库复制正文存进项目 `runner/roles/<handle>.md` 再传入；项目专属角色同样放这里。
-- 按实际运行时建角色（如换运行时另建 `rt-developer-codex`），免得运行时专属参数冲突。主、备审查角色（`--permission default`）和选用的 `rt-verifier` / `rt-researcher` / `rt-secretary` 一并建好，否则 `add-role` 报错。`--permission` 只影响单独聊天，mission 内均跳过权限确认。
-
-**crew 每个项目一个**，只加持久主干槽位（先按第 3 步写好共同约定）：
+同名角色内容一样就直接用；不一样、使用者又没同意更新的，用项目前缀另建，不要拿旧提示词配新约定。
 
 ```sh
+runner role create rt-developer --name "开发者" --runtime claude-code --prompt-file runner/roles/rt-developer.md
 runner crew create <crew> --conventions-file runner/crew-conventions.md
-runner crew add <crew> rt-coordinator --as coordinator --runtime claude-code --model <model> --effort <effort>
-runner crew add <crew> rt-developer   --as developer   --runtime claude-code --model <model> --effort <effort>
+runner crew add <crew> rt-developer --as <短名> --runtime claude-code --model <模型> --effort <强度>
 ```
 
-- 核对：`runner crew show <crew> --json` 里每个槽位 `slot_handle` 为短名，`runtime_override`、`model_override`、`effort_override` 均非空（`--model ""` 是清空，勿误用）。
+建完用 `runner crew show <crew> --json` 核对：短名正确，`runtime_override`、`model_override`、`effort_override` 都不是空的。机动手和秘书也建好角色，但不加进 crew。
 
-## 第 3 步：写项目侧文件
+再照[运转说明](references/running.md)第五节，用选定的模型试叫一次机动手，确认叫得动，也说得出红线。
 
-放项目 `runner/` 下，已存在则更新不覆盖无关内容。模板见 [templates.md](references/templates.md)。
+## 第 4 步：启动，到汇报为止
 
-- `runner/crew-conventions.md`：照模板写全（纯工程项目保持精简，含视觉/主观体验交付物时勾入 4 条可选附加包；未选配 `assistant` 时删掉顾问条款）。引用的 `references/lifecycle.md`、`templates.md`、`scripts/team_stats.py` 写绝对路径并确认 coordinator 可读。
-- **首轮全口径上下文 ≤ 35 KB**：项目公用必读 + `runner/crew-conventions.md` + `runner/missions/<批次>.md` 合计 **≤ 30 KB**，单份活任务文件 **≤ 4 KB**（顶部覆写当前态 + 底部单行 commit 索引）。用 `python -I <技能路径>/scripts/team_stats.py --startup-files ...` 实测；超了就归档裁剪。
-- `runner/pending.md`：写入第 1 步推迟的事。
-- 目录：`runner/review-tasks/`、`runner/windows/`、`runner/tasks/`（及 `runner/tasks/archive/`）、`runner/shifts/`、`runner/handoffs/`；仅选配 `assistant` 才建 `runner/advice/`。
-- `runner/missions/<批次>.md`：首轮目标定死“只初始化汇报，不开工”。
-- `runner/README.md`：持久与单批槽位表、完整重建命令、审查/辅助/secretary 的 `add-role`/`remove-role` 命令。非 git 仓库不用 `--worktree`。
-
-## 第 4 步：启动 mission，到初始化汇报就交接
-
-**使用者说先不启动**：不开 mission，按 [长期运转](references/lifecycle.md) 第三节写 `runner/START.md`，告知启动话术后结束。
+使用者说先不启动，就照[运转说明](references/running.md)第十二节收尾，不开任务。
 
 ```sh
-runner mission start --crew <crew> --title "<阶段：批次>" --goal-file runner/missions/<批次>.md --project <project> --json
+runner mission start --crew <crew> --title "<阶段名>" --goal-file runner/missions/<阶段>.md --project <项目> --json
 ```
 
-- 未注册项目用 `--cwd <项目路径>` 代替 `--project`（要注册并进第 1 步问）。
-- 核对：`runner mission show <id> --json` 会话数与持久槽位数一致、无崩溃、无异常 warnings。
-- 等到初始化汇报：不在 Runner 聊天里时用 `runner mission wait <id> --timeout 10m --json` 阻塞等一次（返回码 10 为需要使用者，其余查 `mission show` 报给使用者）；在 Runner 聊天里等 `[runner]` 回报。查一次 `runner mission feed <id> --types message --limit 20 --json`：全员已回“已就绪”且早于初始化汇报、无人开工、`needs_you`。不轮询、不替使用者回答。
-- 交接：`runner mission unlink <id>`，用 `mission show` 确认 `linked_chat` 为 `null`，然后结束。
+- 项目没在 Runner 注册，用 `--cwd <路径>` 代替 `--project`。
+- `runner mission show <id> --json` 核对成员都在、没有崩溃。
+- 等统筹者发出汇报：在 Runner 聊天外用 `runner mission wait <id> --timeout 10m`，返回码 10 就是在等使用者，其他的先看 `mission show` 弄清情况再告诉他；在 Runner 聊天里，等以 `[runner]` 开头的状态提示。不轮询，不替使用者回答。
+- `runner mission unlink <id>`，确认 `linked_chat` 是空的，你的工作就结束了。
 
 ## 第 5 步：告诉使用者怎么用
 
-用外行话简短交代：
+用外行话说，几句就够。没启动的，把这几句写进 `runner/START.md`，启动那天再说：
 
-- 在 Runner「项目」或「任务」里看动态、成员、终端与改动；指挥团队在动态底部写 `@coordinator ...`（勿从角色页另开无上下文聊天）。
-- 节奏：现在停在初始化汇报，若有单批挂载的首任 `reviewer` 一并执行窗口里的挂载命令，再选“确认并正式开工”才开工（选“先待命”就一直等）。之后批末开一次决策窗口（全文在 `runner/windows/`）：**常规跨批优先原地续跑**（不断主力手感；无需增删临时槽位时直接点选项原地开下批；需轮换 `reviewer` 或增删辅助槽位时，粘贴窗口 2 行挂载命令后再点确认）；只有改了约定/提示词/队形或换大阶段时，才执行单 OS 换班脚本切新任务。红线问题会当场问。
-- 在终端直接回答了问题后，Runner 侧栏的提问状态灯不会自动消掉，顺手点掉或用 `runner mission answer` 收口即可。遇到槽位长回合卡住急停，可用 `runner session stop` 物理刹停。
-- 每推进 2–3 批或换阶段/撞墙时，团队会先在内部消化做一次深度复盘，只给你 ≤ 1 页的进化方案。不急的事都在 `runner/pending.md`。留意侧栏“需要回答”（通知默认可能关闭）。
-- 想要只回答自己的助手，粘贴 `runner/README.md` 里的 `secretary` 命令，到它的终端里问和看。
+- 在 Runner 里打开这个任务，直接跟 `@coordinator` 说话。现在停在汇报，说“正式开工”才会动。
+- 之后只有四种情况会找你：有完整的东西请你看，要碰红线，要换阶段，终点要变。小事攒在 `runner/pending.md`。
+- 你给的意见越具体越好，他们会照原话记下来。
+- 想要一个只回答你的助手，用 `runner/README.md` 里加秘书的那一行。
+- 换整队的时候，会给你一条命令去跑。
 
-## 接手已有团队
+## 已有团队
 
-只读核对 `runner mission show <id> --json`、`runner mission feed <id> --types message --limit 20 --json` 与状态文档，汇报阶段、槽位状态、待答问题与空模型/降级槽位。不重建、不开第二个 mission、不重启槽位、不改共享文件、不给团队发消息。
+- **只是接手看看**：只读 `runner mission show`、`runner mission feed` 和状态文件，汇报走到哪、谁在做什么、有什么在等使用者。不重建、不重启、不发消息、不改文件。
+- **搭好了没启动**：使用者说可以，再照项目的 `runner/START.md` 启动。
+- **要升级或整队换班**：照[运转说明](references/running.md)第九、十三节。先列差异请他定。
 
-使用者明确要求**升级**团队时，按 [长期运转](references/lifecycle.md) 第四节做：先列差异请他定，更新好默认不启动，等他说可以再切换。
+## 和别的技能配合
 
-## 交付前检查
+装了就用，没装就照确认单直接做。提示词里不复述它们的内容。
 
-- [ ] 已有确认单（无则先跑 `dev-kickoff`）；搭队问题一轮问完。
-- [ ] 持久 crew 仅 2–4 个核心槽位，临时/辅助角色走单批挂载；`assistant` 仅按需选配；角色提示词无写死 handle；关联技能在对应运行时已装。
-- [ ] `crew show --json`：短名且三个 `*_override` 非空；写入 `runner/README.md`。
-- [ ] 共同约定照模板写全，技能脚本路径绝对可读；全口径首轮上下文 ≤ 35 KB（任务文件 ≤ 4 KB）。
-- [ ] 主备审查及选用辅助角色已存在；未代替使用者确认任何事。
-- [ ] 不启动时未开 mission 且写好 `runner/START.md`；启动时停在初始化汇报、已 `unlink`（`linked_chat: null`）、已交代用法且不留守监控。
-- [ ] 未动其他项目 crew/mission，无密钥或个人信息写入文件。
+- 问清需求 `dev-kickoff`；验收和审查 `dev-acceptance`、`code-reviewer`；反复修不好 `diagnose`；提交和推送 `git-governance`；给使用者的话 `readable-reply`；找现成的技能 `skill-search`；找读论文 `grad-radar`。
+- 页面、图片、幻灯片、视频、三维等成品，用对应的制作技能。各运行时装了哪些技能不一样，搭队时核对一下，值得用的写进目标卡的“手上有的”。
+
+## 交付前看一遍
+
+- 约定、提示词和目标里，没有替人定步骤、轮数、固定汇报间隔的话；红线和不用问的事都写明了范围。
+- 每个槽位的运行时、模型、强度都钉死了，写进了 `runner/README.md`。
+- 约定不超过 3.5 KB。`team_stats.py --startup-files` 量过开工必读的合计。
+- 停在汇报，已经 `unlink`；或者按要求没有启动。
+- 没有替使用者确认任何事，没动别的项目的角色、crew 和任务，文件里没有密钥和个人信息；项目要公开的话，留意绝对路径里的用户名。

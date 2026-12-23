@@ -1,37 +1,35 @@
 # 模型参考（仅供参考）
 
-**查阅日期 2026-12-22。仅供参考。** 模型更新很快，分配以本机可用列表、实时额度、使用者偏好和项目实测为准。写进槽位表时附一句理由，不把这里的印象当事实转述。
+查阅日期 2026-12-23。模型更新很快，以本机能用的列表、使用者的额度和偏好、项目里的实际表现为准。写进槽位表时附一句理由。
 
-## 默认推荐与跨家族校验原则
+## 起步推荐
 
-| 角色 | 默认推荐 | 调整方式 |
+| 角色 | 推荐 | 说明 |
 |---|---|---|
-| coordinator | Claude Opus，`high` | 活简单或额度紧先降强度，再考虑换小一档 |
-| developer | 探索重/看图重/大改动用 Claude Opus；目标明确可用 Sonnet 或 Gemini | 第二条工作线用另一家模型分担额度 |
-| reviewer（单批挂载） | Codex 当前最强 GPT，`high` | **必须与主力开发者跨模型家族**；Codex 额度不够切备用通道并挂 `【审查降级】` |
-| assistant（按需选配） | 与 coordinator、主力 developer **跨模型家族**（常用 Gemini / Claude 互配） | 纯确定性工程不设；要看图先确认多模态可用 |
-| verifier / researcher（单批按需） | pi 等低价快模型 | **具体模型由使用者按价格等因素选**，搭队轮列选项不代填；并行槽位受 coordinator 核对带宽约束（单批一般 ≤ 1–2 个） |
+| 统筹者 | Claude Opus，`high` | 要长时间记住方向，还要写得清楚 |
+| 开发者 | Claude Opus、GPT、Gemini 的顶尖档，`high` | 两条线用两家，分担额度，也能互相看出盲点 |
+| 调研者 | `deepseek-flash` 这类便宜、快、能读图的 | 量大。具体由使用者按价格选 |
+| 审查者 | GPT 的顶尖档，`high` | 和主力开发者不同家：主力开发者用了 GPT，这里就换 Claude 或 Gemini 的顶尖档。额度紧先少叫 |
+| 机动手 | 同调研者，`low` 到 `medium` | 每次叫的时候都能换 |
+| 秘书 | 便宜的，或使用者额度宽裕的一家 | 只读、讲解，不用顶尖档 |
 
-## 跨家族配对与降级回切规则
-
-- **为什么必须跨家族校验**：同模型或同家族自评存在显著自我偏好偏差（即便在客观标准下也易放行己方错误）。让开发者与 `assistant` / `reviewer` 异构配对，能有效揭穿“比上一轮进步”的局部自嗨和基线造假。
-- **降级必标、下批必核**：若主审查或主力通道因限额临时降级为弱模型（如 Codex 切 Pi），必须在状态文档和决策窗口显式标出 **`【审查降级：原因】`**；下批开工或换班前必须向使用者核实主通道是否已恢复并优先切回，**绝不凭前几批的旧印象永久停在降级通道**。
+审查者和主力开发者用不同家的模型：同一家更容易放过自己的毛病。
 
 ## 各家大致长处
 
-| 模型家族 | Runner 常见运行时 | 大致长处 | 注意 |
+| 家族 | 常见运行时 | 长处 | 注意 |
 |---|---|---|---|
-| Claude | claude-code | 长任务智能体编码、指令遵循稳、统筹与写作在线 | 大档额度耗得快，多槽位共用同一订阅 |
-| Gemini | antigravity | 长上下文、看图与多模态辨差、资料整理、出图 | 审图挑刺性价比高；作为主开发时宜先跑一张同题试做卡校验 |
-| ChatGPT（GPT） | codex | 推理严谨、代码与数值审计细、抓基线与边界 Bug 强 | 周额度可能先见底，审查必留备用通道 |
-| DeepSeek | pi | 便宜、快、中文好，日常调研、下载核验与合规核对够用 | 当备用审查能查记录与数字一致，但深层源码证伪较弱；链接须抽查防幻觉 |
-| GLM | pi（经对应 provider） | 中文理解与写作好，成本低 | 不同通道上下文和输出上限差异大，先看 `pi --list-models` |
+| Claude | claude-code | 长任务、大工程、统筹和写作 | 多个槽位共用一份额度 |
+| GPT | codex | 推理和代码审查严谨，会抓边界 | 周额度可能先见底 |
+| Gemini | antigravity | 看图、长上下文、多模态 | 汇报偏长 |
+| DeepSeek | pi | 便宜、快，查资料和跑腿够用 | 链接和数字要抽查 |
+| GLM、Kimi、Grok | pi 接对应的服务 | 中文、代码、长上下文各有所长 | 不同通道的上下文、输出上限和能否读图差别很大 |
 
-## 选档位
+## 选的时候
 
-- **想省先降思考强度，再换小模型**：公开编码测试里，Opus 低档与 Sonnet `high` 解题率和单题成本接近。
-- Opus 从 `high` 升 `xhigh` 提升有限但花费高得多，常规开发不值得默认开满。
-- Sonnet 默认 `high`；长任务里 `medium` 明显掉点且更易中途停下来请示。
-- 以上源自公开文档与本机使用印象，不是订阅实测；拿不准时用同题任务卡盲比一次，结论写入项目决定记录，不据此改本表。
+- 槽位里写完整的模型 ID。pi 看 `pi --list-models`，带上服务商前缀，如 `deepseek/deepseek-flash`；Antigravity 看 `agy models`；Claude 和 Codex 看 Runner 建角色时的列表。
+- 先看能不能读图：同一个模型在不同通道里不一样。`pi --list-models` 有 images 一列，但仍要拿一张图实测。
+- 想省额度，先降思考强度，再换小模型。Claude Opus 5.6 官方建议从 `medium` 起试，提升值得多花的额度时再往上调。表里的 `high` 是已有团队一直在用的，没和 `medium` 对比过。不同模型的档位名相同，含义不一定相同。
+- 拿不准，就用同一张目标卡让两个模型各做一次，看成果选。
 
-来源：Anthropic [成本与能力](https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence)、[Sonnet 5.5 提示指南](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5)；跨家族校验依据 LLM-as-a-Judge 自我偏好与多智能体审查研究（2025–2026）。其余各行源自本机实际使用印象。
+来源：Anthropic 的[成本与能力](https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence)、[思考强度](https://platform.claude.com/docs/en/build-with-claude/effort)；其余来自本机使用印象。
