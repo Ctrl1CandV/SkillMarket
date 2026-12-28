@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Move · Evidence Open-Canvas Booktabs Monograph Plate</title>
+<style>
+  :root {
+    --gallery: #FAF8F4;
+    --tint: #EFECE4;
+    --win-row: #EFECE4;
+    --ink: #171614;
+    --stone: #57524A;
+    --muted: #625D55;
+    --rule: #D6CFC3;
+    --terra: #A4391E;
+    --cobalt: #1B4380;
+    --font-serif: "Noto Serif SC", "Georgia", "STSong", serif;
+    --font-sans: "Noto Sans SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    --font-num: "Bahnschrift", "Noto Sans SC", "Segoe UI", sans-serif;
+    --font-mono: "Consolas", "Noto Sans SC", monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #1B1A18; display: flex; justify-content: center; padding: 24px; font-family: var(--font-sans); }
+  .slide {
+    width: 1280px; height: 720px; flex-shrink: 0; position: relative; overflow: hidden;
+    background: var(--gallery); color: var(--ink);
+    padding: 40px 76px 36px 76px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .kicker { font-size: 14pt; font-weight: 700; color: var(--cobalt); letter-spacing: 0.4px; margin-bottom: 6px; }
+  h1 {
+    font-family: var(--font-serif);
+    font-size: 34pt; line-height: 1.16; font-weight: 700;
+    letter-spacing: -0.9px; color: var(--ink); margin-bottom: 6px;
+  }
+  .sub { font-size: 15.5pt; color: var(--stone); }
+  .table-stage { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 24px; padding-bottom: 10px; }
+  table {
+    width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 16.5pt;
+  }
+  th, td { padding: 11px 8px; text-align: right; vertical-align: middle; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; padding-left: 8px; }
+  thead tr:first-child th {
+    border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule);
+    background: transparent; font-size: 16pt; font-weight: 700; color: var(--ink); text-align: center;
+  }
+  thead tr:first-child th:first-child { text-align: left; }
+  thead tr:nth-child(2) th {
+    border-bottom: 1.5px solid var(--stone);
+    background: transparent; font-size: 14.5pt; font-weight: 700; color: var(--stone);
+  }
+  tbody td {
+    border-bottom: 1px solid #E5DFD3;
+    font-family: var(--font-num); color: var(--stone);
+  }
+  tbody td:first-child { font-family: var(--font-sans); font-weight: 600; color: var(--ink); }
+  tbody tr:last-child td {
+    border-bottom: 2px solid var(--ink);
+    background: var(--win-row); color: var(--ink);
+  }
+  tbody tr:last-child td:first-child { color: var(--cobalt); font-weight: 700; }
+  tbody tr:last-child td.win { color: var(--cobalt); font-weight: 700; }
+  tbody tr:last-child td.noise { color: var(--terra); font-weight: 700; }
+
+  .notes-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 44px;
+    padding-top: 6px;
+  }
+  .note-col { border-left: 2.5px solid var(--cobalt); padding-left: 18px; }
+  .note-col.warn { border-left-color: var(--terra); }
+  .note-head { font-size: 14pt; font-weight: 700; color: var(--cobalt); margin-bottom: 6px; }
+  .note-col.warn .note-head { color: var(--terra); }
+  .note-text { font-size: 16pt; line-height: 1.48; color: var(--ink); }
+
+  .foot {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 12px; border-top: 1px solid var(--rule);
+    font-size: 12pt; color: var(--muted);
+  }
+  .folio { font-family: var(--font-mono); text-align: right; }
+</style>
+</head>
+<body>
+<section class="slide">
+  <div>
+    <p class="kicker">03 · 完整实验核查表（纯粹 Booktabs 开放图版）</p>
+    <h1>四方法三数据集精确均值与标准差对照</h1>
+    <p class="sub">3 个独立随机种子均值 (SD) · 同语料同生成模型 · 重排深度固定 50 · 蓝粗 = 超出 SD 领先 · 陶红 = 波动内</p>
+  </div>
+
+  <div class="table-stage">
+    <table>
+      <colgroup>
+        <col style="width: 176px;">
+        <col style="width: 158px;">
+        <col style="width: 158px;">
+        <col style="width: 158px;">
+        <col style="width: 158px;">
+        <col style="width: 158px;">
+        <col style="width: 158px;">
+      </colgroup>
+      <thead>
+        <tr>
+          <th>方法</th>
+          <th colspan="2">HotpotQA（两跳）</th>
+          <th colspan="2">2Wiki（两跳）</th>
+          <th colspan="2">MuSiQue（三跳）</th>
+        </tr>
+        <tr>
+          <th>配置</th>
+          <th>R@5 ↑</th>
+          <th>EM ↑</th>
+          <th>R@5 ↑</th>
+          <th>EM ↑</th>
+          <th>R@5 ↑</th>
+          <th>EM ↑</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>BM25</td>
+          <td>62.3 (0.0)</td><td>41.8 (0.4)</td>
+          <td>58.7 (0.0)</td><td>33.5 (0.6)</td>
+          <td>38.4 (0.0)</td><td>17.9 (0.5)</td>
+        </tr>
+        <tr>
+          <td>Dense</td>
+          <td>68.9 (0.3)</td><td>45.2 (0.5)</td>
+          <td>64.1 (0.4)</td><td>36.9 (0.5)</td>
+          <td>44.6 (0.5)</td><td>21.3 (0.6)</td>
+        </tr>
+        <tr>
+          <td>Dense+CE</td>
+          <td>74.6 (0.4)</td><td>48.7 (0.3)</td>
+          <td>73.2 (0.5)</td><td>41.4 (0.4)</td>
+          <td>51.8 (0.7)</td><td>25.1 (0.8)</td>
+        </tr>
+        <tr>
+          <td>QR+CE</td>
+          <td class="win">79.1 (0.5)</td><td class="win">51.3 (0.4)</td>
+          <td class="win">78.4 (0.4)</td><td class="win">44.6 (0.5)</td>
+          <td class="noise">52.9 (0.9)</td><td class="noise">25.7 (0.7)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="notes-grid">
+      <div class="note-col">
+        <p class="note-head">可确认增益（远超 SD ≤ 0.5）</p>
+        <p class="note-text">相对 Dense+CE，两跳集 R@5 提升 +4.5 / +5.2 pp，EM 同步提升 +2.6 / +3.2 pp。</p>
+      </div>
+      <div class="note-col warn">
+        <p class="note-head">证据不足（不宣称提升）</p>
+        <p class="note-text">MuSiQue 仅差 +1.1 pp，与种子波动（SD 0.7–0.9）<br>同量级，转入错例归因。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <p>原生可编辑 Booktabs 三线表 · 绝不与柱状图或卡片硬挤同屏 · 示意单招</p>
+    <p class="folio">04</p>
+  </div>
+
+  <aside class="notes" style="display:none">给完整多列实验表留出一页安静无干扰的开放画布：零外层白卡、Bahnschrift 16.5 pt 单行对齐、蓝/陶红语义清晰区隔稳定领先与波动量级。</aside>
+</section>
+</body>
+</html>

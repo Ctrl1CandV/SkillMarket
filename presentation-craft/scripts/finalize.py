@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
-"""Check evidence freshness/completeness. Does not perform or certify visual judgement."""
+"""Check evidence freshness/completeness and optional brief gate records.
+
+Verifies SHA256 continuity across PPTX, audit, real render, and visual review.
+Does not perform or certify visual judgement.
+"""
 import argparse
 import hashlib
 import json
 from pathlib import Path
 import sys
+
+from brief import _real_len, read_brief
 
 
 def sha256(path):
@@ -29,7 +35,7 @@ def record_list(value, label):
     return value
 
 
-def finalize(deck, audit_path, render_path, review_path):
+def finalize(deck, audit_path, render_path, review_path, brief_path=None, strict_brief=False, template_mode=False):
     digest = sha256(deck)
     audit, render, review = [json.loads(Path(p).read_text(encoding='utf-8')) for p in (audit_path, render_path, review_path)]
     failures = []
@@ -84,23 +90,83 @@ def finalize(deck, audit_path, render_path, review_path):
         path = base / filename
         if not path.is_file() or sha256(path) != item.get('sha256'):
             failures.append('Rendered artifact is missing or changed: ' + filename)
-    return {'complete': not failures, 'deck': str(Path(deck).resolve()), 'deck_sha256': digest,
-            'slide_count': count, 'failures': failures,
-            'animated_pages': animated_pages,
-            'audit_warnings': [f for f in findings if f.get('severity') == 'warning'],
-            'scope': 'Evidence continuity and recorded review coverage only; not an automatic quality score or independent human approval.'}
+
+    text_check_summary = None
+    tc = render.get('text_check')
+    if isinstance(tc, dict):
+        if tc.get('checked') is True:
+            tflags = tc.get('flags') or []
+            overflows = tc.get('edge_overflow') or []
+            severe_flags = [f for f in tflags if any(k in ('line_start_punct', 'split_word') for k in f.get('kinds', []))]
+            text_check_summary = {
+                'checked': True,
+                'flags': len(tflags),
+                'severe_flags': len(severe_flags),
+                'edge_overflow': len(overflows),
+            }
+            if overflows:
+                pages_hit = sorted({f.get('page') for f in overflows})
+                failures.append(f'Rendered PDF has unresolved edge_overflow on pages {pages_hit}')
+            if severe_flags:
+                pages_hit = sorted({f.get('page') for f in severe_flags})
+                failures.append(f'Rendered PDF has unresolved line_start_punct/split_word breaks on pages {pages_hit}')
+        else:
+            text_check_summary = {'checked': False, 'reason': tc.get('reason', 'not checked')}
+
+    brief_status = None
+    if brief_path:
+        b = read_brief(brief_path)
+        has_choice = _real_len(b.get('choice', '')) >= 4
+        brief_status = {
+            'valid': b['valid'],
+            'drawn': b['drawn'],
+            'has_choice': has_choice,
+            'has_critique': b['has_critique'],
+            'has_redo': b['has_redo'],
+            'template_mode': template_mode,
+        }
+        if not b['valid']:
+            failures.append('deck-brief.md is incomplete: ' + '; '.join(b['problems']))
+        if strict_brief:
+            if not template_mode and not b['drawn']:
+                failures.append('deck-brief.md is missing 抽牌： record (or pass --template-mode for locked institutional templates)')
+            if (b['drawn'] or not template_mode) and not has_choice:
+                failures.append('deck-brief.md is missing substantive 选择： entry after A/B comparison')
+            if not b['has_critique']:
+                failures.append('deck-brief.md is missing substantive 批评： (>= 8 chars) after visual inspection')
+            if not b['has_redo']:
+                failures.append('deck-brief.md is missing substantive 重做： (>= 8 chars) structural rework record')
+
+    result = {
+        'complete': not failures, 'deck': str(Path(deck).resolve()), 'deck_sha256': digest,
+        'slide_count': count, 'failures': failures,
+        'animated_pages': animated_pages,
+        'audit_warnings': [f for f in findings if f.get('severity') == 'warning'],
+        'scope': 'Evidence continuity and recorded review coverage only; not an automatic quality score or independent human approval.',
+    }
+    if text_check_summary is not None:
+        result['text_check_summary'] = text_check_summary
+    if brief_status is not None:
+        result['brief_status'] = brief_status
+    return result
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, 'reconfigure'):
+            stream.reconfigure(encoding='utf-8')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('deck', type=Path)
     parser.add_argument('--audit', type=Path, required=True)
     parser.add_argument('--render', type=Path, required=True)
     parser.add_argument('--review', type=Path, required=True)
     parser.add_argument('--report', type=Path, required=True)
+    parser.add_argument('--brief', type=Path, help='Optional deck-brief.md to verify design gate records')
+    parser.add_argument('--strict-brief', action='store_true', help='Require drawn card, choice, critique and redo entries in deck-brief.md')
+    parser.add_argument('--template-mode', action='store_true', help='Allow skipping A/B direction card draw when working inside a locked institutional template')
     args = parser.parse_args()
     try:
-        result = finalize(args.deck, args.audit, args.render, args.review)
+        result = finalize(args.deck, args.audit, args.render, args.review, args.brief, args.strict_brief, args.template_mode)
         args.report.parent.mkdir(parents=True, exist_ok=True)
         args.report.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding='utf-8')
         print(json.dumps(result, ensure_ascii=False, indent=2))

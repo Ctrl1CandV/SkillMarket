@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Move · Diagram Print Architecture + Proportional Latency + Native OMML</title>
+<style>
+  :root {
+    --gallery: #FAF8F4;
+    --ink: #171614;
+    --stone: #57524A;
+    --muted: #625D55;
+    --rule: #D6CFC3;
+    --terra: #B8472A;
+    --font-serif: "Noto Serif SC", "Georgia", "STSong", serif;
+    --font-sans: "Noto Sans SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    --font-num: "Bahnschrift", "Noto Sans SC", "Segoe UI", sans-serif;
+    --font-mono: "Consolas", "Noto Sans SC", monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  svg { display: block; }
+  body { background: #1B1A18; display: flex; justify-content: center; padding: 24px; font-family: var(--font-sans); }
+  .slide {
+    width: 1280px; height: 720px; flex-shrink: 0; position: relative; overflow: hidden;
+    background: var(--gallery); color: var(--ink);
+    padding: 36px 72px 32px 72px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .kicker { font-size: 14pt; font-weight: 700; color: var(--terra); letter-spacing: 0.4px; margin-bottom: 6px; }
+  h1 {
+    font-family: var(--font-serif);
+    font-size: 34pt; line-height: 1.16; font-weight: 700;
+    letter-spacing: -0.9px; color: var(--ink);
+  }
+  .mid {
+    flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 20px;
+  }
+  .bottom-strip {
+    display: grid; grid-template-columns: 510px 1fr; gap: 42px; align-items: center;
+    padding-top: 16px; border-top: 1px solid var(--rule);
+  }
+  .omml-lbl { font-size: 16pt; font-weight: 700; color: var(--stone); margin-bottom: 4px; }
+  .omml-slot { font-size: 19pt; color: var(--ink); height: 58px; display: flex; align-items: center; }
+  .verdict { border-left: 2.5px solid var(--terra); padding-left: 22px; }
+  .verdict-title { font-size: 16pt; font-weight: 700; color: var(--terra); margin-bottom: 6px; }
+  .verdict-body { font-size: 16.5pt; line-height: 1.48; color: var(--ink); }
+  .foot {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 10px; border-top: 1px solid var(--rule);
+    font-size: 12pt; color: var(--muted);
+  }
+  .folio { font-family: var(--font-mono); text-align: right; }
+</style>
+</head>
+<body>
+<section class="slide" data-transition="morph" data-transition-ms="850">
+  <div>
+    <p class="kicker">04 · 机制隔离与比例代价（博朗工业印刷风）</p>
+    <h1>只改动检索前一步，延迟却放大至 3.4 倍</h1>
+  </div>
+
+  <div class="mid">
+    <!-- Pure Print Architecture + Aligned Proportional Latency Scale Bar -->
+    <svg viewBox="0 0 1136 318" width="1136" height="318" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="pm-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#8C8579"/>
+        </marker>
+        <marker id="pm-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#171614"/>
+        </marker>
+      </defs>
+
+      <!-- Baseline Track -->
+      <text x="0" y="20" font-family="Noto Sans SC, Microsoft YaHei" font-size="14" font-weight="700" fill="#625D55">基线 Dense+CE · 121 ms</text>
+      <rect x="0" y="32" width="174" height="52" fill="#FAF8F4" stroke="#B8B0A2" stroke-width="1.2"/>
+      <text x="87" y="64" text-anchor="middle" font-family="Noto Sans SC, Microsoft YaHei" font-size="16.5" fill="#57524A">原问题 q</text>
+      <line x1="182" y1="58" x2="246" y2="58" stroke="#8C8579" stroke-width="1.4" marker-end="url(#pm-muted)"/>
+
+      <rect x="256" y="32" width="224" height="52" fill="#FAF8F4" stroke="#B8B0A2" stroke-width="1.2"/>
+      <text x="368" y="56" text-anchor="middle" font-family="Noto Sans SC, Microsoft YaHei" font-size="16" fill="#57524A">单路稠密检索</text>
+      <text x="368" y="75" text-anchor="middle" font-family="Consolas" font-size="13" fill="#625D55">Top-50 · 25 ms</text>
+      <line x1="488" y1="58" x2="652" y2="58" stroke="#8C8579" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#pm-muted)"/>
+
+      <!-- Active Intervention Track -->
+      <text x="0" y="118" font-family="Noto Sans SC, Microsoft YaHei" font-size="14" font-weight="700" fill="#B8472A">本轮唯一改动 QR+CE · 412 ms（3.4×）</text>
+      <rect x="0" y="130" width="234" height="68" fill="#171614"/>
+      <text x="117" y="160" text-anchor="middle" font-family="Noto Serif SC, Georgia" font-size="18.5" font-weight="700" fill="#FAF8F4">子查询改写</text>
+      <text x="117" y="184" text-anchor="middle" font-family="Consolas, Noto Sans SC" font-size="13.5" fill="#E38B6E">拆为 2–3 子问 · +245 ms</text>
+
+      <line x1="242" y1="164" x2="294" y2="164" stroke="#171614" stroke-width="2.2" marker-end="url(#pm-ink)"/>
+
+      <rect x="304" y="130" width="236" height="68" fill="#FAF8F4" stroke="#171614" stroke-width="2"/>
+      <text x="422" y="160" text-anchor="middle" font-family="Noto Serif SC, Georgia" font-size="18.5" font-weight="700" fill="#171614">多路检索去重合并</text>
+      <text x="422" y="184" text-anchor="middle" font-family="Consolas, Noto Sans SC" font-size="13.5" fill="#57524A">截断至 K = 50 · 71 ms</text>
+
+      <path d="M 548 164 L 584 164 L 584 118 L 652 118" fill="none" stroke="#171614" stroke-width="2.2" marker-end="url(#pm-ink)"/>
+
+      <!-- Frozen Downstream Bracket -->
+      <line x1="638" y1="12" x2="638" y2="202" stroke="#B8B0A2" stroke-width="1.2" stroke-dasharray="4 4"/>
+      <text x="662" y="20" font-family="Noto Sans SC, Microsoft YaHei" font-size="14" font-weight="700" fill="#625D55">下游控制变量 · 完全冻结</text>
+
+      <rect x="662" y="34" width="212" height="164" fill="#EFECE4"/>
+      <text x="768" y="102" text-anchor="middle" font-family="Noto Serif SC, Georgia" font-size="19.5" font-weight="700" fill="#171614">交叉编码器重排</text>
+      <text x="768" y="132" text-anchor="middle" font-family="Consolas" font-size="14.5" fill="#57524A">depth = 50 固定</text>
+      <text x="768" y="156" text-anchor="middle" font-family="Consolas" font-size="14" fill="#625D55">96 ms</text>
+
+      <line x1="882" y1="116" x2="924" y2="116" stroke="#171614" stroke-width="1.8" marker-end="url(#pm-ink)"/>
+
+      <rect x="934" y="34" width="200" height="164" fill="#FAF8F4" stroke="#D6CFC3" stroke-width="1.4"/>
+      <text x="1034" y="102" text-anchor="middle" font-family="Noto Serif SC, Georgia" font-size="19.5" font-weight="700" fill="#171614">Top-5 生成</text>
+      <text x="1034" y="132" text-anchor="middle" font-family="Noto Sans SC" font-size="14.5" fill="#57524A">同语料 · 同模型</text>
+      <text x="1034" y="156" text-anchor="middle" font-family="Noto Sans SC" font-size="14" fill="#625D55">同提示词</text>
+
+      <!-- Proportional Latency Decomposition Bar (Tufte x Pentagram Quantitative Anchor) -->
+      <line x1="0" y1="226" x2="1136" y2="226" stroke="#E5DFD3" stroke-width="1"/>
+      <text x="0" y="250" font-family="Noto Sans SC, Microsoft YaHei" font-size="13.5" font-weight="700" fill="#57524A">端到端延迟按真实毫秒比例拆解（P50）</text>
+
+      <!-- Baseline 121ms bar (scale: 1136px = 450ms -> 2.52px/ms; 25ms=63px, 96ms=242px) -->
+      <text x="0" y="278" font-family="Consolas" font-size="13" fill="#625D55">Dense+CE</text>
+      <rect x="94" y="265" width="63" height="16" fill="#C4BCB0"/>
+      <rect x="159" y="265" width="242" height="16" fill="#DDD6C9"/>
+      <text x="412" y="278" font-family="Bahnschrift, Consolas" font-size="14" fill="#625D55">121 ms（检索 25 + 重排 96）</text>
+
+      <!-- QR+CE 412ms bar (245ms=618px, 71ms=179px, 96ms=242px -> total 1039px from x=94 -> x=1133) -->
+      <text x="0" y="308" font-family="Consolas" font-size="13" font-weight="700" fill="#171614">QR+CE</text>
+      <rect x="94" y="294" width="616" height="20" fill="#B8472A"/>
+      <text x="402" y="309" text-anchor="middle" font-family="Bahnschrift, Noto Sans SC" font-size="13.5" font-weight="700" fill="#FAF8F4">子查询改写 245 ms（59%）</text>
+      <rect x="712" y="294" width="178" height="20" fill="#171614"/>
+      <text x="801" y="309" text-anchor="middle" font-family="Bahnschrift, Noto Sans SC" font-size="13" fill="#FAF8F4">检索 71 ms</text>
+      <rect x="892" y="294" width="242" height="20" fill="#DDD6C9"/>
+      <text x="1013" y="309" text-anchor="middle" font-family="Bahnschrift, Noto Sans SC" font-size="13" fill="#57524A">冻结重排 96 ms</text>
+    </svg>
+
+    <div class="bottom-strip">
+      <div data-step="1">
+        <p class="omml-lbl">固定预算 K = 50 下的原生可编辑重排目标</p>
+        <div class="omml-slot" data-math="\pi = \arg\max_{d \in \mathcal{C}_K(q)} \frac{s_\theta(q, d)}{\sqrt{|d|}}">π = argmax s_θ(q, d) / √|d|</div>
+      </div>
+
+      <div class="verdict" data-step="2">
+        <p class="verdict-title">今日组会首要拍板问题</p>
+        <p class="verdict-body">若改用迭代改写将延迟推高至 700 ms 以上，<br>目标场景是否允许离线优先？</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <p>示意单招 · 平面印刷架构 + 比例化延迟条 + 原生可编辑 OMML 公式与点击分步</p>
+    <p class="folio">05</p>
+  </div>
+
+  <aside class="notes" style="display:none">先展示架构隔离与下方按真实毫秒宽窄绘制的延迟比例条（视觉直证改写独占 59%），点击第 1 步出现原生 OMML 公式，点击第 2 步落到拍板问题。</aside>
+</section>
+</body>
+</html>

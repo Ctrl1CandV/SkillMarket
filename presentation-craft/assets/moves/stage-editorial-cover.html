@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Move · Stage Editorial Split Cover (Kinfolk / Pentagram)</title>
+<style>
+  :root {
+    --paper: #F4F0E8;
+    --ink: #171614;
+    --stone: #57524A;
+    --muted: #625D55;
+    --terra: #B8472A;
+    --font-serif: "Noto Serif SC", "Georgia", "STSong", serif;
+    --font-light: "Microsoft YaHei Light", "Noto Sans SC", "Segoe UI Light", sans-serif;
+    --font-mono: "Consolas", "Noto Sans SC", monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  svg { display: block; }
+  body { background: #1B1A18; display: flex; justify-content: center; padding: 24px; font-family: var(--font-light); }
+  .slide {
+    width: 1280px; height: 720px; flex-shrink: 0; position: relative; overflow: hidden;
+    background: var(--paper); color: var(--ink);
+  }
+  .backdrop-layer { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+  .left-col {
+    position: relative; z-index: 2;
+    width: 632px; height: 720px;
+    padding: 48px 52px 50px 72px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .folio { font-size: 14pt; color: var(--stone); letter-spacing: 0.9px; }
+  .title-wrap { margin-bottom: 24px; }
+  h1 {
+    font-family: var(--font-serif);
+    font-size: 52pt; line-height: 1.2; font-weight: 700;
+    letter-spacing: -1.2px; color: var(--ink);
+    margin-bottom: 32px;
+  }
+  .accent-bar { width: 48px; height: 2.5px; background: var(--terra); margin-bottom: 22px; }
+  .sub { font-family: var(--font-light); font-size: 17pt; line-height: 1.5; color: var(--stone); }
+  .foot { font-family: var(--font-mono); font-size: 13pt; color: var(--muted); letter-spacing: 0.4px; }
+</style>
+</head>
+<body>
+<section class="slide">
+  <!--
+    Layer A Scenic Backdrop (50/50 Editorial Split):
+    Offline default uses a layered architectural light-and-shadow SVG.
+    When real photography or an imagecraft / image-generator zero-text architectural still-life is available,
+    replace the right SVG with: <img style="position:absolute;top:0;right:0;width:648px;height:720px;object-fit:cover;" src="...">
+  -->
+  <div class="backdrop-layer" data-layer="backdrop">
+    <svg viewBox="0 0 1280 720" width="1280" height="720" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="wall-outer" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#8B7E6D"/>
+          <stop offset="55%" stop-color="#B7AA98"/>
+          <stop offset="100%" stop-color="#C8BCA9"/>
+        </linearGradient>
+        <linearGradient id="arch-face-1" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#C7B9A5"/>
+          <stop offset="45%" stop-color="#DDD2C0"/>
+          <stop offset="100%" stop-color="#BFB09B"/>
+        </linearGradient>
+        <linearGradient id="arch-depth-1" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#6F6355"/>
+          <stop offset="100%" stop-color="#8F8272"/>
+        </linearGradient>
+        <linearGradient id="arch-blush-2" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#B87662"/>
+          <stop offset="50%" stop-color="#CFA08D"/>
+          <stop offset="100%" stop-color="#9A6D5C"/>
+        </linearGradient>
+        <linearGradient id="arch-deep-3" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#4A4239"/>
+          <stop offset="100%" stop-color="#766B5E"/>
+        </linearGradient>
+        <linearGradient id="floor-light" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#E7DEC9"/>
+          <stop offset="55%" stop-color="#D4C7B2"/>
+          <stop offset="100%" stop-color="#B0A28E"/>
+        </linearGradient>
+        <linearGradient id="sun-beam" x1="0%" y1="0%" x2="100%" y2="40%">
+          <stop offset="0%" stop-color="#FFF7E8" stop-opacity="0.65"/>
+          <stop offset="100%" stop-color="#FFF7E8" stop-opacity="0"/>
+        </linearGradient>
+        <clipPath id="right-half">
+          <rect x="632" y="0" width="648" height="720"/>
+        </clipPath>
+      </defs>
+
+      <g clip-path="url(#right-half)">
+        <!-- Warm sunlit limestone background -->
+        <rect x="632" y="0" width="648" height="720" fill="url(#wall-outer)"/>
+        <!-- Floor plane -->
+        <polygon points="632,596 1280,596 1280,720 632,720" fill="url(#floor-light)"/>
+
+        <!-- Arch 1 outer stone portal + shadow cavity -->
+        <path d="M 632 0 L 1280 0 L 1280 622 L 1184 622 L 1184 316 A 228 228 0 0 0 728 316 L 728 622 L 632 622 Z" fill="url(#wall-outer)"/>
+        <path d="M 728 622 L 728 316 A 228 228 0 0 1 1184 316 L 1184 622 Z" fill="url(#arch-depth-1)"/>
+
+        <!-- Arch 2 inner sunlit corridor with terracotta inner highlight -->
+        <path d="M 776 600 L 776 346 A 180 180 0 0 1 1136 346 L 1136 600 Z" fill="url(#arch-face-1)"/>
+        <path d="M 806 592 L 806 358 A 150 150 0 0 1 1106 358 L 1106 592 Z" fill="url(#arch-blush-2)"/>
+        <path d="M 822 592 L 822 364 A 134 134 0 0 1 1090 364 L 1090 592 Z" fill="#8C7E6D"/>
+
+        <!-- Arch 3 distant shadowed chamber (metaphor for 3-hop bridge receding into shadow) -->
+        <path d="M 878 564 L 878 398 A 78 78 0 0 1 1034 398 L 1034 564 Z" fill="url(#arch-deep-3)"/>
+        <path d="M 894 564 L 894 406 A 62 62 0 0 1 1018 406 L 1018 564 Z" fill="#9A8E7D" fill-opacity="0.72"/>
+
+        <!-- Inner stone floor perspective -->
+        <polygon points="776,600 1136,600 1034,564 878,564" fill="#DDD2BF"/>
+        <polygon points="728,622 1184,622 1136,600 776,600" fill="#E6DCCB"/>
+
+        <!-- Arch 1 carved limestone voussoir rim -->
+        <path d="M 728 622 L 728 316 A 228 228 0 0 1 1184 316 L 1184 622 L 1136 622 L 1136 316 A 180 180 0 0 0 776 316 L 776 622 Z" fill="url(#arch-face-1)"/>
+
+        <!-- Diagonal raking morning sunlight across the travertine floor -->
+        <polygon points="728,468 952,596 1280,684 1280,720 632,720 632,640" fill="url(#sun-beam)"/>
+        <polygon points="776,554 1092,588 1034,564 878,564" fill="#FFF8EC" fill-opacity="0.48"/>
+
+        <!-- Subtle architectural stone seam lines -->
+        <g stroke="#9D8F7B" stroke-opacity="0.34" stroke-width="1">
+          <line x1="728" y1="420" x2="776" y2="420"/>
+          <line x1="728" y1="518" x2="776" y2="518"/>
+          <line x1="1136" y1="420" x2="1184" y2="420"/>
+          <line x1="1136" y1="518" x2="1184" y2="518"/>
+          <line x1="632" y1="658" x2="1280" y2="658"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <div class="left-col">
+    <p class="folio">多跳检索机制研究 · 阶段汇报</p>
+
+    <div class="title-wrap">
+      <h1 data-morph-id="!!hero-title">查询改写前移，<br>为何止步两跳？</h1>
+      <div class="accent-bar"></div>
+      <p class="sub">HotpotQA · 2Wiki · MuSiQue 三数据集对照</p>
+    </div>
+
+    <p class="foot">2026 春 · 3 随机种子 · 固定重排深度 50</p>
+  </div>
+
+  <aside class="notes" style="display:none">画册对分封面（零卡片、零霓虹、仅约 30 字）：左侧大面积暖米纸留白只放标题与一行口径，右侧全出血建筑光影呼应主题隐喻。</aside>
+</section>
+</body>
+</html>

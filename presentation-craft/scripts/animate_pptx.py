@@ -188,6 +188,9 @@ def animate(source, output, plan):
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, 'reconfigure'):
+            stream.reconfigure(encoding='utf-8')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('deck', type=Path)
     parser.add_argument('--list', action='store_true', help='List top-level IDs, names and text for an explicit reveal plan')

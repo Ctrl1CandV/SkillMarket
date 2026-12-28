@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Move · Stage Gallery Matte-Charcoal Pivot (Apple / Leica)</title>
+<style>
+  :root {
+    --charcoal: #0E0E0E;
+    --ink-light: #FAFAFA;
+    --silver: #C4C0B8;
+    --muted: #A4A097;
+    --terra: #D96846;
+    --font-serif: "Noto Serif SC", "Georgia", "STSong", serif;
+    --font-light: "Microsoft YaHei Light", "Noto Sans SC", "Segoe UI Light", sans-serif;
+    --font-num: "Bahnschrift", "Noto Sans SC", "Segoe UI", sans-serif;
+    --font-mono: "Consolas", "Noto Sans SC", monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  svg { display: block; }
+  body { background: #050505; display: flex; justify-content: center; padding: 24px; font-family: var(--font-light); }
+  .slide {
+    width: 1280px; height: 720px; flex-shrink: 0; position: relative; overflow: hidden;
+    background: var(--charcoal); color: var(--ink-light);
+    padding: 48px 76px 42px 76px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .backdrop-layer { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+  .fg { position: relative; z-index: 2; }
+  .top-meta { font-family: var(--font-mono); font-size: 14pt; color: var(--muted); letter-spacing: 0.5px; }
+  .main { width: 590px; margin-bottom: 18px; }
+  .giant {
+    font-family: var(--font-num);
+    font-size: 122pt; line-height: 0.94; font-weight: 700;
+    letter-spacing: -3.5px; color: #FFFFFF;
+    margin-bottom: 22px;
+  }
+  .rule { width: 48px; height: 2.5px; background: var(--terra); margin-bottom: 22px; }
+  h1 {
+    font-family: var(--font-serif);
+    font-size: 34pt; line-height: 1.24; font-weight: 700;
+    letter-spacing: -0.7px; color: var(--ink-light);
+    margin-bottom: 16px;
+  }
+  .sub { font-family: var(--font-light); font-size: 17pt; line-height: 1.56; color: var(--silver); }
+  .foot {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 12pt; color: var(--muted);
+  }
+  .folio { font-family: var(--font-mono); text-align: right; }
+</style>
+</head>
+<body>
+<section class="slide" data-transition="fade" data-transition-ms="700">
+  <!--
+    Layer A Matte-Charcoal Studio Backdrop (ZERO AI-navy neon!):
+    Offline default renders sculptural basalt & frosted-glass monoliths in soft gallery light.
+    Swap in a real monochrome studio still-life photo + feather mask when using imagecraft / image-generator.
+  -->
+  <div class="backdrop-layer" data-layer="backdrop">
+    <svg viewBox="0 0 1280 720" width="1280" height="720" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="studio-spot" cx="76%" cy="22%" r="48%">
+          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.11"/>
+          <stop offset="55%" stop-color="#FFFFFF" stop-opacity="0.03"/>
+          <stop offset="100%" stop-color="#0E0E0E" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="floor-grad" cx="76%" cy="88%" r="44%">
+          <stop offset="0%" stop-color="#1E1E1E" stop-opacity="0.72"/>
+          <stop offset="60%" stop-color="#141414" stop-opacity="0.28"/>
+          <stop offset="100%" stop-color="#0E0E0E" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="slab-front" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#333333"/>
+          <stop offset="45%" stop-color="#1F1F1F"/>
+          <stop offset="100%" stop-color="#121212"/>
+        </linearGradient>
+        <linearGradient id="slab-glass" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.18"/>
+          <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+          <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.02"/>
+        </linearGradient>
+        <linearGradient id="slab-far" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#221E1D"/>
+          <stop offset="100%" stop-color="#111111"/>
+        </linearGradient>
+        <filter id="floor-blur" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="16"/>
+        </filter>
+      </defs>
+
+      <rect width="1280" height="720" fill="#0E0E0E"/>
+      <rect width="1280" height="720" fill="url(#studio-spot)"/>
+      <rect x="0" y="556" width="1280" height="164" fill="url(#floor-grad)"/>
+
+      <!-- Grounded studio shadows -->
+      <ellipse cx="990" cy="616" rx="190" ry="26" fill="#000000" fill-opacity="0.78" filter="url(#floor-blur)"/>
+
+      <!-- Monolith 3 (Farthermost — recessed in shadow with delicate warm terracotta rim whisper) -->
+      <polygon points="776,178 864,192 864,562 776,568" fill="url(#slab-far)"/>
+      <polygon points="764,184 776,178 776,568 764,562" fill="#171413"/>
+      <line x1="764" y1="184" x2="764" y2="562" stroke="#D96846" stroke-opacity="0.48" stroke-width="1.4"/>
+      <line x1="776" y1="178" x2="864" y2="192" stroke="#9A968E" stroke-opacity="0.30" stroke-width="1"/>
+
+      <!-- Monolith 2 (Midground — translucent smoked architectural glass) -->
+      <polygon points="884,126 986,144 986,586 884,598" fill="url(#slab-glass)" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1"/>
+      <polygon points="866,134 884,126 884,598 866,588" fill="#FFFFFF" fill-opacity="0.06" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1"/>
+      <line x1="884" y1="126" x2="986" y2="144" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="1.4"/>
+
+      <!-- Monolith 1 (Foreground — matte obsidian basalt catching crisp gallery overhead highlight) -->
+      <polygon points="1006,70 1164,104 1164,612 1006,632" fill="url(#slab-front)"/>
+      <polygon points="980,82 1006,70 1006,632 980,616" fill="#141414"/>
+      <line x1="1006" y1="70" x2="1164" y2="104" stroke="#FFFFFF" stroke-opacity="0.72" stroke-width="1.6"/>
+      <line x1="980" y1="82" x2="1006" y2="70" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="1.4"/>
+      <line x1="1006" y1="70" x2="1006" y2="632" stroke="#FFFFFF" stroke-opacity="0.24" stroke-width="1"/>
+    </svg>
+  </div>
+
+  <p class="top-meta fg">03 · 错例归因 · MuSiQue 随机抽样 n = 60</p>
+
+  <div class="main fg">
+    <p class="giant">38%</p>
+    <div class="rule"></div>
+    <h1>错例卡在看不见的桥接实体</h1>
+    <p class="sub">60 例失败样本中，23 例（38%）卡在第一跳隐含实体；<br>其余为比较失误 14 例（23%）、改写漂移 11 例（18%）、<br>标注噪声 7 例（12%）与其他 5 例（8%）。</p>
+  </div>
+
+  <div class="foot fg">
+    <p>人工复核抽样归因 · 示意单招（纯哑光炭黑暗场，非 AI 蓝黑霓虹）</p>
+    <p class="folio">04</p>
+  </div>
+
+  <aside class="notes" style="display:none">哑光暗场转折页：穿插在浅纸数据页之间建立剧场呼吸，一页只抛出唯一核心归因数字 38% 与三块由明入暗的几何体。</aside>
+</section>
+</body>
+</html>

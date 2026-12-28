@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Move · Stage Monumental Single-Focus Stat (Swiss / Apple)</title>
+<style>
+  :root {
+    --paper: #F4F0E8;
+    --ink: #171614;
+    --stone: #57524A;
+    --muted: #625D55;
+    --rule: #D6CFC3;
+    --terra: #B8472A;
+    --font-serif: "Noto Serif SC", "Georgia", "STSong", serif;
+    --font-sans: "Noto Sans SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    --font-light: "Microsoft YaHei Light", "Noto Sans SC", "Segoe UI Light", sans-serif;
+    --font-num: "Bahnschrift", "Noto Sans SC", "Segoe UI", sans-serif;
+    --font-mono: "Consolas", "Noto Sans SC", monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  svg { display: block; }
+  body { background: #1B1A18; display: flex; justify-content: center; padding: 24px; font-family: var(--font-sans); }
+  .slide {
+    width: 1280px; height: 720px; flex-shrink: 0; position: relative; overflow: hidden;
+    background: var(--paper); color: var(--ink);
+    padding: 44px 76px 40px 76px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .top-rail {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding-bottom: 14px; border-bottom: 1px solid var(--rule);
+  }
+  .top-idx { font-family: var(--font-mono); font-size: 14pt; font-weight: 700; color: var(--terra); }
+  .top-sec { font-size: 14pt; color: var(--stone); letter-spacing: 0.6px; }
+  .stage {
+    display: grid; grid-template-columns: 495px 1fr; gap: 58px; align-items: center;
+    flex: 1; padding: 12px 0;
+  }
+  .left-anchor {
+    display: flex; flex-direction: column; justify-content: center; gap: 18px;
+  }
+  .giant-num {
+    font-family: var(--font-num);
+    font-size: 126pt; line-height: 0.9; font-weight: 700;
+    letter-spacing: -4px; color: var(--ink);
+  }
+  .giant-unit {
+    font-family: var(--font-num);
+    font-size: 42pt; font-weight: 700; color: var(--terra); letter-spacing: -0.5px;
+  }
+  .num-caption {
+    font-family: var(--font-sans); font-size: 16pt; color: var(--stone);
+    padding-top: 12px; border-top: 1px solid var(--rule);
+  }
+  .right-copy {
+    display: flex; flex-direction: column; gap: 20px;
+  }
+  h1 {
+    font-family: var(--font-serif);
+    font-size: 32pt; line-height: 1.28; font-weight: 700;
+    letter-spacing: -0.7px; color: var(--ink);
+  }
+  .lead {
+    font-family: var(--font-light); font-size: 18pt; line-height: 1.6; color: var(--stone);
+  }
+  .lead strong { font-family: var(--font-sans); font-weight: 700; color: var(--ink); }
+  .foot {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 12px; border-top: 1px solid var(--rule);
+    font-size: 12pt; color: var(--muted);
+  }
+  .folio { font-family: var(--font-mono); text-align: right; }
+</style>
+</head>
+<body>
+<section class="slide">
+  <div class="top-rail">
+    <p class="top-idx">01 · 两跳净增益</p>
+    <p class="top-sec">对比基线 Dense+CE · Recall@5</p>
+  </div>
+
+  <div class="stage">
+    <div class="left-anchor">
+      <p class="giant-num">+5.2<span class="giant-unit"> pp</span></p>
+      <p class="num-caption">2Wiki 73.2 → 78.4 · 3 种子均值（SD ≤ 0.5）</p>
+    </div>
+
+    <div class="right-copy">
+      <h1>把改写前移到检索之前，<br>两跳召回稳定跃升。</h1>
+      <p class="lead">两跳基准均远超种子波动：<strong>2Wiki +5.2 pp</strong>，<strong>HotpotQA +4.5 pp</strong>；EM 同步抬升 +2.6 至 +3.2 点。</p>
+
+      <!-- Uniform Calibrated 50%-85% Swiss Datum Scale (16.0 px per 1 pp; Lie Factor = 1.00) -->
+      <svg viewBox="0 0 560 118" width="560" height="118" xmlns="http://www.w3.org/2000/svg">
+        <!-- Scale: x(v) = (v - 50) * 16 -> 50%=0, 60%=160, 70%=320, 80%=480, 85%=560 -->
+        <text x="0" y="18" font-family="Noto Sans SC, Microsoft YaHei" font-size="15" font-weight="700" fill="#171614">2Wiki</text>
+        <text x="560" y="18" text-anchor="end" font-family="Bahnschrift, Consolas" font-size="16" font-weight="700" fill="#B8472A">73.2 → 78.4 (+5.2)</text>
+        <line x1="0" y1="30" x2="560" y2="30" stroke="#DDD6C9" stroke-width="2"/>
+        <!-- 73.2% = 371.2, 78.4% = 454.4 (delta = 83.2 px) -->
+        <line x1="0" y1="30" x2="371" y2="30" stroke="#A69F93" stroke-width="3"/>
+        <line x1="371" y1="30" x2="454" y2="30" stroke="#B8472A" stroke-width="5.5"/>
+
+        <text x="0" y="66" font-family="Noto Sans SC, Microsoft YaHei" font-size="15" font-weight="700" fill="#171614">HotpotQA</text>
+        <text x="560" y="66" text-anchor="end" font-family="Bahnschrift, Consolas" font-size="16" font-weight="700" fill="#171614">74.6 → 79.1 (+4.5)</text>
+        <line x1="0" y1="78" x2="560" y2="78" stroke="#DDD6C9" stroke-width="2"/>
+        <!-- 74.6% = 393.6, 79.1% = 465.6 (delta = 72.0 px) -->
+        <line x1="0" y1="78" x2="394" y2="78" stroke="#A69F93" stroke-width="3"/>
+        <line x1="394" y1="78" x2="466" y2="78" stroke="#171614" stroke-width="5.5"/>
+
+        <!-- Explicit uniform scale ticks -->
+        <g stroke="#C4BCB0" stroke-width="1">
+          <line x1="0" y1="92" x2="0" y2="98"/>
+          <line x1="160" y1="92" x2="160" y2="98"/>
+          <line x1="320" y1="92" x2="320" y2="98"/>
+          <line x1="480" y1="92" x2="480" y2="98"/>
+          <line x1="560" y1="92" x2="560" y2="98"/>
+        </g>
+        <g font-family="Bahnschrift, Consolas" font-size="12.5" fill="#625D55">
+          <text x="0" y="114">50%</text>
+          <text x="160" y="114" text-anchor="middle">60%</text>
+          <text x="320" y="114" text-anchor="middle">70%</text>
+          <text x="480" y="114" text-anchor="middle">80%</text>
+          <text x="560" y="114" text-anchor="end">85%</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <div class="foot">
+    <p>固定下游交叉编码器重排 depth = 50、同语料与同生成模型 · 示意单招</p>
+    <p class="folio">02</p>
+  </div>
+
+  <aside class="notes" style="display:none">雕塑级大数字呼吸页：用 126 pt 大数字建立第一视觉锚点，右侧只配一句核心判断与两条极简比例标尺，无任何卡片框，2 秒扫读无疲劳。</aside>
+</section>
+</body>
+</html>

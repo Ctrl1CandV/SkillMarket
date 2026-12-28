@@ -7,7 +7,7 @@
 - [frontend-craft](frontend-craft/SKILL.md) 3.3.0：设计、改版或精修网页与界面。先把这一页的主意写下来，把核心对象单独做到位，再做两版首屏（自己的一版和随机抽一个形式方向的一版）看截图选更好的，做完整页后看图批评并升级一轮。带 16 张形式方向牌、开源部件秒级查源与复查机制（`ref.mjs` + `reuse.md`）、6 个可借的局部做法和页面检查脚本。
 - [product-design](product-design/SKILL.md) 0.7.2：新建产品、整体重设计或调整核心流程前，理清用户任务和核心对象，定下体验命题和关键取舍，写成一页设计简报交给 frontend-craft 落地。
 - [video-craft](video-craft/SKILL.md) 2.1.2：用代码做能直接发布的视频，包括讲题与课程、科普与数据故事、软件演示与产品宣传、MV 和短片。先写下片子赖以成立的那一个画面，再做两版定妆帧（自己的一版和随机抽一个画面方向的一版）看图选更好的。带公式变形、三维场景（支持 `loadGLB` 直连 `meshcraft` 轻量 3D 资产与 Cycles 母带）、旁白与配乐合成，以及版面、镜头和混音的自动检查。
-- [presentation-craft](presentation-craft/SKILL.md) 0.4.2（暂停维护）：论文组会、实验进展、答辩这类现场汇报的幻灯片。提供 12 组配色与构图提示、图表选型和样张，生成可编辑的 PPTX，并检查实际导出的页面。
+- [presentation-craft](presentation-craft/SKILL.md) 2.0.0：面向严肃知识分享（论文组会、实验进展、开题/学位答辩、顶会 Oral、技术架构与课程教学）的高水准现场汇报幻灯片。坚持去网页化画廊/编辑/剧场极简主义（50%–70% 留白、一页一焦点、5×–8× 排印级差、开放画布图表与 Booktabs 三线表、纯哑光暗场转折与零文字摄影底幕）；先定命题与关键取舍（`brief.py`）、单做核心视觉对象（`object_check.py`）、再经 10 张高定方向牌做 A/B 选型（`draw_direction.py` + `compare_pilots.py`）；通过混合分层编译（`html_to_pptx.mjs`）与 Python 零件库（`slidekit.py`）输出轻量且 100% 原生可编辑 PPTX（JPEG 实景底幕、逐形状中英双脚本、原生左/中/右 OMML 公式、VF 净化双嵌 SVG、分步动画与 Morph 转场），最后经结构体检、真实办公软件导出渲染、8 问看图批评与证据链闭环核验（`finalize.py`）。
 
 ## 写文字
 
