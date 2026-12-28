@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Move · Evidence Open-Canvas Single-Chart Comparison (Economist / Nature)</title>
+<style>
+  :root {
+    --gallery: #FAF8F4;
+    --ink: #171614;
+    --stone: #57524A;
+    --muted: #625D55;
+    --rule: #D6CFC3;
+    --terra: #B8472A;
+    --font-serif: "Noto Serif SC", "Georgia", "STSong", serif;
+    --font-light: "Microsoft YaHei Light", "Noto Sans SC", "Segoe UI Light", sans-serif;
+    --font-mono: "Consolas", "Noto Sans SC", monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  svg { display: block; }
+  body { background: #1B1A18; display: flex; justify-content: center; padding: 24px; font-family: var(--font-light); }
+  .slide {
+    width: 1280px; height: 720px; flex-shrink: 0; position: relative; overflow: hidden;
+    background: var(--gallery); color: var(--ink);
+    padding: 40px 76px 38px 76px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .signal-bar { width: 58px; height: 4px; background: var(--terra); margin-bottom: 10px; }
+  .kicker { font-size: 14pt; font-weight: 700; color: var(--terra); letter-spacing: 0.4px; margin-bottom: 6px; }
+  h1 {
+    font-family: var(--font-serif);
+    font-size: 36pt; line-height: 1.18; font-weight: 700;
+    letter-spacing: -0.9px; color: var(--ink); margin-bottom: 8px;
+  }
+  .sub { font-family: var(--font-light); font-size: 17pt; color: var(--stone); }
+  .chart-zone { flex: 1; display: flex; align-items: center; justify-content: center; }
+  .foot {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 12px; border-top: 1px solid var(--rule);
+    font-size: 12pt; color: var(--muted);
+  }
+  .folio { font-family: var(--font-mono); text-align: right; }
+</style>
+</head>
+<body>
+<section class="slide">
+  <div>
+    <div class="signal-bar"></div>
+    <p class="kicker">02 · 跨跳数对照（开放画布单图）</p>
+    <h1>但进入三跳集后，收益瞬间跌回噪声带</h1>
+    <p class="sub">空心灰点为 Dense+CE 基线，实心点为 QR+CE 本轮结果（3 种子均值 ± SD）</p>
+  </div>
+
+  <div class="chart-zone">
+    <!-- Calibrated 44%-86% Open-Canvas Paired Jump + Uncertainty Band (Zero Card Box, Zero Grid-Text Collisions) -->
+    <svg viewBox="0 0 1128 380" width="1128" height="380" xmlns="http://www.w3.org/2000/svg">
+      <!-- Scale: 44%..86% -> x = 220..1018 (19px per 1%): 45%=239, 55%=429, 65%=619, 75%=809, 85%=999 -->
+      <g stroke="#E5DFD3" stroke-width="1">
+        <line x1="239" y1="22" x2="239" y2="322"/>
+        <line x1="429" y1="22" x2="429" y2="322"/>
+        <line x1="619" y1="22" x2="619" y2="322"/>
+        <line x1="809" y1="22" x2="809" y2="322"/>
+        <line x1="999" y1="22" x2="999" y2="322"/>
+      </g>
+      <line x1="220" y1="322" x2="1018" y2="322" stroke="#171614" stroke-width="1.3"/>
+      <g font-family="Bahnschrift, Consolas" font-size="16" fill="#625D55" text-anchor="middle">
+        <text x="239" y="352">45%</text>
+        <text x="429" y="352">55%</text>
+        <text x="619" y="352">65%</text>
+        <text x="809" y="352">75%</text>
+        <text x="999" y="352">85%</text>
+      </g>
+
+      <!-- Track 1: HotpotQA (74.6 -> 79.1) => x = 801.4 -> 886.9 -->
+      <text x="0" y="72" font-family="Noto Serif SC, Georgia" font-size="22" font-weight="700" fill="#171614">HotpotQA</text>
+      <text x="0" y="98" font-family="Noto Sans SC, Microsoft YaHei" font-size="15" fill="#625D55">两跳问答</text>
+      <line x1="220" y1="74" x2="1018" y2="74" stroke="#EDE8DE" stroke-width="1"/>
+      <line x1="801" y1="74" x2="887" y2="74" stroke="#171614" stroke-width="5"/>
+      <circle cx="801" cy="74" r="8.5" fill="#FAF8F4" stroke="#625D55" stroke-width="2.4"/>
+      <circle cx="887" cy="74" r="10.5" fill="#171614"/>
+      <text x="780" y="80" text-anchor="end" font-family="Bahnschrift, Consolas" font-size="17" fill="#625D55">74.6</text>
+      <text x="909" y="81" font-family="Bahnschrift, Consolas" font-size="22" font-weight="700" fill="#171614">79.1</text>
+      <text x="963" y="81" font-family="Bahnschrift, Consolas" font-size="18" font-weight="700" fill="#57524A">+4.5</text>
+
+      <!-- Track 2: 2Wiki (73.2 -> 78.4) => x = 774.8 -> 873.6 -->
+      <text x="0" y="172" font-family="Noto Serif SC, Georgia" font-size="22" font-weight="700" fill="#171614">2Wiki</text>
+      <text x="0" y="198" font-family="Noto Sans SC, Microsoft YaHei" font-size="15" fill="#625D55">两跳组合</text>
+      <line x1="220" y1="174" x2="1018" y2="174" stroke="#EDE8DE" stroke-width="1"/>
+      <line x1="775" y1="174" x2="874" y2="174" stroke="#171614" stroke-width="5"/>
+      <circle cx="775" cy="174" r="8.5" fill="#FAF8F4" stroke="#625D55" stroke-width="2.4"/>
+      <circle cx="874" cy="174" r="10.5" fill="#171614"/>
+      <text x="754" y="180" text-anchor="end" font-family="Bahnschrift, Consolas" font-size="17" fill="#625D55">73.2</text>
+      <text x="896" y="181" font-family="Bahnschrift, Consolas" font-size="22" font-weight="700" fill="#171614">78.4</text>
+      <text x="950" y="181" font-family="Bahnschrift, Consolas" font-size="18" font-weight="700" fill="#57524A">+5.2</text>
+
+      <!-- Track 3: MuSiQue (51.8 +-0.7 -> 52.9 +-0.9) => x = 368.2 -> 389.1 -->
+      <text x="0" y="272" font-family="Noto Serif SC, Georgia" font-size="22" font-weight="700" fill="#B8472A">MuSiQue</text>
+      <text x="0" y="298" font-family="Noto Sans SC, Microsoft YaHei" font-size="15" fill="#B8472A">三至四跳桥接</text>
+      <line x1="220" y1="274" x2="1018" y2="274" stroke="#EDE8DE" stroke-width="1"/>
+      <rect x="355" y="253" width="51" height="42" fill="#B8472A" fill-opacity="0.12" stroke="#B8472A" stroke-opacity="0.48" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <line x1="368" y1="274" x2="389" y2="274" stroke="#B8472A" stroke-width="4"/>
+      <circle cx="368" cy="274" r="8" fill="#FAF8F4" stroke="#625D55" stroke-width="2.2"/>
+      <circle cx="389" cy="274" r="9.5" fill="#B8472A"/>
+      <text x="344" y="280" text-anchor="end" font-family="Bahnschrift, Consolas" font-size="17" fill="#625D55">51.8</text>
+      <text x="422" y="281" font-family="Bahnschrift, Noto Sans SC" font-size="20" font-weight="700" fill="#B8472A">52.9（+1.1 · 误差带重叠，不宣称提升）</text>
+    </svg>
+  </div>
+
+  <div class="foot">
+    <p>Recall@5 · 完整四方法三线表见下一页图版 · 示意单招</p>
+    <p class="folio">03</p>
+  </div>
+
+  <aside class="notes" style="display:none">开放画布单图示范：彻底去掉图外白卡盒，只留一条经济学人信号条、三道宽裕数据轨与直标误差重叠带。</aside>
+</section>
+</body>
+</html>

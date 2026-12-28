@@ -1,6 +1,31 @@
 # presentation-craft 待办
 
-当前设计、优化和验证范围见 [审查报告](reports/design-review-2026-10-09.md)，可重跑检查及示例见 [evals](evals/README.md)。
+当前设计、优化和验证范围见 [2.0.0 升级与验收报告](reports/upgrade-2.0.0-2026-12-28.md)（前期 1.0.0 重构见 [1.0.0 升级报告](reports/upgrade-1.0.0-2026-12-28.md)，历史基线见 [审查报告](reports/design-review-2026-10-09.md)），可重跑检查及示例见 [evals](evals/README.md)。
+
+## 2.0.0（2026-12-28）
+
+详见 [2.0.0 升级与验收报告](reports/upgrade-2.0.0-2026-12-28.md)。
+
+- [x] 确立去网页化画廊 / 编辑 / 剧场极简主义体系：全面重写 `SKILL.md`、`craft.md`、`directions.md`（10 张高定方向牌）、`benchmarks.md` 与 `toolchains.md`，以 50%–70% 留白、一页一焦点、5×–8× 雕塑级字号级差、开放画布图表/Booktabs 三线表与哑光炭黑 `#0E0E0E` 暗场转折彻底告别“AI 网页 SaaS 看板味”。
+- [x] 升级混合分层编译与后处理引擎：`html_to_pptx.mjs`（JPEG q=92 全幅实景底幕 `[data-layer="backdrop"]`、暗底/渐变色标提取、零遮挡 `backdrop-filter`、原生 `charSpacing`、逐形状/逐 run 双脚本 `<a:ea>`、全对象延迟 `data-morph-id` 命名与 `__bg` 消歧、反网页堆砌 DOM 体检）、`ooxml_post.py`（`Bahnschrift`/`Inter`/`Cascadia`/中文变量字体 SVG 净化、`mc:Ignorable="p14"`、`PC_CHROME::` `@descr` 持久化）、`omml.py`/`slidekit.py`（原生左/中/右 OMML 对齐 `<m:oMathParaPr><m:jc>`）与 `audit_pptx.py`（雕塑大数字 `title_size()`、`web_card_clutter`、`[bg:#HEX]`/`IMAGE_BG` 对比度）。
+- [x] 用 6 份 100% 离线自包含高水准单招（`assets/moves/*.html`）全面替换 `1.0.0` 旧单招，全部通过真实 Microsoft PowerPoint 16.0 实渲与原生 `pdfplumber` 零告警校验（含 `--apply-motion` 与 `--embed-svg` 实渲探针）。
+- [x] 完成 `progress-task/` 全部 5 份 CSV + `material.md` 的 7 页端到端完整实测（含真实 A/B 选型、本地相对摄影底幕、`render-01` → `render-04` 真实 PowerPoint 16.0 渲染与 `finalize.py --strict-brief` `complete: true`）。
+- [x] 回归测试扩充至 27 项（`check.py`），通过两轮全新干净上下文 `Gemini Carbon (High)` 独立对抗验收（R1 发现 4 P0 / 4 P1 / 3 P2 全部根治 → R2 `VERDICT: PASS`，P0=0，P1=0，并随手清零剩余 3 项 P2）。
+- [ ] 在真实 PowerPoint / WPS / Impress 放映模式中人工点击验证分步入场动画与 Morph 转场的实际播放表现。
+- [ ] 在真实论文 PDF 组会场景中开展跨模型端到端实测与无技能对照。
+
+## 1.0.0（2026-12-28）
+
+详见 [1.0.0 升级与验收报告](reports/upgrade-1.0.0-2026-12-28.md)，旧版 `0.4.2` 已归档至 `maintenance/presentation-craft/archive/0.4.2/`。
+
+- [x] 建立面向严肃知识分享的 0→6 工作流：`deck-brief.md` 强门控（`brief.py`）→ 核心对象单做（`object_check.py`）→ 10 张方向牌与 A/B 选型（`draw_direction.py` + `compare_pilots.py`）→ 双轨原生可编辑编译 → 真渲染批评与定点重做 → 证据链核验（`finalize.py`）。
+- [x] 落地旗舰 HTML/CSS → 可编辑 PPTX 编译器（`html_to_pptx.mjs`）与 Python 零件库（`slidekit.py`），配齐原生 OMML 公式（`omml.py`）、共享 OOXML 后处理（`ooxml_post.py`，含 XSD 顺序修复、三线表跨列底线、SVG 净化双嵌与 PptxGenJS 表格 ID 去重）与模板母版探测（`inspect_template.py`）。
+- [x] 用 5 份可编译高质感单招（`assets/moves/*.html`）全面替换旧版静态样张与固定 12 主题。
+- [x] 升级 `audit_pptx.py`（AABB 碰撞/穿字/遮挡、WCAG 对比度、跨页雷同）与 `render_pptx.py`（Print 清晰度导出、安全 COM 回收、多后端 PDF 断行与溢出检查）。
+- [x] 回归测试扩充至 25 项（`check.py`），通过 8 轮干净上下文独立验收（Round 1 `Gemini Carbon (High)`，Round 2–8 干净上下文 `inherit`；最终 R8 `VERDICT: PASS`，P0=0，P1=0）及 11 份真实 Microsoft PowerPoint 16.0 端到端实渲验证。
+- [ ] 在真实 PowerPoint / WPS / Impress 放映模式中验证分步点击动画的初始隐藏、顺序、返回与重播。
+- [ ] 用 1.0.0 对 `progress-task/` 与真实论文 PDF 跑一轮完整模型端到端实测与无技能对照。
+- [ ] 视需要微调 `omml.py` 两项非阻断 P2（`fallback_unicode()` 对 `\_`/`\%`/`\&` 非字母转义与矩阵末尾多余 `\\`）。
 
 ## 0.4.2（2026-12-03）
 

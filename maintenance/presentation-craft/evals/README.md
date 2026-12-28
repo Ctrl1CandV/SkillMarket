@@ -7,12 +7,12 @@
 从仓库根目录运行：
 
 ```text
-python maintenance/presentation-craft/evals/check.py
+python -B maintenance/presentation-craft/evals/check.py
 ```
 
-无需 Node、Office 或第三方 Python 包。检查覆盖字号警告、中文语言标记、导出断行、点击分组、幻灯片顺序、原始内容保留、无效输入和最终审查记录。样张检查覆盖折线和柱状轴、共用字体和字号、结构审查、无第三方包时的脚本帮助和缺包提示，以及绘图库探测字段。
+无需 Node、Office 或第三方 Python 包（27 项用例）。覆盖技能目录完整性（零失效相对链接、零硬编码机器路径、零 `__pycache__`/`.pyc`）、`doctor.py` 中文路径与缺包探测（含 `pdfplumber`）、`brief.py` 与 `draw_direction.py` 门控、原生 `omml.py` 展平/符号/中文/左右中对齐（`<m:oMathParaPr><m:jc>`）/非 UTF-8 管道、`ooxml_post.py` XSD 顺序/三线表合并底线/表格 ID 去重/多行公式清理/变体字体 SVG 净化（`Bahnschrift`/`Inter`/`Cascadia`/中文 VF）/逐形状 `<a:ea>` 与 `--cjk-font` 回退/延迟 `morph_renames` 与 `PC_CHROME::` `@descr` 保留/`mc:Ignorable="p14"`、`slidekit.py` 公式解包与动态网格、`inspect_template.py` 多母版 11+ 版式索引、`audit_pptx.py` 碰撞/对比度/`[bg:#HEX]`/雕塑大数字标题/网页卡片堆砌/雷同度、`render_pptx.py` 断行与溢出检查，以及 `finalize.py` 证据链与严格简报门控。
 
-测试在当前可写目录建立临时目录并自动清理；仓库只读时，可在任务目录用绝对路径运行脚本。第二个位置参数可指定待测 `scripts` 目录。合成 PPTX 只包含这些函数需要的结构，图片/PDF 是测试字节，不用于打开或渲染。合成 `pass` 记录只检验核对逻辑，不能当作看图或实际放映的证据。
+测试在系统临时目录建立工作区并自动清理；仓库只读时同样可运行。第二个位置参数可指定待测 `scripts` 目录。合成 PPTX 只检验脚本契约与逻辑，图片/PDF 字节不用于真实打开或渲染，也不能替代实际 Office 渲染看图或放映验收。
 
 ## 真实六页示例
 
