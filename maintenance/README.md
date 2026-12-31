@@ -24,7 +24,7 @@ maintenance/
 | [video-craft](video-craft/) | 2.1.2 | [2.1.2 说明](video-craft/reports/2.1.2-notes.md)；长期记录 [JOURNAL](video-craft/studio/JOURNAL.md) | 新增 `stage3d.js` 的 `loadGLB(fitSize)` 衔接轻量 3D 资产 |
 | [presentation-craft](presentation-craft/) | 0.4.2 | [12-03 小修](presentation-craft/reports/fix-2026-12-03.md) | 暂停维护 |
 | [de-ai-flavor](de-ai-flavor/) | 4.0.0 | [合并说明](de-ai-flavor/reports/merge-2026-12-03.md) | 合并后只有模型评审的对照 |
-| [readable-reply](readable-reply/) | 2.0.1 | [啰嗦程度对照](readable-reply/evals/results-2026-11-11.md) | 2.0.1 是文字小修（见第一阶段评估） |
+| [readable-reply](readable-reply/) | 3.0.0 | [3.0.0 长任务实测](readable-reply/evals/results-2026-12-31-v3.md)；[2.0.0 啰嗦程度对照](readable-reply/evals/results-2026-11-11.md) | 3.0.0 新增长任务事件驱动中期汇报、终局分层减负与临时账本清理边界，已完成 `pi + superai/glm-5.3-flash` 两轮 16 组多步实测并归档 2.0.1 |
 | [git-governance](git-governance/) | 1.1.1 | [TODO](git-governance/TODO.md) | 没做过模型实测 |
 | [runner-team](runner-team/) | 0.3.0 | [README](runner-team/README.md)、[0.3.0 确认单](runner-team/brief-2026-12-20.md) | 实验性：0.1.0 样例实跑到确认关口；0.2.0 加批次与决策窗口；0.3.0 加换班、派活门槛、复盘、顾问与 secretary。批次和换班待真实项目验证 |
 | [skill-search](skill-search/) | 0.3.1 | [TODO](skill-search/TODO.md) | 实验性：没让模型完整跑过一次检索 |

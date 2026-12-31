@@ -12,7 +12,7 @@
 ## 写文字
 
 - [de-ai-flavor](de-ai-flavor/SKILL.md) 4.0.0：撰写、改写、润色或诊断中文文稿，让它事实准确、逻辑清楚、读着自然。原 write-with-judgment 已并入。
-- [readable-reply](readable-reply/SKILL.md) 2.0.1：让对话回复先给答案、删掉铺垫与重复；附一段可以粘进全局指令的短版。
+- [readable-reply](readable-reply/SKILL.md) 3.0.0：让对话回复先给答案、删掉铺垫与重复；在长耗时多步任务中按事件与实质进度发简短中期汇报（分清继续推进与停下拍板），收尾只做增量并按重要度突出结论、待决项与风险；附可直接粘进全局指令的短版与长任务宿主适配细则。
 
 ## 开发流程
 
