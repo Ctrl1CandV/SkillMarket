@@ -6,6 +6,7 @@ import {
   getDefaultBridgeConfigPath,
   getDefaultBridgeDir,
 } from "./bridge-client.js";
+import { installBridgeAutostart } from "./autostart.js";
 import { applyNotebookLmBridgeAddon } from "./bridge-patch.js";
 
 export const BRIDGE_REPO_URL = "https://github.com/nariahlamb/gemini-app-bridge.git";
@@ -17,6 +18,7 @@ export interface BridgeSetupOptions {
   accountTier?: "ultra" | "auto" | "pro";
   updateIfExists?: boolean;
   patchOnly?: boolean;
+  installAutostart?: boolean;
   onLog?: (line: string) => void;
 }
 
@@ -28,6 +30,8 @@ export interface BridgeSetupResult {
   port: number;
   cloned: boolean;
   notebookLmAddonApplied: boolean;
+  autostartInstalled: boolean;
+  autostartEntryPath?: string;
 }
 
 function runCommand(
@@ -164,6 +168,21 @@ export async function setupGeminiAppBridge(
     // Non-fatal if local-config.json was not written
   }
 
+  let autostartInstalled = false;
+  let autostartEntryPath: string | undefined;
+  if (options.installAutostart !== false) {
+    try {
+      const autoRes = await installBridgeAutostart({ bridgeDir, port });
+      autostartInstalled = autoRes.installed;
+      autostartEntryPath = autoRes.entryPath;
+      log(`Configured OS login autostart: ${autoRes.detail}`);
+    } catch (err) {
+      log(
+        `Warning: could not install login autostart automatically (${err instanceof Error ? err.message : String(err)}). You can retry later with \`guh autostart install\`.`,
+      );
+    }
+  }
+
   return {
     bridgeDir,
     extensionDir,
@@ -172,5 +191,7 @@ export async function setupGeminiAppBridge(
     port,
     cloned,
     notebookLmAddonApplied: true,
+    autostartInstalled,
+    autostartEntryPath,
   };
 }

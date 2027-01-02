@@ -29,7 +29,7 @@ import { chooseDeliveryMode, DEFAULT_LONG_TIMEOUT_MS } from "../transport/schema
 import type { BridgeProgressEvent, ConsultRole, ConsultTier } from "../types.js";
 
 export const GUH_SERVER_NAME = "gemini-web-hub";
-export const GUH_SERVER_VERSION = "0.1.1";
+export const GUH_SERVER_VERSION = "0.1.2";
 
 function okJson(payload: Record<string, unknown>) {
   return {
@@ -770,8 +770,10 @@ export function createGuhMcpServer(options: CreateGuhServerOptions = {}) {
   return { server, bridge, dispose };
 }
 
-export async function runGuhMcpStdioServer(options: CreateGuhServerOptions = {}): Promise<void> {
-  const { server, dispose } = createGuhMcpServer(options);
+export async function runGuhMcpStdioServer(
+  options: CreateGuhServerOptions & { eagerBridgeStart?: boolean } = {},
+): Promise<void> {
+  const { server, bridge, dispose } = createGuhMcpServer(options);
   const transport = new StdioServerTransport();
 
   let closing = false;
@@ -791,4 +793,14 @@ export async function runGuhMcpStdioServer(options: CreateGuhServerOptions = {})
   process.stdin.once("close", () => void shutdown(0));
 
   await server.connect(transport);
+
+  // Non-blocking warm-start: bring up 127.0.0.1:17321 immediately when any Harness
+  // starts this MCP server so Chrome's MV3 extension reconnects right after reboot
+  // without waiting for the first guh_* tool call or delaying MCP initialize.
+  const shouldWarmStart =
+    options.eagerBridgeStart ??
+    (process.env.GUH_NO_AUTO_SERVE !== "1" && process.env.GUH_LAZY_BRIDGE !== "1");
+  if (shouldWarmStart) {
+    void bridge.ensureDaemonRunning().catch(() => {});
+  }
 }

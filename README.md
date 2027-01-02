@@ -22,7 +22,7 @@
 
 ## 能力补位
 
-- [gemini-web-hub](plugins/gemini-web-hub/README.md) 0.1.1：面向 Antigravity、Claude Code、Cursor、Pi 及任意 MCP 宿主的跨平台 Gemini 网页端能力枢纽（CLI：`guh`，原 `gemini-ultra-harness`）。复用用户已订阅的 Gemini 网页端权益（Pro / Ultra 均可用；Carbon 需 Ultra），提供 Neon / Carbon 深度思考与审计、Deep Research 深度调研、**零 API 费用的网页端生图/改图（`guh_generate_image` / `guh image`）**、零 Token 损耗本地打包与 DLP 脱敏，以及长短双轨记忆与 Chrome MV3 同源 NotebookLM 自动建本/断点上传/原子替换旧快照（免网页点击、无纯 Cookie 逆向）。
+- [gemini-web-hub](plugins/gemini-web-hub/README.md) 0.1.2：面向 Antigravity、Claude Code、Cursor、Pi 及任意 MCP 宿主的跨平台 Gemini 网页端能力枢纽（CLI：`guh`，原 `gemini-ultra-harness`）。复用用户已订阅的 Gemini 网页端权益（Pro / Ultra 均可用；Carbon 需 Ultra），提供 Neon / Carbon 深度思考与审计、Deep Research 深度调研、**零 API 费用的网页端生图/改图（`guh_generate_image` / `guh image`）**、零 Token 损耗本地打包与 DLP 脱敏，以及长短双轨记忆与 Chrome MV3 同源 NotebookLM 自动建本/断点上传/原子替换旧快照（免网页点击、无纯 Cookie 逆向）；内置 MCP 启动异步预拉起、跨进程启动锁与跨平台系统登录自启（`guh autostart`），重启电脑或宿主后免手动重连。
 - [capability-kit](plugins/capability-kit-plugin/) 0.2.3（实验性）：当前模型或本机做不到一件事时，借外部订阅、API、本机开源模型和纯 Rust 轻量引擎补上。
   - capability-route：盘点手上有什么（Gemini 赠金、GPT 订阅、本机显卡、OCR 额度、Colab、Rust 轻量 3D），按情况选方案；Gemini key 可在用户目录配置一次，跨项目按编号选择。
   - docvision：读 PDF、扫描件和截图里的文字、公式、表格与图。

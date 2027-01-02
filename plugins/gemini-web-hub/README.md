@@ -1,4 +1,4 @@
-# Gemini Web Hub (`guh`) 0.1.1
+# Gemini Web Hub (`guh`) 0.1.2
 
 面向 **Antigravity**、**Claude Code**、**Cursor**、**Pi** 及任意支持 MCP 的编码代理（Agent Harness）的**跨平台 Gemini 网页端能力枢纽**（深度思考 · 深度调研 · NotebookLM 自动双轨记忆 · 网页端生图）。
 
@@ -42,7 +42,7 @@ guh --version
 guh bridge-setup
 ```
 
-该命令会自动将 `nariahlamb/gemini-app-bridge` 克隆至 `~/.gemini/bridges/gemini-app-bridge`、安装依赖、**自动打入 GUH 的 Chrome MV3 NotebookLM 同源自动上传扩展模块**、编译，并生成本机回环鉴权配置（Windows 位于 `%LOCALAPPDATA%\gemini-app-mcp\bridge.json`）及扩展配对文件 `extension/local-config.json`（默认写入 `accountTier: "ultra"`，确保 Ultra 账号下的 Carbon 不会被降级为 Neon；Pro 账号可传 `--tier pro` 或 `--tier auto`）。已安装过旧版桥的用户可直接运行 `guh bridge-setup --patch-only` 无损升级。
+该命令会自动将 `nariahlamb/gemini-app-bridge` 克隆至 `~/.gemini/bridges/gemini-app-bridge`、安装依赖、**自动打入 GUH 的 Chrome MV3 NotebookLM 同源自动上传扩展模块**、编译，生成本机回环鉴权配置（Windows 位于 `%LOCALAPPDATA%\gemini-app-mcp\bridge.json`）与扩展配对文件 `extension/local-config.json`（默认写入 `accountTier: "ultra"`；Pro 账号可传 `--tier pro` 或 `--tier auto`），并**自动配置系统登录自启**（Windows 启动文件夹无黑框 `.lnk` / macOS LaunchAgent / Linux systemd user，如不需要可传 `--no-autostart`）。已安装过旧版桥的用户可直接运行 `guh bridge-setup --patch-only` 或 `guh autostart install` 无损启用防重启断连。
 
 ### 3. 在 Chrome 中加载并配对扩展（一次性）
 
@@ -119,8 +119,9 @@ guh uninstall --target antigravity
 
 | 命令 | 说明 |
 |---|---|
-| `guh doctor [--wait-ext <秒>]` | 全链路诊断（Node / Bridge 守护进程 / Chrome 扩展 / 模型档位 / Harness 配置），加 `--json` 输出结构化结果 |
-| `guh bridge-setup` | 自动克隆、打入 NotebookLM MV3 自动同步模块、构建并初始化底层桥与 Chrome 扩展配对文件（支持 `--dir` / `--port` / `--auth-user` / `--tier` / `--patch-only` / `--update`） |
+| `guh doctor [--wait-ext <秒>]` | 全链路诊断（Node / Bridge 守护进程 / 开机自启 / Chrome 扩展 / 模型档位 / Harness 配置），加 `--json` 输出结构化结果 |
+| `guh bridge-setup` | 自动克隆、打入 NotebookLM MV3 自动同步模块、构建、配置系统登录自启并初始化 Chrome 扩展配对文件（支持 `--dir` / `--port` / `--auth-user` / `--tier` / `--patch-only` / `--update` / `--no-autostart`） |
+| `guh autostart [install\|uninstall\|status]` | 管理底层桥系统登录自启（Windows 无黑框启动项 / macOS LaunchAgent / Linux systemd user），配合 MCP 启动异步预拉起，重启电脑或重启任意 Harness 均免手动重连 |
 | `guh install --target <name>` | 一键挂载 MCP Server 与调度技能/规则（`antigravity` / `claude-code` / `cursor` / `pi` / `generic` / `all`），自动迁移旧版 `gemini-ultra-harness` 配置 |
 | `guh uninstall --target <name>` | 无损移除目标 Harness 的 MCP 配置与技能/规则文件 |
 | `guh image "<prompt>" [--out <dir>] [--ref <imgPath>]` | 复用 Gemini 网页端权益生成或编辑图片并直接落盘（支持多次 `--ref`、`--model`、`--auth-user`、`--json`） |
@@ -135,6 +136,7 @@ guh uninstall --target antigravity
 
 | 现象 | 原因与处理 |
 |---|---|
+| 重启电脑后扩展显示连不上 `127.0.0.1:17321` | 运行一次 `guh autostart install` 启用系统登录自启；同时 0.1.2+ 的 MCP Server 启动时也会自动异步预拉起本地桥（跨进程锁防并发冲突），不再等首次调工具才拉起。 |
 | `guh doctor` 提示扩展未连接（`disconnected`） | 确认 Chrome 已打开；点开 **Gemini App MCP Bridge** 扩展弹窗点击 **「读取本地配置」** 或 **「重连」**，再跑 `guh doctor --wait-ext 15`。 |
 | Ultra 账号选了 `tier="carbon"` 却降级到 `Neon` | 扩展弹窗中 **账号档位** 仍为默认的 `Pro`。运行 `guh bridge-setup --tier ultra` 后在扩展弹窗点 **「读取本地配置」**，确认档位切为 `Ultra`。 |
 | 提示 `needs_login` 或 `needs_human_verification` | 回到 Chrome 打开 [https://gemini.google.com/app](https://gemini.google.com/app) 完成 Google 登录或人机校验，并在扩展弹窗点 **「一键更新 Token」**。 |
@@ -151,6 +153,7 @@ guh uninstall --target antigravity
 - `GUH_AGY_CONFIG_DIR`：覆盖 Antigravity 全局配置目录（默认 `~/.gemini/config`）
 - `PI_CODING_AGENT_DIR`：覆盖 Pi 全局配置目录（默认 `~/.pi/agent`）
 - `GUH_NO_AUTO_SERVE=1`：禁止 `guh` 自动拉起底层桥守护进程
+- `GUH_LAZY_BRIDGE=1`：关闭 MCP 启动时的异步预拉起（退回仅在首次调用 `guh_*` 时懒拉起）
 
 ---
 
