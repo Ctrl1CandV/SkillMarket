@@ -5,6 +5,7 @@ import { inspectClaudeCode } from "../adapters/claude-code.js";
 import { inspectCursor } from "../adapters/cursor.js";
 import { inspectPi } from "../adapters/pi.js";
 import { fileExists, resolvePackageRoot } from "../adapters/utils.js";
+import { inspectBridgeAutostart } from "../transport/autostart.js";
 import {
   BridgeClient,
   getDefaultBridgeConfigPath,
@@ -73,6 +74,22 @@ export async function runDoctor(options: RunDoctorOptions = {}): Promise<DoctorR
       status: "fail",
       detail: "Not installed under ~/.gemini/bridges/gemini-app-bridge or GUH_BRIDGE_DIR.",
       hint: "Run `guh bridge-setup` to clone, build, and configure the Chrome MV3 extension bridge.",
+    });
+  }
+
+  // 3b. OS login autostart status (keeps 127.0.0.1:17321 online across reboots)
+  const autostart = await inspectBridgeAutostart({ homeDir: options.homeDir });
+  if (autostart.supported) {
+    checks.push({
+      id: "bridge_autostart",
+      label: "Bridge Login Autostart",
+      status: autostart.installed ? "ok" : "warn",
+      detail: autostart.detail,
+      ...(!autostart.installed
+        ? {
+            hint: "Run `guh autostart install` so the local bridge daemon starts automatically at OS login (prevents Chrome extension disconnect after reboot).",
+          }
+        : {}),
     });
   }
 
@@ -237,8 +254,8 @@ export async function readPackageVersion(): Promise<string> {
   try {
     const pkgPath = path.join(resolvePackageRoot(), "package.json");
     const parsed = JSON.parse(await fs.readFile(pkgPath, "utf8")) as { version?: string };
-    return parsed.version ?? "0.1.1";
+    return parsed.version ?? "0.1.2";
   } catch {
-    return "0.1.1";
+    return "0.1.2";
   }
 }

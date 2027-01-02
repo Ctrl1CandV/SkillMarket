@@ -1,6 +1,6 @@
 {
   "name": "gemini-web-hub",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Cross-harness compute tiering, zero-token-tax context bundling, NotebookLM dual-track memory, and Gemini Web image generation plugin (Carbon / Neon / Deep Research / NotebookLM / Create Image).",
   "license": "MIT",
   "type": "module",

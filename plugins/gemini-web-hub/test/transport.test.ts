@@ -380,4 +380,32 @@ describe("transport: schema-mapper & BridgeClient against loopback MCP daemon", 
       client.dispose();
     }
   });
+
+  it("coalesces concurrent ensureDaemonRunning() calls without double-spawning", async () => {
+    const token = "coalesce-token-0123456789abcdef0123456789abcdef";
+    const { port } = await startMockBridge(token, (_rpc, _req, res) => {
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ jsonrpc: "2.0", id: 1, result: {} }));
+    });
+
+    const client = new BridgeClient({
+      port,
+      token,
+      autoStartDaemon: false,
+      heartbeatIntervalMs: 0,
+    });
+    try {
+      const [a, b, c] = await Promise.all([
+        client.ensureDaemonRunning(),
+        client.ensureDaemonRunning(),
+        client.ensureDaemonRunning(),
+      ]);
+      expect(a.running).toBe(true);
+      expect(b.running).toBe(true);
+      expect(c.running).toBe(true);
+      expect(a.startedByGuh).toBe(false);
+    } finally {
+      client.dispose();
+    }
+  });
 });

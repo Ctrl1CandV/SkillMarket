@@ -3,7 +3,7 @@ name: gemini-web-hub
 description: >-
   通过 gemini-web-hub MCP 工具复用用户已订阅的 Gemini 网页端权益（Neon / Carbon 深度思考、Deep Research 深度调研、NotebookLM 自动同步双轨记忆、以及零 API 费用的网页端生图/改图），同时以零 Token 损耗的本地打包与自动脱敏保护本机额度。在跨模块架构设计、连续两次修复失败触发熔断、提交前做高危代码审计、引入陌生技术栈做深度调研、需要零 API 费用生成或编辑图片，或读写项目 .collab/ 长期协作记忆时激活。简单单文件改代码或常规测试运行不触发。
 metadata:
-  version: "0.1.1"
+  version: "0.1.2"
 ---
 
 # Gemini Web Hub (`guh`) 算力分层、生图与双轨记忆纪律

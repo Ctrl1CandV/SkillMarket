@@ -23,6 +23,11 @@ import {
 import { syncMilestoneToNotebooks } from "../core/notebook-sync.js";
 import { isSensitivePath } from "../core/sanitizer.js";
 import { runGuhMcpStdioServer } from "../mcp/server.js";
+import {
+  inspectBridgeAutostart,
+  installBridgeAutostart,
+  uninstallBridgeAutostart,
+} from "../transport/autostart.js";
 import { BridgeClient } from "../transport/bridge-client.js";
 import { setupGeminiAppBridge } from "../transport/bridge-setup.js";
 import type { HarnessTarget } from "../types.js";
@@ -34,7 +39,8 @@ function printHelp(): void {
 Usage:
   guh install --target <antigravity|claude-code|cursor|pi|generic|all> [--bridge-dir <dir>] [--port <port>]
   guh uninstall --target <antigravity|claude-code|cursor|pi|all>
-  guh bridge-setup [--dir <dir>] [--port <port>] [--auth-user <N>] [--tier <ultra|auto|pro>] [--patch-only] [--update]
+  guh bridge-setup [--dir <dir>] [--port <port>] [--auth-user <N>] [--tier <ultra|auto|pro>] [--patch-only] [--update] [--no-autostart]
+  guh autostart [install|uninstall|status] [--bridge-dir <dir>] [--port <port>] [--no-start] [--json]
   guh doctor [--json] [--bridge-dir <dir>] [--port <port>] [--wait-ext <seconds>] [--no-auto-start]
   guh image "<prompt>" [--out <dir>] [--ref <imgPath> ...] [--model <name>] [--auth-user <N>] [--json]
   guh notebooks [list|create|sources|upload|delete-notebook] [args...] [--auth-user <N>] [--json]
@@ -187,6 +193,7 @@ async function cmdBridgeSetup(rest: string[]): Promise<void> {
       tier: { type: "string" },
       "patch-only": { type: "boolean", default: false },
       update: { type: "boolean", default: false },
+      "no-autostart": { type: "boolean", default: false },
     },
   });
   const port = parsePortFlag(values.port);
@@ -200,6 +207,7 @@ async function cmdBridgeSetup(rest: string[]): Promise<void> {
     accountTier,
     patchOnly: values["patch-only"],
     updateIfExists: values.update,
+    installAutostart: !values["no-autostart"],
     onLog: (line) => console.log(`  ${line}`),
   });
 
@@ -210,12 +218,84 @@ async function cmdBridgeSetup(rest: string[]): Promise<void> {
   console.log(`Bridge Config  : ${res.bridgeConfigPath}`);
   console.log(`Extension Pair : ${res.localConfigPath}`);
   console.log(`Loopback Port  : 127.0.0.1:${res.port}`);
+  console.log(
+    `Login Autostart: ${res.autostartInstalled ? res.autostartEntryPath : "skipped (--no-autostart or unavailable)"}`,
+  );
   console.log("");
   console.log("Final Chrome Extension Pairing Step (one-time):");
   console.log("1. Open Chrome (signed in to your Gemini Web account) and go to: chrome://extensions");
   console.log("2. Enable 'Developer mode' (top-right).");
   console.log(`3. Click 'Load unpacked' and select: ${res.extensionDir}`);
   console.log("4. Run `guh doctor` to verify the extension connects cleanly.");
+}
+
+async function cmdAutostart(rest: string[]): Promise<void> {
+  const { values, positionals } = parseArgs({
+    args: rest,
+    allowPositionals: true,
+    options: {
+      "bridge-dir": { type: "string" },
+      port: { type: "string" },
+      "no-start": { type: "boolean", default: false },
+      json: { type: "boolean", default: false },
+    },
+  });
+  const sub = (positionals[0] ?? "status").trim().toLowerCase();
+  const port = parsePortFlag(values.port);
+
+  if (sub === "status") {
+    const status = await inspectBridgeAutostart();
+    if (values.json) {
+      console.log(JSON.stringify({ ok: true, ...status }, null, 2));
+    } else {
+      console.log(`Bridge Login Autostart (${status.platform}): ${status.installed ? "INSTALLED" : "NOT INSTALLED"}`);
+      console.log(`  Entry : ${status.entryPath}`);
+    }
+    return;
+  }
+
+  if (sub === "install") {
+    const res = await installBridgeAutostart({
+      bridgeDir: values["bridge-dir"],
+      port,
+    });
+    let daemonRunning: boolean | undefined;
+    if (!values["no-start"]) {
+      const client = new BridgeClient({
+        bridgeDir: values["bridge-dir"],
+        port: res.port,
+      });
+      try {
+        const daemon = await client.ensureDaemonRunning();
+        daemonRunning = daemon.running;
+      } finally {
+        client.dispose();
+      }
+    }
+    if (values.json) {
+      console.log(JSON.stringify({ ok: true, ...res, daemonRunning }, null, 2));
+    } else {
+      console.log(`[AUTOSTART INSTALLED] ${res.detail}`);
+      if (daemonRunning !== undefined) {
+        console.log(`  Bridge Daemon : ${daemonRunning ? `online on 127.0.0.1:${res.port}` : "will start on next OS login / Harness start"}`);
+      }
+    }
+    return;
+  }
+
+  if (sub === "uninstall") {
+    const res = await uninstallBridgeAutostart();
+    if (values.json) {
+      console.log(JSON.stringify({ ok: true, ...res }, null, 2));
+    } else {
+      console.log(`[AUTOSTART UNINSTALL] ${res.detail}`);
+    }
+    return;
+  }
+
+  throw new Error(
+    `Unknown autostart subcommand "${sub}". Expected: install, uninstall, status.`,
+  );
 }
 
 async function cmdDoctor(rest: string[]): Promise<void> {
@@ -604,6 +684,9 @@ async function main(): Promise<void> {
       break;
     case "bridge-setup":
       await cmdBridgeSetup(rest);
+      break;
+    case "autostart":
+      await cmdAutostart(rest);
       break;
     case "doctor":
       await cmdDoctor(rest);

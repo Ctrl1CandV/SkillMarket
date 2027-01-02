@@ -27,6 +27,58 @@ export const DEFAULT_BRIDGE_PORT = 17_321;
 const DEFAULT_POLL_WAIT_MS = 30_000;
 const DEFAULT_HEARTBEAT_MS = 15_000;
 const BRIDGE_PROTOCOL_VERSION = "2025-03-26";
+const DAEMON_START_LOCK_STALE_MS = 15_000;
+
+export interface EnsureDaemonResult {
+  running: boolean;
+  port: number;
+  token?: string;
+  startedByGuh: boolean;
+  bridgeDir?: string;
+  error?: string;
+}
+
+function isPidAlive(pid: number): boolean {
+  if (!Number.isInteger(pid) || pid <= 0) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (err) {
+    return (err as NodeJS.ErrnoException)?.code === "EPERM";
+  }
+}
+
+async function tryAcquireDaemonStartLock(lockPath: string): Promise<boolean> {
+  await fs.mkdir(path.dirname(lockPath), { recursive: true }).catch(() => {});
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const fh = await fs.open(lockPath, "wx");
+      await fh.writeFile(JSON.stringify({ pid: process.pid, at: Date.now() }), "utf8");
+      await fh.close();
+      return true;
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException)?.code !== "EEXIST") return false;
+      const info = await fs.stat(lockPath).catch(() => null);
+      if (info && Date.now() - info.mtimeMs > DAEMON_START_LOCK_STALE_MS) {
+        let holderAlive = false;
+        try {
+          const parsed = JSON.parse(await fs.readFile(lockPath, "utf8")) as { pid?: number };
+          if (typeof parsed?.pid === "number") {
+            holderAlive = isPidAlive(parsed.pid);
+          }
+        } catch {
+          holderAlive = false;
+        }
+        if (!holderAlive) {
+          await fs.unlink(lockPath).catch(() => {});
+          continue;
+        }
+      }
+      return false;
+    }
+  }
+  return false;
+}
 
 export interface BridgeClientOptions {
   port?: number;
@@ -204,6 +256,7 @@ export class BridgeClient {
   private cachedCapabilities: { data: BridgeCapabilities; at: number } | null = null;
   private readonly httpAgent: http.Agent;
   private lastDaemonStartedByGuhAt = 0;
+  private inFlightEnsureDaemon: Promise<EnsureDaemonResult> | null = null;
 
   constructor(options: BridgeClientOptions = {}) {
     this.env = options.env ?? process.env;
@@ -255,14 +308,20 @@ export class BridgeClient {
     return { port, token, bridgeConfigPath: this.bridgeConfigPath, bridgeInstall };
   }
 
-  async ensureDaemonRunning(): Promise<{
-    running: boolean;
-    port: number;
-    token?: string;
-    startedByGuh: boolean;
-    bridgeDir?: string;
-    error?: string;
-  }> {
+  async ensureDaemonRunning(): Promise<EnsureDaemonResult> {
+    if (this.inFlightEnsureDaemon) {
+      return this.inFlightEnsureDaemon;
+    }
+    const task = this.ensureDaemonRunningInner().finally(() => {
+      if (this.inFlightEnsureDaemon === task) {
+        this.inFlightEnsureDaemon = null;
+      }
+    });
+    this.inFlightEnsureDaemon = task;
+    return task;
+  }
+
+  private async ensureDaemonRunningInner(): Promise<EnsureDaemonResult> {
     const conn = await this.resolveConnection();
     if (await probeLoopbackPort(conn.port)) {
       return {
@@ -296,37 +355,56 @@ export class BridgeClient {
       };
     }
 
-    const serveArgs = [
-      conn.bridgeInstall.distIndexPath,
-      "--serve",
-      "--extension-port",
-      String(conn.port),
-    ];
-    const child = spawn(process.execPath, serveArgs, {
-      cwd: conn.bridgeInstall.dir,
-      detached: true,
-      windowsHide: true,
-      stdio: "ignore",
-      env: {
-        ...this.env,
-        GEMINI_DRIVER: "extension",
-        GEMINI_EXTENSION_PORT: String(conn.port),
-      },
-    });
-    child.unref();
+    const lockSuffix = conn.port === DEFAULT_BRIDGE_PORT ? "" : `-${conn.port}`;
+    const lockPath = path.join(
+      path.dirname(conn.bridgeConfigPath),
+      `daemon-start${lockSuffix}.lock`,
+    );
+    const acquired = await tryAcquireDaemonStartLock(lockPath);
+    let spawnedByThisCall = false;
 
-    for (let i = 0; i < 30; i++) {
-      await new Promise((r) => setTimeout(r, 150));
-      if (await probeLoopbackPort(conn.port)) {
-        this.lastDaemonStartedByGuhAt = Date.now();
-        const refreshed = await this.resolveConnection();
-        return {
-          running: true,
-          port: refreshed.port,
-          token: refreshed.token,
-          startedByGuh: true,
-          bridgeDir: conn.bridgeInstall.dir,
-        };
+    try {
+      if (acquired && !(await probeLoopbackPort(conn.port))) {
+        const serveArgs = [
+          conn.bridgeInstall.distIndexPath,
+          "--serve",
+          "--extension-port",
+          String(conn.port),
+        ];
+        const child = spawn(process.execPath, serveArgs, {
+          cwd: conn.bridgeInstall.dir,
+          detached: true,
+          windowsHide: true,
+          stdio: "ignore",
+          env: {
+            ...this.env,
+            GEMINI_DRIVER: "extension",
+            GEMINI_EXTENSION_PORT: String(conn.port),
+          },
+        });
+        child.unref();
+        spawnedByThisCall = true;
+      }
+
+      for (let i = 0; i < 30; i++) {
+        await new Promise((r) => setTimeout(r, 150));
+        if (await probeLoopbackPort(conn.port)) {
+          if (spawnedByThisCall) {
+            this.lastDaemonStartedByGuhAt = Date.now();
+          }
+          const refreshed = await this.resolveConnection();
+          return {
+            running: true,
+            port: refreshed.port,
+            token: refreshed.token,
+            startedByGuh: spawnedByThisCall,
+            bridgeDir: conn.bridgeInstall.dir,
+          };
+        }
+      }
+    } finally {
+      if (acquired) {
+        await fs.unlink(lockPath).catch(() => {});
       }
     }
 
