@@ -1,0 +1,52 @@
+{
+  "name": "gemini-web-hub",
+  "version": "0.1.1",
+  "description": "Cross-harness compute tiering, zero-token-tax context bundling, NotebookLM dual-track memory, and Gemini Web image generation plugin (Carbon / Neon / Deep Research / NotebookLM / Create Image).",
+  "license": "MIT",
+  "type": "module",
+  "main": "dist/mcp/server.js",
+  "bin": {
+    "guh": "dist/cli/index.js"
+  },
+  "files": [
+    "dist",
+    "templates",
+    "bridge-addon",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepare": "npm run build",
+    "start:mcp": "node dist/mcp/index.js"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "gemini",
+    "gemini-web",
+    "gemini-web-hub",
+    "image-generation",
+    "antigravity",
+    "claude-code",
+    "cursor",
+    "agent-harness",
+    "notebooklm",
+    "deep-research"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.25.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.4"
+  }
+}
