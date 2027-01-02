@@ -140,13 +140,14 @@ export async function runDoctor(options: RunDoctorOptions = {}): Promise<DoctorR
             : {}),
         });
 
+        const heliumMap = mapTierToBridgeModel("helium", caps.models);
         const neonMap = mapTierToBridgeModel("neon", caps.models);
         const carbonMap = mapTierToBridgeModel("carbon", caps.models);
         checks.push({
           id: "model_tiers",
-          label: "Gemini Web Model Tiers (Neon / Carbon)",
+          label: "Gemini Web Model Tiers (Helium / Neon / Carbon)",
           status: "ok",
-          detail: `neon -> "${neonMap.model}" (${neonMap.matchedFromLiveCatalog ? `live: ${neonMap.catalogLabel}` : "alias fallback"}), carbon -> "${carbonMap.model}" (${carbonMap.matchedFromLiveCatalog ? `live: ${carbonMap.catalogLabel}` : "alias fallback"}), current="${caps.currentModel ?? "unknown"}"`,
+          detail: `helium -> "${heliumMap.model}" (${heliumMap.matchedFromLiveCatalog ? `live: ${heliumMap.catalogLabel}` : "alias fallback"}), neon -> "${neonMap.model}" (${neonMap.matchedFromLiveCatalog ? `live: ${neonMap.catalogLabel}` : "alias fallback"}), carbon -> "${carbonMap.model}" (${carbonMap.matchedFromLiveCatalog ? `live: ${carbonMap.catalogLabel}` : "alias fallback"}), current="${caps.currentModel ?? "unknown"}"`,
         });
       } else {
         const extDirHint = bridgeInstall
@@ -254,8 +255,8 @@ export async function readPackageVersion(): Promise<string> {
   try {
     const pkgPath = path.join(resolvePackageRoot(), "package.json");
     const parsed = JSON.parse(await fs.readFile(pkgPath, "utf8")) as { version?: string };
-    return parsed.version ?? "0.1.2";
+    return parsed.version ?? "0.1.3";
   } catch {
-    return "0.1.2";
+    return "0.1.3";
   }
 }

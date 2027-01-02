@@ -32,7 +32,7 @@ maintenance/
 | [dev-kit-plugin](dev-kit-plugin/) | 0.3.1 | [README](dev-kit-plugin/README.md)、[上游与本地改动](dev-kit-plugin/UPSTREAM.md) | 整项目实跑里独立审查查出过自测漏掉的缺陷（见互相配合一轮） |
 | [capability-kit-plugin](capability-kit-plugin/) | 0.2.3 | [0.2.3 说明](capability-kit-plugin/reports/0.2.3-notes-2026-12-13.md)；子技能 [docvision](capability-kit-plugin/docvision/TODO.md)、[imagecraft](capability-kit-plugin/imagecraft/README.md) | 实验性：新增纯 Rust 轻量 3D 技能 `meshcraft 0.1.0`，已完成 7 轮实测与 26 项离线单测 |
 | [grad-companion-plugin](grad-companion-plugin/) | 0.6.0 | [12-03 修复](grad-companion-plugin/reports/fix-2026-12-03.md)；子技能 [experiment-design](grad-companion-plugin/experiment-design/TODO.md) | 回归通过，文风没动 |
-| [gemini-web-hub](gemini-web-hub/) | 0.1.2 | [0.1.2 防重启断连根治](gemini-web-hub/reports/0.1.2-release-2027-01-02.md)；[0.1.1 更名与生图](gemini-web-hub/reports/0.1.1-release-2027-01-02.md) | 正式版：修复电脑/宿主重启后 `127.0.0.1:17321` 懒启动导致扩展断连的问题，新增 MCP 启动无阻塞预拉起、跨进程 `daemon-start.lock` 防并发冲突，以及跨平台系统登录自启（`guh autostart`） |
+| [gemini-web-hub](gemini-web-hub/) | 0.1.3 | [0.1.3 真 Deep Research 与会话接力](gemini-web-hub/reports/0.1.3-release-2027-01-02.md)；[0.1.2 防重启断连](gemini-web-hub/reports/0.1.2-release-2027-01-02.md) | 正式版：修复 `guh_deep_research` 命中底层桥静默降级（真机 `Helium` 149.6s / 42 来源长报告验通），新增 `guh_conversations`（零标签页列/读历史会话与落盘）、`guh_consult(conversationId)` 指定会话续聊及 `guh chats` CLI |
 
 ## 跨技能的轮次
 

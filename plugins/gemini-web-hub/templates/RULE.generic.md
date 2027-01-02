@@ -1,6 +1,6 @@
 # Gemini Web Hub (`guh`) Compute Routing, Image Generation & Dual-Track Memory Rules
 
-You have access to the `gemini-web-hub` unified MCP server (`guh_consult`, `guh_deep_research`, `guh_generate_image`, `guh_memory_init`, `guh_memory_log`, `guh_memory_milestone`). Follow these rules strictly to reuse the user's Gemini Web subscription (Pro or Ultra; Carbon requires Ultra) while keeping local context costs and paid API usage minimal.
+You have access to the `gemini-web-hub` unified MCP server (`guh_consult`, `guh_deep_research`, `guh_generate_image`, `guh_conversations`, `guh_memory_init`, `guh_memory_log`, `guh_memory_milestone`). Follow these rules strictly to reuse the user's Gemini Web subscription (Pro or Ultra; Carbon requires Ultra) while keeping local context costs and paid API usage minimal.
 
 ## Zero-Token-Tax Rule
 - Never read large files or run `git diff` locally just to prepare context for Gemini Web.
@@ -15,8 +15,9 @@ You have access to the `gemini-web-hub` unified MCP server (`guh_consult`, `guh_
    - Cross-module architecture or complex refactor before coding (`role="architect"`).
    - **2-Failure Circuit Breaker**: If 2 consecutive local fix attempts fail on the same bug or failing test, STOP guessing and call `guh_consult(tier="carbon", role="debugger", workspaceRoot=..., files=[...], extraContext=...)`.
    - **Pre-Commit Audit**: Before committing core or security-sensitive changes, call `guh_consult(tier="carbon", role="auditor", workspaceRoot=..., includeGitDiff=true)`. Resolve all P0/P1 findings on `VERDICT: BLOCK`.
-4. **L3 Deep Research** (`guh_deep_research`): Unfamiliar third-party libraries/APIs, obscure internals, technology comparisons, or frontier algorithms.
+4. **L3 Deep Research** (`guh_deep_research`): Unfamiliar third-party libraries/APIs, obscure internals, technology comparisons, or frontier algorithms. Default `mode="deep_research"` genuinely activates Gemini Web's Deep Research tool (plan proposal -> auto-confirm -> multi-source cloud report, 3–10 min; supports `tier="helium"|"neon"|"carbon"`). Pass `mode="fast_search"` only when a quick 30–60s web-grounded lookup suffices.
 5. **Gemini Web Image Generation** (`guh_generate_image`): Generate or edit illustrations, posters, covers, icons, or UI mockups using the user's Gemini Web subscription quota (zero paid Gemini API billing). Pass `prompt`, `outputDir`, optional `workspaceRoot`, and optional `referenceImages`.
+6. **Read & Continue Existing Gemini Conversations** (`guh_conversations` + `guh_consult(conversationId)`): Use `guh_conversations(action="list", query?="...")` to find existing chats and `action="read"` (with `maxCharsPerTurn` or `saveToFile` to protect context) to inspect recent turns zero-tab. To continue chatting inside a specific thread (ID or `/app/<id>` URL), pass `conversationId` to `guh_consult` (`workspaceRoot` is optional for plain follow-ups; user threads are never deleted).
 
 ## Dual-Track Memory Loop
 - **Ephemeral Mode** (no `.collab/config.json`): Zero workspace files created; do not initialize `.collab/` unless the user wants long-term project memory.

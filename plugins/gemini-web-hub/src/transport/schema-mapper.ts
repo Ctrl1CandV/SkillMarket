@@ -1,10 +1,10 @@
-import type { BridgeCapabilities, BridgeModelOption, ConsultTier } from "../types.js";
+import type { BridgeCapabilities, BridgeModelOption, ResearchTier } from "../types.js";
 
 export const DEFAULT_LONG_TIMEOUT_MS = 1_200_000; // 20 minutes
 export const BRIDGE_ASK_MAX_TIMEOUT_MS = 900_000; // gemini-app-bridge ASK_INPUT Zod cap
 export const BRIDGE_INLINE_SOFT_LIMIT_BYTES = 64 * 1024;
 
-const TIER_MATCHERS: Record<ConsultTier, { patterns: RegExp[]; fallback: string }> = {
+const TIER_MATCHERS: Record<ResearchTier, { patterns: RegExp[]; fallback: string }> = {
   carbon: {
     patterns: [/\bcarbon\b/i, /\bargon\b/i, /code\s*&\s*complex/i, /deep\s*think/i],
     fallback: "Carbon",
@@ -13,54 +13,80 @@ const TIER_MATCHERS: Record<ConsultTier, { patterns: RegExp[]; fallback: string 
     patterns: [/\bneon\b/i, /deeper\s*analysis/i, /\bpro\b/i],
     fallback: "Neon",
   },
+  helium: {
+    // Gemini Web renamed Everyday help from Hydrogen to Helium; upstream gemini-app-bridge
+    // maps canonical "Hydrogen" to FAST_MODEL_HEX.hydrogen (mode=1, Everyday help / Helium).
+    patterns: [/\bhelium\b/i, /\bhydrogen\b/i, /everyday\s*help/i, /\bflash\b/i],
+    fallback: "Hydrogen",
+  },
 };
 
+export function normalizeBridgeModelAlias(raw: string, domMode = false): string {
+  const trimmed = raw.trim();
+  if (!domMode && /^(?:gemini[-\s]*)?helium$/i.test(trimmed)) {
+    return "Hydrogen";
+  }
+  return trimmed;
+}
+
 export function mapTierToBridgeModel(
-  tier: ConsultTier,
+  tier: ResearchTier,
   availableModels: BridgeModelOption[] = [],
   override?: string,
+  options?: { domMode?: boolean },
 ): { model: string; matchedFromLiveCatalog: boolean; catalogLabel?: string } {
+  const domMode = Boolean(options?.domMode);
   if (override?.trim()) {
-    return { model: override.trim(), matchedFromLiveCatalog: false };
+    return { model: normalizeBridgeModelAlias(override, domMode), matchedFromLiveCatalog: false };
   }
 
   const rule = TIER_MATCHERS[tier];
   const enabledModels = availableModels.filter((m) => !m.disabled);
 
+  const resolveHeliumModel = (matched?: BridgeModelOption): string => {
+    if (!domMode) return "Hydrogen";
+    const hay = matched ? `${matched.label} ${matched.description ?? ""}` : "";
+    if (/\bhydrogen\b/i.test(hay) && !/\bhelium\b/i.test(hay)) {
+      return "Hydrogen";
+    }
+    return "Helium";
+  };
+
+  const matchesCanonical = (label: string): boolean => {
+    if (tier === "carbon") return /\b(carbon|argon)\b/i.test(label);
+    if (tier === "neon") return /\bneon\b/i.test(label);
+    return domMode ? /\bhelium\b/i.test(label) : /\bhydrogen\b/i.test(label);
+  };
+
   for (const pattern of rule.patterns) {
     const exactOrLabel = enabledModels.find((m) => pattern.test(m.label));
     if (exactOrLabel) {
-      // Preserve canonical Carbon/Neon alias when Gemini Web uses descriptive UI labels
-      // (e.g. "Code & complex work") so gemini-app-bridge's Carbon/Neon timeout & hex routers always match.
-      const hasCanonicalName =
-        tier === "carbon"
-          ? /\b(carbon|argon)\b/i.test(exactOrLabel.label)
-          : /\bneon\b/i.test(exactOrLabel.label);
+      const fallbackModel = tier === "helium" ? resolveHeliumModel(exactOrLabel) : rule.fallback;
       return {
-        model: hasCanonicalName ? exactOrLabel.label : rule.fallback,
+        model: matchesCanonical(exactOrLabel.label) ? exactOrLabel.label : fallbackModel,
         matchedFromLiveCatalog: true,
         catalogLabel: exactOrLabel.label,
       };
     }
     const byDesc = enabledModels.find((m) => m.description && pattern.test(m.description));
     if (byDesc) {
-      const hasCanonicalName =
-        tier === "carbon"
-          ? /\b(carbon|argon)\b/i.test(byDesc.label)
-          : /\bneon\b/i.test(byDesc.label);
+      const fallbackModel = tier === "helium" ? resolveHeliumModel(byDesc) : rule.fallback;
       return {
-        model: hasCanonicalName ? byDesc.label : rule.fallback,
+        model: matchesCanonical(byDesc.label) ? byDesc.label : fallbackModel,
         matchedFromLiveCatalog: true,
         catalogLabel: byDesc.label,
       };
     }
   }
 
-  return { model: rule.fallback, matchedFromLiveCatalog: false };
+  return {
+    model: tier === "helium" ? resolveHeliumModel() : rule.fallback,
+    matchedFromLiveCatalog: false,
+  };
 }
 
 export function resolveOverallTimeoutMs(
-  tier: ConsultTier | undefined,
+  tier: ResearchTier | undefined,
   feature: "default" | "deep_research" | "create_image" | "canvas" | undefined,
   explicitTimeoutMs?: number,
 ): number {

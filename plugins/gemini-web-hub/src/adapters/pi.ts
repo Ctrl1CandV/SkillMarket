@@ -44,7 +44,7 @@ export async function installPi(
 ): Promise<AdapterInstallReport> {
   const paths = getPiPaths(options.homeDir, options.env);
   const baseEntry = buildGuhMcpServerEntry(options);
-  // Pi supports `exposure: "direct"` so all 6 guh_* tools appear directly in model toolset
+  // Pi supports `exposure: "direct"` so all 7 guh_* tools appear directly in model toolset
   const piEntry = {
     ...baseEntry,
     exposure: "direct",

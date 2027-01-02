@@ -34,7 +34,7 @@ function wrapClaudeSkillFrontmatter(genericBody: string): string {
   return [
     "---",
     "name: gemini-web-hub",
-    "description: Compute tiering (L0-L3), Gemini Web image generation, and dual-track memory for offloading architecture, 2-fail debugging, pre-commit auditing, deep research, and image generation to Gemini Web via guh_* MCP tools.",
+    "description: Compute tiering (L0-L3), real Gemini Web Deep Research, conversation history read/continue, image generation, and dual-track memory via guh_* MCP tools.",
     "---",
     "",
     genericBody.trim(),

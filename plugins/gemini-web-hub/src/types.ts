@@ -1,4 +1,6 @@
-export type ConsultTier = "neon" | "carbon";
+export type ConsultTier = "helium" | "neon" | "carbon";
+
+export type ResearchTier = ConsultTier;
 
 export type ConsultRole = "architect" | "debugger" | "auditor" | "general";
 
@@ -140,14 +142,44 @@ export interface FailedImageArtifact {
   reason: string;
 }
 
+export interface BridgeConversationSummary {
+  id: string;
+  title: string;
+  url: string;
+  pinned: boolean;
+  active?: boolean;
+}
+
+export interface BridgeConversationTurn {
+  index: number;
+  userText: string;
+  assistantMarkdown: string;
+  thoughts?: string;
+  sources?: BridgeSourceLink[];
+  canvas?: { title?: string; content: string; language?: string };
+}
+
+export interface BridgeConversationDetail {
+  ok: boolean;
+  conversationId: string | null;
+  title: string | null;
+  url: string;
+  status: string;
+  transport?: string;
+  turns: BridgeConversationTurn[];
+  error?: string;
+}
+
 export interface BridgeAskRequest {
   prompt: string;
-  tier?: ConsultTier;
+  tier?: ResearchTier;
   modelOverride?: string;
   feature?: "default" | "deep_research" | "create_image" | "canvas";
   isolation?: "temporary" | "session";
   sessionKey?: string;
+  conversationId?: string;
   newChat?: boolean;
+  keepInHistory?: boolean;
   notebookIds?: string[];
   files?: string[];
   authUser?: string;
@@ -189,6 +221,7 @@ export interface BridgeAskResponse {
   savedFile?: { path: string; bytes: number };
   savedImages?: SavedImageArtifact[];
   failedImages?: FailedImageArtifact[];
+  researchPlanConfirmed?: boolean;
   status: string;
   error?: string;
   actionRequired?: string;

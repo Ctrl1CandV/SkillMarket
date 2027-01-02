@@ -42,6 +42,7 @@ Usage:
   guh bridge-setup [--dir <dir>] [--port <port>] [--auth-user <N>] [--tier <ultra|auto|pro>] [--patch-only] [--update] [--no-autostart]
   guh autostart [install|uninstall|status] [--bridge-dir <dir>] [--port <port>] [--no-start] [--json]
   guh doctor [--json] [--bridge-dir <dir>] [--port <port>] [--wait-ext <seconds>] [--no-auto-start]
+  guh chats [list|read] [args...] [--query <q>] [--limit <N>] [--turns <N>] [--thoughts] [--save <path>] [--json]
   guh image "<prompt>" [--out <dir>] [--ref <imgPath> ...] [--model <name>] [--auth-user <N>] [--json]
   guh notebooks [list|create|sources|upload|delete-notebook] [args...] [--auth-user <N>] [--json]
   guh init [workspaceRoot] [--name <projectName>] [--notebook <notebookId>] [--create-notebook] [--auth-user <N>]
@@ -323,6 +324,114 @@ async function cmdDoctor(rest: string[]): Promise<void> {
   }
   if (!report.ok) {
     process.exitCode = 1;
+  }
+}
+
+async function cmdChats(rest: string[]): Promise<void> {
+  const { values, positionals } = parseArgs({
+    args: rest,
+    allowPositionals: true,
+    options: {
+      query: { type: "string", short: "q" },
+      limit: { type: "string", short: "l" },
+      turns: { type: "string", short: "t" },
+      thoughts: { type: "boolean", default: false },
+      save: { type: "string", short: "s" },
+      port: { type: "string" },
+      "bridge-dir": { type: "string" },
+      json: { type: "boolean", default: false },
+    },
+  });
+  const sub = (positionals[0] ?? "list").trim().toLowerCase();
+  const client = new BridgeClient({
+    bridgeDir: values["bridge-dir"],
+    port: parsePortFlag(values.port),
+  });
+  try {
+    const caps = await client.probeCapabilities({ forceRefresh: true });
+    if (caps.reachable && !caps.extensionConnected) {
+      await client.waitForExtensionConnected(12_000);
+    }
+
+    if (sub === "list") {
+      const limit = values.limit ? Number.parseInt(values.limit, 10) : 20;
+      const conversations = await client.listConversations({
+        limit: Number.isFinite(limit) && limit > 0 ? limit : 20,
+        query: values.query,
+      });
+      if (values.json) {
+        console.log(JSON.stringify({ ok: true, count: conversations.length, conversations }, null, 2));
+        return;
+      }
+      if (conversations.length === 0) {
+        console.log("No matching Gemini Web conversations found.");
+        return;
+      }
+      console.log(`Found ${conversations.length} Gemini Web conversation(s):`);
+      for (const c of conversations) {
+        const pin = c.pinned ? "[PIN] " : "";
+        console.log(`  - ${c.id}  |  ${pin}${c.title}`);
+      }
+      return;
+    }
+
+    if (sub === "read") {
+      const target = positionals[1];
+      if (!target) {
+        throw new Error("Usage: guh chats read <conversationIdOrUrl> [--turns <N>] [--thoughts] [--save <path>] [--json]");
+      }
+      const lastNTurns = values.turns ? Number.parseInt(values.turns, 10) : 5;
+      const detail = await client.getConversation({
+        conversationId: target,
+        lastNTurns: Number.isFinite(lastNTurns) && lastNTurns > 0 ? lastNTurns : 5,
+        includeThoughts: values.thoughts,
+      });
+      if (!detail.ok) {
+        throw new Error(detail.error ?? "Failed to read Gemini Web conversation.");
+      }
+
+      if (values.save?.trim()) {
+        const savePath = path.resolve(values.save.trim());
+        const sensitive = isSensitivePath(savePath);
+        if (sensitive.blocked) {
+          throw new Error(`Refusing sensitive output path "${values.save}": ${sensitive.reason}`);
+        }
+        const mdLines = [
+          `# ${detail.title || detail.conversationId || "Gemini Conversation"}`,
+          "",
+          `- Conversation ID: ${detail.conversationId ?? ""}`,
+          `- URL: ${detail.url}`,
+          "",
+        ];
+        for (const t of detail.turns) {
+          mdLines.push(`## Turn ${t.index + 1}`, "", "### User", "", t.userText, "", "### Gemini", "", t.assistantMarkdown, "");
+        }
+        await fs.mkdir(path.dirname(savePath), { recursive: true });
+        await fs.writeFile(savePath, mdLines.join("\n"), "utf8");
+        if (!values.json) {
+          console.log(`Saved transcript to ${savePath}`);
+        }
+      }
+
+      if (values.json) {
+        console.log(JSON.stringify(detail, null, 2));
+        return;
+      }
+
+      console.log(`Conversation: ${detail.title || detail.conversationId} (${detail.url})`);
+      console.log(`Turns returned: ${detail.turns.length}`);
+      for (const t of detail.turns) {
+        console.log("");
+        console.log(`--- Turn ${t.index + 1} ---`);
+        if (t.userText) console.log(`[User] ${t.userText.slice(0, 400)}`);
+        console.log(`[Gemini] ${t.assistantMarkdown.slice(0, 1200)}${t.assistantMarkdown.length > 1200 ? "\n... (truncated; pass --save <file> or --json for full output)" : ""}`);
+      }
+      return;
+    }
+
+    throw new Error(`Unknown chats subcommand "${sub}". Expected: list, read.`);
+  } finally {
+    client.dispose();
   }
 }
 
@@ -690,6 +799,9 @@ async function main(): Promise<void> {
       break;
     case "doctor":
       await cmdDoctor(rest);
+      break;
+    case "chats":
+      await cmdChats(rest);
       break;
     case "image":
       await cmdImage(rest);
