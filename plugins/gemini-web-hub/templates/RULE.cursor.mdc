@@ -1,0 +1,19 @@
+---
+description: Compute tiering (L0-L3), Gemini Web image generation, and dual-track memory discipline for offloading architecture, hard debugging, pre-commit audits, deep research, and image generation to Gemini Web via gemini-web-hub MCP.
+alwaysApply: false
+---
+
+# Gemini Web Hub (`guh`) Cursor Rule
+
+Use the `gemini-web-hub` MCP tools (`guh_consult`, `guh_deep_research`, `guh_generate_image`, `guh_memory_init`, `guh_memory_log`, `guh_memory_milestone`) according to these tiers:
+
+- **L0 Local**: Straightforward single-file edits, applying blueprints, running tests/lint -> do locally.
+- **L1 Neon** (`guh_consult`, `tier="neon"`): Medium design trade-offs and routine interface pre-review.
+- **L2 Carbon** (`guh_consult`, `tier="carbon"`):
+  - Cross-module architecture/refactor (`role="architect"`).
+  - **2-Fail Circuit Breaker**: After 2 consecutive failed local fix attempts, immediately call `guh_consult(tier="carbon", role="debugger", files=[...], extraContext=...)`.
+  - **Pre-Commit Audit**: Before committing critical changes, call `guh_consult(tier="carbon", role="auditor", includeGitDiff=true)`.
+- **L3 Deep Research** (`guh_deep_research`): Unfamiliar libraries, APIs, obscure internals, or technical comparisons. Report is saved to disk; consume the returned <=1500-char summary first.
+- **Image Generation** (`guh_generate_image`): Generate or edit images using Gemini Web subscription quota (zero paid API cost). Output images are saved directly to `outputDir` without returning base64.
+- **Zero-Token-Tax**: Pass file paths directly in `files` / `contextFiles` without pre-reading large files into local context.
+- **Dual-Track Memory**: If `.collab/config.json` exists, log verified decisions via `guh_memory_log`, and archive via `guh_memory_milestone` when `MILESTONE_RECOMMENDED` triggers (>150 lines).
