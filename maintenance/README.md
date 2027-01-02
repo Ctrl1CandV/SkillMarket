@@ -7,7 +7,7 @@
 ```
 maintenance/
   <技能名>/                 根目录 9 个技能，各一个文件夹
-  <插件名>-plugin/          3 个插件；插件里有单独维护记录的技能放在插件文件夹下
+  <插件名>/                 4 个插件；插件里有单独维护记录的技能放在插件文件夹下
   optimization/             跨技能的轮次：阶段评估、任务书、验收、互相配合、整理
   retired/                  不再维护的技能和旧计划，只作历史
   tools/                    维护用的小工具
@@ -32,6 +32,7 @@ maintenance/
 | [dev-kit-plugin](dev-kit-plugin/) | 0.3.1 | [README](dev-kit-plugin/README.md)、[上游与本地改动](dev-kit-plugin/UPSTREAM.md) | 整项目实跑里独立审查查出过自测漏掉的缺陷（见互相配合一轮） |
 | [capability-kit-plugin](capability-kit-plugin/) | 0.2.3 | [0.2.3 说明](capability-kit-plugin/reports/0.2.3-notes-2026-12-13.md)；子技能 [docvision](capability-kit-plugin/docvision/TODO.md)、[imagecraft](capability-kit-plugin/imagecraft/README.md) | 实验性：新增纯 Rust 轻量 3D 技能 `meshcraft 0.1.0`，已完成 7 轮实测与 26 项离线单测 |
 | [grad-companion-plugin](grad-companion-plugin/) | 0.6.0 | [12-03 修复](grad-companion-plugin/reports/fix-2026-12-03.md)；子技能 [experiment-design](grad-companion-plugin/experiment-design/TODO.md) | 回归通过，文风没动 |
+| [gemini-ultra-harness](gemini-ultra-harness/) | 0.1.0 | [0.1.0 发布与双宿主实测](gemini-ultra-harness/reports/0.1.0-release-2027-01-02.md) | 正式版：已完成 21 项单测、Antigravity 原生 MCP 与 `Pi + superai/glm-5.3-flash` 双宿主实测，以及 Neon 深度调研与 Chrome MV3 零点击 NotebookLM 自动上传/原子替换真机验证 |
 
 ## 跨技能的轮次
 
