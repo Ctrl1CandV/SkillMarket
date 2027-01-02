@@ -1,0 +1,672 @@
+import crypto from "node:crypto";
+import path from "node:path";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { z } from "zod";
+import { buildConsultPrompt, buildDeepResearchPrompt } from "../core/contracts.js";
+import {
+  ACTIVE_MEMORY_THRESHOLD_LINES,
+  buildMilestoneSnapshotPrefix,
+  detectMemoryMode,
+  extractConciseResearchSummary,
+  getCollabPaths,
+  initCollabWorkspace,
+  logActiveMemory,
+  readActiveMemory,
+  readCollabConfig,
+  resolveResearchReportPath,
+  runMemoryMilestone,
+  withCollabTempBundleFile,
+  withEphemeralBundleFile,
+  writeResearchReport,
+} from "../core/memory.js";
+import { syncMilestoneToNotebooks } from "../core/notebook-sync.js";
+import { packContextBundle } from "../core/packer.js";
+import { BridgeClient, type BridgeClientOptions } from "../transport/bridge-client.js";
+import { chooseDeliveryMode, DEFAULT_LONG_TIMEOUT_MS } from "../transport/schema-mapper.js";
+import type { BridgeProgressEvent, ConsultRole, ConsultTier } from "../types.js";
+
+export const GUH_SERVER_NAME = "gemini-ultra-harness";
+export const GUH_SERVER_VERSION = "0.1.0";
+
+function okJson(payload: Record<string, unknown>) {
+  return {
+    content: [
+      {
+        type: "text" as const,
+        text: JSON.stringify(payload, null, 2),
+      },
+    ],
+  };
+}
+
+function errJson(message: string, details?: Record<string, unknown>) {
+  return {
+    isError: true,
+    content: [
+      {
+        type: "text" as const,
+        text: JSON.stringify({ ok: false, error: message, ...(details ?? {}) }, null, 2),
+      },
+    ],
+  };
+}
+
+function createProgressForwarder(extra: unknown): ((ev: BridgeProgressEvent) => void) | undefined {
+  const ctx = extra as
+    | {
+        _meta?: { progressToken?: string | number };
+        sendNotification?: (notification: {
+          method: string;
+          params: Record<string, unknown>;
+        }) => Promise<void>;
+      }
+    | undefined;
+  const progressToken = ctx?._meta?.progressToken;
+  const sendNotification = ctx?.sendNotification;
+  if (progressToken === undefined || typeof sendNotification !== "function") {
+    return undefined;
+  }
+
+  let step = 0;
+  return (ev: BridgeProgressEvent) => {
+    step += 1;
+    void sendNotification({
+      method: "notifications/progress",
+      params: {
+        progressToken,
+        progress: step,
+        message: `[guh:${ev.stage}] ${ev.message}`,
+      },
+    }).catch(() => {});
+  };
+}
+
+function normalizeWorkspaceKey(workspaceRoot: string): string {
+  const resolved = path.resolve(workspaceRoot);
+  return process.platform === "win32" ? resolved.toLowerCase() : resolved;
+}
+
+export interface CreateGuhServerOptions {
+  bridgeClient?: BridgeClient;
+  bridgeOptions?: BridgeClientOptions;
+}
+
+export function createGuhMcpServer(options: CreateGuhServerOptions = {}) {
+  const bridge = options.bridgeClient ?? new BridgeClient(options.bridgeOptions);
+  const ownsBridge = !options.bridgeClient;
+  const ephemeralSessions = new Map<string, string>();
+
+  const getOrRotateEphemeralSessionKey = (
+    workspaceRoot: string,
+    forceNew: boolean,
+  ): { sessionKey: string; replacedSessionKey?: string } => {
+    const key = normalizeWorkspaceKey(workspaceRoot);
+    const existing = ephemeralSessions.get(key);
+    if (existing && !forceNew) return { sessionKey: existing };
+    const hash = crypto.createHash("sha1").update(key).digest("hex").slice(0, 8);
+    const nonce = crypto.randomBytes(3).toString("hex");
+    const nextKey = `guh-tmp-${hash}-${nonce}`;
+    ephemeralSessions.set(key, nextKey);
+    return { sessionKey: nextKey, ...(existing ? { replacedSessionKey: existing } : {}) };
+  };
+
+  const server = new McpServer({
+    name: GUH_SERVER_NAME,
+    version: GUH_SERVER_VERSION,
+  });
+
+  // 1. guh_consult
+  server.registerTool(
+    "guh_consult",
+    {
+      title: "Consult Gemini Ultra (Neon / Carbon)",
+      description:
+        "Offload architectural design, root-cause debugging, or strict pre-commit auditing to Gemini AI Ultra Web (Neon or Carbon). Reads files, workspace tree, ACTIVE_MEMORY.md, and git diff directly from disk with automatic DLP secret redaction so the host harness spends zero tokens reading large codebases.",
+      inputSchema: {
+        tier: z
+          .enum(["neon", "carbon"])
+          .describe(
+            "Model tier: 'neon' for agile design collision & quick pre-review; 'carbon' for deep architecture, hard debugging (after 2 failed local attempts), and strict pre-commit auditing.",
+          ),
+        role: z
+          .enum(["architect", "debugger", "auditor", "general"])
+          .default("general")
+          .describe("Output contract role enforced on Gemini Web."),
+        task: z
+          .string()
+          .min(1)
+          .describe("Concise problem statement, goals, and constraints distilled by the host harness."),
+        workspaceRoot: z
+          .string()
+          .min(1)
+          .describe("Absolute path to the active project workspace root."),
+        files: z
+          .array(z.string().min(1))
+          .optional()
+          .describe(
+            "Relative or absolute file/directory paths to pack locally from disk (host does not need to read file contents first).",
+          ),
+        includeGitDiff: z
+          .boolean()
+          .default(false)
+          .describe("When true, locally collects `git status` and `git diff HEAD` (excluding lockfiles & secrets)."),
+        extraContext: z
+          .string()
+          .optional()
+          .describe("Optional stack trace, failing test output, or concise terminal log snippet."),
+        newSession: z
+          .boolean()
+          .default(false)
+          .describe("Default false reuses current subtask session; set true to start a clean thread."),
+      },
+    },
+    async (args, extra) => {
+      try {
+        const workspaceRoot = path.resolve(args.workspaceRoot);
+        const mode = await detectMemoryMode(workspaceRoot);
+        const config = mode === "long-term" ? await readCollabConfig(workspaceRoot) : null;
+        const activeMemory =
+          mode === "long-term" ? await readActiveMemory(workspaceRoot) : null;
+
+        const bundle = await packContextBundle({
+          workspaceRoot,
+          mode,
+          activeMemoryText: activeMemory?.exists ? activeMemory.content : undefined,
+          files: args.files,
+          includeGitDiff: args.includeGitDiff,
+          extraContext: args.extraContext,
+        });
+
+        const caps = await bridge.probeCapabilities().catch(() => null);
+        const delivery = chooseDeliveryMode(bundle.bundleBytes, caps ?? undefined);
+
+        let sessionKey: string;
+        if (mode === "long-term" && config) {
+          sessionKey = config.sessionKey;
+          if (args.newSession) {
+            // Clear local session mapping (preserving remote history) to guarantee fresh chat
+            await bridge.deleteSession(sessionKey, false);
+          }
+        } else {
+          const rotated = getOrRotateEphemeralSessionKey(workspaceRoot, args.newSession);
+          sessionKey = rotated.sessionKey;
+          if (rotated.replacedSessionKey) {
+            await bridge.deleteSession(rotated.replacedSessionKey, true);
+          }
+        }
+
+        const bundleSummary = [
+          `files=${bundle.includedFiles.length}`,
+          `skipped=${bundle.skippedFiles.length}`,
+          `gitDiff=${bundle.gitDiff?.available ? "included" : args.includeGitDiff ? "unavailable" : "omitted"}`,
+          `redactions=${bundle.redactions.totalRedactions}`,
+          `bundleBytes=${bundle.bundleBytes}`,
+        ].join(", ");
+
+        const bundleFilename = "guh-context-bundle.md";
+        const onProgress = createProgressForwarder(extra);
+        const envTimeout = process.env.GUH_TIMEOUT_MS
+          ? Number.parseInt(process.env.GUH_TIMEOUT_MS, 10)
+          : undefined;
+        const explicitTimeout =
+          envTimeout && Number.isFinite(envTimeout) && envTimeout > 0
+            ? Math.min(envTimeout, DEFAULT_LONG_TIMEOUT_MS)
+            : undefined;
+
+        const runDispatch = async (attachedPath?: string) => {
+          const prompt = buildConsultPrompt({
+            tier: args.tier as ConsultTier,
+            role: args.role as ConsultRole,
+            task: args.task,
+            mode,
+            activeMemoryIncluded: bundle.activeMemoryIncluded,
+            bundleSummary,
+            attachedBundleFilename: attachedPath ? path.basename(attachedPath) : undefined,
+            inlineBundleText: attachedPath ? undefined : bundle.bundleText,
+          });
+
+          return bridge.askAndWait({
+            prompt,
+            tier: args.tier as ConsultTier,
+            feature: "default",
+            isolation: "session",
+            sessionKey,
+            notebookIds: config?.notebookIds,
+            files: attachedPath ? [attachedPath] : undefined,
+            authUser: config?.authUser,
+            includeSources: false,
+            timeoutMs: explicitTimeout,
+            onProgress,
+          });
+        };
+
+        const bridgeRes =
+          delivery === "file_attachment"
+            ? mode === "long-term"
+              ? await withCollabTempBundleFile(
+                  workspaceRoot,
+                  bundle.bundleText,
+                  bundleFilename,
+                  (fp) => runDispatch(fp),
+                )
+              : await withEphemeralBundleFile(bundle.bundleText, bundleFilename, (fp) =>
+                  runDispatch(fp),
+                )
+            : await runDispatch(undefined);
+
+        if (!bridgeRes.ok) {
+          return errJson(
+            bridgeRes.error ?? `Gemini Web consultation ended with status "${bridgeRes.status}".`,
+            {
+              status: bridgeRes.status,
+              actionRequired: bridgeRes.actionRequired,
+              mode,
+              tier: args.tier,
+              role: args.role,
+              packedFiles: bundle.includedFiles.map((f) => f.relativePath),
+              skippedFiles: bundle.skippedFiles,
+              redactionsApplied: bundle.redactions.totalRedactions,
+            },
+          );
+        }
+
+        const activeLines = activeMemory?.lineCount ?? 0;
+        const milestoneRecommended =
+          mode === "long-term" && activeLines > ACTIVE_MEMORY_THRESHOLD_LINES;
+
+        return okJson({
+          ok: true,
+          mode,
+          tier: args.tier,
+          role: args.role,
+          requestedModel: bridgeRes.requestedModel,
+          reportedModel: bridgeRes.reportedModel,
+          ...(bridgeRes.modelDowngraded ? { modelDowngraded: true } : {}),
+          sessionKey: bridgeRes.sessionKey ?? sessionKey,
+          conversationId: bridgeRes.conversationId,
+          durationMs: bridgeRes.durationMs,
+          contextStats: {
+            delivery,
+            bundleBytes: bundle.bundleBytes,
+            packedFiles: bundle.includedFiles.map((f) => ({
+              path: f.relativePath,
+              lines: f.lineCount,
+              truncated: f.truncated,
+              redactions: f.redactions,
+            })),
+            skippedFiles: bundle.skippedFiles,
+            gitDiffIncluded: Boolean(bundle.gitDiff?.available),
+            skippedLockfiles: bundle.gitDiff?.skippedLockfiles ?? [],
+            redactionsApplied: bundle.redactions.totalRedactions,
+            activeMemoryIncluded: bundle.activeMemoryIncluded,
+            activeMemoryLines: activeLines,
+          },
+          ...(milestoneRecommended
+            ? {
+                flag: "MILESTONE_RECOMMENDED",
+                memoryHint: `ACTIVE_MEMORY.md has ${activeLines} lines (> ${ACTIVE_MEMORY_THRESHOLD_LINES}). Run guh_memory_milestone soon.`,
+              }
+            : {}),
+          answer: bridgeRes.markdown,
+        });
+      } catch (err) {
+        return errJson(err instanceof Error ? err.message : String(err));
+      }
+    },
+  );
+
+  // 2. guh_deep_research
+  server.registerTool(
+    "guh_deep_research",
+    {
+      title: "Run Gemini Deep Research & Archive Report",
+      description:
+        "Trigger Gemini Web Deep Research with automatic plan confirmation and long-running polling (up to 20 min). Writes the full cited Markdown report to disk and returns only the saved file path plus a concise <=1500-char summary to save host context.",
+      inputSchema: {
+        topic: z
+          .string()
+          .min(1)
+          .describe("Research question and concrete engineering constraints."),
+        workspaceRoot: z
+          .string()
+          .min(1)
+          .describe("Absolute path to the active project workspace root."),
+        contextFiles: z
+          .array(z.string().min(1))
+          .optional()
+          .describe("Optional stack manifest files (e.g. package.json, Cargo.toml, pyproject.toml) to align versions."),
+        saveToPath: z
+          .string()
+          .min(1)
+          .optional()
+          .describe("Optional custom output path (relative to workspaceRoot or absolute) for the full Markdown report."),
+        tier: z
+          .enum(["neon", "carbon"])
+          .default("carbon")
+          .describe("Model tier for Deep Research: 'carbon' (default, exhaustive) or 'neon' (faster grounded research)."),
+      },
+    },
+    async (args, extra) => {
+      try {
+        const workspaceRoot = path.resolve(args.workspaceRoot);
+        const mode = await detectMemoryMode(workspaceRoot);
+        const config = mode === "long-term" ? await readCollabConfig(workspaceRoot) : null;
+        const activeMemory =
+          mode === "long-term" ? await readActiveMemory(workspaceRoot) : null;
+
+        const hasContextInputs =
+          (args.contextFiles && args.contextFiles.length > 0) ||
+          Boolean(activeMemory?.exists && activeMemory.content.trim().length > 0);
+
+        const bundle = hasContextInputs
+          ? await packContextBundle({
+              workspaceRoot,
+              mode,
+              activeMemoryText: activeMemory?.exists ? activeMemory.content : undefined,
+              files: args.contextFiles,
+              includeGitDiff: false,
+              treeMaxDepth: 2,
+              treeMaxEntries: 80,
+            })
+          : null;
+
+        const reportPath = resolveResearchReportPath({
+          workspaceRoot,
+          mode,
+          topic: args.topic,
+          saveToPath: args.saveToPath,
+        });
+
+        const caps = await bridge.probeCapabilities().catch(() => null);
+        const delivery = bundle
+          ? chooseDeliveryMode(bundle.bundleBytes, caps ?? undefined)
+          : "inline_prompt";
+        const onProgress = createProgressForwarder(extra);
+
+        const runResearch = async (attachedPath?: string) => {
+          const prompt = buildDeepResearchPrompt({
+            topic: args.topic,
+            contextSummary: bundle
+              ? `Attached sanitized project stack context (${bundle.includedFiles.length} files, ${bundle.redactions.totalRedactions} secrets redacted).`
+              : undefined,
+            attachedFilename: attachedPath ? path.basename(attachedPath) : undefined,
+            inlineContext: !attachedPath && bundle ? bundle.bundleText : undefined,
+          });
+
+          return bridge.askAndWait({
+            prompt,
+            tier: (args.tier ?? "carbon") as ConsultTier,
+            feature: "deep_research",
+            isolation: "session",
+            notebookIds: config?.notebookIds,
+            files: attachedPath ? [attachedPath] : undefined,
+            authUser: config?.authUser,
+            researchPlanAction: "auto_confirm",
+            includeSources: true,
+            maxResponseChars: 400_000,
+            timeoutMs: DEFAULT_LONG_TIMEOUT_MS,
+            onProgress,
+          });
+        };
+
+        const bridgeRes =
+          bundle && delivery === "file_attachment"
+            ? mode === "long-term"
+              ? await withCollabTempBundleFile(
+                  workspaceRoot,
+                  bundle.bundleText,
+                  "guh-research-context.md",
+                  (fp) => runResearch(fp),
+                )
+              : await withEphemeralBundleFile(
+                  bundle.bundleText,
+                  "guh-research-context.md",
+                  (fp) => runResearch(fp),
+                )
+            : await runResearch(undefined);
+
+        if (!bridgeRes.ok) {
+          return errJson(
+            bridgeRes.error ?? `Deep Research ended with status "${bridgeRes.status}".`,
+            {
+              status: bridgeRes.status,
+              actionRequired: bridgeRes.actionRequired,
+              jobId: bridgeRes.jobId,
+              mode,
+            },
+          );
+        }
+
+        const saved = await writeResearchReport({
+          reportPath,
+          topic: args.topic,
+          markdown: bridgeRes.markdown,
+          sources: bridgeRes.sources,
+          model: bridgeRes.reportedModel ?? bridgeRes.requestedModel,
+          conversationId: bridgeRes.conversationId,
+        });
+
+        const summary = extractConciseResearchSummary(bridgeRes.markdown, 1500);
+
+        return okJson({
+          ok: true,
+          mode,
+          reportPath: saved.path,
+          reportBytes: saved.bytes,
+          sourcesCount: bridgeRes.sources.length,
+          conversationId: bridgeRes.conversationId,
+          durationMs: bridgeRes.durationMs,
+          summary,
+        });
+      } catch (err) {
+        return errJson(err instanceof Error ? err.message : String(err));
+      }
+    },
+  );
+
+  // 3. guh_memory_init
+  server.registerTool(
+    "guh_memory_init",
+    {
+      title: "Initialize Long-Term Collab Memory",
+      description:
+        "Upgrade a workspace from zero-footprint ephemeral mode to long-term dual-track memory mode (.collab/config.json, ACTIVE_MEMORY.md, KNOWLEDGE_BASE.md, research/).",
+      inputSchema: {
+        workspaceRoot: z
+          .string()
+          .min(1)
+          .describe("Absolute path to the project workspace root."),
+        projectName: z
+          .string()
+          .min(1)
+          .describe("Human-readable project name used for sessionKey and memory headers."),
+        notebookId: z
+          .string()
+          .min(1)
+          .optional()
+          .describe("Optional NotebookLM notebook ID (or full notebook URL) to auto-mount on every consultation."),
+        createNotebook: z
+          .boolean()
+          .default(false)
+          .describe("When true and notebookId is omitted, automatically creates a NotebookLM notebook via the Chrome MV3 addon, binds it, and uploads the initial KNOWLEDGE_BASE baseline."),
+        authUser: z
+          .string()
+          .regex(/^\d+$/)
+          .optional()
+          .describe("Optional Google multi-account slot index (e.g. '0' or '1')."),
+      },
+    },
+    async (args) => {
+      try {
+        let resolvedNotebookId = args.notebookId;
+        let autoCreatedNotebook: { notebookId: string; title: string } | undefined;
+
+        if (!resolvedNotebookId && args.createNotebook) {
+          const caps = await bridge.probeCapabilities().catch(() => null);
+          if (!caps?.reachable || !caps.supportsNotebookSourceUpload) {
+            throw new Error(
+              "createNotebook=true requires the GUH Chrome MV3 NotebookLM addon. Run `guh bridge-setup --patch-only` and reload the Chrome extension, or pass an existing notebookId.",
+            );
+          }
+          if (!caps.extensionConnected) {
+            await bridge.waitForExtensionConnected(12_000);
+          }
+          const created = await bridge.createNotebook(args.projectName, args.authUser);
+          resolvedNotebookId = created.notebookId;
+          autoCreatedNotebook = { notebookId: created.notebookId, title: created.title };
+        }
+
+        const res = await initCollabWorkspace({
+          workspaceRoot: args.workspaceRoot,
+          projectName: args.projectName,
+          notebookId: resolvedNotebookId,
+          authUser: args.authUser,
+        });
+
+        let initialSourceUpload: Record<string, unknown> | undefined;
+        if (autoCreatedNotebook) {
+          const { knowledgeBasePath } = getCollabPaths(args.workspaceRoot);
+          const prefix = buildMilestoneSnapshotPrefix(res.config.projectName);
+          try {
+            const uploaded = await bridge.uploadNotebookSource({
+              notebookId: autoCreatedNotebook.notebookId,
+              filePath: knowledgeBasePath,
+              filename: `${prefix}m000-initial.md`,
+              waitReady: true,
+              authUser: args.authUser,
+            });
+            initialSourceUpload = { ...uploaded };
+          } catch (err) {
+            initialSourceUpload = {
+              ok: false,
+              error: err instanceof Error ? err.message : String(err),
+            };
+          }
+        }
+
+        return okJson({
+          ok: true,
+          ...res,
+          ...(autoCreatedNotebook ? { autoCreatedNotebook } : {}),
+          ...(initialSourceUpload ? { initialSourceUpload } : {}),
+        });
+      } catch (err) {
+        return errJson(err instanceof Error ? err.message : String(err));
+      }
+    },
+  );
+
+  // 4. guh_memory_log
+  server.registerTool(
+    "guh_memory_log",
+    {
+      title: "Append Decision To Active Memory",
+      description:
+        "Append a concise verified architectural decision, contract change, or debugging takeaway to .collab/ACTIVE_MEMORY.md. Returns MILESTONE_RECOMMENDED when the file exceeds 150 lines.",
+      inputSchema: {
+        workspaceRoot: z
+          .string()
+          .min(1)
+          .describe("Absolute path to the project workspace root."),
+        decisionSummary: z
+          .string()
+          .min(1)
+          .describe("Concise summary of the verified decision, interface change, or root-cause lesson."),
+        changedFiles: z
+          .array(z.string().min(1))
+          .optional()
+          .describe("Optional list of workspace-relative modified file paths."),
+      },
+    },
+    async (args) => {
+      try {
+        const res = await logActiveMemory({
+          workspaceRoot: args.workspaceRoot,
+          decisionSummary: args.decisionSummary,
+          changedFiles: args.changedFiles,
+        });
+        return okJson({ ok: true, ...res });
+      } catch (err) {
+        return errJson(err instanceof Error ? err.message : String(err));
+      }
+    },
+  );
+
+  // 5. guh_memory_milestone
+  server.registerTool(
+    "guh_memory_milestone",
+    {
+      title: "Archive Milestone & Refresh Steady-State Knowledge Base",
+      description:
+        "Consolidate .collab/ACTIVE_MEMORY.md into .collab/KNOWLEDGE_BASE.md, generate a clean NotebookLM steady-state snapshot, reset ACTIVE_MEMORY.md, and rotate the project sessionKey.",
+      inputSchema: {
+        workspaceRoot: z
+          .string()
+          .min(1)
+          .describe("Absolute path to the project workspace root."),
+        milestoneTitle: z
+          .string()
+          .min(1)
+          .describe("Short title for this completed engineering milestone."),
+      },
+    },
+    async (args) => {
+      try {
+        const existingCfg = await readCollabConfig(args.workspaceRoot);
+        const caps = await bridge.probeCapabilities().catch(() => null);
+        const rawMilestone = await runMemoryMilestone({
+          workspaceRoot: args.workspaceRoot,
+          milestoneTitle: args.milestoneTitle,
+          supportsNotebookSourceUpload: false,
+        });
+
+        const syncedMilestone = await syncMilestoneToNotebooks(
+          bridge,
+          rawMilestone,
+          existingCfg?.authUser,
+        );
+
+        // Best-effort clear old local session mapping so next turn begins fresh cleanly
+        if (caps?.reachable) {
+          await bridge.deleteSession(syncedMilestone.previousSessionKey, false);
+        }
+
+        return okJson({ ok: true, ...syncedMilestone });
+      } catch (err) {
+        return errJson(err instanceof Error ? err.message : String(err));
+      }
+    },
+  );
+
+  const dispose = () => {
+    if (ownsBridge) {
+      bridge.dispose();
+    }
+  };
+
+  return { server, bridge, dispose };
+}
+
+export async function runGuhMcpStdioServer(options: CreateGuhServerOptions = {}): Promise<void> {
+  const { server, dispose } = createGuhMcpServer(options);
+  const transport = new StdioServerTransport();
+
+  let closing = false;
+  const shutdown = async (exitCode = 0) => {
+    if (closing) return;
+    closing = true;
+    try {
+      await server.close().catch(() => {});
+      dispose();
+    } finally {
+      process.exit(exitCode);
+    }
+  };
+
+  process.once("SIGINT", () => void shutdown(0));
+  process.once("SIGTERM", () => void shutdown(0));
+  process.stdin.once("close", () => void shutdown(0));
+
+  await server.connect(transport);
+}

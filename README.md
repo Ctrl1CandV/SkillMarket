@@ -22,6 +22,7 @@
 
 ## 能力补位
 
+- [gemini-ultra-harness](plugins/gemini-ultra-harness/README.md) 0.1.0：面向 Antigravity、Claude Code、Cursor、Pi 及任意 MCP 宿主的跨平台算力分层与双轨记忆插件（CLI：`guh`）。将跨模块架构、连续 2 次失败熔断排错、提交前严苛审计与深度调研卸载到 Gemini AI Ultra 网页端（Neon / Carbon / Deep Research / NotebookLM）；内置零 Token 损耗本地打包与 DLP 脱敏、长短双轨记忆（`.collab/ACTIVE_MEMORY.md` 150 行阈值 + 里程碑归档），并集成 Chrome MV3 同源 NotebookLM 自动建本/断点上传/原子替换旧快照模块（免网页点击、无纯 Cookie 逆向）。
 - [capability-kit](plugins/capability-kit-plugin/) 0.2.3（实验性）：当前模型或本机做不到一件事时，借外部订阅、API、本机开源模型和纯 Rust 轻量引擎补上。
   - capability-route：盘点手上有什么（Gemini 赠金、GPT 订阅、本机显卡、OCR 额度、Colab、Rust 轻量 3D），按情况选方案；Gemini key 可在用户目录配置一次，跨项目按编号选择。
   - docvision：读 PDF、扫描件和截图里的文字、公式、表格与图。

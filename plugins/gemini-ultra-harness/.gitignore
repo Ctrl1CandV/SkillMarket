@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.guh-tmp/
+coverage/
+*.tsbuildinfo
