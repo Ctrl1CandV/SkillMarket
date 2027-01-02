@@ -1,7 +1,7 @@
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it } from "vitest";
-import { BridgeClient } from "../src/transport/bridge-client.js";
+import { BridgeClient, parseConversationTarget } from "../src/transport/bridge-client.js";
 import { mapTierToBridgeModel } from "../src/transport/schema-mapper.js";
 
 const servers: http.Server[] = [];
@@ -67,9 +67,24 @@ describe("transport: schema-mapper & BridgeClient against loopback MCP daemon", 
     });
 
     const descriptiveLive = [
-      { label: "Deeper analysis" },
-      { label: "Code & complex work" },
+      { label: "Everyday help", description: "Helium" },
+      { label: "Deeper analysis", description: "Neon" },
+      { label: "Code & complex work", description: "Carbon" },
     ];
+    expect(mapTierToBridgeModel("helium", descriptiveLive)).toEqual({
+      model: "Hydrogen",
+      matchedFromLiveCatalog: true,
+      catalogLabel: "Everyday help",
+    });
+    expect(mapTierToBridgeModel("helium", descriptiveLive, undefined, { domMode: true })).toEqual({
+      model: "Helium",
+      matchedFromLiveCatalog: true,
+      catalogLabel: "Everyday help",
+    });
+    expect(mapTierToBridgeModel("helium", [], "Helium")).toEqual({
+      model: "Hydrogen",
+      matchedFromLiveCatalog: false,
+    });
     expect(mapTierToBridgeModel("carbon", descriptiveLive)).toEqual({
       model: "Carbon",
       matchedFromLiveCatalog: true,
@@ -370,11 +385,16 @@ describe("transport: schema-mapper & BridgeClient against loopback MCP daemon", 
       });
 
       expect(result.ok).toBe(true);
+      expect(result.researchPlanConfirmed).toBe(true);
       expect(result.markdown).toContain("Research Done");
       expect(result.sources).toHaveLength(1);
       expect(result.conversationId).toBe("conv-123");
       expect(progressEvents).toContain("streaming");
       expect(progressEvents).toContain("confirming_plan");
+      // Verify Turn 1 sent researchPlanAction="pause" on wire to bypass upstream silent reroute
+      const askCall = observedCalls.find((c) => c.name === "gemini_ask");
+      expect(askCall?.args.feature).toBe("deep_research");
+      expect(askCall?.args.researchPlanAction).toBe("pause");
       expect(observedCalls.filter((c) => c.name === "gemini_poll")).toHaveLength(2);
     } finally {
       client.dispose();
@@ -407,5 +427,24 @@ describe("transport: schema-mapper & BridgeClient against loopback MCP daemon", 
     } finally {
       client.dispose();
     }
+  });
+
+  it("parses raw IDs, c_-prefixed IDs, and multi-account Gemini conversation URLs cleanly", () => {
+    expect(parseConversationTarget("abc12345def")).toEqual({ conversationId: "abc12345def" });
+    expect(parseConversationTarget("c_abc12345def")).toEqual({ conversationId: "abc12345def" });
+    expect(
+      parseConversationTarget("https://gemini.google.com/app/9f8e7d6c5b4a?hl=zh"),
+    ).toEqual({ conversationId: "9f8e7d6c5b4a" });
+    expect(
+      parseConversationTarget("https://gemini.google.com/u/2/app/c_9f8e7d6c5b4a#turn-3"),
+    ).toEqual({ conversationId: "9f8e7d6c5b4a", authUser: "2" });
+    expect(parseConversationTarget("/u/1/app/1234abcd")).toEqual({
+      conversationId: "1234abcd",
+      authUser: "1",
+    });
+    expect(() => parseConversationTarget("   ")).toThrow(/non-empty/i);
+    expect(() => parseConversationTarget("https://example.com/not-gemini")).toThrow(
+      /Invalid conversationId/i,
+    );
   });
 });

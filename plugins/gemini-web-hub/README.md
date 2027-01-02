@@ -1,4 +1,4 @@
-# Gemini Web Hub (`guh`) 0.1.2
+# Gemini Web Hub (`guh`) 0.1.3
 
 面向 **Antigravity**、**Claude Code**、**Cursor**、**Pi** 及任意支持 MCP 的编码代理（Agent Harness）的**跨平台 Gemini 网页端能力枢纽**（深度思考 · 深度调研 · NotebookLM 自动双轨记忆 · 网页端生图）。
 
@@ -8,7 +8,7 @@
 
 ## 核心架构
 
-- **Layer 3 — 统一复合 MCP Server (`src/mcp/`)**：暴露 6 个高语义工具（`guh_consult`、`guh_deep_research`、`guh_generate_image`、`guh_memory_init`、`guh_memory_log`、`guh_memory_milestone`），支持长达 20 分钟（1200s）的异步轮询与 `notifications/progress` 心跳保活。
+- **Layer 3 — 统一复合 MCP Server (`src/mcp/`)**：暴露 7 个高语义工具（`guh_consult`、`guh_deep_research`、`guh_generate_image`、`guh_conversations`、`guh_memory_init`、`guh_memory_log`、`guh_memory_milestone`），支持长达 20 分钟（1200s）的异步轮询与 `notifications/progress` 心跳保活。
 - **Layer 2 — 本地零损耗打包与双轨记忆引擎 (`src/core/`)**：
   - `packer.ts` + `sanitizer.ts`：MCP 进程本地直读磁盘生成受限深度目录树、带行号源码、排除巨型 lock 文件的 `git diff HEAD`，自动拦截 `.env` / 私钥文件并正则脱敏 API Key、Token、JWT 与数据库连接串密码。
   - `memory.ts`：**短期无痕游击模式**（无 `.collab/config.json` 时仅在系统 `os.tmpdir()` 临时打包并阅后即焚，工作区零残留）与 **长期双轨演进模式**（NotebookLM 稳态基线 + `.collab/ACTIVE_MEMORY.md` 150 行阈值热增量 + `.collab/KNOWLEDGE_BASE.md` 里程碑归档与 `sessionKey` 轮换）。
@@ -110,8 +110,9 @@ guh uninstall --target antigravity
 | 跨模块架构 / 重构蓝图 | **L2 Carbon** | “请 Carbon 审计 `src/core/` 并给出重构蓝图” | `guh_consult(tier="carbon", role="architect", files=[...])` |
 | 连续 2 次排错失败熔断 | **L2 Carbon** | 自动触发，或直接说“切 Carbon 查这个报错根因” | `guh_consult(tier="carbon", role="debugger", files=[...], extraContext=...)` |
 | 核心代码提交前严苛审计 | **L2 Carbon** | “提交前让 Carbon 审一下当前 diff 的并发和安全风险” | `guh_consult(tier="carbon", role="auditor", includeGitDiff=true)` |
-| 陌生库 / 前沿技术深研 | **L3 Deep Research** | “用 Deep Research 调研 Node 24 Streamable HTTP MCP 最佳实践” | `guh_deep_research(topic=..., tier="carbon"\|"neon", contextFiles=["package.json"])` |
+| 陌生库 / 前沿技术深研 | **L3 Deep Research** | “用 Deep Research 调研 Node 24 Streamable HTTP MCP 最佳实践” | `guh_deep_research(topic=..., tier="neon"\|"helium"\|"carbon", mode="deep_research"\|"fast_search", contextFiles=["package.json"])`（默认真正触发网页端 Deep Research 计划确认与云端长报告） |
 | 零 API 费用生图 / 改图 | **网页端生图** | “用 Gemini 网页端画一张深色极简架构海报存到 `docs/assets`” | `guh_generate_image(prompt=..., outputDir="docs/assets", referenceImages?=[...])` |
+| 读历史会话 / 指定会话续聊 | **会话接力** | “帮我找 Gemini 里讨论架构的那个会话，读一下最后两轮，再在里面继续问 XXX” | `guh_conversations(action="list"\|"read", ...)` → `guh_consult(tier="helium"\|"neon"\|"carbon", conversationId="...", task="...")` |
 | 升级为长期协作工程 | **双轨记忆** | “把当前项目升级为 guh 长期记忆并自动创建 NotebookLM 知识库” | `guh_memory_init(..., createNotebook=true)`（或传已有 `notebookId`） |
 | 归档里程碑自动刷新知识库 | **双轨记忆** | “执行里程碑归档：Phase 1 存储层完成” | `guh_memory_milestone(...)`（自动上传新快照并原子替换旧版 GUH 快照） |
 
@@ -125,6 +126,7 @@ guh uninstall --target antigravity
 | `guh install --target <name>` | 一键挂载 MCP Server 与调度技能/规则（`antigravity` / `claude-code` / `cursor` / `pi` / `generic` / `all`），自动迁移旧版 `gemini-ultra-harness` 配置 |
 | `guh uninstall --target <name>` | 无损移除目标 Harness 的 MCP 配置与技能/规则文件 |
 | `guh image "<prompt>" [--out <dir>] [--ref <imgPath>]` | 复用 Gemini 网页端权益生成或编辑图片并直接落盘（支持多次 `--ref`、`--model`、`--auth-user`、`--json`） |
+| `guh chats [list\|read] [idOrUrl]` | 零标签页列出/搜索 Gemini 网页端历史会话，或读取指定会话最近 N 轮（支持 `--query` / `--turns` / `--save <md>` / `--json`） |
 | `guh notebooks [list\|create\|sources\|upload\|delete-notebook]` | 管理 NotebookLM 笔记本与正式来源（默认 `list`；支持零点击建本、查看来源、上传并替换旧快照） |
 | `guh init [dir] --name <name> [--notebook <id> \| --create-notebook]` | 在工作区初始化 `.collab/` 长期双轨记忆目录（加 `--create-notebook` 自动建本并上传初始基线） |
 | `guh milestone [dir] --title "<title>" [--no-sync]` | 归档 `ACTIVE_MEMORY.md` 至 `KNOWLEDGE_BASE.md`、自动上传快照并原子替换旧版 GUH 来源，轮换 `sessionKey` |

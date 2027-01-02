@@ -8,6 +8,9 @@ import type {
   BridgeAskRequest,
   BridgeAskResponse,
   BridgeCapabilities,
+  BridgeConversationDetail,
+  BridgeConversationSummary,
+  BridgeConversationTurn,
   BridgeModelOption,
   BridgeNotebook,
   BridgeSourceLink,
@@ -20,6 +23,7 @@ import {
   BRIDGE_INLINE_SOFT_LIMIT_BYTES,
   clampBridgeAskTimeoutMs,
   mapTierToBridgeModel,
+  normalizeBridgeModelAlias,
   resolveOverallTimeoutMs,
 } from "./schema-mapper.js";
 
@@ -239,6 +243,39 @@ function extractJsonFromToolResult(raw: unknown): Record<string, unknown> {
   } catch {
     return { text: joined };
   }
+}
+
+export function parseConversationTarget(raw: string): {
+  conversationId: string;
+  authUser?: string;
+} {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    throw new Error("conversationId must be a non-empty Gemini conversation ID or /app/<id> URL.");
+  }
+  const urlMatch = trimmed.match(
+    /^https?:\/\/gemini\.google\.com\/(?:u\/(\d+)\/)?app\/([a-zA-Z0-9_-]+)(?:[/?#].*)?$/i,
+  );
+  if (urlMatch) {
+    return {
+      conversationId: urlMatch[2]!.replace(/^c_/, ""),
+      ...(urlMatch[1] ? { authUser: urlMatch[1] } : {}),
+    };
+  }
+  const pathMatch = trimmed.match(/^\/?(?:u\/(\d+)\/)?app\/([a-zA-Z0-9_-]+)(?:[/?#].*)?$/i);
+  if (pathMatch) {
+    return {
+      conversationId: pathMatch[2]!.replace(/^c_/, ""),
+      ...(pathMatch[1] ? { authUser: pathMatch[1] } : {}),
+    };
+  }
+  const cleaned = trimmed.replace(/^c_/, "");
+  if (!/^[a-zA-Z0-9][a-zA-Z0-9_-]{3,}$/.test(cleaned)) {
+    throw new Error(
+      `Invalid conversationId "${raw}". Expected a Gemini conversation ID or https://gemini.google.com/app/<id> URL.`,
+    );
+  }
+  return { conversationId: cleaned };
 }
 
 export class BridgeClient {
@@ -824,6 +861,139 @@ export class BridgeClient {
     return Array.isArray(res.deletedIds) ? (res.deletedIds as string[]) : [];
   }
 
+  private async ensureExtensionConnectedIfNeeded(): Promise<void> {
+    if (this.extensionReconnectWaitMs <= 0) return;
+    const caps = await this.probeCapabilities().catch(() => null);
+    if (caps?.reachable && !caps.extensionConnected) {
+      const justStarted = Date.now() - this.lastDaemonStartedByGuhAt < 45_000;
+      const waitBudget = justStarted
+        ? Math.min(this.extensionReconnectWaitMs, 20_000)
+        : Math.min(8_000, this.extensionReconnectWaitMs);
+      await this.waitForExtensionConnected(waitBudget);
+    }
+  }
+
+  async listConversations(options: {
+    limit?: number;
+    query?: string;
+  } = {}): Promise<BridgeConversationSummary[]> {
+    await this.ensureExtensionConnectedIfNeeded();
+    const args: Record<string, unknown> = {
+      limit: Math.min(200, Math.max(1, Math.trunc(options.limit ?? 20))),
+    };
+    if (options.query?.trim()) {
+      args.query = options.query.trim();
+    }
+    const res = await this.callTool("gemini_list_conversations", args, { timeoutMs: 25_000 });
+    if (res.ok === false) {
+      const session = (res.session ?? {}) as Record<string, unknown>;
+      throw new Error(
+        typeof session.actionRequired === "string"
+          ? session.actionRequired
+          : "Failed to list Gemini Web conversations.",
+      );
+    }
+    const rawList = Array.isArray(res.conversations) ? res.conversations : [];
+    return rawList
+      .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === "object"))
+      .map((item) => ({
+        id: String(item.id ?? ""),
+        title: String(item.title ?? item.id ?? ""),
+        url: String(item.url ?? ""),
+        pinned: Boolean(item.pinned),
+        ...(typeof item.active === "boolean" ? { active: item.active } : {}),
+      }))
+      .filter((item) => item.id.length > 0);
+  }
+
+  async getConversation(options: {
+    conversationId: string;
+    lastNTurns?: number;
+    includeThoughts?: boolean;
+  }): Promise<BridgeConversationDetail> {
+    const parsedTarget = parseConversationTarget(options.conversationId);
+    await this.ensureExtensionConnectedIfNeeded();
+    const res = await this.callTool(
+      "gemini_get_conversation",
+      {
+        conversationId: parsedTarget.conversationId,
+        lastNTurns: Math.min(100, Math.max(1, Math.trunc(options.lastNTurns ?? 10))),
+        includeThoughts: Boolean(options.includeThoughts),
+      },
+      { timeoutMs: 35_000 },
+    );
+
+    const session = (res.session ?? {}) as Record<string, unknown>;
+    const rawTurns = Array.isArray(res.turns) ? res.turns : [];
+    const turns: BridgeConversationTurn[] = rawTurns
+      .filter((t): t is Record<string, unknown> => Boolean(t && typeof t === "object"))
+      .map((t, i) => {
+        const sourcesRaw = Array.isArray(t.sources) ? t.sources : [];
+        const sources: BridgeSourceLink[] = sourcesRaw
+          .filter((s): s is Record<string, unknown> => Boolean(s && typeof s === "object"))
+          .map((s) => ({
+            title: String(s.title ?? s.url ?? ""),
+            url: String(s.url ?? ""),
+            ...(typeof s.domain === "string" ? { domain: s.domain } : {}),
+          }))
+          .filter((s) => s.url.length > 0);
+
+        const canvasRaw =
+          t.canvas && typeof t.canvas === "object"
+            ? (t.canvas as Record<string, unknown>)
+            : null;
+        const canvas =
+          canvasRaw && typeof canvasRaw.content === "string"
+            ? {
+                ...(typeof canvasRaw.title === "string" ? { title: canvasRaw.title } : {}),
+                content: canvasRaw.content,
+                ...(typeof canvasRaw.language === "string" ? { language: canvasRaw.language } : {}),
+              }
+            : undefined;
+
+        return {
+          index: typeof t.index === "number" ? t.index : i,
+          userText: typeof t.userText === "string" ? t.userText : "",
+          assistantMarkdown:
+            typeof t.assistantMarkdown === "string"
+              ? t.assistantMarkdown
+              : typeof t.assistantPlainText === "string"
+                ? t.assistantPlainText
+                : "",
+          ...(typeof t.thoughts === "string" && t.thoughts.trim()
+            ? { thoughts: t.thoughts }
+            : {}),
+          ...(sources.length > 0 ? { sources } : {}),
+          ...(canvas ? { canvas } : {}),
+        };
+      });
+
+    const ok = res.ok !== false;
+    return {
+      ok,
+      conversationId:
+        typeof session.conversationId === "string"
+          ? session.conversationId
+          : parsedTarget.conversationId,
+      title: typeof session.title === "string" ? session.title : null,
+      url:
+        typeof session.url === "string"
+          ? session.url
+          : `https://gemini.google.com/app/${parsedTarget.conversationId}`,
+      status: typeof session.status === "string" ? session.status : ok ? "ready" : "error",
+      ...(typeof res.transport === "string" ? { transport: res.transport } : {}),
+      turns,
+      ...(!ok
+        ? {
+            error:
+              typeof session.actionRequired === "string"
+                ? session.actionRequired
+                : "Failed to read Gemini Web conversation.",
+          }
+        : {}),
+    };
+  }
+
   async deleteSession(sessionKey: string, deleteRemote = true): Promise<void> {
     try {
       await this.callTool(
@@ -902,15 +1072,32 @@ export class BridgeClient {
       }
     }
 
+    const isDomFeature =
+      req.feature === "deep_research" ||
+      req.feature === "canvas" ||
+      Boolean(req.conversationId);
     const mappedModel = req.tier
-      ? mapTierToBridgeModel(req.tier, caps?.models ?? [], req.modelOverride).model
-      : req.modelOverride;
+      ? mapTierToBridgeModel(req.tier, caps?.models ?? [], req.modelOverride, {
+          domMode: isDomFeature,
+        }).model
+      : req.modelOverride?.trim()
+        ? normalizeBridgeModelAlias(req.modelOverride, isDomFeature)
+        : undefined;
+
+    const effectiveResearchPlanAction = req.researchPlanAction ?? "auto_confirm";
+    // Upstream gemini-app-bridge (v2.12+) silently reroutes feature="deep_research" to
+    // feature="default" unless researchPlanAction="pause" is sent on Turn 1.
+    // Send "pause" on Turn 1 so Gemini Web genuinely activates the Deep Research tool and
+    // proposes a research plan, then auto-confirm via gemini_poll(action="confirm_research_plan")
+    // when effectiveResearchPlanAction === "auto_confirm".
+    const wireResearchPlanAction =
+      req.feature === "deep_research" ? "pause" : effectiveResearchPlanAction;
 
     const askArgs: Record<string, unknown> = {
       prompt: req.prompt,
       feature: req.feature ?? "default",
       wait: true,
-      researchPlanAction: req.researchPlanAction ?? "auto_confirm",
+      researchPlanAction: wireResearchPlanAction,
       includeThoughts: req.includeThoughts ?? false,
       includeSources: req.includeSources ?? (req.feature === "deep_research"),
       maxResponseChars: req.maxResponseChars ?? 200_000,
@@ -918,9 +1105,15 @@ export class BridgeClient {
     };
 
     if (mappedModel) askArgs.model = mappedModel;
-    if (req.isolation) askArgs.isolation = req.isolation;
-    if (req.sessionKey) askArgs.sessionKey = req.sessionKey;
-    if (req.newChat) askArgs.newChat = true;
+    if (req.conversationId) {
+      askArgs.conversationId = req.conversationId;
+      askArgs.isolation = "session";
+    } else {
+      if (req.isolation) askArgs.isolation = req.isolation;
+      if (req.sessionKey) askArgs.sessionKey = req.sessionKey;
+      if (req.newChat) askArgs.newChat = true;
+      if (req.keepInHistory) askArgs.keepInHistory = true;
+    }
     if (req.notebookIds && req.notebookIds.length > 0) {
       askArgs.notebookIds = req.notebookIds.slice(0, 5);
     }
@@ -1024,6 +1217,7 @@ export class BridgeClient {
 
       currentJobId = typeof job.jobId === "string" ? job.jobId : undefined;
       let status = String(job.status ?? "unknown");
+      let researchPlanConfirmed = false;
 
       // Automatically poll until terminal state if handedOffToAsync / running / awaiting_research_plan
       while (
@@ -1031,12 +1225,15 @@ export class BridgeClient {
         currentJobId &&
         Date.now() < deadline
       ) {
+        if (status === "awaiting_research_plan" && effectiveResearchPlanAction === "pause") {
+          break;
+        }
         const remaining = deadline - Date.now();
         if (remaining <= 0) break;
 
         const isPlanGate =
           status === "awaiting_research_plan" &&
-          (req.researchPlanAction ?? "auto_confirm") === "auto_confirm";
+          effectiveResearchPlanAction === "auto_confirm";
 
         const action = isPlanGate ? "confirm_research_plan" : "poll";
         const waitSlice = Math.min(this.pollWaitMs, Math.max(1_000, remaining));
@@ -1058,6 +1255,10 @@ export class BridgeClient {
           },
           { timeoutMs: waitSlice + 30_000 },
         );
+
+        if (isPlanGate) {
+          researchPlanConfirmed = true;
+        }
 
         if (pollRes.job && typeof pollRes.job === "object") {
           job = pollRes.job as Record<string, unknown>;
@@ -1126,6 +1327,7 @@ export class BridgeClient {
         ...(savedFileObj ? { savedFile: savedFileObj } : {}),
         ...(savedImages && savedImages.length > 0 ? { savedImages } : {}),
         ...(failedImages && failedImages.length > 0 ? { failedImages } : {}),
+        ...(researchPlanConfirmed ? { researchPlanConfirmed: true } : {}),
         status: timedOutLocally ? "timed_out" : status,
         ...(typeof job.error === "string"
           ? { error: job.error }

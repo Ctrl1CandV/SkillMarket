@@ -1,6 +1,10 @@
 import type { ConsultRole, ConsultTier, MemoryMode } from "../types.js";
 
 const TIER_DIRECTIVES: Record<ConsultTier, string> = {
+  helium: [
+    "Mode: HELIUM (Fast Lightweight Assistant).",
+    "Give a direct, concise answer focused strictly on the user's question with minimal overhead.",
+  ].join("\n"),
   neon: [
     "Mode: NEON (Agile Engineering Collaborator).",
     "Prioritize fast convergence, high signal-to-noise ratio, crisp trade-off analysis, and immediately actionable recommendations.",

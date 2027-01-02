@@ -32,8 +32,8 @@ afterEach(async () => {
   }
 });
 
-describe("mcp-e2e: unified 6-tool MCP server end-to-end", () => {
-  it("runs ephemeral consult (zero residue), long-term init -> log -> consult -> deep_research -> milestone, and image generation", async () => {
+describe("mcp-e2e: unified 7-tool MCP server end-to-end", () => {
+  it("runs ephemeral consult, long-term memory, real deep_research, image generation, and conversation list/read/continue", async () => {
     const token = "e2e-token-0123456789abcdef0123456789abcdef";
     const capturedBridgeAsks: Array<{
       args: Record<string, unknown>;
@@ -70,6 +70,8 @@ describe("mcp-e2e: unified 6-tool MCP server end-to-end", () => {
               { name: "gemini_nlm_list_sources" },
               { name: "gemini_nlm_delete_sources" },
               { name: "gemini_nlm_delete_notebook" },
+              { name: "gemini_list_conversations" },
+              { name: "gemini_get_conversation" },
               { name: "gemini_ask" },
               { name: "gemini_poll" },
               { name: "gemini_sessions" },
@@ -111,6 +113,63 @@ describe("mcp-e2e: unified 6-tool MCP server end-to-end", () => {
             return;
           }
 
+          if (name === "gemini_list_conversations") {
+            sendResult(
+              mcpText({
+                ok: true,
+                conversations: [
+                  {
+                    id: "conv-hist-001",
+                    title: "Architecture Deep Dive",
+                    url: "https://gemini.google.com/app/conv-hist-001",
+                    pinned: true,
+                  },
+                  {
+                    id: "conv-hist-002",
+                    title: "Random Chat",
+                    url: "https://gemini.google.com/app/conv-hist-002",
+                    pinned: false,
+                  },
+                ].filter((c) =>
+                  !args.query
+                    ? true
+                    : c.title.toLowerCase().includes(String(args.query).toLowerCase()),
+                ),
+              }),
+            );
+            return;
+          }
+
+          if (name === "gemini_get_conversation") {
+            const longAnswer = "Detailed historical finding. ".repeat(40);
+            sendResult(
+              mcpText({
+                ok: true,
+                transport: "fast_rpc",
+                session: {
+                  status: "ready",
+                  conversationId: args.conversationId,
+                  title: "Architecture Deep Dive",
+                  url: `https://gemini.google.com/app/${String(args.conversationId)}`,
+                },
+                turns: [
+                  {
+                    index: 0,
+                    userText: "Design a resilient queue",
+                    assistantMarkdown: longAnswer,
+                    sources: [{ title: "Queue RFC", url: "https://example.dev/queue" }],
+                    canvas: {
+                      title: "queue.ts",
+                      language: "typescript",
+                      content: "export interface Queue { push(x: string): void; }",
+                    },
+                  },
+                ],
+              }),
+            );
+            return;
+          }
+
           if (name === "gemini_sessions") {
             sendResult(mcpText({ ok: true, deleted: true }));
             return;
@@ -141,6 +200,33 @@ describe("mcp-e2e: unified 6-tool MCP server end-to-end", () => {
                 status: 2,
                 ready: true,
                 replacedSourceIds: args.replaceTitlePrefix ? ["src-old-000"] : [],
+              }),
+            );
+            return;
+          }
+
+          if (name === "gemini_poll") {
+            expect(args.action).toBe("confirm_research_plan");
+            const markdown =
+              "# Executive Summary\n\nRecommended approach: use SQLite WAL mode.\n\n" +
+              "Deep analysis paragraph with details and benchmarks. ".repeat(80);
+            sendResult(
+              mcpText({
+                ok: true,
+                job: {
+                  jobId: args.jobId,
+                  status: "completed",
+                  phase: "completed",
+                  requestedModel: "Helium",
+                  conversationId: "conv-dr",
+                  session: { status: "ready", currentModel: "Helium" },
+                  response: {
+                    markdown,
+                    truncated: false,
+                    totalChars: markdown.length,
+                    sources: [{ title: "SQLite WAL", url: "https://sqlite.org/wal.html" }],
+                  },
+                },
               }),
             );
             return;
@@ -198,29 +284,48 @@ describe("mcp-e2e: unified 6-tool MCP server end-to-end", () => {
             }
 
             const isDeepResearch = args.feature === "deep_research";
-            const markdown = isDeepResearch
-              ? "# Executive Summary\n\nRecommended approach: use SQLite WAL mode.\n\n" +
-                "Deep analysis paragraph with details and benchmarks. ".repeat(80)
-              : "## Root Cause\nLine 1 uses hardcoded secret; replace with env var.";
+            if (isDeepResearch) {
+              // Real Deep Research must send researchPlanAction="pause" on Turn 1 to avoid upstream downgrade
+              expect(args.researchPlanAction).toBe("pause");
+              sendResult(
+                mcpText({
+                  ok: true,
+                  job: {
+                    jobId: "job-dr-99",
+                    status: "awaiting_research_plan",
+                    phase: "awaiting_research_plan",
+                    requestedModel: args.model,
+                    conversationId: "conv-dr",
+                    session: { status: "awaiting_research_plan", currentModel: args.model },
+                    response: {
+                      markdown: "# Research Plan\n1. Investigate SQLite WAL.",
+                      truncated: false,
+                      totalChars: 42,
+                      sources: [],
+                    },
+                  },
+                }),
+              );
+              return;
+            }
+            const markdown = "## Root Cause\nLine 1 uses hardcoded secret; replace with env var.";
 
             sendResult(
               mcpText({
                 ok: true,
                 job: {
-                  jobId: isDeepResearch ? "job-dr-99" : "job-consult-1",
+                  jobId: "job-consult-1",
                   status: "completed",
                   phase: "completed",
                   requestedModel: args.model,
                   sessionKey: args.sessionKey,
-                  conversationId: isDeepResearch ? "conv-dr" : "conv-c1",
+                  conversationId: args.conversationId ?? "conv-c1",
                   session: { status: "ready", currentModel: args.model },
                   response: {
                     markdown,
                     truncated: false,
                     totalChars: markdown.length,
-                    sources: isDeepResearch
-                      ? [{ title: "SQLite WAL", url: "https://sqlite.org/wal.html" }]
-                      : [],
+                    sources: [],
                   },
                 },
               }),
@@ -252,10 +357,11 @@ describe("mcp-e2e: unified 6-tool MCP server end-to-end", () => {
     await Promise.all([server.connect(serverTransport), mcpClient.connect(clientTransport)]);
 
     try {
-      // Verify exactly 6 tools registered
+      // Verify exactly 7 tools registered
       const toolList = await mcpClient.listTools();
       expect(toolList.tools.map((t) => t.name).sort()).toEqual([
         "guh_consult",
+        "guh_conversations",
         "guh_deep_research",
         "guh_generate_image",
         "guh_memory_init",
@@ -335,9 +441,13 @@ describe("mcp-e2e: unified 6-tool MCP server end-to-end", () => {
         topic: "SQLite WAL concurrency benchmarks",
         workspaceRoot: ltWs,
         contextFiles: ["package.json"],
+        tier: "helium",
       });
       expect(drRes.ok).toBe(true);
       expect(drRes.mode).toBe("long-term");
+      expect(drRes.researchMode).toBe("deep_research");
+      expect(drRes.deepResearchPlanConfirmed).toBe(true);
+      expect(drRes.requestedModel).toBe("Helium");
       expect(String(drRes.reportPath)).toContain(path.join(".collab", "research"));
       expect(String(drRes.summary).length).toBeLessThanOrEqual(1650);
       const savedReport = await fs.readFile(String(drRes.reportPath), "utf8");
@@ -409,6 +519,101 @@ describe("mcp-e2e: unified 6-tool MCP server end-to-end", () => {
         },
       });
       expect(blockedImg.isError).toBe(true);
+
+      // 5. Conversation history: list -> read (with truncation & full saveToFile) -> continue via guh_consult
+      const convList = await callToolJson("guh_conversations", {
+        action: "list",
+        query: "Architecture",
+        limit: 10,
+      });
+      expect(convList.ok).toBe(true);
+      expect(convList.count).toBe(1);
+      expect((convList.conversations as Array<{ id: string }>)[0]?.id).toBe("conv-hist-001");
+
+      const transcriptWs = await makeTempDir("guh-e2e-conv-");
+      const convRead = await callToolJson("guh_conversations", {
+        action: "read",
+        conversationId: "https://gemini.google.com/app/conv-hist-001",
+        lastNTurns: 5,
+        maxCharsPerTurn: 250,
+        workspaceRoot: transcriptWs,
+        saveToFile: "exports/history.md",
+      });
+      expect(convRead.ok).toBe(true);
+      expect(convRead.conversationId).toBe("conv-hist-001");
+      expect(convRead.anyTruncated).toBe(true);
+      expect(String(convRead.savedPath)).toContain(path.join("exports", "history.md"));
+      const fullSavedTranscript = await fs.readFile(String(convRead.savedPath), "utf8");
+      expect(fullSavedTranscript).toContain("Detailed historical finding.");
+      expect(fullSavedTranscript).toContain("export interface Queue");
+      expect(fullSavedTranscript).toContain("https://example.dev/queue");
+
+      // Reject sensitive saveToFile path
+      const blockedRead = await mcpClient.callTool({
+        name: "guh_conversations",
+        arguments: {
+          action: "read",
+          conversationId: "conv-hist-001",
+          workspaceRoot: transcriptWs,
+          saveToFile: ".env",
+        },
+      });
+      expect(blockedRead.isError).toBe(true);
+
+      // Continue existing conversation directly without workspaceRoot (Helium -> DOM mode "Helium", clean prompt)
+      const contDirect = await callToolJson("guh_consult", {
+        tier: "helium",
+        task: "Now summarize the backpressure strategy in 3 bullets.",
+        conversationId: "https://gemini.google.com/u/1/app/conv-hist-001",
+      });
+      expect(contDirect.ok).toBe(true);
+      expect(contDirect.mode).toBe("conversation-continue");
+      expect(contDirect.conversationId).toBe("conv-hist-001");
+      const directAsk = capturedBridgeAsks[capturedBridgeAsks.length - 1]!;
+      expect(directAsk.args.conversationId).toBe("conv-hist-001");
+      expect(directAsk.args.authUser).toBe("1");
+      expect(directAsk.args.model).toBe("Helium");
+      expect(directAsk.args.isolation).toBe("session");
+      expect(directAsk.args.sessionKey).toBeUndefined();
+      expect(directAsk.args.newChat).toBeUndefined();
+      expect(directAsk.args.prompt).toBe("Now summarize the backpressure strategy in 3 bullets.");
+
+      // Guardrail: reject contradictory conversationId + newSession=true, and missing both workspaceRoot & conversationId
+      const badCombo = await mcpClient.callTool({
+        name: "guh_consult",
+        arguments: {
+          tier: "neon",
+          task: "Invalid",
+          conversationId: "conv-hist-001",
+          newSession: true,
+        },
+      });
+      expect(badCombo.isError).toBe(true);
+
+      const missingRoot = await mcpClient.callTool({
+        name: "guh_consult",
+        arguments: {
+          tier: "neon",
+          task: "Missing workspaceRoot",
+        },
+      });
+      expect(missingRoot.isError).toBe(true);
+
+      // Fast search mode & keepInHistory on guh_deep_research
+      const fastSearchRes = await callToolJson("guh_deep_research", {
+        topic: "Quick Node 24 check",
+        workspaceRoot: ltWs,
+        tier: "helium",
+        mode: "fast_search",
+        keepInHistory: true,
+      });
+      expect(fastSearchRes.ok).toBe(true);
+      expect(fastSearchRes.researchMode).toBe("fast_search");
+      expect(fastSearchRes.deepResearchPlanConfirmed).toBe(false);
+      const fastAsk = capturedBridgeAsks[capturedBridgeAsks.length - 1]!;
+      expect(fastAsk.args.feature).toBe("default");
+      expect(fastAsk.args.model).toBe("Hydrogen");
+      expect(fastAsk.args.keepInHistory).toBe(true);
     } finally {
       await mcpClient.close();
       await server.close();
@@ -417,7 +622,7 @@ describe("mcp-e2e: unified 6-tool MCP server end-to-end", () => {
     }
   });
 
-  it("spawns compiled dist/mcp/index.js over real StdioClientTransport and lists all 6 tools", async () => {
+  it("spawns compiled dist/mcp/index.js over real StdioClientTransport and lists all 7 tools", async () => {
     const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
     const entry = path.join(pkgRoot, "dist", "mcp", "index.js");
     const transport = new StdioClientTransport({
@@ -425,12 +630,13 @@ describe("mcp-e2e: unified 6-tool MCP server end-to-end", () => {
       args: [entry],
       env: { ...process.env, GUH_NO_AUTO_SERVE: "1" },
     });
-    const client = new Client({ name: "guh-stdio-smoke", version: "0.1.1" });
+    const client = new Client({ name: "guh-stdio-smoke", version: "0.1.3" });
     await client.connect(transport);
     try {
       const list = await client.listTools();
       expect(list.tools.map((t) => t.name).sort()).toEqual([
         "guh_consult",
+        "guh_conversations",
         "guh_deep_research",
         "guh_generate_image",
         "guh_memory_init",

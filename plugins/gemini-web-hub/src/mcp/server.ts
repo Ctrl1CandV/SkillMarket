@@ -24,12 +24,22 @@ import {
 import { syncMilestoneToNotebooks } from "../core/notebook-sync.js";
 import { packContextBundle } from "../core/packer.js";
 import { isSensitivePath } from "../core/sanitizer.js";
-import { BridgeClient, type BridgeClientOptions } from "../transport/bridge-client.js";
+import {
+  BridgeClient,
+  parseConversationTarget,
+  type BridgeClientOptions,
+} from "../transport/bridge-client.js";
 import { chooseDeliveryMode, DEFAULT_LONG_TIMEOUT_MS } from "../transport/schema-mapper.js";
-import type { BridgeProgressEvent, ConsultRole, ConsultTier } from "../types.js";
+import type {
+  BridgeConversationDetail,
+  BridgeProgressEvent,
+  ConsultRole,
+  ConsultTier,
+  ResearchTier,
+} from "../types.js";
 
 export const GUH_SERVER_NAME = "gemini-web-hub";
-export const GUH_SERVER_VERSION = "0.1.2";
+export const GUH_SERVER_VERSION = "0.1.3";
 
 function okJson(payload: Record<string, unknown>) {
   return {
@@ -89,6 +99,60 @@ function normalizeWorkspaceKey(workspaceRoot: string): string {
   return process.platform === "win32" ? resolved.toLowerCase() : resolved;
 }
 
+function truncateText(
+  text: string,
+  maxChars: number,
+): { text: string; truncated: boolean; totalChars: number } {
+  if (text.length <= maxChars) {
+    return { text, truncated: false, totalChars: text.length };
+  }
+  const omitted = text.length - maxChars;
+  return {
+    text: `${text.slice(0, maxChars)}\n\n[... truncated ${omitted} chars; pass saveToFile or increase maxCharsPerTurn to read full text ...]`,
+    truncated: true,
+    totalChars: text.length,
+  };
+}
+
+function formatConversationTranscriptMarkdown(detail: BridgeConversationDetail): string {
+  const lines: string[] = [
+    `# ${detail.title || detail.conversationId || "Gemini Conversation"}`,
+    "",
+    `- **Conversation ID**: \`${detail.conversationId ?? ""}\``,
+    `- **URL**: ${detail.url}`,
+    `- **Turns Exported**: ${detail.turns.length}`,
+    "",
+  ];
+  for (const turn of detail.turns) {
+    lines.push(`---`, "", `## Turn ${turn.index + 1}`, "");
+    if (turn.userText) {
+      lines.push("### User", "", turn.userText, "");
+    }
+    if (turn.thoughts) {
+      lines.push("### Thoughts", "", turn.thoughts, "");
+    }
+    lines.push("### Gemini", "", turn.assistantMarkdown || "(empty)", "");
+    if (turn.canvas?.content) {
+      lines.push(
+        `### Canvas${turn.canvas.title ? `: ${turn.canvas.title}` : ""}`,
+        "",
+        "```" + (turn.canvas.language ?? ""),
+        turn.canvas.content,
+        "```",
+        "",
+      );
+    }
+    if (turn.sources && turn.sources.length > 0) {
+      lines.push("### Sources", "");
+      for (const s of turn.sources) {
+        lines.push(`- [${s.title}](${s.url})`);
+      }
+      lines.push("");
+    }
+  }
+  return lines.join("\n");
+}
+
 export interface CreateGuhServerOptions {
   bridgeClient?: BridgeClient;
   bridgeOptions?: BridgeClientOptions;
@@ -122,14 +186,14 @@ export function createGuhMcpServer(options: CreateGuhServerOptions = {}) {
   server.registerTool(
     "guh_consult",
     {
-      title: "Consult Gemini Web (Neon / Carbon)",
+      title: "Consult Gemini Web or Continue Conversation",
       description:
-        "Offload architectural design, root-cause debugging, or strict pre-commit auditing to Gemini Web (Neon or Carbon). Reads files, workspace tree, ACTIVE_MEMORY.md, and git diff directly from disk with automatic DLP secret redaction so the host harness spends zero tokens reading large codebases.",
+        "Offload architectural design, root-cause debugging, or strict pre-commit auditing to Gemini Web (Helium / Neon / Carbon), OR continue an existing Gemini Web conversation by passing `conversationId` (ID or /app/<id> URL). Reads workspace files, tree, ACTIVE_MEMORY.md, and git diff directly from disk with automatic DLP secret redaction so the host harness spends zero tokens reading large codebases.",
       inputSchema: {
         tier: z
-          .enum(["neon", "carbon"])
+          .enum(["helium", "neon", "carbon"])
           .describe(
-            "Model tier: 'neon' for agile design collision & quick pre-review; 'carbon' for deep architecture, hard debugging (after 2 failed local attempts), and strict pre-commit auditing.",
+            "Model tier: 'helium' for lightweight/low-quota follow-ups; 'neon' for agile design collision & quick pre-review; 'carbon' for deep architecture, hard debugging (after 2 failed local attempts), and strict pre-commit auditing.",
           ),
         role: z
           .enum(["architect", "debugger", "auditor", "general"])
@@ -138,11 +202,12 @@ export function createGuhMcpServer(options: CreateGuhServerOptions = {}) {
         task: z
           .string()
           .min(1)
-          .describe("Concise problem statement, goals, and constraints distilled by the host harness."),
+          .describe("Concise problem statement, follow-up message, goals, and constraints."),
         workspaceRoot: z
           .string()
           .min(1)
-          .describe("Absolute path to the active project workspace root."),
+          .optional()
+          .describe("Absolute path to the active project workspace root (required unless continuing an existing conversation via conversationId without workspace files)."),
         files: z
           .array(z.string().min(1))
           .optional()
@@ -157,15 +222,102 @@ export function createGuhMcpServer(options: CreateGuhServerOptions = {}) {
           .string()
           .optional()
           .describe("Optional stack trace, failing test output, or concise terminal log snippet."),
+        conversationId: z
+          .string()
+          .min(1)
+          .optional()
+          .describe("Optional existing Gemini Web conversation ID or /app/<id> URL (from guh_conversations) to continue chatting inside that exact thread without deleting it."),
         newSession: z
           .boolean()
           .default(false)
-          .describe("Default false reuses current subtask session; set true to start a clean thread."),
+          .describe("Default false reuses current subtask session; set true to start a clean thread (cannot combine with conversationId)."),
       },
     },
     async (args, extra) => {
       try {
-        const workspaceRoot = path.resolve(args.workspaceRoot);
+        if (args.conversationId && args.newSession) {
+          return errJson("Cannot combine `conversationId` with `newSession=true`.");
+        }
+
+        const parsedTarget = args.conversationId
+          ? parseConversationTarget(args.conversationId)
+          : null;
+
+        if (!parsedTarget && !args.workspaceRoot) {
+          return errJson(
+            "`workspaceRoot` is required unless continuing an existing Gemini Web conversation via `conversationId`.",
+          );
+        }
+
+        if (
+          !args.workspaceRoot &&
+          ((args.files && args.files.length > 0) || args.includeGitDiff)
+        ) {
+          return errJson(
+            "`workspaceRoot` is required when `files` or `includeGitDiff` are specified.",
+          );
+        }
+
+        const onProgress = createProgressForwarder(extra);
+        const envTimeout = process.env.GUH_TIMEOUT_MS
+          ? Number.parseInt(process.env.GUH_TIMEOUT_MS, 10)
+          : undefined;
+        const explicitTimeout =
+          envTimeout && Number.isFinite(envTimeout) && envTimeout > 0
+            ? Math.min(envTimeout, DEFAULT_LONG_TIMEOUT_MS)
+            : undefined;
+
+        const hasWorkspaceAttachments = Boolean(
+          (args.files && args.files.length > 0) || args.includeGitDiff,
+        );
+        const isDirectConversationFollowUp = Boolean(
+          parsedTarget &&
+            (!args.workspaceRoot ||
+              (!hasWorkspaceAttachments && !args.extraContext && args.role === "general")),
+        );
+
+        if (isDirectConversationFollowUp && parsedTarget) {
+          const directPrompt = args.extraContext?.trim()
+            ? `${args.task.trim()}\n\n${args.extraContext.trim()}`
+            : args.task.trim();
+          const bridgeRes = await bridge.askAndWait({
+            prompt: directPrompt,
+            tier: args.tier as ConsultTier,
+            feature: "default",
+            isolation: "session",
+            conversationId: parsedTarget.conversationId,
+            authUser: parsedTarget.authUser,
+            includeSources: false,
+            timeoutMs: explicitTimeout,
+            onProgress,
+          });
+          if (!bridgeRes.ok) {
+            return errJson(
+              bridgeRes.error ??
+                `Gemini Web conversation follow-up ended with status "${bridgeRes.status}".`,
+              {
+                status: bridgeRes.status,
+                actionRequired: bridgeRes.actionRequired,
+                conversationId: parsedTarget.conversationId,
+                tier: args.tier,
+              },
+            );
+          }
+          return okJson({
+            ok: true,
+            mode: "conversation-continue",
+            tier: args.tier,
+            role: args.role,
+            requestedModel: bridgeRes.requestedModel,
+            reportedModel: bridgeRes.reportedModel,
+            ...(bridgeRes.modelDowngraded ? { modelDowngraded: true } : {}),
+            conversationId: bridgeRes.conversationId ?? parsedTarget.conversationId,
+            durationMs: bridgeRes.durationMs,
+            answer: bridgeRes.markdown,
+          });
+        }
+
+        const workspaceRoot = path.resolve(args.workspaceRoot!);
         const mode = await detectMemoryMode(workspaceRoot);
         const config = mode === "long-term" ? await readCollabConfig(workspaceRoot) : null;
         const activeMemory =
@@ -183,18 +335,20 @@ export function createGuhMcpServer(options: CreateGuhServerOptions = {}) {
         const caps = await bridge.probeCapabilities().catch(() => null);
         const delivery = chooseDeliveryMode(bundle.bundleBytes, caps ?? undefined);
 
-        let sessionKey: string;
-        if (mode === "long-term" && config) {
-          sessionKey = config.sessionKey;
-          if (args.newSession) {
-            // Clear local session mapping (preserving remote history) to guarantee fresh chat
-            await bridge.deleteSession(sessionKey, false);
-          }
-        } else {
-          const rotated = getOrRotateEphemeralSessionKey(workspaceRoot, args.newSession);
-          sessionKey = rotated.sessionKey;
-          if (rotated.replacedSessionKey) {
-            await bridge.deleteSession(rotated.replacedSessionKey, true);
+        let sessionKey: string | undefined;
+        if (!parsedTarget) {
+          if (mode === "long-term" && config) {
+            sessionKey = config.sessionKey;
+            if (args.newSession) {
+              // Clear local session mapping (preserving remote history) to guarantee fresh chat
+              await bridge.deleteSession(sessionKey, false);
+            }
+          } else {
+            const rotated = getOrRotateEphemeralSessionKey(workspaceRoot, args.newSession);
+            sessionKey = rotated.sessionKey;
+            if (rotated.replacedSessionKey) {
+              await bridge.deleteSession(rotated.replacedSessionKey, true);
+            }
           }
         }
 
@@ -207,14 +361,6 @@ export function createGuhMcpServer(options: CreateGuhServerOptions = {}) {
         ].join(", ");
 
         const bundleFilename = "guh-context-bundle.md";
-        const onProgress = createProgressForwarder(extra);
-        const envTimeout = process.env.GUH_TIMEOUT_MS
-          ? Number.parseInt(process.env.GUH_TIMEOUT_MS, 10)
-          : undefined;
-        const explicitTimeout =
-          envTimeout && Number.isFinite(envTimeout) && envTimeout > 0
-            ? Math.min(envTimeout, DEFAULT_LONG_TIMEOUT_MS)
-            : undefined;
 
         const runDispatch = async (attachedPath?: string) => {
           const prompt = buildConsultPrompt({
@@ -233,10 +379,12 @@ export function createGuhMcpServer(options: CreateGuhServerOptions = {}) {
             tier: args.tier as ConsultTier,
             feature: "default",
             isolation: "session",
-            sessionKey,
-            notebookIds: config?.notebookIds,
+            ...(parsedTarget
+              ? { conversationId: parsedTarget.conversationId }
+              : { sessionKey }),
+            notebookIds: parsedTarget ? undefined : config?.notebookIds,
             files: attachedPath ? [attachedPath] : undefined,
-            authUser: config?.authUser,
+            authUser: parsedTarget?.authUser ?? config?.authUser,
             includeSources: false,
             timeoutMs: explicitTimeout,
             onProgress,
@@ -263,7 +411,7 @@ export function createGuhMcpServer(options: CreateGuhServerOptions = {}) {
             {
               status: bridgeRes.status,
               actionRequired: bridgeRes.actionRequired,
-              mode,
+              mode: parsedTarget ? "conversation-continue" : mode,
               tier: args.tier,
               role: args.role,
               packedFiles: bundle.includedFiles.map((f) => f.relativePath),
@@ -279,14 +427,14 @@ export function createGuhMcpServer(options: CreateGuhServerOptions = {}) {
 
         return okJson({
           ok: true,
-          mode,
+          mode: parsedTarget ? "conversation-continue" : mode,
           tier: args.tier,
           role: args.role,
           requestedModel: bridgeRes.requestedModel,
           reportedModel: bridgeRes.reportedModel,
           ...(bridgeRes.modelDowngraded ? { modelDowngraded: true } : {}),
-          sessionKey: bridgeRes.sessionKey ?? sessionKey,
-          conversationId: bridgeRes.conversationId,
+          ...(parsedTarget ? {} : { sessionKey: bridgeRes.sessionKey ?? sessionKey }),
+          conversationId: bridgeRes.conversationId ?? parsedTarget?.conversationId ?? null,
           durationMs: bridgeRes.durationMs,
           contextStats: {
             delivery,
@@ -344,9 +492,17 @@ export function createGuhMcpServer(options: CreateGuhServerOptions = {}) {
           .optional()
           .describe("Optional custom output path (relative to workspaceRoot or absolute) for the full Markdown report."),
         tier: z
-          .enum(["neon", "carbon"])
-          .default("carbon")
-          .describe("Model tier for Deep Research: 'carbon' (default, exhaustive) or 'neon' (faster grounded research)."),
+          .enum(["helium", "neon", "carbon"])
+          .default("neon")
+          .describe("Model tier for Deep Research: 'helium' (lowest quota / Everyday help), 'neon' (default, balanced), or 'carbon' (Ultra exhaustive)."),
+        mode: z
+          .enum(["deep_research", "fast_search"])
+          .default("deep_research")
+          .describe("Research mode: 'deep_research' (default, activates Gemini Web's real Deep Research tool with research plan + cloud multi-source long report, 3-10 min) or 'fast_search' (quick 30-60s web-grounded search)."),
+        keepInHistory: z
+          .boolean()
+          .default(false)
+          .describe("When true, keeps the Gemini Web Deep Research conversation in sidebar history so you can inspect it in Chrome or continue chatting via guh_consult(conversationId). Default false cleans up automatically after archiving locally."),
       },
     },
     async (args, extra) => {
@@ -396,11 +552,13 @@ export function createGuhMcpServer(options: CreateGuhServerOptions = {}) {
             inlineContext: !attachedPath && bundle ? bundle.bundleText : undefined,
           });
 
+          const researchMode = args.mode ?? "deep_research";
           return bridge.askAndWait({
             prompt,
-            tier: (args.tier ?? "carbon") as ConsultTier,
-            feature: "deep_research",
+            tier: (args.tier ?? "neon") as ResearchTier,
+            feature: researchMode === "fast_search" ? "default" : "deep_research",
             isolation: "session",
+            keepInHistory: args.keepInHistory,
             notebookIds: config?.notebookIds,
             files: attachedPath ? [attachedPath] : undefined,
             authUser: config?.authUser,
@@ -454,6 +612,10 @@ export function createGuhMcpServer(options: CreateGuhServerOptions = {}) {
         return okJson({
           ok: true,
           mode,
+          researchMode: args.mode ?? "deep_research",
+          deepResearchPlanConfirmed: Boolean(bridgeRes.researchPlanConfirmed),
+          requestedModel: bridgeRes.requestedModel,
+          reportedModel: bridgeRes.reportedModel,
           reportPath: saved.path,
           reportBytes: saved.bytes,
           sourcesCount: bridgeRes.sources.length,
@@ -754,6 +916,173 @@ export function createGuhMcpServer(options: CreateGuhServerOptions = {}) {
           ...(bridgeRes.markdown ? { caption: bridgeRes.markdown.slice(0, 600) } : {}),
           reportedModel: bridgeRes.reportedModel,
           durationMs: bridgeRes.durationMs,
+        });
+      } catch (err) {
+        return errJson(err instanceof Error ? err.message : String(err));
+      }
+    },
+  );
+
+  // 7. guh_conversations
+  server.registerTool(
+    "guh_conversations",
+    {
+      title: "List & Read Gemini Web Conversations",
+      description:
+        "Zero-tab read-only access to your Gemini Web conversation history: list/search recent & pinned chats (action='list') or read recent turns, sources, and Canvas content from a specific conversation by ID or /app/<id> URL (action='read'). To continue chatting in a conversation, pass its conversationId to guh_consult.",
+      inputSchema: {
+        action: z
+          .enum(["list", "read"])
+          .describe("'list' searches/lists recent & pinned Gemini Web conversations; 'read' fetches turns from a specific conversationId."),
+        query: z
+          .string()
+          .min(1)
+          .optional()
+          .describe("For action='list': optional case-insensitive title or ID filter."),
+        limit: z
+          .number()
+          .int()
+          .min(1)
+          .max(200)
+          .default(20)
+          .describe("For action='list': max conversations to return (default 20)."),
+        conversationId: z
+          .string()
+          .min(1)
+          .optional()
+          .describe("For action='read': Gemini conversation ID or full https://gemini.google.com/app/<id> URL."),
+        lastNTurns: z
+          .number()
+          .int()
+          .min(1)
+          .max(50)
+          .default(5)
+          .describe("For action='read': number of most recent turns to fetch (default 5)."),
+        includeThoughts: z
+          .boolean()
+          .default(false)
+          .describe("For action='read': include model thoughts if present."),
+        maxCharsPerTurn: z
+          .number()
+          .int()
+          .min(200)
+          .max(50_000)
+          .default(6_000)
+          .describe("For action='read': max inline chars per turn to protect host context (default 6000)."),
+        saveToFile: z
+          .string()
+          .min(1)
+          .optional()
+          .describe("For action='read': optional local Markdown file path to save the full untruncated transcript."),
+        workspaceRoot: z
+          .string()
+          .min(1)
+          .optional()
+          .describe("Optional workspace root used to resolve relative saveToFile paths."),
+      },
+    },
+    async (args) => {
+      try {
+        if (args.action === "list") {
+          const conversations = await bridge.listConversations({
+            limit: args.limit,
+            query: args.query,
+          });
+          return okJson({
+            ok: true,
+            action: "list",
+            count: conversations.length,
+            conversations,
+          });
+        }
+
+        if (!args.conversationId?.trim()) {
+          return errJson("`conversationId` is required when `action='read'`.");
+        }
+
+        const detail = await bridge.getConversation({
+          conversationId: args.conversationId,
+          lastNTurns: args.lastNTurns,
+          includeThoughts: args.includeThoughts,
+        });
+
+        if (!detail.ok) {
+          return errJson(detail.error ?? "Failed to read Gemini Web conversation.", {
+            conversationId: detail.conversationId,
+            status: detail.status,
+          });
+        }
+
+        let savedPath: string | undefined;
+        let savedBytes: number | undefined;
+        if (args.saveToFile?.trim()) {
+          const baseDir = args.workspaceRoot ? path.resolve(args.workspaceRoot) : process.cwd();
+          const targetPath = path.isAbsolute(args.saveToFile)
+            ? path.resolve(args.saveToFile)
+            : path.resolve(baseDir, args.saveToFile);
+          const sensitive = isSensitivePath(targetPath);
+          if (sensitive.blocked) {
+            return errJson(
+              `Refusing to write transcript to sensitive path "${args.saveToFile}": ${sensitive.reason}`,
+            );
+          }
+          const fullTranscript = formatConversationTranscriptMarkdown(detail);
+          await fs.mkdir(path.dirname(targetPath), { recursive: true });
+          await fs.writeFile(targetPath, fullTranscript, "utf8");
+          savedPath = targetPath;
+          savedBytes = Buffer.byteLength(fullTranscript, "utf8");
+        }
+
+        const maxChars = args.maxCharsPerTurn ?? 6_000;
+        let anyTruncated = false;
+        const turns = detail.turns.map((turn) => {
+          const userOut = truncateText(turn.userText, maxChars);
+          const asstOut = truncateText(turn.assistantMarkdown, maxChars);
+          const thoughtsOut = turn.thoughts ? truncateText(turn.thoughts, maxChars) : null;
+          const canvasOut = turn.canvas
+            ? truncateText(turn.canvas.content, maxChars)
+            : null;
+          if (
+            userOut.truncated ||
+            asstOut.truncated ||
+            thoughtsOut?.truncated ||
+            canvasOut?.truncated
+          ) {
+            anyTruncated = true;
+          }
+          return {
+            index: turn.index,
+            userText: userOut.text,
+            assistantMarkdown: asstOut.text,
+            totalAssistantChars: asstOut.totalChars,
+            truncated: asstOut.truncated,
+            ...(thoughtsOut ? { thoughts: thoughtsOut.text } : {}),
+            ...(turn.sources && turn.sources.length > 0 ? { sources: turn.sources } : {}),
+            ...(turn.canvas && canvasOut
+              ? {
+                  canvas: {
+                    ...(turn.canvas.title ? { title: turn.canvas.title } : {}),
+                    ...(turn.canvas.language ? { language: turn.canvas.language } : {}),
+                    content: canvasOut.text,
+                    truncated: canvasOut.truncated,
+                  },
+                }
+              : {}),
+          };
+        });
+
+        return okJson({
+          ok: true,
+          action: "read",
+          conversationId: detail.conversationId,
+          title: detail.title,
+          url: detail.url,
+          status: detail.status,
+          ...(detail.transport ? { transport: detail.transport } : {}),
+          turnCount: turns.length,
+          anyTruncated,
+          ...(savedPath ? { savedPath, savedBytes } : {}),
+          turns,
         });
       } catch (err) {
         return errJson(err instanceof Error ? err.message : String(err));
